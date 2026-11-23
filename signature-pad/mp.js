@@ -6,13 +6,14 @@
   'use strict';
 
   var NEEDS_NEWER = 'Signature Pad needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(root.gifos && root.gifos.people);
   var PUB_MS = 140;
   var roomPeople = [];
   var roomKey = '';
   var owner = false;
   var roomRead = false;
+  var peopleTimer = 0;
   var declined = false;
   var MAX_GROUPS = 40;
   var MAX_POINTS = 800;
@@ -303,7 +304,7 @@
         if (declined) return;
         maybeEnterFromPeople();
       });
-      setInterval(readRoom, PEOPLE_MS);
+      if (!peopleTimer) peopleTimer = setInterval(readRoom, PEOPLE_MS);
       maybeEnterFromPeople();
     }).catch(function () {});
   }
@@ -362,14 +363,20 @@
     state: function () {
       return on ? { n: live(lastList).length } : null;
     },
-    people: function () { return live(lastList).map(function (p) { return p.id; }); },
+    people: function () {
+      if (api && PEOPLE) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
+    },
     amHost: function () {
+      if (api && PEOPLE) readRoom();
       var n = 0, i, p;
       for (i = 0; i < roomPeople.length; i++) {
         p = roomPeople[i];
         if (p && p.id && p.here !== 'gone') n++;
       }
-      return on && owner && n > 1;
+      return PEOPLE && owner && n > 1;
     }
   };
   if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {

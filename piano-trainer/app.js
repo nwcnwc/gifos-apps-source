@@ -6,7 +6,7 @@
 
   var trainer = PT.Trainer.create();
   var NEEDS_NEWER = 'Piano Trainer needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
   var saveDb = null, roomDb = null, me = { id: 'local', name: 'You' };
   var saveTimer = 0;
@@ -480,11 +480,13 @@
       return together ? { mode: trainer.mode, tonicId: trainer.tonicId, step: trainer.step | 0 } : null;
     },
     people: function () {
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
       var names = peopleNames(), out = [], id;
       for (id in names) out.push(id);
       return out;
     },
     amHost: function () {
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
       return PEOPLE && owner && peopleCount() > 1;
     }
   };

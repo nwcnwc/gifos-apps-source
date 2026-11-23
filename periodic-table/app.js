@@ -51,7 +51,16 @@
     var i, html = [];
     for (i = 1; i <= 18; i++) html.push('<span>' + i + '</span>');
     $('gnums').innerHTML = html.join('');
-  })();
+  
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'periodic-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
+  if (PEOPLE) startPeoplePoll();
+})();
 
   function matchesQuery(el, q) {
     if (!q) return true;
@@ -271,7 +280,7 @@
 
   // ---- multiplayer: same seed, race to N. Each writes ONLY their own row.
   // App owner writes the shared quiz row. Who is here is gifos.people().
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
   var NEEDS_NEWER = 'Periodic Table needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var END_HOLD = 4000;
@@ -381,7 +390,7 @@
   }
   function mpLeave() {
     mp.on = false;
-    if (mp.peopleTimer) clearInterval(mp.peopleTimer); mp.peopleTimer = 0;
+    /* keep peopleTimer — who-is-here/host must stay live after leave */
     if (roomDb && mp.id) roomDb.delete(mp.id).catch(function () {});
     mp.row = null; mp.quiz = null;
   }
@@ -583,15 +592,26 @@
     gifos.launch().then(openFromLaunch).catch(function () {});
   }
 
-  window['__periodic-table'] = {
+  
+  function startPeoplePoll() {
+    if (!PEOPLE || typeof gifos === 'undefined' || !gifos) return;
+    readRoom().then(function () {
+      if (!mp.peopleTimer) mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
+    }).catch(function () {});
+  }
+window['__periodic-table'] = {
     state: function () {
       if (!mp.quiz) return null;
       return { seq: mp.quiz.seq | 0, seed: mp.quiz.seed | 0 };
     },
     people: function () {
-      return (mp.people || []).map(function (p) { return p.id; });
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
       return PEOPLE && mp.owner && peopleCount() > 1;
     }
   };

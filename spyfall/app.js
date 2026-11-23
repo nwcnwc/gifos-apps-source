@@ -14,7 +14,7 @@
   };
   var DEL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
 
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
   var NEEDS_NEWER = 'Spyfall needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var view = 'home';
@@ -380,7 +380,7 @@
   }
   function mpLeave() {
     mp.on = false;
-    if (mp.peopleTimer) { clearInterval(mp.peopleTimer); mp.peopleTimer = 0; }
+    /* keep peopleTimer — who-is-here/host must stay live after leave */
     if (votesDb && mp.id) votesDb.delete(mp.id).catch(function () {});
     show('home');
     setChip('', 'Ready');
@@ -693,6 +693,14 @@
   renderHsNames();
   setChip('', 'Ready');
 
+
+  function mpWatch() {
+    if (!PEOPLE || typeof gifos === 'undefined' || !gifos) return;
+    readRoom().then(function () {
+      if (!mp.peopleTimer) mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
+    }).catch(function () {});
+  }
+
   window['__spyfall'] = {
     state: function () {
       var a = mp.adopted;
@@ -700,13 +708,18 @@
       return { round: a.round | 0, phase: a.phase || '', seed: a.seed | 0 };
     },
     people: function () {
-      return (mp.people || []).map(function (p) { return p.id; });
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
       return PEOPLE && mp.owner && peopleCount() > 1;
     }
   };
 
+  if (PEOPLE) mpWatch();
   if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
     var _n = document.createElement('p');
     _n.id = 'spyfall-needs';

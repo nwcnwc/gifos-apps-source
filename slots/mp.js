@@ -4,8 +4,9 @@
 (function (g) {
   'use strict';
 
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
+  var NEEDS_NEWER = 'Slots needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device';
 
   function nowMs() { return Date.now ? Date.now() : 0; }
 
@@ -82,7 +83,7 @@
     mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
   }
   function stopHeartbeat() {
-    if (mp.peopleTimer) { clearInterval(mp.peopleTimer); mp.peopleTimer = 0; }
+    /* keep peopleTimer — who-is-here/host must stay live after leave */
   }
 
   mp.livePeople = livePeople;
@@ -99,10 +100,27 @@
       return s ? { n: (s.n || s.t || 0) | 0 } : null;
     },
     people: function () {
-      return livePeople(mp.items).map(function (p) { return p.id; });
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
-      return PEOPLE && mp.owner && livePeople(mp.items).length > 1;
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
+      var n = 0, i, person;
+      for (i = 0; i < mp.roomPeople.length; i++) {
+        person = mp.roomPeople[i];
+        if (person && person.id && person.here !== 'gone') n++;
+      }
+      return PEOPLE && mp.owner && n > 1;
     }
   };
+
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'slots-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
 })(window);
