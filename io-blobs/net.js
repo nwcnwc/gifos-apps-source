@@ -300,14 +300,20 @@
 
   root['__io-blobs'] = {
     state: function () {
-      return me.id ? { score: self.score | 0, r: self.r | 0, alive: !!self.alive } : null;
+      // Shared room marker only — scores are per-player and must not drive K8.
+      if (!PEOPLE || !me.id) return null;
+      return { peers: peopleCount() };
     },
     people: function () {
+      if (api && PEOPLE) readRoom();
       var names = peopleNames(), out = [], id;
       for (id in names) out.push(id);
       return out;
     },
-    amHost: function () { return !!me.id && owner && peopleCount() > 1; }
+    amHost: function () {
+      if (api && PEOPLE) readRoom();
+      return PEOPLE && owner && peopleCount() > 1;
+    }
   };
 
 
