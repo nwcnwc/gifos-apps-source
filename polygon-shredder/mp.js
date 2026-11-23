@@ -254,8 +254,6 @@
       }
       return PEOPLE && owner && n > 1;
     }
-      return on && owner && n > 1;
-    }
   };
 
   if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
