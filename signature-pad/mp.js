@@ -361,7 +361,12 @@
 
   root['__signature-pad'] = {
     state: function () {
-      return on ? { n: live(lastList).length } : null;
+      var people = live(lastList);
+      if (!people.length) return null;
+      return {
+        n: people.length,
+        signed: people.filter(function (p) { return !p.empty; }).length
+      };
     },
     people: function () {
       if (api && PEOPLE) readRoom();
