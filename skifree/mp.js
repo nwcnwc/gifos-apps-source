@@ -102,7 +102,10 @@
     var t0 = now();
     if (!force && t0 - lastPublished < 1000 / PUBLISH_HZ) return;
     var row = snap();
-    var sig = JSON.stringify(row);
+    var sig = JSON.stringify({
+      id: row.id, round: row.round, x: row.x, y: row.y, part: row.part,
+      dist: row.dist, lives: row.lives, over: row.over, jumping: row.jumping, hit: row.hit
+    });
     if (!force && sig === lastPubSig) return;
     lastPubSig = sig;
     lastPublished = t0;

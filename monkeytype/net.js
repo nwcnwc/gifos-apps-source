@@ -9,7 +9,7 @@
   'use strict';
 
   var NEEDS_NEWER = 'Monkeytype needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(root.gifos && root.gifos.people);
   var PUB_MS = 220;
   var COUNTDOWN_MS = 3000;
@@ -284,10 +284,22 @@
       return { status: match.status || '', seed: match.seed | 0 };
     },
     people: function () {
-      return roster().map(function (p) { return p.id; });
+      if (api && PEOPLE) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
+      if (api && PEOPLE) readRoom();
       return PEOPLE && owner && peopleCount() > 1;
     }
   };
+
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'monkeytype-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
 })(this);
