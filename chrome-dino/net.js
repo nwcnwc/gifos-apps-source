@@ -11,7 +11,7 @@
 (function (root) {
   'use strict';
 
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(root.gifos && root.gifos.people);
   var NEEDS_NEWER = 'Chrome Dino needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
 
@@ -127,6 +127,8 @@
 
   function publish(r, force) {
     if (!api || !me.id || !PEOPLE) return;
+    // K3: no idle/presence writes when alone in the room.
+    if (!force && peopleCount() < 2) return;
     var t = now();
     if (!force && t - lastPublished < 1000 / PUBLISH_HZ) return;
     var p = myPose(r || (root.Runner && root.Runner.instance_));
@@ -135,17 +137,18 @@
       y: p.y,
       duck: p.duck ? 1 : 0,
       status: p.status,
-      frame: p.frame,
       alive: p.alive ? 1 : 0,
       crashed: p.crashed ? 1 : 0,
       distance: p.distance,
       score: p.score,
       seed: seed || 0
     };
+    // omit anim frame from sig so idle run loop does not spam puts
     var sig = JSON.stringify(row);
     if (!force && sig === lastPubSig) return;
     lastPubSig = sig;
     lastPublished = t;
+    row.frame = p.frame;
     row.name = me.name;
     row.t = t;
     db('players').put(row).catch(function () {});
@@ -418,11 +421,23 @@
       return me.id ? { seed: seed | 0, score: (root.Dino && root.Runner && root.Runner.instance_) ? (root.Dino.scoreOf(root.Runner.instance_) | 0) : 0 } : null;
     },
     people: function () {
+      if (api && PEOPLE) readRoom();
       var names = peopleNames(), out = [], id;
       for (id in names) out.push(id);
       return out;
     },
-    amHost: function () { return !!me.id && owner && peopleCount() > 1; }
+    amHost: function () {
+      if (api && PEOPLE) readRoom();
+      return PEOPLE && owner && peopleCount() > 1;
+    }
   };
+
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'chrome-dino-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
 
 })(window);
