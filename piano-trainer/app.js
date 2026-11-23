@@ -16,6 +16,7 @@
   var flashTimer = 0;
   var roomPeople = [];
   var owner = false;
+  var peopleTimer = 0;
   var lastPubSig = '';
   var friendRows = [];
 
@@ -395,10 +396,11 @@
         if (roomDb && roomDb.subscribe) {
           roomDb.subscribe(function (rows) { paintFriend(rows || []); });
         }
-        setInterval(readRoom, PEOPLE_MS);
+        if (!peopleTimer) peopleTimer = setInterval(readRoom, PEOPLE_MS);
       });
     } else {
       $('friendNote').hidden = true;
+      /* keep peopleTimer — who-is-here/host must stay live after leave */
     }
   };
 
@@ -440,7 +442,9 @@
     paint();
     var p = Promise.resolve();
     if (PEOPLE) {
-      p = readRoom();
+      p = readRoom().then(function () {
+        if (!peopleTimer) peopleTimer = setInterval(readRoom, PEOPLE_MS);
+      });
     } else if (window.gifos && gifos.me) {
       p = gifos.me().then(function (id) {
         me.id = id && id.id ? id.id : 'local';
