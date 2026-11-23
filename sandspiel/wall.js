@@ -241,6 +241,14 @@
   root['__sandspiel'] = {
     state: function () { return on ? { cards: cardsOf(lastList).length } : null; },
     people: function () { return liveHere().map(function (p) { return p.id; }); },
-    amHost: function () { return on && owner && peopleCount() > 1; }
+    amHost: function () { return PEOPLE && owner && peopleCount() > 1; }
   };
+
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'sandspiel-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
 })(window);

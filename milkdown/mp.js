@@ -136,7 +136,7 @@
     amHost: function () {
       var n = 0, id, names = peopleNames();
       for (id in names) n++;
-      return on && owner && n > 1;
+      return PEOPLE && owner && n > 1;
     }
   };
 

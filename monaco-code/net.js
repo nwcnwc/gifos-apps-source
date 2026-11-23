@@ -168,6 +168,15 @@
       for (id in names) out.push(id);
       return out;
     },
-    amHost: function () { return on && owner && peopleCount() > 1; }
+    amHost: function () { return PEOPLE && owner && peopleCount() > 1; }
   };
 })(typeof window !== 'undefined' ? window : this);
+
+  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var _n = document.createElement('p');
+    _n.id = 'monaco-code-needs';
+    _n.textContent = NEEDS_NEWER;
+    if (document.body) document.body.appendChild(_n);
+    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
+  }
+
