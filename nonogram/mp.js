@@ -9,7 +9,7 @@
   'use strict';
 
   var NEEDS_NEWER = 'Nonogram needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(root.gifos && root.gifos.people);
   var PUBLISH_MS = 250;
 
@@ -207,9 +207,13 @@
       return { size: raceRec.size | 0, index: raceRec.index | 0, n: raceRec.n | 0 };
     },
     people: function () {
-      return roster().filter(function (p) { return p.id; }).map(function (p) { return p.id; });
+      if (api && PEOPLE) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
+      if (api && PEOPLE) readRoom();
       var n = 0, i, p;
       for (i = 0; i < roomPeople.length; i++) {
         p = roomPeople[i];
@@ -218,6 +222,15 @@
       return PEOPLE && owner && n > 1;
     }
   };
+
+  function earlyWatch() {
+    api = root.gifos;
+    if (!PEOPLE || !api) return;
+    readRoom().then(function () {
+      setInterval(readRoom, PEOPLE_MS);
+    }).catch(function () {});
+  }
+  earlyWatch();
 
   if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
     var _n = document.createElement('p');

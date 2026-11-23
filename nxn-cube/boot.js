@@ -12,7 +12,7 @@
   var cube = new Rubiks($('stage'));
 
   var NEEDS_NEWER = 'NxN Cube needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
-  var PEOPLE_MS = 2000;
+  var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
   var me = { id: 'local', name: 'You' };
   var myMoves = 0;
@@ -174,6 +174,12 @@
     mySolved = false;
     mySolvedAt = 0;
     setStatus(false);
+    // Shared raceRec only from host put (or solo). Guests must not publish a private seed.
+    if (PEOPLE && peopleCount() > 1 && !owner) {
+      publish();
+      paintBoard();
+      return;
+    }
     raceRec = { seed: seed, order: cube.order, at: Date.now(), by: me.name };
     if (raceDb && PEOPLE && owner && peopleCount() > 1) {
       raceDb.put({
@@ -183,8 +189,6 @@
         n: raceRec.at,
         byId: me.id
       }).catch(function () {});
-    } else if (raceDb && PEOPLE && peopleCount() > 1 && !owner) {
-      // Guest scramble is local only until the host deals.
     }
     publish();
     paintBoard();
@@ -255,9 +259,13 @@
       return { seed: raceRec.seed | 0, order: raceRec.order | 0 };
     },
     people: function () {
-      return roster.map(function (p) { return p.id; });
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
     amHost: function () {
+      if (PEOPLE && typeof gifos !== 'undefined' && gifos) readRoom();
       return PEOPLE && owner && peopleCount() > 1;
     }
   };
