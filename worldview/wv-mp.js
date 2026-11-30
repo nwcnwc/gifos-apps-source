@@ -33,6 +33,7 @@
   var roomPeople = [];
   var roomKey = '';
   var chip = null, applying = false;
+  var roomView = null;   // the room's shared view row, as last read (whether or not this page follows it)
 
   var owner = true;
   var COLOURS = ['#57d9a3', '#ffb454', '#ff8fa3', '#b39dff', '#4cc2ff', '#ffe066'];
@@ -81,12 +82,9 @@
       if (key !== prev) {
         roomKey = key;
         paintChip();
-        if (owner && activeOthers()) {
-          MP.push(true);
-          [2000, 6000].forEach(function (ms) {
-            setTimeout(function () { if (activeOthers()) MP.push(true); }, ms);
-          });
-        }
+        // Someone came or went: the owner puts the view up once. The row stays in the room,
+        // so a page that opens later reads it; no repeat writes while nobody acts.
+        if (owner && activeOthers()) MP.push(true);
       }
     }, function () {});
   }
@@ -95,7 +93,15 @@
     app = a;
     state = a.state;
     if (!window.gifos || !gifos.db) return;
-    if (!PEOPLE) return;
+    if (!PEOPLE) {
+      // an older GifOS: say so in words; the map stays this device's own
+      var p = document.createElement('p');
+      p.id = 'wv-needs';
+      p.className = 'wv-needs';
+      p.textContent = NEEDS_NEWER;
+      document.body.appendChild(p);
+      return;
+    }
     sessionDb = gifos.db('session');
     cursorsDb = gifos.db('cursors');
     readRoom().then(function () {
@@ -104,6 +110,7 @@
 
     sessionDb.subscribe(function (recs) {
       var rec = recs.filter(function (r) { return r.id === 'view'; })[0];
+      roomView = rec || null;
       if (!rec || rec.by === me.id) return;
       if (!follow) { paintChip(); return; }
       applying = true;
@@ -211,7 +218,8 @@
   window['__worldview'] = {
     state: function () {
       if (!PEOPLE || !me.id || me.id === 'local') return null;
-      return { follow: follow ? 1 : 0, date: state && state.date ? String(state.date) : '' };
+      // the room's shared view (its day); following it or looking around on your own is this person's choice
+      return { date: roomView && roomView.date ? String(roomView.date) : '' };
     },
     people: function () {
       var names = peopleNames(), out = [], id;
