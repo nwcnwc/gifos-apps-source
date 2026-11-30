@@ -36,7 +36,7 @@ const manifest = JSON.parse(read('manifest.json'));
 const listing = JSON.parse(read('listing.json'));
 
 if (!existsSync(join(dir, 'vendor', 'game.js'))) throw new Error('vendor/game.js missing');
-const GAME_SHA256 = '7203ed1474e376b6e1b4ead4d3342faea1620bbf54d586b8abdb25786e561289';
+const GAME_SHA256 = '7bb0e12d674096943925ea4e6d7847cc0509c6344b21ee8ef09e34caba85f359';
 const gameBuf = readFileSync(join(dir, 'vendor', 'game.js'));
 const gameHex = createHash('sha256').update(gameBuf).digest('hex');
 if (gameHex !== GAME_SHA256) throw new Error('vendor/game.js sha256 ' + gameHex + ' ≠ pin ' + GAME_SHA256);
