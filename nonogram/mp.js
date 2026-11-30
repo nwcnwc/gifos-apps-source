@@ -142,7 +142,9 @@
       time: lastSnap.time || 0,
       won: !!lastSnap.won
     };
-    var sig = JSON.stringify(row);
+    // The clock is not progress: a ticking time alone is not worth a write (it would be a heartbeat). The time rides
+    // along with the next real change (a cell, a new puzzle, the win).
+    var sig = JSON.stringify([row.size, row.index, row.filled, row.total, row.won]);
     if (!force && sig === lastPubSig) return;
     lastPubSig = sig;
     lastPub = t;
