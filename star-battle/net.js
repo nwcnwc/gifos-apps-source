@@ -488,7 +488,8 @@
   };
   root['__star-battle'] = {
     state: function () {
-      return worldRec ? { t: worldRec.t | 0, lv: worldRec.lv | 0 } : null;
+      // the shared sky: whose world it is and which level; the frame time streams on and lags by a frame
+      return worldRec ? { by: String(worldRec.by || ''), lv: worldRec.lv | 0 } : null;
     },
     people: function () {
       var names = peopleNames(), out = [], id;
