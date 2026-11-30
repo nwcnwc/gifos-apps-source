@@ -417,7 +417,7 @@
     pending = [];
     document.body.classList.remove('together');
     $('friend-bar').hidden = true;
-    if (peopleTimer) { clearInterval(peopleTimer); peopleTimer = 0; }
+    // Who is here keeps being read (a read, never a write): leaving the shared city is not leaving the room.
     if (pubTimer) { clearTimeout(pubTimer); pubTimer = 0; }
     if (room && me.id) room.delete(me.id).catch(function () {});
   }
@@ -468,10 +468,13 @@
       };
     },
     people: function () {
-      return live(lastList).map(function (p) { return p.id; });
+      var names = peopleNames(), out = [], id;
+      for (id in names) out.push(id);
+      return out;
     },
+    // the host is the app's owner while someone else is here, whether or not this copy shares the city
     amHost: function () {
-      return on && PEOPLE && owner && peopleCount() > 1;
+      return PEOPLE && owner && peopleCount() > 1;
     }
   };
 
@@ -482,6 +485,17 @@
     if (document.body) document.body.appendChild(_n);
     else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
   }
+
+  // Opened in a room with other people: play together at once, no button to find (the owner as well as a guest).
+  // Leave stays left: this happens once.
+  var autoDone = false;
+  function bootPoll() {
+    if (!api) api = root.gifos;
+    readRoom().then(function () {
+      if (!on && !autoDone && me.id && (peopleCount() > 1 || !owner)) { autoDone = true; enter(); }
+    });
+  }
+  if (PEOPLE && root.gifos) { bootPoll(); peopleTimer = setInterval(bootPoll, PEOPLE_MS); }
 
   $('shareBtn').addEventListener('click', function (e) { e.preventDefault(); enter(); });
   $('leaveBtn').addEventListener('click', function (e) { e.preventDefault(); leave(); });
