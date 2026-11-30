@@ -908,7 +908,13 @@
   }
 
   function startPresence() {
-    if (!SIO.store.inGifOS() || !PEOPLE) return;
+    if (!SIO.store.inGifOS()) return;
+    if (!PEOPLE) {
+      // An older GifOS (no gifos.people): say so in plain words.
+      const chip = $('presence');
+      if (chip) { chip.textContent = 'Sound It Out needs a newer GifOS to show who is here. Reload the page to update.'; chip.hidden = false; }
+      return;
+    }
     readRoom();
     setInterval(readRoom, PEOPLE_MS);
   }
