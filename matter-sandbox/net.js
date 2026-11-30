@@ -73,6 +73,12 @@
     return n;
   }
 
+  // The shared world as this copy last showed it: the owner's last published scene, or the one a guest last applied.
+  // Poses move every frame; the arena generation, the toys in it and gravity are what everyone must agree on.
+  var shown = null;
+  function sceneFacts(scene) {
+    return { n: scene.n | 0, toys: (scene.b || []).length, joints: (scene.q || []).length, g: scene.g };
+  }
   function ingestWorld(list) {
     var rec = null;
     for (var i = 0; i < (list || []).length; i++) {
@@ -80,6 +86,8 @@
     }
     if (!rec || !rec.scene) return;
     if (owner) return;
+    worldSeq = rec.seq | 0;
+    shown = sceneFacts(rec.scene);
     root.MSPhysics.applyPoses(rec.scene);
   }
 
@@ -167,17 +175,44 @@
     db('players').put(snapshot()).catch(function () {});
   }
 
+  // What counts as the scene changing: where things are, to the pixel and the hundredth of a radian.
+  // A resting body's velocity jitter is not a change, so a quiet room writes nothing.
+  function poseSig(scene) {
+    var b = (scene.b || []).map(function (p) {
+      return [p.s, Math.round(p.x), Math.round(p.y), Math.round((p.a || 0) * 100), p.st ? 1 : 0];
+    });
+    return JSON.stringify([scene.g, scene.n, b, scene.q || []]);
+  }
+
+  var lastShapeSig = '';
+  function shapeSig(scene) {
+    return JSON.stringify([scene.g, scene.n, (scene.b || []).map(function (p) { return [p.s, p.st ? 1 : 0]; }), scene.q || []]);
+  }
+  function atRest(scene) {
+    var b = scene.b || [], i, p;
+    for (i = 0; i < b.length; i++) {
+      p = b[i];
+      if (p.st) continue;
+      if (Math.abs(p.vx || 0) > 0.05 || Math.abs(p.vy || 0) > 0.05 || Math.abs(p.va || 0) > 0.005) return false;
+    }
+    return true;
+  }
+
   function publishWorld(force) {
     if (!PEOPLE || !api || !me.id || !owner) return;
     if (!roomy && !force) return;
     var t = now();
     if (!force && t - lastWorld < 1000 / WORLD_HZ) return;
     var scene = root.MSPhysics.exportScene();
-    var sig = JSON.stringify(scene);
+    var sig = poseSig(scene);
     if (!force && sig === lastWorldSig) return;
+    // Same toys, all at rest: a settling body creeping across a pixel is not news.
+    if (!force && lastWorldSig && shapeSig(scene) === lastShapeSig && atRest(scene)) return;
+    lastShapeSig = shapeSig(scene);
     lastWorldSig = sig;
     lastWorld = t;
     worldSeq = (worldSeq | 0) + 1;
+    shown = sceneFacts(scene);
     db('world').put({
       id: 'world',
       by: me.id,
@@ -295,7 +330,7 @@
 
   root['__matter-sandbox'] = {
     state: function () {
-      return worldSeq ? { seq: worldSeq | 0 } : null;
+      return shown ? JSON.parse(JSON.stringify(shown)) : null;
     },
     people: function () {
       var names = peopleNames(), out = [], id;
