@@ -51,15 +51,6 @@
     var i, html = [];
     for (i = 1; i <= 18; i++) html.push('<span>' + i + '</span>');
     $('gnums').innerHTML = html.join('');
-  
-  if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
-    var _n = document.createElement('p');
-    _n.id = 'periodic-needs';
-    _n.textContent = NEEDS_NEWER;
-    if (document.body) document.body.appendChild(_n);
-    else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
-  }
-  if (PEOPLE) startPeoplePoll();
 })();
 
   function matchesQuery(el, q) {
@@ -280,10 +271,12 @@
 
   // ---- multiplayer: same seed, race to N. Each writes ONLY their own row.
   // App owner writes the shared quiz row. Who is here is gifos.people().
-  var PEOPLE_MS = 250;
-  var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
-  var NEEDS_NEWER = 'Periodic Table needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var END_HOLD = 4000;
+  // Who is here is the room's (gifos.people(), GifOS 0.9.27+): no presence rows, no heartbeat. people() does not push
+  // changes, so it is read on a calm local timer (a local call, no network).
+  var PEOPLE_MS = 2000;
+  var PEOPLE = !!(window.gifos && gifos.people);
+  var NEEDS_NEWER = 'Periodic Table needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var mp = { on: false, id: null, name: 'You', row: null, quiz: null, people: [], roomPeople: [], owner: false, roomRead: false, sub: false, peopleTimer: 0 };
   var _items = [];
   var fLocked = false;
@@ -599,6 +592,15 @@
       if (!mp.peopleTimer) mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
     }).catch(function () {});
   }
+  // An older GifOS (no gifos.people): say so in plain words; the table and the quiz still work, nothing is shared.
+  if (!PEOPLE) {
+    var needs = document.createElement('p');
+    needs.id = 'periodic-needs';
+    needs.className = 'statusline warn';
+    needs.textContent = NEEDS_NEWER;
+    document.body.appendChild(needs);
+  } else startPeoplePoll();
+
 window['__periodic-table'] = {
     state: function () {
       if (!mp.quiz) return null;
