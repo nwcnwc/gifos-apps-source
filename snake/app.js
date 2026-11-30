@@ -897,9 +897,11 @@
   }
 
   window['__snake'] = {
-    state: function () { return arena ? { tick: arena.tick | 0, seed: arena.seed | 0 } : (mp ? { len: snake.len || 0 } : null); },
+    // the shared game only: the owner's arena (which round, which board); the tick moves every frame, a snake is its own
+    state: function () { return arena ? { round: arena.round | 0, seed: arena.seed | 0 } : null; },
     people: function () { return presentIds(); },
-    amHost: function () { return PEOPLE && owner && presentCount() > 1; }
+    // the host is the app's owner while someone else is here (people() from the room, not the snake rows)
+    amHost: function () { return PEOPLE && owner && Object.keys(peopleNames()).length > 1; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
