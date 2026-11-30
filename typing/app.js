@@ -462,7 +462,13 @@
   }
 
   window['__typing'] = {
-    state: function () { return mp.on && mp.race ? { seq: mp.race.seq | 0, n: mp.typed.length } : null; },
+    // the shared race only (the passage the owner put up); what each person has typed is their own
+    // read from the room's race row, so a copy that pressed Leave still reports the room's race
+    state: function () {
+      var race = null, i;
+      for (i = 0; i < _items.length; i++) if (_items[i] && _items[i].id === 'race') race = _items[i];
+      return race ? { seq: race.seq | 0, kind: race.kind, seed: race.seed } : null;
+    },
     people: function () {
       var names = peopleNames(), out = [], id;
       for (id in names) out.push(id);
@@ -471,10 +477,29 @@
     amHost: function () {
       var n = 0, id, names = peopleNames();
       for (id in names) n++;
-      return mp.on && mp.owner && n > 1;
+      return PEOPLE && mp.owner && n > 1;
     }
   };
   $('friendBtn').onclick = mpEnter;
+  // An older GifOS (no gifos.people): say so in plain words; practice still works, nothing is shared.
+  if (window.gifos && !PEOPLE) {
+    var needs = document.createElement('p');
+    needs.className = 'lede';
+    needs.textContent = NEEDS_NEWER;
+    var lede = document.querySelector('.lede');
+    if (lede && lede.parentNode) lede.parentNode.insertBefore(needs, lede.nextSibling); else document.body.appendChild(needs);
+  }
+  // Opened in a room with other people: race together at once, no button to find (the owner as well as a guest).
+  // Leave stays left: this happens once.
+  var autoDone = false;
+  function bootPoll() {
+    readRoom().then(function () {
+      var n = 0, id, names = peopleNames();
+      for (id in names) n++;
+      if (!mp.on && !autoDone && mp.id && (n > 1 || !mp.owner)) { autoDone = true; mpEnter(); }
+    });
+  }
+  if (PEOPLE && mpDb) { bootPoll(); mp.peopleTimer = setInterval(bootPoll, PEOPLE_MS); }
   function mpEnter() {
     if (!mpDb) { setChip('', 'Play a friend needs storage.'); return; }
     if (!PEOPLE) { setChip('', NEEDS_NEWER); return; }
@@ -490,7 +515,7 @@
         mpDb.subscribe(function (items) { _items = items || []; mpRefresh(); });
       }
       putMe();
-      setInterval(readRoom, PEOPLE_MS);
+      if (!mp.peopleTimer) mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
       startTick();
       mpPaint({ snap: true });
     });
