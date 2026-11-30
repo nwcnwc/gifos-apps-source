@@ -470,8 +470,9 @@
     }).then(function () { bootRoom(); });
   }
   window['__queens'] = {
+    // the shared game only: the puzzle the owner put up for the room (a level someone opens alone is their own)
     state: function () {
-      return sharedLevel ? { level: sharedLevel } : (state.level ? { level: state.level.id } : null);
+      return sharedLevel ? { level: sharedLevel } : null;
     },
     people: function () {
       var names = peopleNames(), out = [], id;
