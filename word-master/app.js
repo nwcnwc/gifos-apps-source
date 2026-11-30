@@ -467,6 +467,16 @@
 
   function renderVersus() {
     var el = $('versus');
+    if (!PEOPLE) {
+      // an older GifOS: say so in words; solo play writes nothing others see
+      el.hidden = false;
+      el.innerHTML = '';
+      var old = document.createElement('div');
+      old.className = 'note';
+      old.textContent = NEEDS_NEWER;
+      el.appendChild(old);
+      return;
+    }
     if (!versusOn()) { el.hidden = true; el.textContent = ''; return; }
     el.hidden = false;
     el.innerHTML = '';
