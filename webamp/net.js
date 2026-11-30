@@ -145,8 +145,9 @@
   root.Net = api;
 
   root['__webamp'] = {
+    // the shared mix only: which setlist and EQ rows this copy has applied (who owns the GIF differs per copy)
     state: function () {
-      return on ? { owner: !!me.owner } : null;
+      return on ? { mix: String(lastMixAt || '') } : null;
     },
     people: function () {
       var names = peopleNames(), out = [], id;
