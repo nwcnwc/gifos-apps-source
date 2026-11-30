@@ -12,6 +12,7 @@
   var on = false, subscribed = false, declined = false;
   var round = 1, usedRound = 0, usedKey = '', lastList = [], lastPub = 0;
   var roomPeople = [], roomKey = '', owner = false, roomRead = false;
+  var applyingRemote = false;   // drawing a friend's chart is not a new change of ours
   var $ = function (id) { return document.getElementById(id); };
   var now = function () { return Date.now(); };
   var esc = function (s) {
@@ -78,7 +79,12 @@
     usedKey = keyOf(p);
     round = usedRound;
     if (root.RawApp && root.RawApp.applyRemote) {
-      root.RawApp.applyRemote({ csv: p.csv, name: p.nameTag, chartId: p.chartId, mapping: p.mapping });
+      applyingRemote = true;
+      try {
+        root.RawApp.applyRemote({ csv: p.csv, name: p.nameTag, chartId: p.chartId, mapping: p.mapping });
+      } finally {
+        applyingRemote = false;
+      }
     }
     lastPub = 0;
     publish();
@@ -202,7 +208,7 @@
   root.RawMp = {
     enter: enter,
     onChange: function () {
-      if (!on) return;
+      if (!on || applyingRemote) return;
       round += 1;
       lastPub = 0;
       publish();
@@ -214,14 +220,10 @@
       if (ad) return { round: ad.round | 0, chartId: ad.chartId || '' };
       return on ? { round: (usedRound || round || 0) | 0 } : null;
     },
-    people: function () { return live(lastList).map(function (p) { return p.id; }); },
+    people: function () { return Object.keys(peopleNames()); },
+    // the host is the app's owner while someone else is here, whether or not this copy pressed Leave
     amHost: function () {
-      var n = 0, i, p;
-      for (i = 0; i < roomPeople.length; i++) {
-        p = roomPeople[i];
-        if (p && p.id && p.here !== 'gone') n++;
-      }
-      return on && owner && n > 1;
+      return PEOPLE && owner && Object.keys(peopleNames()).length > 1;
     }
   };
   if (!PEOPLE && typeof document !== 'undefined' && typeof document.createElement === 'function') {
