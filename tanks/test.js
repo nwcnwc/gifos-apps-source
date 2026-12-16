@@ -177,7 +177,17 @@ function bootTanks(order) {
   const clock = { t: 1e6 };
   class PageDate extends Date { static now() { return clock.t; } }
   const room = { sub: null };
-  const gifos = { db: () => ({ subscribe: (cb) => { room.sub = cb; }, put: () => Promise.resolve(), get: () => Promise.resolve(null) }), me: () => Promise.resolve({ id: 'me1', name: 'Tester' }) };
+  const gifos = {
+    // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app
+    // owner (gifos.info().owner). The room is me plus the shooter "S" whose rows the checks publish.
+    people: () => Promise.resolve([
+      { id: 'me1', name: 'Tester', me: true, host: true, here: 'here' },
+      { id: 'S', name: 'Other', me: false, host: false, here: 'here' },
+    ]),
+    info: () => Promise.resolve({ owner: true }),
+    db: () => ({ subscribe: (cb) => { room.sub = cb; }, put: () => Promise.resolve(), get: () => Promise.resolve(null) }),
+    me: () => Promise.resolve({ id: 'me1', name: 'Tester' }),
+  };
   const dom = fakeDom(read('index.html'), { rect: { left: 0, top: 0, width: 100, height: 100 }, globals: { Date: PageDate, gifos } });
   const frame0 = dom.frame;
   dom.frame = (ts) => { clock.t = 1e6 + ts; return frame0(ts); };
@@ -348,10 +358,16 @@ if (Sim) {
       put: () => Promise.resolve(),
     }),
     me: () => Promise.resolve({ id: 'me1', name: 'Alice' }),
+    people: () => Promise.resolve([
+      { id: 'me1', name: 'Alice', me: true, host: true, here: 'here' },
+      { id: 'S', name: 'Bob', me: false, host: false, here: 'here' },
+    ]),
+    info: () => Promise.resolve({ owner: true }),
   };
   const sandbox = load([APP('net.js')], {
     Date: { now: () => fakeTime },
     setTimeout: (fn) => { fn(); return 0; },
+    setInterval: () => 0,
     gifos: fakeApi,
   });
   const Net = sandbox.TanksNet;
