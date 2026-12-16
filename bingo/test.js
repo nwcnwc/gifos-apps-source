@@ -30,10 +30,12 @@ const flush = () => new Promise((r) => setImmediate(() => setImmediate(r)));
 function makeRoom() {
   const rows = new Map();
   const subs = [];
+  const roster = new Map();   // who is here: what gifos.people() reads
   const items = () => Array.from(rows.values()).map((r) => JSON.parse(JSON.stringify(r)));
   const fire = () => { for (const cb of subs.slice()) cb(items()); };
   return {
     rows,
+    roster,
     items,
     fire,
     put(row) { rows.set(row.id, JSON.parse(JSON.stringify(row))); fire(); return Promise.resolve(row); },
@@ -99,6 +101,7 @@ function makeDoc() {
 function device({ id, name, owner, room }) {
   const doc = makeDoc();
   const timers = [];
+  room.roster.set(id, { id, name, owner });
   const sandbox = {
     console,
     Math,
@@ -122,6 +125,8 @@ function device({ id, name, owner, room }) {
         return { put: () => Promise.resolve(), delete: () => Promise.resolve(), subscribe: () => {} };
       },
       me: () => Promise.resolve({ id, name }),
+      // Who is here comes from gifos.people() (entries {id, name, me, host, here}).
+      people: () => Promise.resolve(Array.from(room.roster.values()).map((p) => ({ id: p.id, name: p.name, me: p.id === id, host: !!p.owner, here: 'here' }))),
       info: () => Promise.resolve({ appId: 'bingo', owner }),
       onBack: () => {},
     },
