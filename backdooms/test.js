@@ -477,6 +477,14 @@ function shell(opts) {
     gifos: {
       db,
       me: () => Promise.resolve({ id: 'me-1', name: 'Tester' }),
+      // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app
+      // owner (gifos.info().owner). The room is me plus the two friends whose rows the checks publish.
+      people: () => Promise.resolve([
+        { id: 'me-1', name: 'Tester', me: true, host: true, here: 'here' },
+        { id: 'other-a', name: 'Ann', me: false, host: false, here: 'here' },
+        { id: 'other-b', name: 'Bo', me: false, host: false, here: 'here' },
+      ]),
+      info: () => Promise.resolve({ owner: true }),
       onBack: (f) => backs.push(f),
     },
   });
@@ -660,7 +668,8 @@ check('author is Kuber, porter is GifOS',
 check('pointer + fullscreen + db + multiplayer, no network',
   manifest.capabilities.pointer && manifest.capabilities.fullscreen &&
   manifest.capabilities.db && manifest.capabilities.multiplayer && !manifest.capabilities.network);
-check('minBuild stays 1314', manifest.minBuild === 1314);
+// 5861: who is here comes from gifos.people() (10c0345)
+check('minBuild is 5861 (who is here from gifos.people)', manifest.minBuild === 5861);
 
 shellChecks().then(() => {
   if (failures) {
