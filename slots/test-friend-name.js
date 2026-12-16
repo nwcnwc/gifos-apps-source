@@ -242,7 +242,12 @@ function fakeWindow(html, o) {
   const winL = {};
   const timers = [];
   const images = dom.imgSrcs;
+  // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app owner
+  // (gifos.info().owner). The room is me plus the ids in `here`, which a test grows when a friend sits down.
+  const here = o.here || [];
+  const meRec = () => o.me || { id: 'me', name: 'Tester' };
   const gifos = Object.assign({
+    people: async () => [{ id: meRec().id, name: meRec().name, me: true, host: o.owner !== false, here: 'here' }].concat(here.map((id) => ({ id, name: 'Blake', me: false, host: false, here: 'here' }))),
     db, onBack: (f) => { backHandler = f; }, info: async () => ({ owner: o.owner !== false }), me: async () => (o.me || { id: 'me', name: 'Tester' }),
     takePhoto: async () => { traps.photo = (traps.photo || 0) + 1; return { bytes: new Uint8Array([255, 216, 255]), mime: 'image/jpeg' }; },
     launch: () => Promise.resolve(o.launch || null), ready: () => {}, setTitle: () => {}, haptic: () => {}, vibrate: () => {},
@@ -279,7 +284,7 @@ function fakeWindow(html, o) {
   Object.assign(w, o.extra || {});
   const ctx = vm.createContext(w);
   return {
-    w, ctx, dom, traps, dbs, puts, images, $: (id) => dom.document.getElementById(id), back: () => (backHandler ? backHandler() : undefined), hasBack: () => !!backHandler,
+    w, ctx, dom, traps, dbs, puts, here, images, $: (id) => dom.document.getElementById(id), back: () => (backHandler ? backHandler() : undefined), hasBack: () => !!backHandler,
     run: (file, code) => vm.runInContext(code, ctx, { filename: file }),
     stop: () => timers.forEach(clearInterval),
   };
@@ -334,7 +339,7 @@ const raf = (f) => setTimeout(() => f(Date.now()), 5);
 const roomSpins = (W) => W.puts.filter((p) => p.db === 'room' && p.row.spin).map((p) => p.row.spin);
 
 async function main() {
-  const W = bootApp(APP, { raf, me: { id: 'p1', name: 'Avery' } });
+  const W = bootApp(APP, { raf, me: { id: 'p1', name: 'Avery' }, here: ['p2'] });
   await flushAsync(20);
   const friendGrid = M.grid(['cherry', 'cherry', 'cherry', 'lemon', 'bar']);
   W.dbs.room.set('p2', { id: 'p2', kind: 'seat', t: Date.now(), name: 'Blake', spin: { symbols: friendGrid, t: Date.now() + 5, by: 'p2', name: 'Blake', stake: 10 } });

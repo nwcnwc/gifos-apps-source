@@ -93,10 +93,20 @@ check('an unknown stake clamps to 10', M.clampStake(7) === 10 && M.clampStake(50
 check('describe names the fruit on a hit', /Three cherry/.test(M.describe(grid(['cherry', 'cherry', 'cherry', 'x', 'y']), 100)));
 check('describe names the jackpot', /Jackpot/.test(M.describe(grid(['seven', 'seven', 'seven', 'seven', 'seven']), 2500)));
 
-// Room: latest live spin wins; stale seats drop out.
-{
-  const mp = load(['mp.js']).SlotsMp;
+// Room: the latest spin among the people HERE is the table; a seat whose person has left is not at it.
+// Who is here is gifos.people() (d1cd7ed), not a seat's age.
+async function roomUnit() {
+  const here = [{ id: 'a', name: 'Ann', me: true, here: 'here' }, { id: 'b', name: 'Bo', me: false, here: 'here' }];
+  const sb = { console, Math, Object, Array, JSON, Date, String, Number, Boolean, Promise,
+    setInterval: () => 0, clearInterval() {},
+    gifos: { people: () => Promise.resolve(here), info: () => Promise.resolve({ owner: true }) } };
+  sb.globalThis = sb;
+  sb.window = sb;
+  vm.createContext(sb);
+  vm.runInContext(read('mp.js'), sb, { filename: 'mp.js' });
+  const mp = sb.SlotsMp;
   check('mp.js attaches SlotsMp', !!(mp && mp.latestSpin && mp.livePeople));
+  await mp.readRoom();
   const now = Date.now();
   const items = [
     { id: 'a', kind: 'seat', t: now, spin: { symbols: [['a']], t: 1, by: 'a' } },
@@ -104,9 +114,9 @@ check('describe names the jackpot', /Jackpot/.test(M.describe(grid(['seven', 'se
     { id: 'c', kind: 'seat', t: now - 20000, spin: { symbols: [['c']], t: 99, by: 'c' } },
   ];
   const live = mp.livePeople(items);
-  check('a seat older than 12s is not at the table', live.length === 2, live.length);
+  check('a seat whose person is not here is not at the table', live.length === 2 && live.every((p) => p.id !== 'c'), live.length);
   const spin = mp.latestSpin(items);
-  check('the table shows the newest live spin, not the stale one', spin && spin.by === 'b', spin && spin.by);
+  check('the table shows the newest spin of someone here, not the one who left', spin && spin.by === 'b', spin && spin.by);
 }
 
 const html = read('index.html');
@@ -327,7 +337,12 @@ function fakeWindow(html, o) {
   const winL = {};
   const timers = [];
   const images = dom.imgSrcs;
+  // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app owner
+  // (gifos.info().owner). The room is me plus the ids in `here`, which a test grows when a friend sits down.
+  const here = o.here || [];
+  const meRec = () => o.me || { id: 'me', name: 'Tester' };
   const gifos = Object.assign({
+    people: async () => [{ id: meRec().id, name: meRec().name, me: true, host: o.owner !== false, here: 'here' }].concat(here.map((id) => ({ id, name: 'Blake', me: false, host: false, here: 'here' }))),
     db, onBack: (f) => { backHandler = f; }, info: async () => ({ owner: o.owner !== false }), me: async () => (o.me || { id: 'me', name: 'Tester' }),
     takePhoto: async () => { traps.photo = (traps.photo || 0) + 1; return { bytes: new Uint8Array([255, 216, 255]), mime: 'image/jpeg' }; },
     launch: () => Promise.resolve(o.launch || null), ready: () => {}, setTitle: () => {}, haptic: () => {}, vibrate: () => {},
@@ -364,7 +379,7 @@ function fakeWindow(html, o) {
   Object.assign(w, o.extra || {});
   const ctx = vm.createContext(w);
   return {
-    w, ctx, dom, traps, dbs, puts, images, $: (id) => dom.document.getElementById(id), back: () => (backHandler ? backHandler() : undefined), hasBack: () => !!backHandler,
+    w, ctx, dom, traps, dbs, puts, here, images, $: (id) => dom.document.getElementById(id), back: () => (backHandler ? backHandler() : undefined), hasBack: () => !!backHandler,
     run: (file, code) => vm.runInContext(code, ctx, { filename: file }),
     stop: () => timers.forEach(clearInterval),
   };
@@ -420,6 +435,7 @@ const credits = (W) => +W.$('jp').textContent;
 const raf = (f) => setTimeout(() => f(Date.now()), 5);
 const roomSpins = (W) => W.puts.filter((p) => p.db === 'room' && p.row.spin).map((p) => p.row.spin);
 async function shell() {
+  await roomUnit();
   // ---- Two spins back to back: a slow count-up must not overwrite a newer one --
   // Forced grids (a big hit, then a miss) make the old count-up (long: big
   // change) outlive the new one (short): the stale tick used to land last.
@@ -441,7 +457,7 @@ async function shell() {
   }
   // ---- Spin takes the stake; Auto keeps pulling THROUGH pull() --------------
   {
-    const W = bootApp(APP, { raf, me: { id: 'p1', name: 'Avery' } });
+    const W = bootApp(APP, { raf, me: { id: 'p1', name: 'Avery' }, here: ['p2'] });
     await flushAsync(20);
     W.$('autoplay').checked = true;
     W.$('spin').click();
@@ -531,7 +547,8 @@ check('the room is read-write and the save is private',
   manifest.data.save.visibility === 'private' && manifest.data.room.visibility === 'read-write');
 check('listing tagline fits a card', listing.tagline.length <= 80);
 check('author is johakr, not GifOS', listing.author.name === 'johakr' && listing.porter.name === 'GifOS');
-check('minBuild stays 947', manifest.minBuild === 947);
+// 5861: who is here comes from gifos.people() (d1cd7ed)
+check('minBuild is 5861 (who is here from gifos.people)', manifest.minBuild === 5861);
 check('multiplayer is declared because the room is real', manifest.capabilities.multiplayer === true);
 
 shell().catch((e) => { failures++; console.log('FAIL — shell crashed: ' + (e && e.stack || e)); }).then(() => {
