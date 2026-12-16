@@ -547,7 +547,13 @@ function fakeGifos(seed) {
       subscribe: (f) => { subs[name] = f; },
     };
   };
-  const g = { db, writes, subs, me: () => Promise.resolve({ id: 'b-me', name: 'Me' }), back: null };
+  // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app owner
+  // (gifos.info().owner), here the other person, so this copy is a guest.
+  const people = () => Promise.resolve([
+    { id: 'a-host', name: 'Host', me: false, host: true, here: 'here' },
+    { id: 'b-me', name: 'Me', me: true, host: false, here: 'here' },
+  ]);
+  const g = { db, writes, subs, people, info: () => Promise.resolve({ owner: false }), me: () => Promise.resolve({ id: 'b-me', name: 'Me' }), back: null };
   g.onBack = (f) => { g.back = f; };
   return g;
 }
@@ -720,7 +726,8 @@ function loadApp(opts) {
   const manifest = JSON.parse(read('manifest.json'));
   check('no network capability: the data has no way off the device', !manifest.capabilities.network);
   check('save collection is private', manifest.data.save.visibility === 'private');
-  check('minBuild stays 947', manifest.minBuild === 947);
+  // 5861: who is here comes from gifos.people() (b520d98)
+  check('minBuild is 5861 (who is here from gifos.people)', manifest.minBuild === 5861);
 
   if (failures) {
     console.log('\n' + failures + ' failing');
