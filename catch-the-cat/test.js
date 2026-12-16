@@ -77,12 +77,13 @@ function makeClock() {
 const ALL_WRITES = [];
 function makeRoom() {
   const rows = new Map();
+  const roster = new Map();   // who is here: what gifos.people() reads (the first one in owns the app)
   const subs = [];
   const puts = [];
   const snapshot = () => [...rows.values()].map((r) => JSON.parse(JSON.stringify(r)));
   const notify = () => subs.slice().forEach((cb) => cb(snapshot()));
   return {
-    rows, puts, snapshot,
+    rows, puts, snapshot, roster,
     handle(by) {
       return {
         put(rec) { puts.push({ by, wrote: rec.id }); ALL_WRITES.push({ by, op: 'put', wrote: rec.id }); rows.set(rec.id, JSON.parse(JSON.stringify(rec))); notify(); return Promise.resolve(rec); },
@@ -108,20 +109,33 @@ async function join(room, clock, id, name) {
   };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  sandbox.gifos = { me: () => Promise.resolve({ id, name }), db: () => room.handle(id) };
+  // Who is here comes from gifos.people() (the room's roster, entries {id, name, me, host, here}); the
+  // host is the app owner, read from gifos.info().owner. A client that quits leaves the roster.
+  if (!room.roster.size) room.owner = id;
+  room.roster.set(id, { id, name });
+  sandbox.gifos = {
+    me: () => Promise.resolve({ id, name }),
+    db: () => room.handle(id),
+    people: () => Promise.resolve([...room.roster.values()].map((p) => ({ id: p.id, name: p.name, me: p.id === id, host: p.id === room.owner, here: 'here' }))),
+    info: () => Promise.resolve({ owner: id === room.owner }),
+  };
   vm.createContext(sandbox);
   vm.runInContext(NET, sandbox, { filename: 'net.js' });
   const net = sandbox.CTCNet;
   const results = [];
   net.onResult = (r) => results.push(r);
   const info = await net.init();
+  // Everyone already here reads the roster on its next poll (PEOPLE_MS = 2000): let that poll happen,
+  // so the newcomer is seen at once instead of one poll late.
+  clock.advance(2000);
+  await new Promise((r) => setImmediate(r));
   return {
     id, name, net, results, info,
     seat(who) { return net.roster().filter((p) => p.id === who)[0]; },
     tally() { return net.tally(); },
     // The tab closes: no more heartbeat, and the row stays behind in the
     // collection exactly as the host would keep it.
-    quit() { own.forEach((t) => clock.clearInterval(t)); },
+    quit() { own.forEach((t) => clock.clearInterval(t)); room.roster.delete(id); },
   };
 }
 
