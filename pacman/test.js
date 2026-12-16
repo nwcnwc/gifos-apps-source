@@ -360,7 +360,15 @@ function bootShell(opts) {
     subscribe: (fn) => { (subs[name] = subs[name] || []).push(fn); fn(Object.values(rows[name])); return () => {}; },
   }; };
   if (opts.seed) for (const [c, r] of opts.seed) { rows[c] = rows[c] || {}; rows[c][r.id] = r; }
-  const gifos = { back: null, db, onBack(fn) { gifos.back = fn; }, me: () => Promise.resolve({ id: opts.meId || 'local', name: 'Tester' }) };
+  // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app owner
+  // (gifos.info().owner). The room is me plus every other player the test seeded onto the cabinet.
+  const meId = opts.meId || 'local';
+  const here = [meId].concat((opts.seed || []).filter(([c, r]) => c === 'players' && r.id !== meId).map(([, r]) => r.id));
+  const gifos = {
+    back: null, db, onBack(fn) { gifos.back = fn; }, me: () => Promise.resolve({ id: meId, name: 'Tester' }),
+    people: () => Promise.resolve(here.map((id) => ({ id, name: id === meId ? 'Tester' : 'Other', me: id === meId, host: id === meId, here: 'here' }))),
+    info: () => Promise.resolve({ owner: true }),
+  };
   const engine = {
     keys: [], steers: [], ph: opts.phase || 'title', sc: 0, lives: 5, stage: 1,
     phase() { return engine.ph; }, score() { return engine.sc; }, life() { return engine.lives; },
