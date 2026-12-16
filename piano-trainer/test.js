@@ -337,9 +337,17 @@ function pianoApp(opts) {
     addEventListener: (t, f) => { (windowListeners[t] = windowListeners[t] || []).push(f); },
     setTimeout: (f, ms) => { timers.push({ at: now + (ms || 0), f }); return timers.length; },
     clearTimeout: () => {},
+    setInterval: () => 0,
     gifos: {
       db,
       me: () => Promise.resolve({ id: 'me-1', name: 'Pat' }),
+      // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app
+      // owner (gifos.info().owner). The room is me plus the friend whose prompt the checks publish.
+      people: () => Promise.resolve([
+        { id: 'me-1', name: 'Pat', me: true, host: true, here: 'here' },
+        { id: 'friend-9', name: 'Lee', me: false, host: false, here: 'here' },
+      ]),
+      info: () => Promise.resolve({ owner: true }),
       onBack: (f) => backs.push(f),
     },
   };
@@ -489,6 +497,7 @@ async function appChecks() {
     check('Back with the coach up dismisses the coach', h.backs[0]() === true && h.els.coach.hidden === true);
     check('Back with nothing open lets the OS close', h.backs[0]() === false);
     h.els.togetherBtn.onclick.call(h.els.togetherBtn);
+    await settleAll();   // together reads who is here first, then publishes
     const room = h.dbs.room;
     const row = room.puts[room.puts.length - 1];
     check('Practice together shows the invite note and publishes my prompt',
@@ -517,7 +526,8 @@ check('phone keys: touch-action none on the piano', cssDecl('.piano', 'touch-act
   html.replace(/<!--[\s\S]*?-->/g, '').replace(/\b(?:src|href)="([^"]*)"/g, (a, u) => { refs.push(u); return a; });
   check('no remote URLs in the entry', refs.length > 0 && refs.every((u) => !/^(https?:)?\/\//i.test(u)), refs);
 }
-check('minBuild stays 947', manifest.minBuild === 947);
+// 5861: who is here comes from gifos.people() (d59d47c)
+check('minBuild is 5861 (who is here from gifos.people)', manifest.minBuild === 5861);
 check('db + multiplayer, no network',
   manifest.capabilities.db === true && manifest.capabilities.multiplayer === true && !manifest.capabilities.network);
 check('save is private, room is shared',
