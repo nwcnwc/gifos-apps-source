@@ -155,13 +155,19 @@ function page(opts) {
   const gifos = opts.noApi ? undefined : {
     db(name) {
       dbNames.push(name);
-      if (name !== 'save') return { put() { return Promise.resolve(); }, subscribe() {}, get() { return Promise.resolve(null); } };
+      if (name !== 'save') return { put() { return Promise.resolve(); }, delete() { return Promise.resolve(); }, subscribe() {}, get() { return Promise.resolve(null); } };
       return {
         get(id) { return Promise.resolve(saved[id] || null); },
         put(r) { puts.push(r); saved[r.id] = r; return Promise.resolve(); },
       };
     },
     me() { return Promise.resolve({ id: 'm', name: 'Sample' }); },
+    // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app
+    // owner (gifos.info().owner). The room is me plus the friends the checks name.
+    people() {
+      return Promise.resolve(['m'].concat(opts.friends || []).map((id) => ({ id, name: id === 'm' ? 'Sample' : 'Friend ' + id, me: id === 'm', host: id === 'm', here: 'here' })));
+    },
+    info() { return Promise.resolve({ owner: true }); },
     onBack(fn) { backs.push(fn); },
   };
   const sandbox = {
