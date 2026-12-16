@@ -781,21 +781,27 @@ function pwBootCase() {
     sb.window = sb; sb.globalThis = sb;
     vm.createContext(sb);
     vm.runInContext(tr, sb, { filename: 'transcriber.js' });
-    return { sb, ev, state, T: sb.MeetingTranscriber, tick: (n) => new Promise((r) => { let k = 0; const go = () => (++k >= n ? r() : setImmediate(go)); go(); }) };
+    // tick(n) is n turns of the event loop; until(cond) keeps turning until the event it waits on has happened.
+    // The held-audio store uses the real WebCrypto (its work runs off the loop), so a fixed count of turns is a
+    // race on a busy box: wait on the event, not on a count of turns.
+    const tick = (n) => new Promise((r) => { let k = 0; const go = () => (++k >= n ? r() : setImmediate(go)); go(); });
+    const until = (cond) => new Promise((r) => { let k = 0; const go = () => (cond() || ++k >= 1e6 ? r() : setImmediate(go)); go(); });
+    return { sb, ev, state, T: sb.MeetingTranscriber, tick, until };
   };
   const run = (variant) => {
     const f = fake(variant);
+    const job = () => f.T.active.r || {};
     f.ev.wake({ link: 'https://x/run.html#room=r&v=v', password: '', tok: 'hr_1', claim: 'c1', host: 'Hana', room: 'r' });
-    return f.tick(200).then(() => {
+    return f.tick(200).then(() => f.until(() => job().phase === 'recording' && (job().clips || []).length >= 1)).then(() => {
       f.state.inRoom = false;   // pw-boot: the seat is at the door, the old password no longer opens it
       return f.tick(30);
     }).then(() => {
       f.ev.wake({ link: 'https://x/run.html#room=r&v=v', password: 'pw1', tok: 'hr_1', claim: 'c1', host: 'Hana', room: 'r' });
-      return f.tick(400);
+      return f.tick(400).then(() => f.until(() => f.ev.joins.length >= 2 || f.T.last));
     }).then(() => {
       const mid = { phase: (f.T.active.r || {}).phase, clips: ((f.T.active.r || {}).clips || []).length, last: f.T.last && f.T.last.why, log: f.T.log.map((x) => x.text) };
       f.state.on = false;   // the host stops the recording: seen withdrawn
-      return f.tick(2000).then(() => ({ f, mid }));
+      return f.tick(2000).then(() => f.until(() => f.T.last)).then(() => ({ f, mid }));
     });
   };
   return run('new').then(({ f, mid }) => {
