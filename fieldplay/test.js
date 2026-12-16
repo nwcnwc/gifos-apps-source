@@ -59,7 +59,7 @@ function load(files, extra) {
   const document = {
     getElementById(id) { return (els[id] = els[id] || el()); },
     createElement() { return el(); },
-    body: { classList: { add() {}, remove() {}, toggle() {} } },
+    body: { classList: { add() {}, remove() {}, toggle() {} }, appendChild() {} },
     addEventListener() {},
   };
   const sandbox = Object.assign({
@@ -202,7 +202,7 @@ function page(opts) {
   const gifos = opts.noApi ? undefined : {
     db(name) {
       dbNames.push(name);
-      if (name === 'room') return { put(r) { roomPuts.push(r); return Promise.resolve(); }, subscribe(fn) { roomSub = fn; }, get() { return Promise.resolve(null); } };
+      if (name === 'room') return { put(r) { roomPuts.push(r); return Promise.resolve(); }, delete() { return Promise.resolve(); }, subscribe(fn) { roomSub = fn; }, get() { return Promise.resolve(null); } };
       if (name !== 'save') return { get() { return Promise.resolve(null); }, put() { return Promise.resolve(); }, subscribe() {} };
       return {
         get(id) { return Promise.resolve(rows[id] ? JSON.parse(JSON.stringify(rows[id])) : null); },
@@ -210,6 +210,13 @@ function page(opts) {
       };
     },
     me() { return Promise.resolve({ id: opts.meId || 'm', name: 'Sample' }); },
+    // Who is here comes from gifos.people() (entries {id, name, me, host, here}); the host is the app
+    // owner (gifos.info().owner). The room has me plus the friends whose rows the checks publish.
+    people() {
+      const meId = opts.meId || 'm';
+      return Promise.resolve([meId].concat(opts.friends || ['a', 'b', 'c']).map((id) => ({ id, name: id === meId ? 'Sample' : 'Friend ' + id, me: id === meId, host: id === meId, here: 'here' })));
+    },
+    info() { return Promise.resolve({ owner: true }); },
     onBack(fn) { backs.push(fn); },
     launch: opts.launch ? () => Promise.resolve(opts.launch) : undefined,
   };
@@ -378,7 +385,8 @@ check('no fetch/XHR/WebSocket/eval in app chrome',
 check('manifest launch.field is declared', !!(src.manifest.launch && src.manifest.launch.field));
 check('save stays private; room is read-write',
   src.manifest.data.save.visibility === 'private' && src.manifest.data.room.visibility === 'read-write');
-check('minBuild stays 947', src.manifest.minBuild === 947);
+// 5861: who is here comes from gifos.people() (5a17c1d)
+check('minBuild is 5861 (who is here from gifos.people)', src.manifest.minBuild === 5861);
 check('author is anvaka, never GifOS', src.manifest && JSON.parse(src.listing).author.name === 'anvaka');
 
 let pageDone = false;
