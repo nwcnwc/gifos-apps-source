@@ -49,14 +49,21 @@ FakePlayer.prototype.moveDown = function (on) { this.moving.down = on; };
 FakePlayer.prototype.fire = function (on) { this.firing = on; };
 FakePlayer.prototype.nuke = function () { this.nukes++; };
 
-function loadNet() {
+// who: the ids the room's roster holds (gifos.people(): {id, name, me, host, here}); the app owner is
+// the first, read from gifos.info().owner. The app reads it on init, so this waits for that read.
+async function loadNet(who) {
+  who = who || [];
   const els = {};
   const sandbox = {
     console, Math, Object, Array, JSON, Date, String, Number, Boolean,
     setTimeout: (fn) => { return 0; },
     setInterval: () => 0,
     clearTimeout() {},
-    gifos: null,
+    gifos: {
+      people: () => Promise.resolve(who.map((id, i) => ({ id, name: id, me: i === 0, host: i === 0, here: 'here' }))),
+      info: () => Promise.resolve({ owner: true }),
+      db: () => ({ subscribe() {}, put() { return Promise.resolve(); } }),
+    },
     GauntletPlayer: FakePlayer,
     GAUNTLET_TYPES: {
       WARRIOR: { name: 'warrior' },
@@ -69,6 +76,8 @@ function loadNet() {
       addEventListener() {},
       getElementById: (id) => { els[id] = els[id] || makeEl(id); return els[id]; },
       querySelectorAll: () => [],
+      createElement: (t) => makeEl(t),
+      body: { appendChild() {} },
     },
   };
   sandbox.window = sandbox;
@@ -76,13 +85,17 @@ function loadNet() {
   sandbox.root = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(APP, 'net.js'), 'utf8'), sandbox, { filename: 'net.js' });
+  sandbox.GauntletNet.init();
+  await new Promise((r) => setImmediate(r));
   return sandbox;
 }
 
 const src = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 
+(async () => {
+
 {
-  const s = loadNet();
+  const s = await loadNet(['host', 'g1']);
   const Net = s.GauntletNet;
   check('net.js loads GauntletNet', !!(Net && Net.freeType && Net.ensureParty && Net.applyWorld));
 
@@ -97,7 +110,7 @@ const src = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 }
 
 {
-  const s = loadNet();
+  const s = await loadNet(['host', 'p2']);
   const Net = s.GauntletNet;
   Net._setIdentity('host', true);
   const g = {
@@ -122,7 +135,7 @@ const src = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 }
 
 {
-  const s = loadNet();
+  const s = await loadNet(['host', 'guest']);
   const Net = s.GauntletNet;
   Net._setIdentity('guest', false);
   const started = [];
@@ -156,7 +169,7 @@ const src = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
 }
 
 {
-  const s = loadNet();
+  const s = await loadNet(['guest', 'a', 'b', 'c', 'd']);
   const Net = s.GauntletNet;
   Net._setIdentity('guest', false);
   s.game = { current: 'menu', player: null, start() { throw new Error('should not start'); } };
@@ -446,7 +459,6 @@ function bootShell(opts) {
   return { dom, game, calls, timers, puts, back: () => back, $: (id) => dom.document.getElementById(id) };
 }
 const flushJG = () => new Promise((r) => setImmediate(r));
-(async () => {
   {
     const offered = { 'images/key.png': 'data:key', 'images/potion.png': 'data:potion', 'images/splash.jpg': 'data:SPLASH', 'images/logo.jpg': 'data:LOGO', 'splash.jpg': 'data:SPLASH', 'logo.jpg': 'data:LOGO' };
     const p = bootShell({ assets: offered });
