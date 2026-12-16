@@ -121,7 +121,8 @@ check('listing does not mention gifos.db / WASM / sandbox / WebGL',
   !/gifos\.db|WASM|sandbox|localStorage|CDN|WebGL|Three\.js/.test(src.listing));
 check('save stays private; room is read-write',
   src.manifest.data.save.visibility === 'private' && src.manifest.data.room.visibility === 'read-write');
-check('minBuild stays 947', src.manifest.minBuild === 947);
+// 5861: who is here comes from gifos.people() (638081e)
+check('minBuild is 5861 (who is here from gifos.people)', src.manifest.minBuild === 5861);
 check('author is spite, never GifOS', JSON.parse(src.listing).author.name === 'spite');
 
 if (failures) {
