@@ -159,3 +159,54 @@ button.primary { margin-top: .6rem; padding: .5rem 1rem; border: none; border-ra
 .bench-del { border: none; background: none; color: var(--muted); cursor: pointer; font-size: .85rem; }
 
 @media (max-width: 460px) { .nums { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
+
+/* Small labels share one size that stays readable on a phone. */
+.prompt-label, .num-l, .take-when, .chip, .drill-tag, .drill-dur, .param-label, .suggest-l, .cat-skill,
+.take-type, .metric-nums, .bench-meta, .fine, .bridge-arrow { font-size: .8125rem; }
+.drill-tag, .take-type { letter-spacing: .07em; }
+
+/* The words on the main buttons are large enough to read on the gradient. */
+.rec { font-size: 1.2rem; }
+button.primary { font-size: 1.05rem; }
+button.primary:disabled, .ghost:disabled { opacity: .6; cursor: default; }
+
+/* Buttons answer a press, and show where the keyboard is. */
+#nav button:hover { color: var(--text); }
+button:active:not(:disabled) { filter: brightness(.88); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The benchmark form wears the app's colours, and its text is big enough that a phone does not zoom in. */
+.bench-form input, .bench-form textarea { display: block; width: 100%; font: inherit; font-size: 1rem; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .7rem; margin-bottom: .5rem; }
+.bench-form textarea { resize: vertical; min-height: 4.2rem; }
+.bench-form input::placeholder, .bench-form textarea::placeholder { color: var(--muted); opacity: 1; }
+.bench-form button.primary { margin-top: .1rem; }
+.bench-top { align-items: center; }
+.bench-actions { align-items: center; flex: 0 0 auto; }
+.bench-actions button.primary { margin-top: 0; }
+
+/* A finger gets the full tap height on every button. */
+@media (pointer: coarse) {
+  #nav button, .ghost, .range-pill, button.primary { min-height: var(--gifos-tap, 44px); }
+  .range-pill { padding-left: .9rem; padding-right: .9rem; }
+  .bench-del { min-width: var(--gifos-tap, 44px); min-height: var(--gifos-tap, 44px); font-size: 1rem; }
+  .tx summary { padding: .65rem 0; }
+}
+
+/* A phone on its side: the title sits beside the tabs and Record sits beside the drill, so both are on the first screen. */
+@media (min-width: 700px) and (max-height: 520px) {
+  .wrap { max-width: 900px; padding: .5rem 1rem 1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+  .wrap > .view, .wrap > footer { grid-column: 1 / -1; }
+  header h1 { font-size: 1.4rem; }
+  .tag { display: none; }
+  #nav { margin-top: 0; }
+  .card { margin-top: .5rem; padding: .7rem .9rem; }
+  #view-practice:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1rem; align-items: start; }
+  #drill { grid-column: 1; grid-row: 1 / span 2; }
+  #rec { grid-column: 2; grid-row: 1; margin-top: .5rem; }
+  #status { grid-column: 2; grid-row: 2; }
+  #results, #catalog { grid-column: 1 / -1; }
+  .drill-actions { margin-top: .5rem; }
+  .view-head { margin-top: .6rem; }
+  footer { margin-top: 1rem; }
+}
