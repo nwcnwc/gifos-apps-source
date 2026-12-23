@@ -8,6 +8,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="stage">
   <div class="pyramid" id="pyramid" aria-hidden="true">
     <div class="py-body">
       <div class="py-window">
@@ -28,17 +29,19 @@
     </div>
     <button type="button" id="tempoUp" class="step" aria-label="Faster">+</button>
   </div>
-  <label class="num host-only">Tempo
-    <input type="range" id="tempo" min="30" max="240" step="1" value="120">
-  </label>
-  <div class="marks host-only" id="marks" role="group" aria-label="Tempo marks"></div>
-
   <div id="beats" class="beats" aria-hidden="true"></div>
 
   <div class="actions">
     <button type="button" id="playBtn">Start</button>
     <button type="button" id="tapBtn" class="ghost">Tap tempo</button>
   </div>
+  </div>
+
+  <div class="settings">
+  <label class="num host-only">Tempo
+    <input type="range" id="tempo" min="30" max="240" step="1" value="120">
+  </label>
+  <div class="marks host-only" id="marks" role="group" aria-label="Tempo marks"></div>
 
   <fieldset class="host-only">
     <legend>Signature</legend>
@@ -72,6 +75,7 @@
     <input type="range" id="vol" min="0" max="100" step="1" value="80">
   </label>
   <p id="meet" class="meet">Press <b>Invite</b> (top bar) to show these numbers in a meeting. Each device plays its own click.</p>
+  </div>
 </div>
 
 <script src="mp.js"></script>
