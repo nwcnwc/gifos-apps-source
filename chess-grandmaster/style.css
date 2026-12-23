@@ -3,6 +3,7 @@
   --text:#e8e8f4; --muted:#9090aa; --accent:#c9a24b; --accent2:#e8c885;
   --onaccent:#1a1406; --good:#5cd67a; --bad:#ff6b6b;
   --lite:#efe0c0; --dark:#9a6b3f;
+  --bw:min(92vw,420px); /* the board's side; the pieces are sized from it */
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important} /* class display rules below must not defeat the hidden attribute */
@@ -14,7 +15,7 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
   border-bottom:1px solid var(--border)}
 .brand{font-weight:800;letter-spacing:.2px;color:var(--accent2);display:flex;align-items:center;gap:8px}
 .brand .logo{font-size:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.engine-chip{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+.engine-chip{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;color:var(--muted);
   background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 11px}
 .engine-chip .dot{width:8px;height:8px;border-radius:50%;background:#c98b3a;box-shadow:0 0 8px #c98b3a}
 .engine-chip.ready .dot{background:var(--good);box-shadow:0 0 8px var(--good)}
@@ -31,7 +32,7 @@ select{padding:8px 10px;border-radius:10px;background:var(--surface2);color:var(
 .seg button{padding:8px 10px;border-radius:10px;background:var(--surface2);color:var(--text);
   border:1px solid var(--border);cursor:pointer;font:inherit;font-weight:600}
 .seg button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
-.lvlnote{margin:2px 0 4px;color:var(--muted);font-size:12.5px;min-height:16px}
+.lvlnote{margin:2px 0 4px;color:var(--muted);font-size:13px;min-height:16px}
 button{font:inherit}
 .primary{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;cursor:pointer;
   background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:800;font-size:15px}
@@ -48,13 +49,13 @@ button{font:inherit}
 
 .boardwrap{width:100%;display:flex;justify-content:center}
 .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
-  width:min(92vw,420px);aspect-ratio:1/1;
+  width:var(--bw);aspect-ratio:1/1;
   border:4px solid #1c130a;border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.5);overflow:hidden}
 /* rows are an explicit 1fr each so a rank with tall glyphs can't stretch taller
    than an empty rank — every square stays identical and truly square. */
 .sq{position:relative;display:flex;align-items:center;justify-content:center;
   min-width:0;min-height:0;aspect-ratio:1/1;
-  font-size:min(8.4vw,38px);line-height:1;cursor:pointer;user-select:none}
+  font-size:calc(var(--bw)*.09);line-height:1;cursor:pointer;user-select:none}
 button.sq{border:0;padding:0;margin:0;font-family:inherit;color:inherit}
 .sq.l{background:var(--lite)}.sq.d{background:var(--dark)}
 .sq.pw{color:#fffdf5;text-shadow:0 0 2px #2a1a08,0 1px 2px rgba(0,0,0,.5)}
@@ -94,10 +95,10 @@ button.sq{border:0;padding:0;margin:0;font-family:inherit;color:inherit}
 .hrow{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
 .hinfo{flex:1;min-width:0;cursor:pointer}
 .hopp{font-weight:700}
-.hmeta{color:var(--muted);font-size:12px;margin-top:2px}
+.hmeta{color:var(--muted);font-size:13px;margin-top:2px}
 .hdel{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
 .hdel:hover{color:var(--bad);border-color:var(--bad)}
-.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#3a3a46;color:#fff;vertical-align:middle}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 7px;border-radius:6px;background:#3a3a46;color:#fff;vertical-align:middle}
 .badge.win{background:#2f7a45;color:#dfffe8}
 .badge.loss{background:#7a2f34;color:#ffe0e2}
 .badge.draw{background:#5a5a2f;color:#f6f3d6}
@@ -116,14 +117,14 @@ button.sq{border:0;padding:0;margin:0;font-family:inherit;color:inherit}
 .seat.me{border-color:var(--accent)}
 .seat.turn{box-shadow:0 0 0 2px var(--accent2) inset}
 .seat .open{color:var(--muted);font-weight:600;font-style:italic}
-.fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px}
+.fqueue{color:var(--muted);font-size:13px;text-align:center;min-height:14px}
 .ftoggle{flex:1;min-width:120px;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:11px;
   background:var(--surface);border:1px solid var(--border);color:var(--accent2);font-weight:700;cursor:pointer}
 .ftoggle input{accent-color:var(--accent)}
 .fCommentBox{min-height:22px;font-weight:800;text-align:center;color:var(--accent2);font-size:15px}
 
 .analysis{width:100%;display:flex;flex-direction:column;gap:8px}
-.best{color:var(--muted);font-size:12.5px;min-height:16px;text-align:center;font-variant-numeric:tabular-nums}
+.best{color:var(--muted);font-size:13px;min-height:16px;text-align:center;font-variant-numeric:tabular-nums}
 .moves{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;
   max-height:120px;overflow:auto;font-size:13px;line-height:1.7;color:var(--muted);
   display:flex;flex-wrap:wrap;gap:2px 10px}
@@ -136,3 +137,79 @@ button.sq{border:0;padding:0;margin:0;font-family:inherit;color:inherit}
 .promo-choices{display:flex;gap:10px}
 .promo-choices button{width:56px;height:56px;font-size:34px;border-radius:12px;cursor:pointer;
   background:var(--surface2);border:1px solid var(--border);color:#fffdf5}
+
+/* ---- New game: every choice on one line ---- */
+.row{flex-wrap:wrap}
+.seg button{white-space:nowrap}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.row select{max-width:calc(100% - 96px)}
+/* the name stays on one line beside the engine's status */
+.brand{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.engine-chip{flex:none}
+
+/* ---- the game's buttons: an even grid, one line each ---- */
+#game .controls .ghost{flex:1 1 calc(50% - 4px);white-space:nowrap}
+
+/* pressed, and keyboard focus */
+.seg button:active,.primary:active{filter:brightness(.92)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* A finger gets the full tap height on every choice and button; typing or
+   picking from a list never zooms the page. */
+@media (pointer:coarse){
+  .seg button,select,.ghost,.vhead .ghost,.revnav .ghost,.ftoggle{min-height:44px}
+  select{font-size:16px}
+  .row{min-height:44px;margin:8px 0}
+  .hdel{width:44px;height:44px}
+}
+
+/* On a phone the gaps tighten (never the buttons), so New game and its Start
+   button fit a small screen. */
+html[data-compact] header{padding:8px 10px;gap:8px}
+html[data-compact] .engine-chip{padding:5px 9px}
+html[data-compact] main{padding:10px 12px}
+html[data-compact] .card{padding:12px}
+html[data-compact] h2{margin-bottom:8px}
+html[data-compact] .row{margin:4px 0}
+html[data-compact] .primary{margin-top:6px}
+
+/* ---- a wide window: the board on the left, everything about it beside it ----
+   The board is as big as the window's height allows, and the evaluation, the
+   status line, the buttons and the moves sit in a column next to it instead
+   of under the fold. */
+@media (min-width:700px){
+  main{max-width:none;align-items:center}
+  main>*{width:100%;max-width:460px}
+  main>#game,main>#friend{
+    max-width:1040px;display:grid;align-items:start;justify-content:center;
+    grid-template-columns:auto minmax(280px,380px);grid-template-rows:repeat(5,auto) 1fr;
+    column-gap:24px;row-gap:12px}
+  #game>*,#friend>*{grid-column:2}
+  #game>.boardwrap,#friend>.boardwrap{grid-column:1;grid-row:1 / -1;width:auto}
+  #friend>.vhead{width:100%}
+  :root{--bw:min(600px,calc(100vh - 130px),55vw)}
+}
+/* A phone on its side, or an app sharing the screen with a meeting: the
+   header slims down and the whole board still fits the height. */
+@media (max-height:520px){
+  header{padding:4px 12px}
+  .brand .logo{font-size:18px}
+  main{padding:8px 12px;gap:8px}
+  :root{--bw:min(92vw,420px,calc(100vh - 62px))}
+}
+@media (min-width:700px) and (max-height:520px){
+  /* New game: the choices on the left, Start and the other two doors on the
+     right, so Start is on screen without scrolling. */
+  main>.setup{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center}
+  .setup>*{grid-column:1}
+  .setup>h2{margin-bottom:4px}
+  .setup>.row{margin:4px 0}
+  .setup>.primary,.setup>.ghost.wide,.setup>#roomNote{grid-column:2;margin-top:0}
+  .setup>#startBtn{grid-row:2}
+  .setup>#friendBtn{grid-row:3}
+  .setup>#roomNote{grid-row:4}
+  .setup>#historyBtn{grid-row:5}
+  main>#game,main>#friend{grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:8px}
+  #game .controls .ghost{flex-basis:calc(33.3% - 6px)}
+  #game>.boardwrap,#friend>.boardwrap{position:sticky;top:8px}
+}
