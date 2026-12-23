@@ -27,6 +27,38 @@
   .quote { font-size:1.05rem; color:var(--text); line-height:1.45; margin:.3rem 0 .2rem; word-break:break-word; }
   #linkcard { border-color:var(--accent); }
   .foot { font-size:.75rem; color:var(--muted); opacity:.8; }
+  /* White words on the button and the label read clearly: the fill behind them is a shade deeper than the accent. */
+  button, h1 .chip { background:#7252f5; }
+  /* The label beside the title and the small print are a readable size. */
+  h1 .chip { font-size:.75rem; }
+  .foot { font-size:.8125rem; }
+  .wrap { padding-bottom:2.4rem; }
+  /* Speak keeps its picture and its word on one line; the voice list takes the room that is left. */
+  .row button { flex:none; white-space:nowrap; }
+  .row select { flex:1 1 auto; min-width:0; max-width:16rem; }
+  /* The button answers a press, and the keyboard can see where it is. */
+  button:not(:disabled):active { filter:brightness(.88); }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #a595ff; outline-offset:2px; }
+  /* A finger gets a full-height list and button, and typing in the box does not zoom the page. */
+  @media (pointer: coarse) {
+    button, select { min-height:44px; }
+    select, textarea { font-size:16px; }
+  }
+  /* On a phone: a little less padding, so more of each line is words. */
+  html[data-compact] .wrap { padding:1rem .9rem 2.2rem; }
+  html[data-compact] .card { padding:.85rem .95rem; }
+  html[data-compact] h1 .chip { font-size:.8125rem; }
+  /* A narrow column: the box is tall enough to show the whole sample sentence. */
+  @media (max-width: 520px) { textarea { min-height:9rem; } }
+  /* A wide, short window (a phone on its side): the explanation on the left, and the try box on the right from
+     the very top, so the words to speak and the Speak button are on screen without scrolling. */
+  @media (min-width: 700px) and (max-height: 640px) {
+    .wrap { max-width:1100px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:1rem; align-items:start; }
+    .wrap > * { grid-column:1; }
+    .wrap > .card:last-of-type { grid-column:2; grid-row:1 / span 4; }
+    .wrap > .foot { grid-column:1 / -1; margin-top:0; }
+    textarea { min-height:9rem; }
+  }
 </style>
 </head>
 <body>
