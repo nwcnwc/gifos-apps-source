@@ -161,3 +161,48 @@ button{font:inherit}
 .seat.red.turn{box-shadow:0 0 0 2px var(--red2) inset}
 .seat .open{color:var(--muted);font-weight:600;font-style:italic}
 .fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px;width:100%}
+
+/* Every choice is a full-size tap target, and small notes stay readable on a phone. */
+.seg button{min-height:44px;padding:10px 12px}
+.ghost{min-height:44px}
+.lvlnote,.fqueue,.engine-chip,.ranks{font-size:13px}
+.rankchip i{font-size:13px}
+.piece .rk{min-width:calc(var(--piece) * 0.4);height:calc(var(--piece) * 0.4);font-size:calc(var(--piece) * 0.27)}
+
+/* White words read clearly on the green buttons. */
+.seg button.on{background:#2a8441;border-color:#2a8441}
+.primary{background:linear-gradient(180deg,#3d9950,#2a8441);font-size:19px;padding:11px 13px}
+
+/* Buttons answer a press, and show where the keyboard is. */
+.primary:active:not(:disabled),.seg button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* A phone on its side, or the app in a meeting: the whole board fits the height on the left,
+   whose turn it is and the buttons sit beside it. */
+@media (min-width:700px) and (max-height:520px){
+  :root{--board-w:min(92vw, 378px, calc((100vh - 62px) * 7 / 9))}
+  header{padding:3px 14px}
+  .engine-chip{padding:2px 10px}
+  main{max-width:none;padding:6px 14px 8px;gap:8px}
+
+  .setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:20px;row-gap:4px;align-items:center;padding:10px 16px}
+  .setup h2{grid-column:1;grid-row:1;margin:0}
+  .setup>.row{grid-column:1;grid-row:2;margin:2px 0}
+  .setup #cpuOpts,.setup #hotseatNote{grid-column:1;grid-row:3}
+  .setup #cpuOpts .row{margin:0 0 4px}
+  .setup .lvlnote{margin:0}
+  .setup #oldNote{grid-column:2;grid-row:1}
+  .setup #startBtn{grid-column:2;grid-row:2;margin-top:0}
+  .setup #friendBtn{grid-column:2;grid-row:3;margin-top:0;align-self:start}
+  .setup .rankrow{grid-column:1;grid-row:4;margin:2px 0}
+  .setup .ranks{grid-column:2;grid-row:4;margin:0}
+
+  .game{display:grid;grid-template-columns:auto minmax(0,320px);justify-content:center;column-gap:16px;row-gap:6px;align-items:start}
+  .game>*{grid-column:2}
+  .game .boardwrap{grid-column:1;grid-row:1 / -1;width:auto}
+  #game{grid-template-rows:auto auto auto 1fr}
+  #game .controls{flex-direction:column}
+  #game .controls .ghost{flex:none;width:100%}
+  #friend{grid-template-rows:repeat(6,auto) 1fr}
+  .vhead{margin-bottom:0}
+}
