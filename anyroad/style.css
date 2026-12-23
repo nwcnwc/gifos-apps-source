@@ -79,7 +79,7 @@ html, body {
   border: 1px solid var(--line); border-radius: 11px;
   background: rgba(10, 14, 24, 0.62);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  font-size: 12.5px; color: var(--dim);
+  font-size: 13px; color: var(--dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
@@ -152,7 +152,7 @@ html, body {
 }
 .health-label {
   display: block; margin-top: 4px;
-  font-size: 9px; letter-spacing: 0.12em; font-weight: 700; color: var(--dim);
+  font-size: 12px; letter-spacing: 0.1em; font-weight: 700; color: var(--dim);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
@@ -231,7 +231,7 @@ html, body {
 .steerpad.active .steer-knob { background: #8fd0ff; }
 .steer-hint {
   text-align: center;
-  margin-top: 6px; font-size: 10px; letter-spacing: 0.09em;
+  margin-top: 6px; font-size: 12px; letter-spacing: 0.08em;
   color: var(--dim); font-weight: 700;
 }
 .steer-hint span { font-size: 13px; opacity: 0.75; }
@@ -284,7 +284,7 @@ html, body {
 .schemes button {
   padding: 6px 12px; border-radius: 8px; border: none;
   background: transparent; color: var(--dim);
-  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
 }
 .schemes button[aria-checked="true"] { background: rgba(92,178,255,0.92); color: #06101d; }
 
@@ -334,8 +334,8 @@ html, body {
 h1 { margin: 0 0 4px; font-size: 30px; letter-spacing: -0.02em; }
 h2 { margin: 0; font-size: 19px; }
 .sub { margin: 0 0 16px; color: var(--dim); font-size: 13.5px; }
-.hint { margin: 8px 0 0; color: var(--dim); font-size: 11.5px; line-height: 1.5; }
-.muted { color: var(--dim); font-size: 12.5px; }
+.hint { margin: 8px 0 0; color: var(--dim); font-size: 13px; line-height: 1.5; }
+.muted { color: var(--dim); font-size: 13px; }
 
 .close {
   width: 32px; height: 32px; border-radius: 9px;
@@ -385,12 +385,12 @@ button[disabled] { opacity: 0.45; cursor: default; }
 .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .presets button {
   background: rgba(255, 255, 255, 0.05); color: var(--ink);
-  border-color: var(--line); font-weight: 500; font-size: 12.5px; padding: 8px 11px;
+  border-color: var(--line); font-weight: 500; font-size: 13px; padding: 8px 11px;
 }
 
 .field { display: block; margin-top: 16px; }
 .field > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-.field small { display: block; margin-top: 5px; color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+.field small { display: block; margin-top: 5px; color: var(--dim); font-size: 13px; line-height: 1.5; }
 .field .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 select {
   width: 100%; padding: 10px 12px;
@@ -408,7 +408,7 @@ select {
 
 .inspired { margin: 8px 0 14px; color: var(--dim); font-size: 12px; line-height: 1.45; }
 .inspired a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.attribution { margin: 18px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.6; }
+.attribution { margin: 18px 0 0; color: var(--dim); font-size: 12px; line-height: 1.6; }
 /* The in-drive credit line: pinned to the bottom edge, small and dim — present
    because the licences want it next to the map, quiet because it is not what
    anyone is here to read. Pointer-events none so it can never eat a steer. */
@@ -422,7 +422,7 @@ select {
   z-index: 30; max-width: 84vw;
   padding: 9px 14px; border-radius: 11px;
   background: rgba(10, 14, 24, 0.94); border: 1px solid var(--line);
-  font-size: 12.5px; color: var(--ink);
+  font-size: 13px; color: var(--ink);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 .note[hidden] { display: none; }
@@ -499,10 +499,10 @@ select {
   padding: 7px 12px; border-radius: 999px;
   border: 1px solid rgba(140, 200, 255, 0.32);
   background: rgba(30, 52, 82, 0.5); color: var(--ink);
-  font-size: 12.5px; cursor: pointer;
+  font-size: 13px; cursor: pointer;
 }
 .recent-label {
-  margin: 14px 0 0; font-size: 10px; letter-spacing: 0.12em;
+  margin: 14px 0 0; font-size: 12px; letter-spacing: 0.1em;
   font-weight: 700; color: var(--dim);
 }
 
@@ -516,7 +516,7 @@ select {
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .sheet-close:active { background: rgba(50, 76, 112, 0.7); }
-.sheet-close small { display: block; margin-top: 3px; font-weight: 400; font-size: 11px; color: var(--dim); }
+.sheet-close small { display: block; margin-top: 3px; font-weight: 400; font-size: 12px; color: var(--dim); }
 
 /* ---- the loading map ------------------------------------------------------
    Sits in the top bar with the other chips, same size as one, and disappears
@@ -701,3 +701,51 @@ select {
    asked for pointer events by name. */
 .place { pointer-events: auto; cursor: pointer; }
 #tilemap { pointer-events: auto; cursor: pointer; }
+
+/* ---- room for everything --------------------------------------------------
+   In anything narrower than a wide laptop window the control picker sat on
+   top of the street name. It goes one row down, under the place and the
+   street, and the messages that appear below it move down with it. */
+@media (max-width: 900px) {
+  .schemes { top: calc(78px + var(--safe-t)); }
+  .status { top: calc(138px + var(--safe-t)); }
+  .note, .passing { top: calc(178px + var(--safe-t)); }
+}
+
+/* A long place or street name is cut with an ellipsis where the buttons on
+   the right begin, instead of running underneath them. */
+.place, .street { max-width: min(46vw, 100%); }
+.street { max-width: min(52vw, 100%); }
+
+/* A phone on its side: the window is short, so the wheel pad is drawn smaller
+   and the speed and the condition bar sit just above it instead of climbing
+   into the top bar. */
+@media (max-height: 420px) {
+  .steerpad { padding: 8px 12px 6px; }
+  .wheel { max-height: 48px; }
+  .speedo { bottom: calc(134px + var(--safe-b)); }
+  .speedo span { font-size: 34px; }
+  .health { bottom: calc(104px + var(--safe-b)); }
+}
+
+/* A finger gets the full tap height on every button in the bar, the control
+   picker, the place shortcuts and the close buttons; typing never makes the
+   page zoom. A mouse keeps the smaller, quieter chrome. */
+@media (pointer: coarse) {
+  .chip { min-width: 44px; height: 44px; }
+  #tilemap { width: 44px; height: 44px; }
+  .close { width: 44px; height: 44px; }
+  .schemes button { min-height: 44px; padding: 6px 14px; }
+  .presets button, .recent button { min-height: 44px; padding-left: 14px; padding-right: 14px; }
+  form button, input[type="search"], select { min-height: 44px; }
+  input[type="search"], select { font-size: 16px; }
+}
+
+/* On a phone the sheets use the width for words, not for margins. */
+html[data-compact] .overlay { padding: 10px; }
+html[data-compact] .sheet { padding: 16px; }
+
+/* Keyboard focus is always visible. */
+button:focus-visible, select:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
