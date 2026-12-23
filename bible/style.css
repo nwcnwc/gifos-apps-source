@@ -523,3 +523,67 @@ mark.hl-span[data-hl="under"]  { background: none; border-bottom: 2px solid var(
 .col[dir="rtl"] .b-q { padding-left: 0; padding-right: 1.2em; text-indent: 0; }
 .col[dir="rtl"] .b-p { text-indent: 1.1em; }
 .col[dir="rtl"] .chapter .cnum { float: right; margin: .06em 0 0 .16em; }
+
+/* ---------- words you have to read ----------
+ * The quietest grey is for marks — a verse number, a caret. Anything that is
+ * a sentence (a setting's explanation, a translation's second line, the note
+ * under a list, an empty search) is set one step darker and no smaller than
+ * the small print of a printed Bible. */
+.set-row .hint, .trans-row .t2, .sheet-foot, .empty, .foot-btn.plan { color: var(--ink2); }
+.set-row .hint { font-size: .8125rem; line-height: 1.3; }
+.trans-row .t2, .sheet-foot { font-size: .8125rem; }
+.tabs button, .seg button, .row-acts button, .bar-btn.chip, #toast { font-size: .8125rem; }
+.book-sub, .col-head, .lang-name, .res .r-ref, #hl-bar .hl-copy, .trans-row .badge { font-size: .75rem; }
+
+/* The underline is one of the six highlights: in a verse's sheet it is drawn
+ * the way the selection menu draws it, so it can be seen and tapped. */
+.swatches .s-under { background: var(--bg3); border-radius: 6px; border-bottom: 3px solid var(--accent); }
+.swatches .s-under[aria-pressed="true"] { border-color: var(--ink); }
+
+/* On a wide window the translation's name has room to be read whole. */
+@media (min-width: 720px) {
+  .bar-btn.chip { max-width: 16rem; }
+}
+
+/* ---------- a finger ----------
+ * On a touch screen everything that is tapped gets the full tap height: the
+ * bar, the close button, the colours, a verse's actions, the tabs, the books
+ * and chapters, every row of a list and every switch in Reading. A mouse keeps
+ * the tighter page. */
+@media (pointer: coarse) {
+  #bar { gap: .1rem; padding-left: .2rem; padding-right: .2rem; }
+  .bar-btn { min-height: 2.75rem; }
+  .bar-btn.icon { min-width: 2.75rem; justify-content: center; }
+  .sheet-x { min-width: 2.75rem; min-height: 2.75rem; margin: -.4rem -.5rem -.4rem 0; }
+  .swatches button, .themes button { width: 2.75rem; height: 2.75rem; }
+  .row-acts button, .tabs button, .seg button,
+  .grid-books button, .grid-chaps button,
+  .note-actions .ghost, .note-actions .done { min-height: 2.75rem; }
+  .note-item, .xref-item, .res { padding-top: .8rem; padding-bottom: .8rem; }
+  .set-row .seg button { min-width: 2.75rem; }
+  .set-row .link, .back-row .link { min-height: 2.75rem; padding: 0 0 0 .6rem; }
+  #hl-bar button[data-hl] { width: 2.25rem; height: 2.25rem; }
+  #hl-bar .hl-copy { min-height: 2.25rem; }
+}
+/* An upright phone has no width to spare: Back and Forward keep the full
+ * height and stay slim, and when the bar is full the translation's name gives
+ * way first, so the book and chapter stay readable. */
+@media (pointer: coarse) and (max-width: 430px) {
+  .hist-btn.icon { min-width: 0; }
+  .bar-btn.wide { flex: 1 0 auto; max-width: calc(100vw - 15rem); }
+  .bar-btn.chip { flex: 0 1 auto; min-width: 4.5rem; }
+  .bar-btn.chip #trans-name { min-width: 0; }
+}
+
+/* A phone on its side: the page gets the height, the margins give theirs up. */
+@media (max-height: 420px) {
+  :root { --foot-h: 2.875rem; }
+  .col { padding-top: .75rem; }
+  .sheet { max-height: 96vh; }
+}
+
+/* Pressed, and keyboard focus, on every button in a sheet and the footer. */
+.sheet button:active, .foot-btn:active { filter: brightness(.94); }
+.sheet button:focus-visible, .foot-btn:focus-visible, #hl-bar button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
