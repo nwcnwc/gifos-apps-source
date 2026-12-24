@@ -92,3 +92,41 @@ button.ghost:hover { color: var(--text); border-color: var(--accent); }
 hr { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
 .foot { font-size: .75rem; color: var(--muted); opacity: .9; }
 input[type=file] { display: none; }
+
+/* Buttons answer a press and show where the keyboard is. */
+button:not(:disabled):active { filter: brightness(.9); }
+button:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Small print stays readable; the key fields get a little air between them. */
+.req, .foot { font-size: .8rem; }
+.hint code { font-size: 1em; }
+#panel-keys .card > label { margin-top: .9rem; }
+#derive-pk { margin-top: .4rem; }
+
+/* A finger gets the full tap height on every tab, button, choice and Remove, and fields are large enough that
+   the phone does not zoom in when you type. */
+@media (pointer: coarse) {
+  .tab, button { min-height: 44px; }
+  .method label { min-height: 44px; }
+  .files li { padding-top: 0; padding-bottom: 0; padding-right: .2rem; }
+  .files button { min-height: 44px; padding: 0 .6rem; }
+  .out a { min-height: 44px; }
+  label input[type=text], label input[type=password], #derive-pk { font-size: 16px; }
+}
+html[data-compact] label, html[data-compact] .status, html[data-compact] .hint,
+html[data-compact] .req, html[data-compact] .foot, html[data-compact] .strength,
+html[data-compact] .files .meta, html[data-compact] .method legend { font-size: 13px; }
+
+/* A phone on its side, or the app in a meeting: the file on the left, the lock and the button on the right. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .wrap { max-width: none; padding: .6rem 1rem 1.2rem; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .9rem; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  .lead { margin: 0 0 .5rem; }
+  .tabs { margin-bottom: .6rem; }
+  #panel-encrypt .card, #panel-decrypt .card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.1rem; align-items: start;
+  }
+  .drop { padding: 1rem; }
+  .col-lock .method { margin-top: 0; }
+}
