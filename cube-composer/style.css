@@ -300,3 +300,45 @@ a { color: var(--red); }
   #help-wrap summary { display: none; }
   #help { margin: 0; }
 }
+
+/* Play a friend keeps its orange, with dark words that read clearly on it;
+ * the credit line is a shade darker so it can be read. */
+button.accent, button.accent:hover { color: #1a1a1a; }
+.foot { color: #6f6f6f; }
+button:active { filter: brightness(.92); }
+button:focus-visible, #levels:focus-visible, #help-wrap summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* A finger gets the full tap height on the level picker, the buttons and Tip. */
+@media (pointer: coarse) {
+  #levels, button { min-height: 44px; }
+  #help-wrap summary { min-height: 44px; display: flex; align-items: center; }
+}
+
+/* Wide and short (a phone on its side, an app in a meeting): the cubes and the
+ * goal on the left, your functions and program beside them, all on the first
+ * screen. */
+@media (min-width: 641px) and (max-height: 520px) {
+  #app {
+    min-height: 0; padding-top: 6px; gap: 6px 12px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "friend friend"
+      "stage controls"
+      "side controls"
+      "foot foot";
+    align-items: start;
+  }
+  #top { gap: 6px 10px; }
+  #logo { font-size: 15px; }
+  #logo span { padding: 6px 8px; }
+  #stage { min-height: 120px; height: calc(100vh - 150px); }
+  /* The cubes always fit inside their box, also right after the window got smaller. */
+  #canvas { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #goal-block { flex: none; max-width: none; width: 100%; display: flex; gap: 8px; align-items: center; }
+  #goal-block b { margin: 0; flex: 0 0 auto; }
+  #goal { flex: 1; height: 70px; }
+  #help { font-size: 13px; }
+  .fn-list { min-height: 64px; padding: 6px 6px 20px; }
+  .fn-list li { padding: 10px 6px; min-height: 44px; font-size: 14px; margin-bottom: 6px; }
+}
