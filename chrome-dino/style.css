@@ -144,3 +144,12 @@ body:not(.touch) #touch { display: none; }
 @media (max-height: 420px) {
   .t-btn.wide { width: 5.2rem; height: 5.2rem; }
 }
+
+/* The keys hint is readable against the desert. */
+#hint { font-size: 12px; color: #707070; }
+/* A phone on its side, or the game in a meeting: thumb buttons a little
+   smaller so they sit below the desert floor instead of on it. */
+@media (max-height: 300px) {
+  .t-btn.wide { width: 4.25rem; height: 4.25rem; }
+  .t-col { bottom: max(.6rem, env(safe-area-inset-bottom)); }
+}
