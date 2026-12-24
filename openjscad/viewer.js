@@ -216,6 +216,7 @@
       el.width = w; el.height = h;
       this._dirty = true;
     }
+    if (el.clientWidth && el.clientHeight) this.aspect = el.clientWidth / el.clientHeight;
     this.gl.viewport(0, 0, el.width, el.height);
   };
 
@@ -230,8 +231,11 @@
     var dx = mesh.max[0] - mesh.min[0];
     var dy = mesh.max[1] - mesh.min[1];
     var dz = mesh.max[2] - mesh.min[2];
-    var span = Math.max(dx, dy, dz, 1);
-    this.radius = span * 2.2;
+    // Far enough back that the whole solid shows from any side, in a tall
+    // narrow view too: a sphere around it fits the smaller viewing angle.
+    this.resize();
+    var half = Math.atan(Math.tan(Math.PI / 8) * Math.min(1, this.aspect || 1));
+    this.radius = Math.max(1, Math.hypot(dx, dy, dz) / 2) / Math.sin(half) * 1.08;
     this._buildGrid();
     this._dirty = true;
   };
