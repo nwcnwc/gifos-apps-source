@@ -3,7 +3,7 @@
   "appId": "yopass",
   "name": "Yopass",
   "shortName": "Yopass",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 947,
   "description": "Lock a secret. Invite is the one-time room. Nothing is uploaded.",
   "entry": "index.html",

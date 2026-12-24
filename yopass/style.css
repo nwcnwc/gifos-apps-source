@@ -40,14 +40,14 @@ h2{margin:0 0 10px;font-size:22px;letter-spacing:-.03em}
 .opt{font-weight:500;color:var(--muted)}
 textarea,input[type=password],input[type=text]{
   width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
-  background:#0e141c;color:var(--text);font:16px/1.45 inherit;resize:vertical;
+  background:#0e141c;color:var(--text);font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;resize:vertical;
 }
 textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .passrow{display:flex;gap:8px;align-items:stretch}
 .passrow input{flex:1;min-width:0}
 .eye{
   flex:0 0 auto;min-width:52px;padding:0 12px;border-radius:12px;cursor:pointer;
-  background:#0e141c;color:var(--muted);border:1px solid var(--border);font:700 13px inherit;
+  background:#0e141c;color:var(--muted);border:1px solid var(--border);font:700 14px system-ui,-apple-system,'Segoe UI',sans-serif;
   touch-action:manipulation;
 }
 .count{margin:6px 0 0;color:var(--muted);font-size:12px;text-align:right}
@@ -56,18 +56,18 @@ textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 }
 .life button{
   flex:1 1 40%;min-height:44px;padding:8px 10px;border-radius:12px;cursor:pointer;
-  background:#0e141c;color:var(--muted);border:1px solid var(--border);font:700 14px inherit;
+  background:#0e141c;color:var(--muted);border:1px solid var(--border);font:700 14px system-ui,-apple-system,'Segoe UI',sans-serif;
   touch-action:manipulation;
 }
 .life button.on{
-  color:#fff;background:linear-gradient(180deg,#4a96e8,var(--accent));border-color:transparent;
+  color:#fff;background:linear-gradient(180deg,var(--accent),#2468b4);border-color:transparent;
 }
 .check{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--accent)}
 button{font:inherit}
 .primary{
   width:100%;margin-top:12px;padding:14px;min-height:48px;border:0;border-radius:14px;cursor:pointer;
-  background:linear-gradient(180deg,#4a96e8,var(--accent));color:#fff;font-weight:800;
+  background:linear-gradient(180deg,#4a96e8,var(--accent));color:#fff;font-weight:800;font-size:19px;
   touch-action:manipulation;
 }
 .primary:disabled,.ghost:disabled{opacity:.55;cursor:default}
@@ -101,4 +101,60 @@ button{font:inherit}
   h2{font-size:20px}
   .card{padding:16px 14px}
   .life button{flex-basis:calc(50% - 8px)}
+}
+
+#plain{height:116px}
+button:active{filter:brightness(.88)}
+button:focus-visible{outline:2px solid #8fc2f7;outline-offset:2px}
+
+/* The whole form on one screen on a computer: the four lifetimes share a row. */
+@media (min-width:600px){
+  header,main{max-width:568px}
+  .life button{flex:1 1 0}
+}
+
+/* A phone: slightly tighter gaps, and no words under 13px. */
+html[data-compact] .count,html[data-compact] .engine-chip{font-size:13px}
+html[data-compact] #plain{height:98px}
+html[data-compact] .check{margin:4px 0}
+html[data-compact] .primary{margin-top:6px}
+html[data-compact] .lab{margin-top:8px}
+html[data-compact] .lede{margin-bottom:10px}
+
+/* A phone on its side: the secret on the left and how it is kept on the right;
+   the lock beside its words, and its buttons in one row. */
+@media (min-width:640px) and (max-height:460px){
+  header,main{max-width:900px}
+  header{padding-top:max(4px, env(safe-area-inset-top));padding-bottom:0}
+  main{padding:2px 16px 8px}
+  html[data-compact] .card,.card{padding:8px 14px}
+  .card h2{font-size:18px;margin-bottom:4px}
+  html[data-compact] .lede,.card .lede{font-size:14px;margin-bottom:6px}
+  html[data-compact] .lab,.card .lab{margin:6px 0 4px}
+  #home{columns:2;column-gap:20px}
+  #home p.lab{break-before:column;margin-top:0}
+  html[data-compact] #plain,#plain{height:62px}
+  #home .count{float:right;margin:4px 0 0;line-height:1.3}
+  #home textarea,#home .passrow input{padding:8px 12px}
+  #home .passrow{height:44px}
+  html[data-compact] #home .lab{margin:4px 0 3px}
+  html[data-compact] #home p.lab{margin-top:0}
+  html[data-compact] #home .lede{line-height:1.3;margin-bottom:2px}
+  #home .life{flex-wrap:nowrap;gap:6px}
+  #home .life button{flex:1 1 auto;padding:4px 6px}
+  #home .check{margin:2px 0}
+  #home .primary{margin-top:2px}
+  #home .statusline{margin-top:6px}
+  #home .lvlnote{margin-top:4px;line-height:1.35}
+  #locked,#open,#waiting,#gone{display:grid;grid-template-columns:88px repeat(3,minmax(0,1fr));column-gap:12px;align-items:start}
+  #locked>.lockart,#open>.lockart,#waiting>.lockart,#gone>.lockart{grid-column:1;grid-row:1/span 9;align-self:center;margin:0}
+  #locked>*,#open>*,#waiting>*,#gone>*{grid-column:2/-1}
+  #locked .ghost{grid-column:auto;margin-top:0;padding:10px 6px}
+  #locked .callout{margin-bottom:10px}
+  #open .passrow{grid-column:span 2}
+  #open .primary{grid-column:auto;margin:0;padding:10px 6px}
+  #open .statusline{margin-top:6px}
+  #revealed{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+  #revealed>*{grid-column:1/-1}
+  #revealed .primary,#revealed .ghost{grid-column:auto;margin:8px 0 0;padding:10px}
 }
