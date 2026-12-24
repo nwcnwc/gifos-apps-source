@@ -1,0 +1,66 @@
+{
+  "gifos": "1.0",
+  "appId": "calendar",
+  "name": "Calendar",
+  "version": "1.0",
+  "minBuild": 9061,
+  "description": "Your own calendar, kept on this device: month, week, day and agenda, repeats, alarms, invitations, and the Today and Month widgets on the Home Screen.",
+  "entry": "index.html",
+  "accent": [
+    255,
+    92,
+    120
+  ],
+  "theme": "full",
+  "capabilities": {
+    "db": true,
+    "multiplayer": false,
+    "contacts": [
+      "pick",
+      "send"
+    ],
+    "rooms": true,
+    "alarms": true
+  },
+  "provides": {
+    "data": [
+      "calendar"
+    ],
+    "entry": "serve/index.html"
+  },
+  "data": {
+    "events": {
+      "visibility": "private"
+    },
+    "calendars": {
+      "visibility": "private"
+    },
+    "invites": {
+      "visibility": "private"
+    },
+    "calendar_settings": {
+      "visibility": "private"
+    }
+  },
+  "widgets": [
+    {
+      "id": "today",
+      "name": "Today",
+      "entry": "widget/index.html",
+      "sizes": [
+        "medium",
+        "small",
+        "wide"
+      ]
+    },
+    {
+      "id": "month",
+      "name": "Month",
+      "entry": "widget/index.html",
+      "sizes": [
+        "medium",
+        "large"
+      ]
+    }
+  ]
+}
