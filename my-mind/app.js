@@ -171,11 +171,22 @@
     var tapEdit = false;
     var downX = 0, downY = 0;
     port.addEventListener('pointerdown', function (e) {
+      // The editor cancels a mouse press on the map, so the press does not bring the keyboard into the app by itself
+      // and Tab / Enter would go to the bar above it.
+      if (e.pointerType === 'mouse' && root.focus) root.focus();
       downX = e.clientX; downY = e.clientY;
       var cur = port.querySelector('.item.current .content');
       var tog = e.target && e.target.closest ? e.target.closest('.toggle') : null;
       tapEdit = !!(cur && cur.contains(e.target) && !tog);
     }, true);
+    // A long press opens the menu under the finger. Lifting that finger is not a click: it would shut the menu again,
+    // or press whichever row the menu put there.
+    var menu = document.getElementById('context-menu');
+    var menuWasShut = false;
+    port.addEventListener('touchstart', function () { menuWasShut = !!(menu && menu.hidden); }, true);
+    port.addEventListener('touchend', function (e) {
+      if (menuWasShut && !menu.hidden && e.cancelable) e.preventDefault();
+    });
     port.addEventListener('pointerup', function (e) {
       if (!tapEdit) return;
       tapEdit = false;

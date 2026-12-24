@@ -142,6 +142,8 @@ function page(opts) {
     const el = new El(m[2], attrs); stack[stack.length - 1].appendChild(el);
     if (!/^(input|br|img|meta|link)$/i.test(m[2])) stack.push(el);
   }
+  // GifOS takes every nested frame out of an app's page before its scripts look for one, so neither does this page have any.
+  for (const f of doc.all((e) => /^(iframe|frame|fencedframe|portal|object|embed)$/.test(e.tag))) f.parentNode.removeChild(f);
   const gifosCalls = []; let back = null;
   const gifos = new Proxy({
     db: () => mockDb(), me: () => Promise.resolve({ id: 'aaa', name: 'You' }), onBack: (fn) => { back = fn; },
@@ -150,14 +152,14 @@ function page(opts) {
     console, Math, Object, Array, JSON, Date, String, Number, Boolean, Promise, setTimeout, clearTimeout,
     setInterval: () => 0, clearInterval() {},
     MouseEvent: function (type) { this.type = type; }, Event: function (type) { this.type = type; },
-    innerWidth: opts.width || 390, dispatchEvent() {}, addEventListener() {},
+    innerWidth: opts.width || 390, focus() { box.focused = (box.focused || 0) + 1; }, dispatchEvent() {}, addEventListener() {},
     gifos,
     document: { readyState: 'complete', body: doc, documentElement: doc, getElementById: (id) => byId[id] || null, querySelector: (s) => doc.querySelector(s), createElement: (t) => new El(t), addEventListener() {} },
   };
   box.window = box; box.globalThis = box;
   vm.createContext(box);
   for (const f of ['ls-stub.js', 'app.js', 'mp.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), box, { filename: f });
-  return { box, q: (s) => doc.querySelector(s), all: (f) => doc.all(f), el: (t, a) => new El(t, a), back: () => back && back(), gifosCalls };
+  return { box, doc: box.document, q: (s) => doc.querySelector(s), all: (f) => doc.all(f), el: (t, a) => new El(t, a), back: () => back && back(), gifosCalls };
 }
 
 function flush() {
@@ -294,6 +296,16 @@ function flush() {
     check('a drag from the selected bubble does not start edit', edits() === n0);
     oc.fire('pointerdown', { clientX: 50, clientY: 50 }); oc.fire('pointerup', { clientX: 50, clientY: 50 });
     check('a tap on another bubble does not start edit', edits() === n0);
+    const f0 = S.box.focused || 0;
+    oc.fire('pointerdown', { clientX: 50, clientY: 50, pointerType: 'mouse' }); oc.fire('pointerup', { clientX: 50, clientY: 50, pointerType: 'mouse' });
+    check('a mouse press on the map brings the keyboard into the app (Tab and Enter)', (S.box.focused || 0) === f0 + 1);
+    // A long press opens the menu under the finger; lifting it is no click, while a later tap still shuts the menu.
+    const menu = S.q('#context-menu'); let stopped = 0; const lift = { cancelable: true, preventDefault() { stopped++; } };
+    menu.hidden = true; oc.fire('touchstart'); menu.hidden = false; oc.fire('touchend', lift);
+    const afterHold = stopped;
+    oc.fire('touchstart'); oc.fire('touchend', lift);
+    check('lifting the finger after a long press is no click on the menu or the map', afterHold === 1 && stopped === 1, { afterHold, stopped });
+    menu.hidden = true;
     // The empty-map hint follows the map.
     S.box.MyMind.getJSON = () => S.box.MMMap.empty();
     S.box.MMSave.paintEmpty();
@@ -402,6 +414,18 @@ function flush() {
     if (initDone) initDone();
     await flush();
     check("vendor keeps app.js's onReady and runs it after init", win.readyRan === 1);
+    // Selecting a bubble on the page GifOS really gives the app: no frame in the notes pane. The first map selects its
+    // root while it opens, so a throw here means no map is ever loaded or saved.
+    const notesCode = vendor.slice(vendor.indexOf('  // .js/ui/notes.js'), vendor.indexOf('  // .js/ui/color.js'));
+    const real = page({ width: 390 });
+    const heard = {};
+    const ui = new Function('document', 'window', 'subscribe', '__export', 'currentItem', notesCode + '\nreturn { init: init2, toggle: toggle2, close: close2 };')(
+      real.doc, real.box, (msg, fn) => { heard[msg] = fn; }, () => {}, { notes: '' });
+    ui.init();
+    let threw = null;
+    try { heard['item-select']('item-select', { notes: 'x' }); } catch (e) { threw = e.message; }
+    check('the test page has no nested frame, like the real one', real.q('iframe') === null && real.q('#notes') !== null);
+    check('selecting a bubble works with the notes frame gone', !!heard['item-select'] && threw === null, threw);
     const i14 = vendor.slice(vendor.indexOf('  async function init14() {'), vendor.indexOf('  // .js/keyboard.js'));
     let fetched = 0;
     const got = await new Function('window', 'fetch', 'let css = null;\n' + i14 + '\nreturn init14().then(() => css);')({ MYMIND_MAP_CSS: '.x{}' }, () => { fetched++; });
