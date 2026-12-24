@@ -16,6 +16,8 @@ GifOS app:
   - Remote ?url= loading is gone. Drag-and-drop of a local scene file is
     kept; converted files are shown, not downloaded.
   - Touch orbit is upstream's (one finger orbit, two-finger pinch / pan).
+    The packed scene is orbited around its own middle; a dropped scene keeps
+    upstream's distance. The idle spin is smaller, to suit the packed scene.
 
 vendor.mjs rebuilds COPYING-splat.txt from that pin. Do not edit the
 notice by hand; move the pin deliberately.

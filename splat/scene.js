@@ -3,6 +3,8 @@
  * speck) of a ring, three balls, and a patch of ground. Nothing is fetched.
  *
  * Format (antimatter15/splat): xyz f32, scale f32×3, rgba u8, quat u8×4.
+ * The scene is built with y going up; the viewer, like the captures it was
+ * made for, has y going down, so y changes sign as the specks are written.
  */
 (function (root) {
   'use strict';
@@ -137,7 +139,7 @@
       o = i * 10;
       fo = i * 8;
       f32[fo + 0] = list[o];
-      f32[fo + 1] = list[o + 1];
+      f32[fo + 1] = -list[o + 1];
       f32[fo + 2] = list[o + 2];
       f32[fo + 3] = list[o + 3];
       f32[fo + 4] = list[o + 4];
