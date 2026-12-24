@@ -40,3 +40,10 @@ body.play #gate{display:none}
 @media (max-width:420px){
   #hud button{padding:12px 16px;font-size:14px}
 }
+/* A finger gets the full tap height on Pause and Mute, on a phone upright or on its side. */
+@media (pointer:coarse){
+  #hud button{min-height:44px;min-width:44px}
+}
+/* Buttons answer a press and show where the keyboard is. */
+#hud button:active,#gate-go:not(:disabled):active{filter:brightness(.88)}
+#hud button:focus-visible,#gate-go:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
