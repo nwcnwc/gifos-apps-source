@@ -15,6 +15,8 @@
   var dirty = false;
   var lastCleared = false;
   var VIEW_W = 640, VIEW_H = 480;
+  // Room for the thumb buttons on each side of the cave when they sit beside it.
+  var SIDE = 178;
 
   function db() { return api && api.db ? api.db('prefs') : null; }
 
@@ -70,6 +72,17 @@
     var w = root.innerWidth;
     var h = Math.max(120, root.innerHeight - pad);
     var scale = Math.min(w / VIEW_W, h / VIEW_H);
+    if (touch) {
+      // A phone on its side: the cave takes the full height and the buttons sit left and right of it.
+      var beside = Math.min((w - 2 * SIDE) / VIEW_W, root.innerHeight / VIEW_H);
+      if (beside > scale) {
+        scale = beside;
+        pad = 0;
+        document.body.classList.add('side');
+      } else {
+        document.body.classList.remove('side');
+      }
+    }
     canvas.style.width = Math.round(VIEW_W * scale) + 'px';
     canvas.style.height = Math.round(VIEW_H * scale) + 'px';
     document.body.style.paddingBottom = pad ? pad + 'px' : '';

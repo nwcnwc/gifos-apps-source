@@ -25,13 +25,17 @@ body {
   position: fixed; left: max(.8rem, env(safe-area-inset-left));
   top: max(.6rem, env(safe-area-inset-top));
   z-index: 5; display: flex; gap: 1rem; flex-wrap: wrap;
-  font-size: clamp(11px, 2.4vw, 14px);
+  font-size: clamp(13px, 2.4vw, 14px);
   letter-spacing: .06em;
+  padding: .2rem .45rem;
+  margin: -.2rem 0 0 -.45rem;
+  border-radius: .3rem;
+  background: rgba(10, 10, 15, .72);
   color: #ecd078;
   text-shadow: 0 1px 0 #000;
   pointer-events: none;
 }
-#kills { color: #53777a; }
+#kills { color: #7ba4a7; }
 #best { color: #d95b43; }
 #best:empty { display: none; }
 
@@ -41,12 +45,13 @@ body {
   top: max(2.6rem, env(safe-area-inset-top));
   transform: translateX(-50%);
   z-index: 6;
+  width: max-content;
   max-width: min(92vw, 36rem);
   padding: .45rem .8rem;
   border: 1px solid rgba(236, 208, 120, .45);
   background: rgba(10, 10, 16, .82);
   color: #ecd078;
-  font-size: clamp(11px, 2.2vw, 13px);
+  font-size: 13px;
   letter-spacing: .04em;
   text-align: center;
   pointer-events: none;
@@ -82,9 +87,14 @@ body {
 }
 .t-btn.wide { width: 6.2rem; height: 6.2rem; font-size: 1rem; }
 .t-btn.slim {
-  width: 5.2rem; height: 2.4rem;
-  font-size: .7rem;
-  opacity: .85;
+  width: 5.2rem; height: 2.75rem;
+  font-size: .82rem;
+  letter-spacing: .02em;
 }
 .t-btn.on { background: rgba(236, 208, 120, .38); color: #111; }
 body:not(.touch) #touch { display: none; }
+#t-left .t-btn { font-size: 1.4rem; }
+
+/* A phone on its side: the cave fills the height, the counts stack in the left margin above the arrows. */
+body.side #hud { flex-direction: column; gap: .3rem; }
+body.side #banner { max-width: 20rem; }
