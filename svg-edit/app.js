@@ -202,6 +202,22 @@
     if (el) el.hidden = true;
   }
 
+  /* Rectangle and Ellipse hold a menu, opened by a corner mark a few px wide.
+     A finger pressed on the button lands on that mark, so the menu opened and
+     the tool was never picked. Where there is a touch screen the whole button is
+     one target: the first press picks the tool, the next opens its menu. */
+  function wholeButtonForFinger() {
+    Array.prototype.forEach.call(document.querySelectorAll('se-flyingbutton'), function (b) {
+      var css = document.createElement('style');
+      css.textContent = '@media (any-pointer: coarse) { .handle { pointer-events: none; } }';
+      b.shadowRoot.appendChild(css);
+      /* A choice hides the menu but leaves it marked open, and then it would not open again. */
+      b.addEventListener('click', function (e) {
+        if (e.target !== b) b.removeAttribute('opened');
+      });
+    });
+  }
+
   function hookCanvas() {
     canvas = canvasApi();
     if (!canvas) return;
@@ -254,6 +270,7 @@
     editor.customExportPDF = true;
     return Promise.resolve(editor.init()).then(function () {
       hideHomepage();
+      wholeButtonForFinger();
       hookCanvas();
       lastSvg = currentSvg();
       ready = true;
