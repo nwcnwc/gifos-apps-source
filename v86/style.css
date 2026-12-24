@@ -139,3 +139,56 @@ body.err #boot-msg { display: flex; color: #ffb0b0; background: rgba(40,0,0,.7);
   #brand span { display: none; }
   #acts button { padding: .32rem .4rem; font-size: .62rem; }
 }
+
+/* The 80 columns are measured as text, not as the box they sit in, so they fill the glass.
+   Rows are tall enough for the tails of g, p and y. */
+#screen_container > div { width: max-content !important; line-height: 16px !important; }
+
+/* Buttons and small print: one readable size. */
+#acts button, .krow button { font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; }
+#brand span, #status { font-size: 12px; }
+#led { display: block !important; }
+#acts button:active, .krow button:active { background: #2c442a; border-color: #4a8a4a; }
+#acts button:focus-visible, .krow button:focus-visible { outline: 2px solid #9dff9a; outline-offset: 2px; }
+
+/* A finger gets the full tap height on every button and key. */
+@media (pointer: coarse) {
+  #acts button { min-height: 44px; }
+  .krow button { min-width: 44px; min-height: 44px; }
+  #status { font-size: 13px; }
+}
+
+/* An upright phone: an even block of buttons, the monitor at the top where the phone's keyboard cannot cover it,
+   and the extra keys in four even rows. */
+@media (max-width: 560px) {
+  #bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 6px 8px; }
+  #acts { display: contents; }
+  #acts button { padding: 0 2px; letter-spacing: .02em; font-size: 13px; }
+  #brand { padding-left: 4px; }
+  #stage { align-items: flex-start; padding: 6px 4px; }
+  #bezel { max-height: 80vw; padding: 6px; border-radius: .7rem; }
+  #crt { padding: 8px 6px; }
+  #status { flex-direction: column; gap: 2px; padding: 4px 8px 6px; line-height: 1.25; letter-spacing: 0; }
+  #status span { max-width: 100%; min-height: 1.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* A phone on its side: the extra keys sit beside the monitor instead of squeezing it. */
+@media (min-width: 561px) and (max-height: 480px) {
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto; }
+  #bar, #status { grid-column: 1 / -1; }
+  #bar { padding: 2px 8px; flex-wrap: nowrap; }
+  #acts { flex-wrap: nowrap; }
+  #stage { padding: 4px; }
+  #bezel { padding: 4px; border-radius: .7rem; }
+  #crt { padding: 6px; }
+  #keys { width: 348px; border-top: 0; border-left: 1px solid #1e2a1c; }
+  #status { padding: 1px 8px 2px; line-height: 1.2; }
+}
+@media (max-width: 560px), (min-width: 561px) and (max-height: 480px) {
+  #keys:not([hidden]) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 4px 6px; align-content: center; }
+  .krow { display: contents; }
+  .krow button, #btn-type { min-width: 0; padding: 0 1px; }
+  .krow:first-child button:first-child { grid-column: span 2; }
+  .krow:nth-child(2) button { order: 2; }
+  .krow:nth-child(3) button { order: 3; }
+  .krow:nth-child(3) button[data-sc="71"], .krow:nth-child(3) button[data-sc="79"] { order: 1; }
+}
