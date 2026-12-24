@@ -44,6 +44,28 @@
   .more { font-size:.75rem; color:var(--muted); margin-top:.25rem; }
   .foot { font-size:.75rem; color:var(--muted); opacity:.85; }
   input[type=file] { display:none; }
+  /* Small print stays readable on a phone. */
+  #engine, .more, .foot { font-size:.8125rem; }
+  /* Buttons answer a press and show keyboard focus. */
+  button:not(:disabled):hover { filter:brightness(1.08); }
+  button:not(:disabled):active { filter:brightness(.9); }
+  button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+  #drop > div:last-child { font-size:.8125rem !important; }
+  /* On a phone the whole page fits one screen. */
+  @media (max-width: 520px) { html[data-compact] .wrap { padding:.9rem 1.2rem 1rem; } }
+  /* A finger gets the full tap height. */
+  @media (pointer: coarse) { button { min-height:44px; } }
+  /* A phone on its side: the drop box and Download sit side by side on the first screen. */
+  @media (min-width: 700px) and (max-height: 520px) {
+    .wrap { max-width:none; padding:.5rem 1rem 1rem; }
+    h1 { font-size:1.15rem; margin:0 0 .1rem; }
+    .lead { font-size:.85rem; line-height:1.4; margin:0 0 .5rem; }
+    .card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,16rem); column-gap:1rem; align-content:start; padding:.6rem .7rem; margin-bottom:.6rem; }
+    #drop { grid-column:1; grid-row:1 / span 4; padding:.6rem .8rem; }
+    #drop > div:first-child { font-size:1.4rem !important; line-height:1.2; }
+    .bar, .row, #status, #engine { grid-column:2; }
+    .row { margin-top:0; }
+  }
 </style>
 </head>
 <body>
