@@ -46,7 +46,7 @@ body.play #c { cursor: none; }
 .pod-r { right: calc(env(safe-area-inset-right) + 18px); text-align: right; }
 .pod-k {
   display: block;
-  font: 700 10px/1 system-ui, sans-serif; letter-spacing: .22em;
+  font: 700 12px/1 system-ui, sans-serif; letter-spacing: .2em;
   color: #b6a06a;
 }
 .pod-v {
@@ -83,12 +83,12 @@ body.lowhp .pod-l .pod-v { color: #ff6a52; animation: throb .7s steps(2) infinit
   text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
 }
 #score-pod .pod-v { font-size: 26px; color: #ffe07a; }
-#best-val { display: block; font: 600 10px/1.6 system-ui, sans-serif; letter-spacing: .16em; color: #8d7c50; }
+#best-val { display: block; font: 600 12px/1.6 system-ui, sans-serif; letter-spacing: .16em; color: #8d7c50; }
 
 #tally {
   position: absolute; top: calc(env(safe-area-inset-top) + 14px);
   right: calc(env(safe-area-inset-right) + 18px);
-  font: 700 11px/1 system-ui, sans-serif; letter-spacing: .12em;
+  font: 700 12px/1 system-ui, sans-serif; letter-spacing: .12em;
   color: #9fd8ff; text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
 }
 #tally[hidden] { display: none; }
@@ -242,3 +242,31 @@ body.phone #gate-keys-phone { display: block; }
   box-shadow: 0 0 20px rgba(255, 120, 40, .3);
 }
 #t-fire:active { transform: scale(.94); background: radial-gradient(circle at 38% 32%, #ff7a4a, #a02410); }
+
+/* ---- fit and touch ----------------------------------------------------- */
+
+#gate-go:focus-visible, #over-go:focus-visible, .opts input:focus-visible {
+  outline: 2px solid #ffeeb0; outline-offset: 3px;
+}
+
+/* A finger gets a full-height look-speed slider, and the small print is a size a phone can read. */
+@media (pointer: coarse) {
+  .opts input { min-height: 44px; }
+  .opts, #gate-room, #gate-keys-phone { font-size: .8125rem; }
+  .pod-k, #best-val, #tally { font-size: 13px; }
+}
+
+/* A short window (a phone on its side): the start card and the game-over card fit whole,
+   so nothing on them is cut off where the page cannot scroll. */
+@media (max-height: 420px) {
+  .gate-box { width: min(560px, 92vw); padding: 12px 24px; }
+  .gate-box.small { width: auto; }
+  .mark { display: none; }
+  .gate-box h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  #gate-actions { margin: 10px 0 4px; }
+  #gate-keys, #gate-keys-phone { margin-top: 8px; }
+  .opts { margin-top: 4px; }
+  .best { margin-top: 4px; }
+  #gate-room { margin-top: 4px; }
+  #over-note { margin-bottom: 10px; }
+}
