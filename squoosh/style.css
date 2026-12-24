@@ -143,3 +143,58 @@ button.ghost:hover { color: var(--text); }
 
 footer { max-width: 1100px; margin: 0 auto; padding: 0 1.1rem 2rem; }
 .fine { font-size: .74rem; color: var(--muted); line-height: 1.45; margin: 0; }
+
+/* The name and its line share one middle. */
+header { align-items: center; }
+/* The tick sits next to its words. */
+.resize input[type=checkbox] { width: auto; flex: none; }
+.fine { font-size: .8rem; }
+.labels { font-size: .8rem; }
+.k { font-size: .75rem; letter-spacing: .02em; }
+.stats { grid-template-columns: 1fr 1.3fr 1fr; }
+.stats > div { min-width: 0; padding-left: .2rem; padding-right: .2rem; }
+/* The whole picture stays in the window. */
+.view { max-height: calc(100vh - 7.5rem); width: 100%; }
+/* The two buttons share a row. */
+.actions button { flex: 1 1 auto; padding-left: .8rem; padding-right: .8rem; }
+button.primary:not(:disabled):hover { filter: brightness(1.08); }
+button:not(:disabled):active { filter: brightness(.88); }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, .divider:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* A finger gets full-size targets, and typing a size does not zoom the page. */
+@media (pointer: coarse) {
+  .row { min-height: 44px; margin: .2rem 0; }
+  .row select, .resize input[type=number] { min-height: 44px; font-size: 16px; }
+  .row input[type=range] { height: 44px; }
+  .chk { min-height: 44px; margin: 0; }
+  .row input[type=checkbox], .chk input { width: 22px; height: 22px; }
+  .resize .chk input[type=checkbox] { width: 22px; }
+  .adv { margin: 0; }
+  .adv summary { min-height: 44px; line-height: 44px; }
+  .note { margin: 0 0 .2rem; }
+  .status { margin: .2rem 0 .4rem; }
+  button { min-height: 44px; }
+  .divider { width: 44px; margin-left: -22px; }
+  .muted, .fine, .dims, .resize label { font-size: 13px; }
+}
+/* A phone on its side, or a pane in a meeting: the picture stays on the left,
+   the settings scroll on the right, and Download is always in reach. */
+@media (min-width: 600px) and (max-height: 520px) {
+  header { padding: .35rem .8rem 0; }
+  .brand h1 { font-size: 1.1rem; }
+  .blob { width: 1.1rem; height: 1.1rem; }
+  main { padding: .4rem .8rem .6rem; }
+  .intro { margin-top: 0; }
+  .drop { padding: 1rem; min-height: calc(100vh - 6rem); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .drop p { margin: .2rem 0; }
+  .work { grid-template-columns: minmax(0, 1fr) 19rem; gap: .7rem; }
+  .stage { position: sticky; top: .4rem; }
+  .view { aspect-ratio: auto; height: calc(100vh - 4.4rem); min-height: 10rem; max-height: none; }
+  .dims { margin: .15rem 0 0; }
+  .side { padding: .6rem .7rem 0; }
+  .stats { margin-bottom: .1rem; }
+  .stats > div { padding-top: .15rem; padding-bottom: .15rem; line-height: 1.25; }
+  .side .note { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { position: sticky; bottom: 0; background: var(--surface); padding: .4rem 0 .5rem; z-index: 5; }
+  footer { padding: 0 .8rem .6rem; }
+}
