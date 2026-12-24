@@ -136,3 +136,30 @@ body:not(.touch) #touch { display: none !important; }
   -webkit-tap-highlight-color: transparent;
 }
 #t-fire.on { background: rgba(255, 180, 80, 0.7); color: #1a1008; }
+
+/* A phone on its side, or Delta in a meeting: the field takes the full height
+   between the D-pad and FIRE instead of shrinking above them. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.touch #delta {
+    height: min(100dvh, calc((100vw - 352px) * 3 / 4));
+    width: min(calc(100vw - 352px), calc(100dvh * 4 / 3));
+    margin: 0 auto;
+  }
+  body.touch h1#title { font-size: 6em; }
+}
+
+/* On a phone the score, lives and "tap to start" stay readable. */
+html[data-compact] #scoreboard,
+html[data-compact] h2#start { font-size: max(13px, 1em); }
+html[data-compact] #best { font-size: max(13px, .85em); }
+
+/* A finger gets a full-size mute button; the icon stays where it was. */
+@media (pointer: coarse) {
+  #sound {
+    border: 10px solid transparent;
+    background-origin: padding-box;
+    background-clip: padding-box;
+    right: max(0px, calc(0.4em - 10px));
+    top: calc(3.1em - 10px);
+  }
+}
