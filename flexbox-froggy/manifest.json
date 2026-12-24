@@ -3,7 +3,7 @@
   "appId": "flexbox-froggy",
   "name": "Flexbox Froggy",
   "shortName": "Froggy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minBuild": 5861,
   "description": "Write CSS to hop frogs onto lilypads. Progress lives in the file. Invite a friend into the same pond.",
   "entry": "index.html",
