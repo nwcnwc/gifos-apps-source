@@ -12,7 +12,7 @@ You are the yellow one. Eat every pellet in the maze before the ghosts catch you
 
 **Phone**
 
-A pad sits under the maze: four directions and **PAUSE**. Hold a direction — a tap is too short for a corridor. Swipe the maze to turn. Tap PAUSE (or the maze) on the title to start.
+A pad sits under the maze, or beside it with the phone on its side: four directions and **PAUSE**. Hold a direction — a tap is too short for a corridor. Swipe the maze to turn. Tap PAUSE (or the maze) on the title to start.
 
 You cannot steer by tapping a wall. The yellow one only turns at a corridor.
 

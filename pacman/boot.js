@@ -290,22 +290,30 @@
   })();
 
   var MAZE_X = 60, MAZE_Y = 10, MAZE_W = 560, MAZE_H = 620, CW = 960, CH = 640;
+  var menu = false;
   function fit() {
     var w = root.innerWidth;
     var h = root.innerHeight;
     var phone = document.body.classList.contains('touch') || phoneish();
     var headerH = 52;
-    var padH = phone ? Math.min(220, Math.max(168, h * 0.28)) : 0;
-    var rosterH = rosterEl.hidden ? 0 : 52;
+    var padH = phone ? (wrap.offsetHeight || Math.min(220, Math.max(168, h * 0.28))) : 0;
+    var rosterH = rosterEl.hidden ? 0 : (rosterEl.offsetHeight || 42) + 10;
     var availH = Math.max(120, h - headerH - padH - rosterH - 12);
     var availW = Math.max(120, w - 12);
+    /* A phone on its side: the maze takes the full height, the pad sits
+       beside it (the same sizes as in style.css). */
+    if (phone && w >= 480 && h <= 520) {
+      availH = Math.max(120, h - 12);
+      availW = Math.max(120, w - 250);
+    }
     if (phone) {
       var scale = Math.min(availW / MAZE_W, availH / MAZE_H);
       canvas.style.width = Math.round(CW * scale) + 'px';
       canvas.style.height = Math.round(CH * scale) + 'px';
       stageEl.style.width = Math.round(MAZE_W * scale) + 'px';
       stageEl.style.height = Math.round(MAZE_H * scale) + 'px';
-      canvas.style.marginLeft = Math.round(-MAZE_X * scale) + 'px';
+      /* The title and the end screen are centred on the whole canvas, not on the maze. */
+      canvas.style.marginLeft = Math.round((menu ? (MAZE_W - CW) / 2 : -MAZE_X) * scale) + 'px';
       canvas.style.marginTop = Math.round(-MAZE_Y * scale) + 'px';
       canvas.style.maxHeight = 'none';
     } else {
@@ -334,6 +342,8 @@
     publish();
     paintRoster();
     var ph = phase();
+    document.body.classList[ph === 'title' ? 'add' : 'remove']('title');
+    if (menu !== (ph === 'title' || ph === 'over')) { menu = !menu; fit(); }
     if (ph === 'title') statusEl.textContent = document.body.classList.contains('touch')
       ? 'Tap PAUSE or swipe the maze to start.'
       : 'Enter or Space to start. Arrows move.';
