@@ -469,6 +469,12 @@
   window.addEventListener('resize', resize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
   resize();
+  /* The page also changes size when the shared-board panel opens or closes. */
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var stage = $('stage');
+    if (canvas.style.width !== Math.max(1, stage.clientWidth - 20) + 'px' ||
+        canvas.style.height !== Math.max(1, stage.clientHeight - 20) + 'px') resize();
+  }).observe($('stage'));
 
   root.PaintBoard = {
     KINDS: KINDS,
