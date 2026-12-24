@@ -34,6 +34,7 @@
   var voices = {};
   var hud = null;
   var bar = null;
+  var dock = null;
 
   // The grid's cells as one flat string. Never `'' + client.orca`: Orca has
   // its own valueOf(glyph), so concatenation yields "0", not the grid.
@@ -161,6 +162,46 @@
     };
   }
 
+  /* Orca sizes its grid to the whole window. Size it to the room the lesson,
+     the status line and the pad leave, so no row and neither of Orca's two
+     status rows is ever under them. */
+  function fitGrid() {
+    var full = client.resize;
+    client.resize = function () {
+      if (!dock || !dock.getBoundingClientRect) return full();
+      var edge = 30;
+      var pad = document.getElementById('pad').getBoundingClientRect();
+      var right = pad.width && pad.left > 0 ? pad.left - 8 : root.innerWidth - edge;
+      var bottom = dock.getBoundingClientRect().top;
+      var bounds = client.orca.bounds();
+      var w = Math.max(Math.floor((right - edge) / client.tile.w), bounds.w + 1);
+      var h = Math.max(Math.floor((bottom - edge) / client.tile.h) - 2, bounds.h + 1);
+      if (w !== client.orca.w || h !== client.orca.h) client.crop(w, h);
+      if (client.cursor.x >= w) client.cursor.moveTo(w - 1, client.cursor.y);
+      if (client.cursor.y >= h) client.cursor.moveTo(client.cursor.x, h - 1);
+      var el = client.el;
+      var pxw = client.tile.ws * w;
+      var pxh = client.tile.hs * (h + 2);
+      if (pxw === el.width && pxh === el.height) return;
+      el.width = pxw;
+      el.height = pxh;
+      el.style.width = Math.ceil(client.tile.w * w) + 'px';
+      el.style.height = Math.ceil(client.tile.h * (h + 2)) + 'px';
+      client.context.textBaseline = 'bottom';
+      client.context.textAlign = 'center';
+      client.context.font = (client.tile.hs * 0.75) + 'px input_mono_medium';
+      client.update();
+    };
+    /* The guide is a tall list: the pad folds to its first row while it is open. */
+    var guide = client.toggleGuide;
+    client.toggleGuide = function (force) {
+      guide(force);
+      document.body.classList[client.guide ? 'add' : 'remove']('has-guide');
+      client.resize();
+    };
+    if (root.ResizeObserver) new root.ResizeObserver(function () { client.resize(); }).observe(dock);
+  }
+
   function setHud(html) {
     if (!hud) return;
     hud.innerHTML = html;
@@ -183,7 +224,7 @@
     var msg = first
       ? 'This grid is already a program. <b>D</b> bangs every 4 frames, <b>*</b> is the bang, <b>:04C</b> is a C.'
       : 'The browser needs one tap before it will play.';
-    setHud(msg + ' <button type="button" id="hudHear">Hear</button> <button type="button" id="gotit">Got it</button>');
+    setHud('<span>' + msg + '</span> <button type="button" id="hudHear">Hear</button> <button type="button" id="gotit">Got it</button>');
     document.body.classList.add('has-lesson');
     var b = document.getElementById('gotit');
     if (b) b.addEventListener('click', function (e) { e.preventDefault(); dismissLesson(); });
@@ -299,7 +340,7 @@
     pad.appendChild(row4);
     pad.appendChild(keys);
 
-    document.body.appendChild(pad);
+    dock.appendChild(pad);
 
     client.el.addEventListener('pointerup', function () {
       if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) keys.focus();
@@ -307,18 +348,23 @@
   }
 
   function installChrome() {
+    dock = document.createElement('div');
+    dock.id = 'dock';
+    document.body.appendChild(dock);
+
     hud = document.createElement('p');
     hud.id = 'lesson';
     hud.className = 'lesson';
-    document.body.appendChild(hud);
+    dock.appendChild(hud);
 
     bar = document.createElement('p');
     bar.id = 'meet';
     bar.className = 'meet';
     bar.innerHTML = 'The grid stays on this device. Press <b>Invite</b> (top bar) to jam on the same canvas.';
-    document.body.appendChild(bar);
+    dock.appendChild(bar);
 
     installPad();
+    fitGrid();
   }
 
   function onRoom(rows) {
