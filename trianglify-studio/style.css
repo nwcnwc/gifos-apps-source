@@ -212,9 +212,49 @@ select {
   line-height: 1.45;
   color: #8bb8c0;
 }
-.foot { color: #5e7c82; }
+.foot { color: #7393a0; }
 
-@media (min-width: 720px) {
-  body { max-width: 880px; margin: 0 auto; }
-  #stage { min-height: 360px; }
+body { max-width: 880px; margin: 0 auto; }
+#panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#stage { min-height: 0; }
+#wall { max-height: 46vh; }
+
+/* The number sits beside its own label, above the slider. */
+.sliders span { grid-row: 1; grid-column: 2; }
+
+/* Peers line up: Share across, the two rolls under it, the four looks in one row. */
+.actions { display: grid; grid-template-columns: 1fr 1fr; }
+#shareBtn { grid-column: 1 / -1; }
+.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.looks button { padding: 8px 2px; font-size: 14px; }
+.export-row { align-items: flex-end; }
+.export-row button, select { min-height: 40px; }
+
+button:hover { filter: brightness(1.12); }
+button:active { filter: brightness(.88); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #ebbf4d; outline-offset: 2px; }
+
+@media (pointer: coarse) {
+  .actions button, #leaveBtn, .looks button, .export-row button, select, #seed { min-height: 44px; }
+  #chips button { height: 44px; }
+  .sliders input[type=range] { height: 44px; }
+  .sliders label, .seed-row, .export-row label { font-size: 13px; }
+}
+
+/* Room beside the picture: it stays in view while the controls scroll. */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+    height: 100vh;
+    height: 100dvh;
+    max-width: 1440px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  #wall { max-height: 100%; }
+  #panel { overflow-y: auto; padding: 0 2px; }
+  #panel > * { flex-shrink: 0; }
 }
