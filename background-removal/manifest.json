@@ -3,7 +3,7 @@
   "appId": "background-removal",
   "name": "Background Removal",
   "shortName": "Cut BG",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 1381,
   "description": "Cut a photo's background on this device with IMG.LY's IS-Net. Nothing is uploaded. The model downloads once, hash-pinned, and then lives here.",
   "entry": "index.html",
