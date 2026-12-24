@@ -107,6 +107,25 @@ div.button div.cooldown {
   padding: 6px 0;
 }
 
+/* The room's dark is this page's own near-black. The small patches the original paints behind its box
+   labels, counters and the fade over the log use the same colour, so no lighter slab shows behind them. */
+div#saveNotify, .eventTitle:after, div#population, div#village:before, div#stores:before,
+div#blueprints:before, div#weapons:before, div#bagspace, div#outfitting:before, div#perks:before,
+#backpackTitle, #backpackSpace, #healthCounter, #dropMenu {
+  background-color: #0a0a0f;
+}
+div#notifyGradient {
+  background: linear-gradient(rgba(10, 10, 15, 0) 0%, rgba(10, 10, 15, 1) 100%);
+}
+.upBtn:after, .upManyBtn:after { border-color: transparent transparent #0a0a0f; }
+.dnBtn:after, .dnManyBtn:after { border-color: #0a0a0f transparent transparent; }
+
+/* A finger gets full-height targets: every button in the room and in a story panel, and the menu words. */
+@media (pointer: coarse) {
+  div.button { min-height: 44px; }
+  .menu span { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+}
+
 @media (max-width: 720px) {
   html, body {
     height: auto;
@@ -218,7 +237,7 @@ div.button div.cooldown {
     left: 8px !important;
     right: 8px;
     width: auto !important;
-    max-width: calc(100% - 16px);
+    max-width: min(calc(100% - 16px), 420px);
   }
   #buttons > .button,
   #roomPanel > .button,
@@ -226,10 +245,49 @@ div.button div.cooldown {
     min-height: 44px;
   }
   body.adr-pad-on div#wrapper { padding-bottom: 220px; }
+  /* The dimmer behind a story panel covers the screen instead of a 920px sheet that made the page scroll sideways. */
+  .eventPanel:before {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Supplies: the list is as wide as the screen, and the more / fewer arrows to the right of the box stay on it. */
+  #pathScroller { width: auto !important; }
+  div#outfitting {
+    box-sizing: border-box;
+    margin-right: 44px;
+  }
+  /* The menu is a solid strip along the bottom, so the room never shows through its words. */
+  .menu {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 4px 12px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+    background: #0a0a0f;
+  }
 }
 
 @media (min-width: 721px) {
   div#wrapper {
     padding-top: 16px;
   }
+}
+
+/* A touch screen a little narrower than the original's 920px page (a phone on its side): the whole page,
+   log and room side by side as the original lays them out, drawn smaller so nothing scrolls sideways.
+   Buttons are made taller first, so they are still a full finger tall once drawn smaller. */
+@media (pointer: coarse) and (min-width: 721px) and (max-width: 829px) {
+  div#wrapper { zoom: 0.78; }
+  div.button, #lightButton, #stokeButton { min-height: 56px; }
+  div#buildBtns, div#craftBtns, div#buyBtns { top: 68px; }
+}
+@media (pointer: coarse) and (min-width: 830px) and (max-width: 939px) {
+  div#wrapper { zoom: 0.9; }
+  div.button, #lightButton, #stokeButton { min-height: 50px; }
+  div#buildBtns, div#craftBtns, div#buyBtns { top: 62px; }
 }
