@@ -175,3 +175,35 @@ body.touch #pads:not([hidden]) { display: flex; }
     aspect-ratio: 4 / 3;
   }
 }
+
+/* Words outside the court are never smaller than a phone can read. */
+#bar { font-size: clamp(13px, 2.2vw, 15px); }
+#hint { font-size: 13px; }
+#instructions { font-size: clamp(10pt, 2.2cqw, 11pt); }
+
+/* A finger gets a full-size sound button and level arrows it can hit (in the margin left of the wall). */
+@media (pointer: coarse) {
+  #soundBtn { width: 44px; height: 44px; }
+  #levels #next, #levels #prev { width: 44px; height: 44px; font-size: 18px; line-height: 44px; }
+  #levels #prev { top: 44px; }
+  #levels #label { padding-left: 50px; }
+}
+
+/* A phone on its side, an app in a meeting: the names, the sound button, the level picker and the hint move into the
+ * dark margins beside the court, so the court gets the whole height. */
+@media (min-width: 600px) and (max-height: 420px) and (min-aspect-ratio: 9/4) {
+  #bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none; align-items: flex-start; }
+  #soundBtn { pointer-events: auto; left: 12px; top: 40px; transform: none; }
+  #levels { left: calc((100vw - 100vh * 4 / 3) / -2 + 12px); top: 96px; color: #c8b48a; }
+  #levels #next, #levels #prev { color: #c8b48a; }
+  #levels #level { color: #eee; }
+  #hint {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc((100vw - 100vh * 4 / 3) / 2);
+    text-align: right;
+    padding: 4px 12px 10px;
+    z-index: 5;
+  }
+}
