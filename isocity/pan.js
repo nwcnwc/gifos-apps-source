@@ -9,6 +9,7 @@
   var mode = null;
   var t0 = null;
   var scale = 1;
+  var fitted = false; // the whole map is in view: keep it so when the window changes
   var pinch0 = null;
 
   function pt(e) {
@@ -43,18 +44,20 @@
   function zoomTo(next, cx, cy) {
     if (!area || !stage) return;
     next = clampScale(next);
+    fitted = false;
     var rect = area.getBoundingClientRect();
-    var ax = (cx - rect.left) + area.scrollLeft;
-    var ay = (cy - rect.top) + area.scrollTop;
+    var ax = (cx - rect.left) + area.scrollLeft - stage.offsetLeft;
+    var ay = (cy - rect.top) + area.scrollTop - stage.offsetTop;
     var fracX = ax / Math.max(1, stage.offsetWidth);
     var fracY = ay / Math.max(1, stage.offsetHeight);
     scale = next;
     applySize();
-    area.scrollLeft = fracX * stage.offsetWidth - (cx - rect.left);
-    area.scrollTop = fracY * stage.offsetHeight - (cy - rect.top);
+    area.scrollLeft = fracX * stage.offsetWidth + stage.offsetLeft - (cx - rect.left);
+    area.scrollTop = fracY * stage.offsetHeight + stage.offsetTop - (cy - rect.top);
   }
   function fit(center) {
     scale = minScale();
+    fitted = true;
     applySize();
     if (center && area && stage) {
       area.scrollLeft = Math.max(0, (stage.offsetWidth - area.clientWidth) / 2);
@@ -163,6 +166,7 @@
   root.IsoCity = root.IsoCity || {};
   root.IsoCity.fitView = function () { fit(true); };
   root.IsoCity.layoutView = function () {
+    if (fitted) { fit(true); return; }
     scale = clampScale(scale);
     applySize();
   };
