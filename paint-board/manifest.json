@@ -3,7 +3,7 @@
   "appId": "paint-board",
   "name": "Paint Board",
   "shortName": "Paint Board",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 5861,
   "description": "A freehand board with wild brushes. Draw together.",
   "entry": "index.html",
