@@ -3,7 +3,7 @@
   "appId": "pacman",
   "name": "Pellets",
   "shortName": "Pellets",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "minBuild": 5861,
   "description": "Eat the pellets, dodge the ghosts. Twelve mazes. A friend on the cabinet shares the score.",
   "entry": "index.html",
