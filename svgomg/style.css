@@ -1,13 +1,13 @@
 :root {
   --indigo: #3f51b5;
   --indigo-d: #303f9f;
-  --pink: #e91e63;
+  --pink: #d81b60;
   --bg: #eceff1;
   --surface: #fff;
   --text: #212121;
-  --muted: #607d8b;
+  --muted: #526b77;
   --line: #cfd8dc;
-  --ok: #00897b;
+  --ok: #00796b;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -133,3 +133,79 @@ button.reset { width: 100%; margin-top: .4rem; }
 .status.err { color: var(--pink); }
 footer { text-align: center; padding: 0 1rem 1.6rem; }
 .fine { color: var(--muted); font-size: .8rem; }
+
+/* What is not in use is not shown: no empty preview before a picture is open, and the picture or its markup, not both. */
+[hidden] { display: none !important; }
+header .ghost:hover, header .ghost:active { background: #e8eaf6; color: var(--indigo-d); }
+button:active { filter: brightness(.93); }
+button:focus-visible, .tabs label:focus-within, .drop:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.tag { font-size: 13px; opacity: .9; }
+.range { flex-wrap: nowrap; }
+.range input[type=range] { min-width: 0; width: 4rem; }
+.range .num { flex: none; }
+main { padding-bottom: .4rem; }
+footer { padding-bottom: .8rem; }
+.fine { margin: .3rem 0; }
+
+/* The picture is drawn as large as its frame, in the middle; long markup scrolls inside the frame. */
+.preview { min-height: 0; height: max(16rem, calc(100vh - 13.4rem)); height: max(16rem, calc(100dvh - 13.4rem)); }
+.preview img { width: 100%; height: 100%; max-height: none; padding: .75rem; object-fit: contain; }
+.side { max-height: calc(max(16rem, 100vh - 13.4rem) + 3.2rem); max-height: calc(max(16rem, 100dvh - 13.4rem) + 3.2rem); }
+
+@media (pointer: coarse) {
+  button.ghost, button.primary, header .ghost { min-height: 44px; }
+  .tabs label { min-height: 40px; display: flex; align-items: center; }
+  .chk, .range { min-height: 44px; margin: 0; }
+  .chk input { width: 20px; height: 20px; flex: none; }
+  .range input[type=range] { height: 44px; margin: 0; }
+  .sheet textarea { font-size: 16px; }
+}
+/* A phone: the picture and its size stay in view while the steps scroll past under them. */
+@media (max-width: 760px) and (min-height: 521px) {
+  header { gap: .6rem; padding: .6rem .8rem; }
+  .brand { min-width: 0; }
+  .tabs { order: 1; }
+  .hdr-actions { order: 2; width: 100%; display: grid; grid-template-columns: auto auto auto; }
+  .hdr-actions .ghost { padding: .4rem; }
+  main { padding: .7rem .8rem .4rem; }
+  .stage { position: sticky; top: 0; z-index: 2; margin: -.7rem -.8rem 0; padding: .7rem .8rem .6rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .preview { height: 32vh; }
+  .stage-actions { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .stage-actions button { padding: .4rem; }
+  .side { max-height: none; }
+}
+/* A phone on its side: picture left, steps right, everything on one screen. */
+@media (max-height: 520px) {
+  header { padding: .35rem .8rem; flex-wrap: nowrap; gap: .6rem; }
+  .brand { min-width: 0; }
+  .tag { display: none; }
+  .hdr-actions { flex-wrap: nowrap; }
+  .hdr-actions .ghost { padding: .3rem .6rem; white-space: nowrap; }
+  main { padding: .5rem .8rem .3rem; }
+  .intro { margin: 0; }
+  .drop { padding: .8rem; }
+  .drop-art { margin: 0; }
+  .work { grid-template-columns: minmax(0, 1fr) 16rem; }
+  .preview { height: max(7rem, calc(100vh - 8.2rem)); height: max(7rem, calc(100dvh - 8.2rem)); }
+  .side { max-height: calc(max(7rem, 100vh - 8.2rem) + 3.35rem); max-height: calc(max(7rem, 100dvh - 8.2rem) + 3.35rem); }
+  .stage-bar { flex-wrap: nowrap; }
+  .results { line-height: 1.2; font-size: 14px; }
+  .stage-actions { flex-wrap: nowrap; }
+  .stage-actions button { padding: .3rem .6rem; }
+  .modal { padding: .5rem; }
+  .sheet { padding: .7rem; gap: .5rem; }
+  .sheet textarea { min-height: 0; height: max(4rem, calc(100vh - 9.5rem)); }
+}
+
+/* Markup keeps its own white page, whatever background the picture is on. */
+.preview pre { background: #fff; min-height: 100%; }
+/* On a phone a message ("Copied", a file that is not an SVG) shows over the title, not under the last step. */
+@media (max-width: 760px), (max-height: 520px) {
+  .status:not(:empty) {
+    position: fixed; left: .6rem; top: .4rem; z-index: 4;
+    width: max-content; min-width: 10.5rem; text-align: center; max-width: calc(100% - 12.6rem); margin: 0; padding: .45rem .9rem;
+    border-radius: .5rem; background: #263238; color: #fff; font-size: 14px; line-height: 1.3; pointer-events: none;
+  }
+  .status.err:not(:empty) { background: #b0003a; }
+}
+@media (max-height: 520px) { .status:not(:empty) { max-width: 12rem; } }
