@@ -154,6 +154,21 @@
     if (title && w < 520) title.style.fontSize = '42px';
   }
 
+  // The game draws its screens without class names. Name the parts style.css places on small screens.
+  function nameParts() {
+    var divs = document.body.querySelectorAll('div'), buttons = document.querySelectorAll('button'), i;
+    for (i = 0; i < divs.length; i++) {
+      if (divs[i].children.length) continue;
+      if (divs[i].innerText === 'Tiny Yurts') divs[i].classList.add('ty-title');
+      if (divs[i].innerText === 'Game Over') divs[i].classList.add('ty-over');
+    }
+    for (i = 0; i < buttons.length; i++) {
+      if (buttons[i].innerText === 'Overlay On/Off') buttons[i].classList.add('ty-overlay');
+    }
+    var pause = pauseButton();
+    if (pause) pause.classList.add('ty-pause');
+  }
+
   function pauseButton() {
     var buttons = document.querySelectorAll('button');
     for (var i = 0; i < buttons.length; i++) {
@@ -222,6 +237,7 @@
     }).catch(function () {});
   }
 
+  nameParts();
   fitBoard();
   root.addEventListener('resize', fitBoard);
   if (root.visualViewport) root.visualViewport.addEventListener('resize', fitBoard);
