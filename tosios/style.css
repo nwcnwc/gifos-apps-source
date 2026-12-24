@@ -20,7 +20,7 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-se
 }
 #t-fire {
   position: absolute; right: max(.9rem, env(safe-area-inset-right)); bottom: max(1.4rem, env(safe-area-inset-bottom));
-  pointer-events: auto; font: inherit; font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+  pointer-events: auto; font: inherit; font-size: .85rem; font-weight: 700; letter-spacing: .08em;
   color: #f4e8c8; background: rgba(150, 40, 48, .55); border: 1px solid rgba(255, 120, 110, .4);
   border-radius: .7rem; padding: 1.15rem 1.4rem; cursor: pointer;
 }
@@ -33,7 +33,7 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-se
 }
 #score[hidden] { display: none; }
 #score table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-#score th { text-align: left; color: #a89088; font-weight: 600; padding: .2rem .5rem .5rem; font-size: .72rem; letter-spacing: .06em; }
+#score th { text-align: left; color: #a89088; font-weight: 600; padding: .2rem .5rem .5rem; font-size: .82rem; letter-spacing: .06em; }
 #score th:nth-child(2), #score th:nth-child(3) { text-align: right; }
 #score td { padding: .32rem .5rem; border-bottom: 1px solid rgba(255, 220, 200, .07); }
 #score td.k, #score td.d { text-align: right; width: 3.2rem; font-variant-numeric: tabular-nums; color: #a89088; }
@@ -41,15 +41,25 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-se
 #score tr.dead td:first-child { opacity: .45; }
 
 #tally {
-  position: fixed; z-index: 29; top: max(.7rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  font-size: .78rem; letter-spacing: .04em; color: #e8dcc8; background: rgba(18, 8, 12, .5);
+  position: fixed; z-index: 36; top: max(.7rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  font-size: .82rem; letter-spacing: .04em; color: #e8dcc8; background: rgba(18, 8, 12, .5);
   padding: .3rem .7rem; border-radius: .5rem; pointer-events: auto; cursor: pointer;
 }
 #tally[hidden] { display: none; }
 
 #hint {
   position: fixed; z-index: 20; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%); font-size: .72rem; color: rgba(244, 232, 200, .55);
+  transform: translateX(-50%); width: max-content; max-width: 94vw; font-size: .82rem; color: rgba(244, 232, 200, .75);
   pointer-events: none; text-align: center; line-height: 1.5;
 }
 body.touch #hint { display: none; }
+
+/* The scores button is above the aiming half of the screen, so a tap on it opens the scores. A finger gets the
+   full tap height. */
+@media (pointer: coarse) {
+  #tally { display: flex; align-items: center; justify-content: center; min-width: 5rem; min-height: 44px; top: max(.3rem, env(safe-area-inset-top)); }
+}
+/* An upright phone: the scores button sits between the hearts and the head count. */
+@media (pointer: coarse) and (max-width: 520px) {
+  #tally { left: 84px; transform: none; min-width: 4.2rem; padding: .3rem .5rem; }
+}

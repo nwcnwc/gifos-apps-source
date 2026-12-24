@@ -377,6 +377,7 @@
 
     addEventListener('touchstart', revealTouch, { passive: true });
     bindTouch();
+    if (root.matchMedia && root.matchMedia('(pointer: coarse)').matches) revealTouch();
   }
 
   function revealTouch() {
@@ -386,6 +387,7 @@
     var wrap = document.getElementById('touch');
     if (wrap) wrap.hidden = false;
     removeEventListener('touchstart', revealTouch);
+    paintScore();   // the scores button comes with the sticks
   }
 
   function capture(node, id) { try { node.setPointerCapture(id); } catch (e) {} }
@@ -845,14 +847,15 @@
     ctx.fillText(n <= 1 ? 'alone in the dungeon' : n + ' in the dungeon', w - 16, 26);
 
     ctx.textAlign = 'left';
-    ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = '500 13px ui-sans-serif, system-ui, sans-serif';
     var t = now();
     for (i = 0; i < messages.length; i++) {
       var age = t - messages[i].t;
       if (age > 4500) continue;
       ctx.globalAlpha = age > 3500 ? (4500 - age) / 1000 : 1;
       ctx.fillStyle = '#f4e8c8';
-      ctx.fillText(messages[i].text, 14, h - 18 - i * 18);
+      // The walking stick sits bottom left on a touch screen, so the news goes under the hearts there.
+      ctx.fillText(messages[i].text, 14, touchOn ? 58 + i * 18 : h - 18 - i * 18);
       ctx.globalAlpha = 1;
     }
 
@@ -895,7 +898,7 @@
     if (tally) {
       var n = list.length;
       tally.hidden = n < 2 && !touchOn;
-      tally.textContent = n < 2 ? 'scores' : n + ' · tab for scores';
+      tally.textContent = n < 2 ? 'scores' : n + (touchOn ? ' · scores' : ' · tab for scores');
     }
   }
 
