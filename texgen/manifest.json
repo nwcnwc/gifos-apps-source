@@ -3,7 +3,7 @@
   "appId": "texgen",
   "name": "TexGen",
   "shortName": "TexGen",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 947,
   "description": "Procedural textures, live. The file holds the recipe. Download a PNG. Nothing is uploaded.",
   "entry": "index.html",
