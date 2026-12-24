@@ -404,7 +404,51 @@
     });
   }
 
+  // A phone on its side is too short for three stacked windows: main and
+  // equalizer go left, the playlist right, as tall as the two together.
+  // style.css uses the same condition to move the buttons to a side column.
+  var SIDE_BY_SIDE = '(min-width: 660px) and (max-height: 400px)';
+  function sideBySide() {
+    return !!(window.matchMedia && window.matchMedia(SIDE_BY_SIDE).matches);
+  }
+
+  // After a turn of the phone, or a layout saved on another screen: if a
+  // window hangs over the edge, put all three back in view, centred.
+  var placed = null; // where fitSideBySide last put the main window
+  function fitSideBySide(always) {
+    if (!sideBySide() || !webamp || !webamp.store) return;
+    if (webamp.store.getState().display.doubled) return;
+    var area = $('desktop').getBoundingClientRect();
+    var out = false;
+    ['main-window', 'equalizer-window', 'playlist-window'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      var b = el.getBoundingClientRect();
+      if (b.top < 0 || b.left < 0 || b.right > area.right + 1 || b.bottom > area.bottom + 1) out = true;
+    });
+    // Not moved by hand since: keep them centred when the space changes.
+    var at = webamp.store.getState().windows.genWindows.main.position;
+    var untouched = !!placed && at.x === placed.x && at.y === placed.y;
+    if (!out && !always && !untouched) return;
+    var x = Math.max(0, Math.round((area.width - 550) / 2));
+    var y = Math.max(0, Math.round((area.height - 232) / 2));
+    placed = { x: x, y: y };
+    webamp.store.dispatch({ type: 'WINDOW_SIZE_CHANGED', windowId: 'playlist', size: [0, 4] });
+    webamp.store.dispatch({
+      type: 'UPDATE_WINDOW_POSITIONS',
+      positions: { main: { x: x, y: y }, equalizer: { x: x, y: y + 116 }, playlist: { x: x + 275, y: y } },
+      absolute: true
+    });
+  }
+
   function windowLayout() {
+    if (sideBySide()) {
+      return {
+        main: { position: { top: 0, left: 0 } },
+        equalizer: { position: { top: 116, left: 0 } },
+        playlist: { position: { top: 0, left: 275 }, size: { extraHeight: 4, extraWidth: 0 } }
+      };
+    }
     if (root.Touch && root.Touch.isPhone()) {
       return {
         main: { position: { top: 0, left: 0 } },
@@ -535,7 +579,12 @@
     try { webamp.store.dispatch({ type: 'NETWORK_DISCONNECTED' }); } catch (e) {}
     if (saved && saved.ser) {
       try { webamp.__loadSerializedState(saved.ser); } catch (e) {}
+      // The saved places may be from the phone held the other way: a resize
+      // makes Webamp bring its windows back on screen.
+      try { window.dispatchEvent(new Event('resize')); } catch (e) {}
     }
+    window.addEventListener('resize', function () { setTimeout(function () { fitSideBySide(false); }, 0); });
+    setTimeout(function () { fitSideBySide(!(saved && saved.ser)); }, 0);
     if (saved && saved.eq) applyEq(saved.eq);
     else if (seededThisBoot) applyEq(FIRST_EQ);
     if (skin) restoreSkin(skin);
