@@ -433,6 +433,12 @@
     if (optimizer && typeof optimizer.stop === 'function') optimizer.stop();
   }
 
+  // The frame sizes the vector picture from its proportions, so it fills the space without spilling past its edges.
+  function shapeVector() {
+    var box = svgNode && svgNode.viewBox && svgNode.viewBox.baseVal;
+    if (box && box.height) $('vector').style.setProperty('--ratio', String(box.width / box.height));
+  }
+
   function mountResult(cfg) {
     var P = root.Primitive;
     var out = $('out');
@@ -456,6 +462,7 @@
     if (vector) {
       vector.innerHTML = '';
       vector.appendChild(svgNode);
+      shapeVector();
     }
   }
 
@@ -472,6 +479,7 @@
       if (row.svg && $('vector')) {
         $('vector').innerHTML = row.svg;
         svgNode = $('vector').querySelector('svg');
+        shapeVector();
       }
       accepted = row.steps | 0;
       lastDistance = row.similar != null ? row.similar : 1;
