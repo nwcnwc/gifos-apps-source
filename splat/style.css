@@ -121,3 +121,15 @@ details { font-size: small; }
   height: 100%;
   touch-action: none;
 }
+
+/* Only the Keys panel takes a touch; a drag that starts on the words above it still turns the scene. */
+#info { pointer-events: none; right: 15px; }
+#info details { pointer-events: auto; width: -moz-fit-content; width: fit-content; max-width: 100%; }
+#info summary { cursor: pointer; width: -moz-fit-content; width: fit-content; padding: 4px 10px 4px 0; }
+#info summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+#instructions { font-size: 13px; line-height: 1.45; max-width: 26rem; background: rgba(0, 0, 0, 0.72); }
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  #info summary { min-height: 44px; min-width: 64px; box-sizing: border-box; line-height: 24px; padding: 10px 16px 10px 0; }
+  #info p { margin-bottom: 0; }
+}
