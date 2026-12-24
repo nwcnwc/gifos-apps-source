@@ -165,3 +165,70 @@ footer {
 }
 footer a { color: #cbcbba; }
 footer b { color: #fff; font-weight: 700; }
+
+/* Words on the brown page and on the green header are dark or light enough to read. */
+header .logo span { color: #2f2c25; }
+#content .application ul,
+#content .application ul a { color: #fff; }
+#content .application ul svg { fill: #fff; }
+footer { color: #ecece2; }
+
+/* The box you type in, the button and the links show where the keyboard is. */
+#content .application textarea:focus-visible,
+#content .application button:focus-visible,
+#content .application ul a:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+#content .application button:hover { filter: brightness(1.06); }
+#content .application button:active { filter: brightness(.9); }
+
+/* A finger gets the full tap height on Display and on the three links under it. */
+@media (pointer: coarse) {
+  #content .application button { height: 44px; min-width: 112px; }
+  #content .application ul a { display: inline-flex; align-items: center; min-height: 44px; }
+  #content .application ul li::after { content: ''; padding: 0 0.5em; }
+  #content .application ul li:last-child::after { padding: 0; }
+}
+
+/* An upright phone: a slimmer header, Display across the screen, the links in one even row. */
+@media (max-width: 520px) {
+  header { padding: 0.75em 1em; }
+  header h1 { font-size: 2.25em; }
+  header .logo span { font-size: 0.875em; }
+  #content { padding: 1em; }
+  #content .application button { float: none; display: block; width: 100%; }
+  body.has-results #content .application ul {
+    float: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 0.25em;
+  }
+  #content .application ul svg { margin-right: 0.2em; }
+  #content .application ul li::after,
+  #content .application ul li:last-child::after { content: none; }
+  #content .results { margin-top: 0.5em; }
+  footer { padding: 0 1em 1em; }
+}
+
+/* A phone on its side, or a meeting: title on one line, Display beside the box, the diagram in view. */
+@media (min-width: 521px) and (max-height: 520px) {
+  header { padding: 0.25em 1em; box-shadow: 0 0 6px #000; }
+  header .logo { display: flex; align-items: baseline; gap: 0.75em; }
+  header h1 { font-size: 1.5em; line-height: 1.25em; }
+  #content { padding: 0.75em 1em; }
+  #content .application form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5em;
+    overflow: visible;
+  }
+  #content .application textarea { height: 44px; min-height: 44px; margin: 0; }
+  #content .application button { height: 44px; }
+  #content .application ul { grid-column: 1 / -1; justify-self: end; }
+  #content .results { margin-top: 0.25em; }
+  footer { padding: 0 1em 1em; }
+}
+
+/* The narrowest phones: slightly smaller links, so the three keep a gap between them. */
+@media (max-width: 375px) {
+  ul.inline-list { font-size: 0.8125em; }
+}
