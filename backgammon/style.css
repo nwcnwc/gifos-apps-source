@@ -18,7 +18,7 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 .brand .logo{width:22px;height:22px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%, #f3ead8, #d4b896 42%, #1a1210 43%, #1a1210);
   box-shadow:0 1px 3px rgba(0,0,0,.6)}
-.engine-chip{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+.engine-chip{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
   background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 11px}
 .engine-chip .dot{width:8px;height:8px;border-radius:50%;background:#c98b3a;box-shadow:0 0 8px #c98b3a}
 .engine-chip.ready .dot{background:var(--good);box-shadow:0 0 8px var(--good)}
@@ -34,7 +34,7 @@ h2{margin:0 0 12px;font-size:17px;color:var(--text)}
 .seg button{padding:8px 10px;border-radius:10px;background:var(--surface2);color:var(--text);
   border:1px solid var(--border);cursor:pointer;font:inherit;font-weight:600}
 .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:12.5px;min-height:16px}
+.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:13px;min-height:16px}
 button{font:inherit}
 .primary{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;cursor:pointer;
   background:linear-gradient(180deg,#a84a38,var(--accent));color:#fff;font-weight:800;font-size:15px}
@@ -86,7 +86,7 @@ canvas{width:min(96vw,560px,100%);height:auto;aspect-ratio:1.18/1;max-height:100
 .seat.me{border-color:var(--accent2)}
 .seat.turn{box-shadow:0 0 0 2px var(--accent2) inset}
 .seat .open{color:var(--muted);font-weight:600;font-style:italic}
-.fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px;width:100%}
+.fqueue{color:var(--muted);font-size:13px;text-align:center;min-height:14px;width:100%}
 
 @media (max-width: 430px){
   :root{ --die: 52px; }
@@ -98,4 +98,53 @@ canvas{width:min(96vw,560px,100%);height:auto;aspect-ratio:1.18/1;max-height:100
   .scoreline{font-size:14px;gap:14px}
   .ghost{padding:9px;min-width:84px}
   .card{padding:14px}
+}
+
+/* Button words stay on one line; buttons answer the mouse and the keyboard. */
+.ghost{white-space:nowrap}
+.controls .ghost{padding:10px 8px}
+.ghost:not(:disabled):hover,.seg button:not(.on):hover{border-color:var(--accent2)}
+.primary:not(:disabled):hover{filter:brightness(1.08)}
+.primary:active,.seg button:active{transform:translateY(1px)}
+button:focus-visible,.die:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+/* A finger gets the full tap height on every button. */
+@media (pointer: coarse){
+  .seg button,.ghost,.primary{min-height:44px}
+  .seg button{padding:8px 14px}
+}
+
+/* A narrow phone: the four table buttons sit two by two, so each word fits on its line. */
+@media (max-width: 430px){
+  .controls{display:grid;grid-template-columns:1fr 1fr}
+  .controls .ghost{min-width:0}
+}
+
+/* A wide but short window (a phone on its side): the board takes the full height on the left, and the
+   turn, the score, the dice and the buttons stack beside it. The setup card puts its two buttons beside
+   the choices, and the page scrolls if it still does not fit. */
+@media (min-width: 600px) and (max-height: 420px){
+  :root{ --die: 40px; --bw: min(calc((100vh - 16px) * 1.18), 52vw); }
+  header{display:none}
+  main{max-width:none;padding:8px;overflow-y:auto}
+  .game{position:relative;flex:none;min-height:calc(100vh - 16px);padding-left:calc(var(--bw) + 12px);
+    justify-content:center;gap:4px}
+  .boardwrap{position:absolute;left:0;top:50%;transform:translateY(-50%);width:var(--bw);
+    aspect-ratio:1.18/1;flex:none}
+  canvas{width:100%;height:100%;max-height:none}
+  .turnpill{padding:4px 10px;font-size:14px}
+  .seat{padding:5px 10px}
+  .vhead{margin-bottom:0}
+  .controls{flex-wrap:nowrap;gap:6px}
+  .controls .ghost{min-width:0;flex:1 1 auto;padding:10px 6px;font-size:14px}
+
+  .setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;padding:10px 16px;
+    align-items:center}
+  .setup > *{grid-column:1}
+  .setup h2{margin-bottom:4px}
+  .setup .lede{margin-bottom:4px}
+  .setup .row{margin:6px 0}
+  #startBtn{grid-column:2;grid-row:3;margin-top:0}
+  #friendBtn{grid-column:2;grid-row:4;align-self:start;margin-top:6px}
+  #oldNote{grid-column:2;grid-row:1 / span 2;align-self:end}
 }
