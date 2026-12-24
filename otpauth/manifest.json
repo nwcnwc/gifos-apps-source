@@ -3,7 +3,7 @@
   "appId": "otpauth",
   "name": "OTP Auth",
   "shortName": "OTP",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 947,
   "description": "Authenticator codes that live in this file. Nothing is uploaded.",
   "entry": "index.html",
