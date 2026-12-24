@@ -234,3 +234,29 @@ body.loaded .empty { display: none !important; }
   .chip { min-height: 40px; padding: 10px 12px; font-size: 14px; }
   #paper { margin: 0; width: 100%; max-width: 100%; border-radius: 0; padding: 20px 18px 28px; }
 }
+
+/* The reader's own bars keep their typeface whatever the open book's stylesheet says. */
+#bar, #findbar, #toc, .empty, .status, .meet { font-family: Helvetica, Arial, sans-serif; }
+.toc-title { font-size: 12px; }
+
+/* Buttons answer a press and show where the keyboard is. */
+.chip:active, .btn:active { filter: brightness(.88); }
+.chip:focus-visible, .btn:focus-visible, #toc-list button:focus-visible {
+  outline: 2px solid #c47a30; outline-offset: 2px;
+}
+
+/* A finger gets the full tap height on every button in the bars and in Contents. */
+@media (pointer: coarse) {
+  .chip, .btn, button.chip { min-height: 44px; min-width: 44px; }
+  #toc-list button { min-height: 44px; }
+  #find { min-height: 44px; font-size: 16px; }
+}
+html[data-compact] .status { font-size: 13px; }
+
+/* A phone on its side or an app in a meeting: the page gets the height, the hint line goes. */
+@media (max-height: 420px) {
+  #bar, #findbar { padding: 4px 8px; min-height: 0; }
+  .meet { display: none; }
+  #paper { margin: 6px auto; padding: 12px 24px 14px; }
+  .status { padding: 4px 12px 6px; }
+}
