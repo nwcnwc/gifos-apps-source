@@ -11,6 +11,17 @@
   var $ = function (id) { return document.getElementById(id); };
   var cube = new Rubiks($('stage'));
 
+  // The cube is measured from a fixed distance to choose how far away to stand.
+  // Move the camera to that distance first, so every size and every window
+  // shows the whole cube, however far away the last one was.
+  var fitCamera = cube.fitCamera;
+  cube.fitCamera = function () {
+    cube.camera.position.set(0, 0, 15);
+    cube.camera.updateMatrixWorld();
+    fitCamera.call(cube);
+  };
+  window.dispatchEvent(new Event('resize'));
+
   var NEEDS_NEWER = 'NxN Cube needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var PEOPLE_MS = 250;
   var PEOPLE = !!(typeof gifos !== 'undefined' && gifos && gifos.people);
