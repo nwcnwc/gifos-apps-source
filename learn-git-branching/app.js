@@ -88,11 +88,12 @@
       $('goal-block').hidden = false;
       try {
         goal = LGB.unescapeTree(lv.goalTreeString);
-        root.LGBVis.render(goalSvg, goal, { title: 'Goal' });
+        root.LGBVis.render(goalSvg, goal);
       } catch (e) {}
     } else {
       $('goal-block').hidden = true;
     }
+    document.body.classList.toggle('no-goal', $('goal-block').hidden);
     paintFiles(tree, 'files', 'workdir', 'staged');
     paintFiles(goal || {}, 'goal-files', 'goal-workdir', 'goal-staged');
 
