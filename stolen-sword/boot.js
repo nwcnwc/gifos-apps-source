@@ -150,6 +150,11 @@
         showScores = !showScores;
         if (scoreEl) scoreEl.hidden = !showScores || !scoreRows.innerHTML;
       });
+      /* The game takes every touch on the page and cancels it, and a cancelled
+         touch never becomes a click. A touch on the chip is not for the game. */
+      ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (type) {
+        tally.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
+      });
     }
   }
 
