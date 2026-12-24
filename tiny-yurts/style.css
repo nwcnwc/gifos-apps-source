@@ -25,3 +25,27 @@ body.portrait svg[viewBox^="0 0 208"] {
     min-height: 48px;
   }
 }
+
+/* An upright phone: the tip sits above the sound, delete and grid buttons, not under them. When the game is over
+   the title, the score and every button have their own place. */
+@media (max-width: 520px) and (min-height: 500px) {
+  .ty-title ~ div:last-child { margin-bottom: 156px !important; }
+  .ty-over { font-size: 42px !important; }
+  .ty-over + div { margin-top: 16px !important; }
+  .ty-over ~ div:last-child { display: flex !important; flex-wrap: wrap; gap: 12px !important; margin-top: 24px !important; }
+  .ty-over ~ div:last-child button,
+  .ty-overlay { font-size: 26px; }
+  .ty-overlay { top: auto !important; right: auto !important; bottom: 10vmin; left: 10vmin; }
+}
+
+/* A phone on its side: Start is on the first screen, Pause sits beside the clock, and the game-over words,
+   counts and buttons do not cover each other. */
+@media (max-height: 499px) {
+  .ty-title, .ty-over { font-size: 44px !important; line-height: 1.15; }
+  .ty-title + div { gap: 10px !important; margin-top: 10px !important; }
+  .ty-title ~ div:last-child { font-size: 14px; }
+  .ty-pause { top: 24px !important; right: 112px !important; }
+  .ty-over + div { font-size: 20px !important; margin-top: 6px !important; }
+  .ty-over ~ div:nth-child(3) { font-size: 20px !important; margin-top: 2px !important; }
+  .ty-over ~ div:nth-child(4) { position: static !important; font-size: 20px !important; margin-top: 8px !important; }
+}
