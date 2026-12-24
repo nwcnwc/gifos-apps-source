@@ -23,7 +23,7 @@ button, select { font: inherit; color: inherit; }
 button { touch-action: manipulation; }
 
 #app {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
   padding: calc(8px + var(--safe-t)) 12px 24px;
   display: flex;
@@ -129,6 +129,8 @@ button.ghost { background: transparent; color: var(--dim); border-color: var(--l
   border: 1px solid var(--gold-d);
   text-align: center;
   min-width: 12rem;
+  width: max-content;
+  max-width: 92%;
 }
 #message[hidden] { display: none; }
 #solved { font-weight: 800; color: var(--gold); font-size: 18px; }
@@ -149,7 +151,7 @@ button.ghost { background: transparent; color: var(--dim); border-color: var(--l
 #stat-boxes { color: var(--gold); margin-left: auto; }
 
 #how { margin: 0; font-size: 14px; color: var(--dim); line-height: 1.4; }
-.foot { margin: 0; color: #8a7358; font-size: 12px; line-height: 1.45; }
+.foot { margin: 0; color: #a58e70; font-size: 12px; line-height: 1.45; }
 
 #pad {
   position: fixed;
@@ -178,7 +180,45 @@ body.touch { padding-bottom: 200px; }
 body.friend #friendBtn { display: none; }
 
 @media (max-width: 520px) {
+  /* The name and the level list on one row, the three buttons on the next. */
+  #top { gap: 8px; }
   #logo { font-size: 16px; }
-  #toolbar { width: 100%; }
+  #toolbar { display: contents; }
+  #levels { flex: 1 1 calc(100% - 140px); }
+  #toolbar button { flex: 1 1 auto; }
   #stage { height: 46vh; }
+}
+
+button:active { filter: brightness(.88); }
+button:focus-visible, #levels:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* A phone or tablet: full-size tap targets, and the pad is there from the start, in room kept for it. */
+@media (pointer: coarse) {
+  button, #levels { min-height: 44px; }
+  .foot { font-size: 13px; }
+  #pad, #pad[hidden] { display: grid; }
+  body, body.touch { padding-bottom: calc(196px + var(--safe-b)); }
+  #app { min-height: calc(100vh - 196px - var(--safe-b)); padding-bottom: 8px; }
+  #stage { height: min(40vh, calc(100vh - 350px)); }
+  /* In a race the status line already says to press Invite; without the second copy the warehouse ends above the pad. */
+  body.friend #friend-hint { display: none; }
+  body.friend #stage { flex: 0 0 auto; height: max(200px, calc(100vh - 530px)); min-height: 200px; }
+}
+/* On its side: the warehouse takes the height, with the counts and the pad beside it. */
+@media (pointer: coarse) and (min-width: 600px) and (max-height: 520px) {
+  body, body.touch { padding-bottom: 0; }
+  #app {
+    display: grid; min-height: 0; max-width: none; align-content: start;
+    grid-template-columns: minmax(0, 1fr) 168px;
+    grid-template-areas: 'top top' 'friend hud' 'stage hud' 'how hud' 'foot hud'; gap: 0 14px;
+    padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));
+  }
+  #top { grid-area: top; flex-wrap: nowrap; }
+  #friend-bar { grid-area: friend; margin-top: 8px; padding: 6px 10px; }
+  #stage, body.friend #stage { grid-area: stage; margin-top: 8px; height: calc(100vh - 68px); min-height: 190px; }
+  #hud { grid-area: hud; margin-top: 8px; align-content: start; gap: 2px 14px; font-size: 13px; }
+  #stat-boxes { margin-left: 0; }
+  #how { grid-area: how; margin-top: 8px; }
+  .foot { grid-area: foot; margin-top: 8px; }
+  #pad { bottom: max(8px, env(safe-area-inset-bottom)); grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); }
 }
