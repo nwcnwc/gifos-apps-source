@@ -3,7 +3,7 @@
   "appId": "excalidraw",
   "name": "Excalidraw",
   "shortName": "Draw",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [105, 101, 219],

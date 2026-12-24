@@ -137,3 +137,25 @@ button.row-del.arm { color: #ff8a7a; background: rgba(255, 138, 122, .16); borde
 .default-sidebar .layer-ui__library .library-menu-items-container__no-items a {
   display: none !important;
 }
+
+/* When Excalidraw uses its phone layout the tools run along the top and the menu sits in the
+   bottom bar, so the board pill moves into the empty middle of that bottom bar instead of
+   covering the shape tools. */
+body:has(.excalidraw--mobile) .g-bar {
+  top: auto;
+  bottom: 14px;
+  left: 64px;
+  max-width: calc(100% - 64px - 116px);
+}
+body:has(.excalidraw--mobile) .g-pill { max-width: 100%; }
+
+/* A finger gets the full tap height on the pill and in the Boards card, and the name field uses
+   text big enough that the phone does not zoom in. */
+@media (pointer: coarse) {
+  .g-pill { min-height: 44px; padding-top: 0; padding-bottom: 0; font-size: 13px; }
+  .g-card button.act, .g-card button.ghost { min-height: 44px; }
+  .g-list button.link { min-height: 44px; }
+  button.row-del { min-width: 44px; min-height: 44px; }
+  .g-card input[type=text] { font-size: 16px; min-height: 44px; }
+}
+.g-pill:focus-visible, .g-card button:focus-visible { outline: 2px solid #b8b4ff; outline-offset: 2px; }
