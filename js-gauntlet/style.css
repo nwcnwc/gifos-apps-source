@@ -18,8 +18,6 @@ html, body {
   position: relative;
 }
 #canvas {
-  max-width: min(72vh, 100%);
-  max-height: 100%;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -147,4 +145,100 @@ body:not(.touch) #touch { display: none; }
   #scoreboard .player .press { margin-top: .2rem; font-size: 9px; }
   #instructions { display: none; }
   #title-card { width: 100%; min-height: 12rem; }
+}
+
+/* The dungeon stays square and leaves a line for the keys under it. */
+#canvas, #title-card {
+  max-width: min(100%, calc(100vh - 32px));
+  max-height: min(100vw, calc(100vh - 32px));
+}
+#gauntlet { align-content: center; }
+#instructions { margin: .4rem 0 0; font-size: 13px; }
+#room-status { font-size: 13px; }
+/* This dungeon is silent, so there is no sound switch over the scoreboard. */
+#sound { display: none !important; }
+/* The four classes are the way in: at full brightness until the game starts. */
+#gauntlet.menu #scoreboard .player { opacity: 1; }
+#gauntlet.menu #scoreboard .player.taken { opacity: .35; }
+#gauntlet.menu #scoreboard .player:hover { background: #1a1614; }
+#scoreboard .high { opacity: .8; font-size: 1em; }
+#title-card .classes, #title-card .hint { font-size: 14px; }
+#touch button { font-size: 13px; padding: 0; }
+/* A big window gets a scoreboard to match. */
+@media (min-width: 1096px) and (min-height: 722px) { #scoreboard { font-size: 15px; } }
+
+/* Upright phone: one tidy scoreboard row, then the dungeon, then the pad. */
+@media (max-width: 1024px) and (orientation: portrait) {
+  #gauntlet { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; }
+  #canvas, #title-card { max-width: 100%; max-height: none; align-self: center; }
+  #scoreboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
+    grid-gap: 4px;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 4px;
+    max-width: none;
+    order: -1;
+  }
+  #scoreboard .level { grid-column: 1 / 3; text-align: left; font-size: 14px; }
+  #scoreboard .high { grid-column: 3 / 5; text-align: right; margin: 0; }
+  #scoreboard .player { height: auto; margin: 0; padding: 4px 2px; min-height: 78px; }
+  #scoreboard .player .press { margin-top: 2px; font-size: 12px; line-height: 1.2; }
+  #scoreboard .player.active .score, #scoreboard .player.active .health { display: block; text-align: center; white-space: nowrap; }
+  #scoreboard .player.active .label, #scoreboard .player.active .value { display: inline; }
+  #scoreboard .player.active .label { margin-right: 4px; }
+  #scoreboard .player .treasure { margin: 2px 2px 0; }
+  #scoreboard .player .treasure img.key, #scoreboard .player .treasure img.potion { width: 10px; height: 10px; margin: 0; }
+  #help { width: 76%; left: 12%; }
+}
+
+/* Touch screen on its side: pad on the left, dungeon and scoreboard in the middle, buttons on the right. */
+@media (min-width: 600px) and (orientation: landscape) {
+  body.touch { padding-bottom: 0 !important; }
+  .touch #gauntlet {
+    box-sizing: border-box;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0 max(120px, calc(env(safe-area-inset-right) + 104px)) 0 max(176px, calc(env(safe-area-inset-left) + 168px));
+  }
+  .touch #canvas, .touch #title-card {
+    flex: none;
+    width: min(100vh, calc(100vw - 450px)) !important;
+    height: min(100vh, calc(100vw - 450px)) !important;
+    max-width: none;
+    max-height: none;
+    order: 0;
+  }
+  .touch #title-card { padding: .6rem; }
+  .touch #title-card h1 { font-size: 1.4rem; letter-spacing: .06em; }
+  .touch #title-card .classes { font-size: 13px; }
+  .touch #title-card .classes span { margin: 0 .2rem; letter-spacing: 0; }
+  .touch #scoreboard {
+    flex: 0 0 146px;
+    display: grid;
+    grid-gap: 4px;
+    align-content: center;
+    order: 0;
+    width: 146px;
+    height: auto;
+    max-height: 100%;
+    margin-left: 4px;
+    overflow: hidden;
+  }
+  .touch #scoreboard .high { margin: 0; }
+  .touch #scoreboard .player { height: auto; min-height: 46px; margin: 0; padding: 4px 2px; }
+  .touch #scoreboard .player .press { margin-top: 2px; }
+  .touch #instructions { display: none; }
+  .touch #help { width: 220px; left: calc(176px + (100vw - 446px) / 2); top: 35%; transform: translateX(-50%); font-size: 16px; }
+  .touch #room-status { position: absolute; top: 0; left: 0; right: 0; width: auto; background: rgba(10, 10, 15, .8); }
+  .touch #t-potion { right: max(30px, env(safe-area-inset-right)); bottom: 134px; }
+}
+
+/* Score, health, keys and potions share a narrow box without spilling out of it. */
+@media (max-width: 720px), (pointer: coarse) {
+  #scoreboard .player.active .score, #scoreboard .player.active .health { margin: 0 3px; }
+  #scoreboard .player.active .label { font-size: 12px; }
 }
