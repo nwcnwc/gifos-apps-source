@@ -15,7 +15,7 @@ style.css       dark shell, white paper, phone layout
 vendor/         pdf.js 2.16 legacy + Apache-2.0 notice (never fetched)
 viewer.js       open / render / zoom / search / password
 net.js          save + follow-along (doc + cursor)
-touch.js        swipe pages, pinch zoom
+touch.js        swipe pages, pinch zoom, move a zoomed page
 boot.js         mount, keys, Back, wiring
 sample.mjs      public-domain 3-page sample, packed as sample.js
 icon.mjs        turning-page sticker + 1200×720 cover
