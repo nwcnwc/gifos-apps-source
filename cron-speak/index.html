@@ -13,6 +13,7 @@
     <p class="lead">A cron expression, said in English.</p>
   </header>
 
+  <div class="col-in">
   <label class="field" for="expr">Expression</label>
   <input id="expr" type="text" spellcheck="false" autocomplete="off" autocapitalize="none" inputmode="text" placeholder="*/5 * * * *">
   <p class="hint">minute · hour · day-of-month · month · day-of-week</p>
@@ -23,7 +24,9 @@
 
   <div id="chips" class="chips"></div>
   <div id="hist" class="chips hist" hidden></div>
+  </div>
 
+  <div class="col-out">
   <section class="out-card" id="card">
     <h2>In English</h2>
     <p id="empty" class="empty">Type a cron expression. The sentence appears here.</p>
@@ -47,6 +50,7 @@
     <label class="check"><input type="checkbox" id="dow0" checked> Sunday = 0</label>
   </section>
   <p id="meet" class="meet">Press <b>Invite</b> (top bar) to show this sentence, read-only, in a meeting.</p>
+  </div>
 </div>
 
 <script src="vendor/cronstrue.js"></script>
