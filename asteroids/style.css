@@ -68,3 +68,24 @@ body.playing #keys, body.touch #keys { display: none; }
 .t-btn.wide { width: 6.8rem; height: 6.8rem; font-size: .82rem; }
 .t-btn.on { background: rgba(232, 240, 255, .28); }
 body:not(.touch) #touch { display: none; }
+
+/* Words on the thumb buttons at a readable size. */
+.t-btn { font-size: .8125rem; }
+.t-btn.wide { font-size: .875rem; }
+.t-btn:focus-visible, #ff:focus-visible { outline: 2px solid #c4dcff; outline-offset: 2px; }
+#ff:active { background: rgba(232, 240, 255, .28); }
+
+/* A finger gets a full-size target on the friendly-fire switch and the ships tally. */
+@media (pointer: coarse) {
+  #hud, #tally { font-size: 13px; }
+  #ff { min-height: 44px; padding: 6px 14px; }
+  #tally { min-height: 44px; padding: 4px 12px; display: flex; align-items: center; }
+}
+
+/* A short window (a phone on its side): smaller thumb buttons, so more of the field shows between them. */
+@media (max-height: 420px) {
+  .t-col { bottom: max(.6rem, env(safe-area-inset-bottom)); gap: .4rem; }
+  .t-stack, .t-stack > div { gap: .4rem !important; }
+  .t-btn { width: 4.4rem; height: 4.4rem; }
+  .t-btn.wide { width: 5.6rem; height: 5.6rem; }
+}
