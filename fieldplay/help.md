@@ -4,7 +4,7 @@ Particles follow the arrows at every point on the plane. Remix a named field, or
 
 ## The loop
 
-1. Tap a named field under the picture — **README 2**, **Secret door**, **Four cogs**, **Best vortex**, **Black hole**, **Follow the finger**, and the rest.
+1. Tap a named field under the picture (beside it, when the screen is wide and short) — **README 2**, **Secret door**, **Four cogs**, **Best vortex**, **Black hole**, **Follow the finger**, and the rest.
 2. Particles stream along the arrows. **Tap the picture to pour more** at your finger. Drag to pan. Pinch or scroll to zoom.
 3. The recipe is the little program that says, for every point, which way the arrow points. Open **Recipe**, change a number or a `sin` to a `cos`, press **Apply**.
 4. **Reset** pours a fresh cloud. **Pause** freezes the flow.
