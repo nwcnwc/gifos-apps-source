@@ -4,7 +4,7 @@ A low-poly triangle wallpaper generator. Pick a palette, type a seed, download a
 
 ## The wallpaper
 
-The picture fills the top of the app. It is made of triangles, coloured from a named palette. The same **seed** always paints the same triangles — type a word you can remember, or press **New seed** to roll one (a word and a number, like `harbor-17`).
+The picture fills the top of the app, or the left side when the window is wide. It is made of triangles, coloured from a named palette. The same **seed** always paints the same triangles — type a word you can remember, or press **New seed** to roll one (a word and a number, like `harbor-17`).
 
 **Shuffle palette** jumps to a different named palette and keeps your seed, so the mesh stays and the colours change.
 
