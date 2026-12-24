@@ -370,3 +370,55 @@ body.place .credit, body.hunting .credit, body.over .credit { display: none; }
 body.cover header, body.cover .vhead, body.cover .credit, body.cover .invite { display: none; }
 body.cover main { max-width: none; padding: 16px 24px; }
 body.cover .statusline { font-size: 18px; }
+
+/* Small words stay readable, and a finger gets the full tap height on the ship list. */
+.credit, .engine-chip { font-size: 13px; }
+.hunt-label { font-size: 12px; }
+@media (pointer: coarse) {
+  .roster li { min-height: 44px; }
+}
+button:focus-visible, .roster li:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* A wide, short window (a phone on its side): the words and buttons sit on the left and the maps
+   on the right, each map as tall as the window allows, so the whole game is on one screen. */
+@supports (width: min(1px, 2px)) {
+  @media (min-width: 700px) and (max-height: 520px) {
+    header { padding: 4px 16px; }
+    body.place header, body.hunting header, body.over header { display: none; }
+    main { padding: 8px 12px 6px; overflow-y: auto; }
+    .credit { margin: 0; padding: 2px 16px 6px; }
+
+    .card.setup {
+      padding: 10px 14px;
+      display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px;
+    }
+    .card.setup h2, .card.setup .lede, .card.setup .statsline { grid-column: 1 / -1; }
+    .card.setup h2 { margin-bottom: 4px; }
+    .card.setup .lede { margin-bottom: 2px; }
+    .card.setup .primary, .card.setup .ghost.wide { margin-top: 6px; padding: 10px; }
+    .card.setup .statsline { margin-top: 6px; }
+
+    .game {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: repeat(5, auto) 1fr;
+      column-gap: 12px; row-gap: 6px;
+      align-items: start; justify-items: stretch;
+    }
+    .game > * { grid-column: 1; }
+    .game > .boards {
+      grid-column: 2; grid-row: 1 / -1;
+      width: auto; flex-wrap: nowrap; gap: 10px;
+    }
+    .board-wrap { flex: none; max-width: none; width: min(100vh - 40px, (100vw - 270px) / 2); }
+    body.place #enemyWrap { display: none; }
+    body.place .board-wrap { width: min(100vh - 40px, 100vw - 330px); }
+    .grid { padding: 4px; gap: 1.5px; }
+    #placeBar { max-width: none; }
+    .roster { justify-content: flex-start; }
+    .statusline, .invite { text-align: left; }
+    .huntbar { justify-content: flex-start; }
+    .pips { justify-content: flex-start; }
+    .overbar { max-width: none; padding: 8px; }
+  }
+}
