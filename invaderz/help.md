@@ -19,7 +19,7 @@ There are six bodies in a wave. When the last one dies, a new **generation** is 
 
 **Phone**
 
-Buttons sit **under** the board, never on the cannon.
+Buttons sit **under** the board, or beside it when the phone is on its side, never on the cannon.
 
 - **LEFT** / **RIGHT** — hold to move
 - **FIRE** — tap to shoot; after Game Over, tap FIRE to start a new wave
