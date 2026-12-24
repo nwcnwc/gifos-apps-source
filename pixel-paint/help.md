@@ -35,7 +35,7 @@ There is no animation export. For frames and an animated GIF, use [Piskel](https
 
 ## Phone vs mouse
 
-The original stage is a fixed desktop layout; on a small screen it is scaled down so the tools still fit. Prefer a mouse for selection, copy, and paste. A finger is fine for pencil, fill, and eraser.
+On a phone the tools, the canvas and every color fit on the screen at finger size: tools above and colors below, or beside the canvas when the phone is on its side. The two wide wells next to the tools are the two colors; the outlined one is active. Prefer a mouse for selection, copy, and paste. A finger is fine for pencil, fill, and eraser.
 
 ## Private vs Invite
 
