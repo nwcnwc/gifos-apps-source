@@ -24,7 +24,16 @@
   font-size: 16px;
 }
 
-html, /* The app's messages. window.alert is ignored in an app frame, so say() in
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The app's messages. window.alert is ignored in an app frame, so say() in
    ui.js puts the same words here instead. */
 #sio-toast {
   position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom));
@@ -35,14 +44,6 @@ html, /* The app's messages. window.alert is ignored in an app frame, so say() i
   padding: .6rem .9rem; font-size: .95rem; line-height: 1.35;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
   z-index: 90; text-align: center;
-}
-body { height: 100%; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
 }
 
 /* ---------- chrome ---------- */
@@ -304,4 +305,34 @@ button.row-del:hover { color: var(--bad); border-color: var(--bad); }
   margin-left: auto; color: var(--good); font-size: 0.85rem; font-weight: 600;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
   padding: 4px 12px;
+}
+
+/* The look cards name their look in the app's own ink. */
+.theme-card { color: var(--text); font: inherit; }
+.btn:active, .tab:active, .theme-card:active { filter: brightness(0.9); }
+.btn:focus-visible, .tab:focus-visible, .theme-card:focus-visible, .segmented button:focus-visible,
+button.row-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  .btn, .tab, .segmented button { min-height: 44px; }
+  button.row-del { width: 44px; height: 44px; }
+  .sentence-tick { display: grid; place-items: center; min-width: 32px; min-height: 44px; }
+  .sentence-tick input, .rv-pick { width: 24px; height: 24px; }
+}
+
+/* On a phone an entry keeps the full width for its words; its buttons sit on
+   their own line underneath. */
+@media (max-width: 560px) {
+  .sentence-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 8px; }
+  .sentence-actions { grid-column: 2; justify-content: flex-start; }
+  .pack-row { flex-wrap: wrap; }
+}
+
+/* A phone on its side: a smaller heading, so the box you type in is on the first screen. */
+@media (min-width: 700px) and (max-height: 520px) {
+  .topbar { padding: 4px 14px; }
+  main { padding-top: 10px; }
+  .page-head h1 { font-size: 1.15rem; margin-bottom: 2px; }
+  .lede { font-size: 0.88rem; line-height: 1.4; margin-bottom: 8px; }
 }
