@@ -221,7 +221,7 @@
   }
   function init2() {
     subscribe("item-select", (_message, publisher) => {
-      iframe.contentWindow && iframe.contentWindow.postMessage({
+      iframe && iframe.contentWindow && iframe.contentWindow.postMessage({
         action: "setContent",
         value: publisher.notes
       }, "*");
