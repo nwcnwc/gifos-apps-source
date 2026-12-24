@@ -291,7 +291,8 @@ button:focus-visible, .toggle input:focus-visible { outline: 2px solid var(--yel
   h1 { font-size: 1.3rem; }
   .versus { grid-column: 2; grid-row: 2; padding: 0 0 4px; gap: 2px 8px; }
   .toast { grid-column: 2; grid-row: 1; }
-  .again { grid-column: 2; grid-row: 3; align-self: center; justify-self: center; margin: 0; padding: .45rem 1.6rem; }
+  .again { grid-column: 2; grid-row: 3; align-self: center; justify-self: center; margin: 0; min-height: 44px; padding: .4rem 1.6rem; }
+  .end-sheet .again { margin-top: .6rem; }
   .keyboard { grid-column: 2; grid-row: 4; padding: 0 0 4px; }
   .krow { margin: 4px 0; }
   .key { height: 44px; flex: 1 1 0; min-width: 0; max-width: 3rem; }
