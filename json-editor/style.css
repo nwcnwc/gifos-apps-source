@@ -158,3 +158,44 @@ div.jsoneditor-value.jsoneditor-null { color: var(--kw) !important; }
     padding-top: 0 !important;
   }
 }
+
+/* The count beside an object or a list ({5}, [2]) is readable on the dark tree. */
+div.jsoneditor-value.jsoneditor-object,
+div.jsoneditor-value.jsoneditor-array { color: var(--muted) !important; }
+
+button:focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  .tab, .actions button, .actions .file { height: auto; min-height: 44px; }
+  .jsoneditor-search input { font-size: 16px; }
+}
+
+/* A phone upright: the seven actions make two even rows, and the document gets the space. */
+@media (max-width: 640px) {
+  .top { margin-bottom: .4rem; }
+  .actions { gap: .4rem; }
+  .actions button, .actions .file { flex: 1 1 22%; justify-content: center; padding: 0 .2rem; font-size: .9rem; }
+}
+
+/* A phone on its side: Tree, Code and the actions on the left, the document at full height beside them. */
+@media (min-width: 641px) and (max-height: 480px) {
+  .shell {
+    display: grid; column-gap: .85rem;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+  .top { display: none; }
+  .mode-tabs, .actions { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+  .mode-tabs { position: relative; z-index: 1; margin: 0; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: calc(44px + .4rem) 0 0; }
+  .actions button, .actions .file { justify-content: center; padding: 0 .2rem; font-size: .95rem; }
+  .actions .file { grid-column: 1 / -1; }
+  .err, .hint, .editor, .status, .meet { grid-column: 2; }
+  .err { grid-row: 1; max-height: 4.2em; overflow-y: auto; }
+  .hint { grid-row: 2; }
+  .editor { grid-row: 3; min-height: 0; }
+  .status, .meet { font-size: .82rem; }
+  .status { grid-row: 4; margin-top: .3rem; }
+  .meet { grid-row: 5; margin-top: 0; }
+}
