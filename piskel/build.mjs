@@ -70,6 +70,7 @@ const files = {
   'boot.js': safeScript(read('boot.js')),
   'vendor/piskel.js': safeScript(read('vendor/piskel.js')),
   'vendor/piskel.css': read('vendor/piskel.css'),
+  'style.css': read('style.css'),
   'LICENSE': read('LICENSE'),
   'NOTICE': read('NOTICE'),
 };
@@ -79,6 +80,7 @@ for (const s of SCRIPTS) {
   if (!html.includes('src="' + s + '"')) throw new Error('index.html does not load ' + s);
 }
 if (!html.includes('href="vendor/piskel.css"')) throw new Error('index.html does not load vendor/piskel.css');
+if (!html.includes('href="style.css"')) throw new Error('index.html does not load style.css');
 if (/<\/script/i.test(files['vendor/piskel.js'])) {
   throw new Error('vendor/piskel.js contains </script after escaping — cannot inline safely.');
 }

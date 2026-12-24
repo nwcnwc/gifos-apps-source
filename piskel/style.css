@@ -1,0 +1,112 @@
+/* GifOS layout for Piskel on small windows. Upstream's stylesheet is untouched;
+   on a desktop-size window nothing here applies except where a finger is used. */
+
+/* Drawing with a finger never pans or zooms the page. */
+.drawing-canvas-container { touch-action: none; }
+
+/* ---- Shared by both small layouts: upright phone, and a wide but short window ---- */
+@media (max-width: 640px), (max-height: 520px) {
+  body .fake-piskelapp-header { height: 44px; line-height: 44px; font-size: 20px; }
+  .fake-piskelapp-header > span:first-child { font-size: 12px !important; color: #999 !important; }
+  .fake-piskelapp-header .piskel-name {
+    display: block; padding: 0 104px;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .fake-piskelapp-header .new-piskel-desktop { top: 4px; right: 4px; width: 36px; height: 36px; }
+  /* A finger can land anywhere in the corner, not just on the gold square. */
+  .new-piskel-desktop:before { content: ""; position: absolute; top: -4px; right: -4px; bottom: -4px; left: -4px; }
+  .cheatsheet-link { top: 12px; right: 50px; bottom: auto; left: auto; opacity: .8; }
+  .cheatsheet-link:before { content: ""; position: absolute; top: -12px; right: -4px; bottom: -11px; left: -4px; }
+
+  body #main-wrapper { top: 44px; margin-top: 0; bottom: 0; bottom: env(safe-area-inset-bottom); }
+  .column-wrapper { display: block; left: 0; right: 0; }
+  .left-column, .main-column, .right-column { position: absolute; padding: 0; }
+  .main-column { overflow: hidden; }
+  .left-column { width: 104px; box-sizing: border-box; padding-left: 4px; }
+  .right-column { display: block; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* The settings buttons hug the canvas; the open drawer may use the full height. */
+  .right-sticky-section.sticky-section { top: 44px; width: 48px; }
+  .right-sticky-section.sticky-section:not(.expanded) { bottom: auto; }
+  .right-sticky-section.sticky-section.expanded { right: 280px; }
+  .right-sticky-section .vertical-centerer { vertical-align: top; }
+  .drawer-content { height: auto; max-height: none; position: absolute; top: 0; bottom: 0; overflow-y: auto; }
+
+  /* Tools become an even grid of full-size buttons. */
+  .left-sticky-section.sticky-section { position: absolute; max-width: none; box-sizing: border-box; }
+  .left-sticky-section .sticky-section-wrap { display: block; height: auto; }
+  .left-sticky-section .vertical-centerer { display: flex; flex-wrap: wrap; }
+  #tool-section .tools-wrapper, #tool-section .pen-size-container, #tool-section .palette-wrapper {
+    float: none; margin: 0; padding: 0; display: grid;
+  }
+  #tool-section .tool-icon { float: none; box-sizing: border-box; width: 46px; max-width: calc(12.5vw - 1px); height: 46px; margin: 1px auto; }
+  #tool-section .pen-size-option {
+    float: none; box-sizing: border-box; height: 46px; margin: 1px; padding: 0;
+    display: flex; align-items: center; justify-content: center; background: #3a3a3a;
+  }
+  #tool-section .pen-size-option:before { width: 8px; height: 8px; }
+  #tool-section .pen-size-option[data-size="2"]:before { width: 12px; height: 12px; }
+  #tool-section .pen-size-option[data-size="3"]:before { width: 16px; height: 16px; }
+  #tool-section .pen-size-option[data-size="4"]:before { width: 20px; height: 20px; }
+  #tool-section .swap-colors-button { top: 0; left: 0; margin: 15px auto; opacity: .8; }
+  #tool-section .swap-colors-button:before { content: ""; position: absolute; top: -14px; right: -14px; bottom: -14px; left: -14px; }
+
+  /* Preview, layers and palettes: rows a finger can hit. */
+  #animated-preview-container { width: 200px; margin: 0 auto; }
+  .right-column .cursor-coordinates { position: static; padding: 6px 2px; text-align: left; }
+  .cursor-coordinates .drawing-zoom { position: static; }
+
+  /* A button's label never stays on top of the dialog it opened. */
+  .tooltip { z-index: 19000; }
+
+  /* Dialogs use the whole window instead of a 90px strip. */
+  #dialog-container-wrapper { position: fixed; padding: 6px; }
+  #dialog-container-wrapper.show #dialog-container {
+    position: static; width: 100%; height: 100%; margin: 0;
+  }
+}
+
+/* ---- Upright phone: canvas on top, tools under it, frames and preview below ---- */
+@media (max-width: 640px) {
+  #main-wrapper { --canvas-h: max(241px, min(calc(100vw - 52px), calc(100% - 326px))); }
+  .main-column { top: 0; left: 0; right: 52px; height: var(--canvas-h); }
+  .left-sticky-section.sticky-section { top: calc(var(--canvas-h) + 4px); bottom: auto; left: 0; right: 0; height: 146px; }
+  #tool-section .tools-wrapper { order: -1; width: 100%; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  #tool-section .pen-size-container { width: 50%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #tool-section .pen-size-option { width: auto; }
+  #tool-section .palette-wrapper { width: 37.5%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* The palette dialog keeps its colour picker on screen; the list takes the rest. */
+  .colors-container .color-picker-container { left: auto; width: 200px; }
+  .colors-container .colors-list { width: calc(100% - 200px); }
+  .left-column, .right-column { top: calc(var(--canvas-h) + 156px); bottom: 0; height: auto; }
+  .left-column { left: 0; }
+  .right-column { left: 110px; right: 4px; width: auto !important; }
+}
+
+/* ---- Wide but short (a phone on its side, a meeting): everything beside the canvas ---- */
+@media (min-width: 641px) and (max-height: 520px) {
+  .left-sticky-section.sticky-section { top: 0; bottom: 0; left: 0; width: 144px; overflow-y: auto; }
+  #tool-section .vertical-centerer > * { width: 100%; }
+  #tool-section .tools-wrapper, #tool-section .palette-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #tool-section .pen-size-container { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #tool-section .pen-size-option { width: auto; }
+  #tool-section .palette-wrapper { order: -1; }
+  /* The colour picker opens beside the tools, never off the top of the window. */
+  .sp-container:not(.sp-flat) { position: fixed; top: 48px !important; left: 148px !important; }
+  #dialog-container .colors-container { height: auto; bottom: 50px; overflow-y: auto; }
+  .colors-container .color-picker-container { bottom: auto; min-height: 100%; }
+  .left-column { top: 4px; bottom: 0; left: 146px; height: auto; }
+  .main-column { top: 0; bottom: 0; left: 254px; right: 256px; height: auto; }
+  .right-column { top: 0; bottom: 0; right: 50px; width: 200px !important; height: auto; }
+}
+
+/* A finger gets the full tap height in the side panels, at every window size. */
+@media (pointer: coarse) {
+  .toolbox-buttons .button { height: 44px; }
+  .palettes-list-container .toolbox-buttons { height: 44px; }
+  .layer-item { height: 44px; line-height: 44px; }
+  /* Small icons keep their look and get a bigger area around them. */
+  .layers-toggle-preview:after, .transformations-show-more-link:after {
+    content: ""; position: absolute; top: -12px; right: -8px; bottom: -12px; left: -20px;
+  }
+}
