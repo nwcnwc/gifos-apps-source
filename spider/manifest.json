@@ -3,7 +3,7 @@
   "appId": "spider",
   "name": "Spider",
   "shortName": "Spider",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 947,
   "description": "Spider patience. 1, 2 or 4 suits. The file is the tableau.",
   "entry": "index.html",

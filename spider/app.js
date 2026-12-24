@@ -32,7 +32,9 @@
   function fanFor(pile) {
     var n = pile.length;
     if (n < 2) return { up: 18, dn: 9 };
-    var budget = Math.max(220, (window.innerHeight || 600) - 280);
+    var h = window.innerHeight || 600;
+    // On a phone on its side the piles have the full height: keep the longest on screen.
+    var budget = h <= 520 && window.innerWidth >= 640 ? Math.max(150, h - 84) : Math.max(220, h - 280);
     var ups = 0, dns = 0, i;
     for (i = 0; i < n - 1; i++) { if (pile[i].faceUp) ups++; else dns++; }
     var up = 18, dn = 9;
