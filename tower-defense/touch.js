@@ -50,6 +50,50 @@
     sc.map.selected_building.tryToSell();
   }
 
+  function restart() {
+    var sc = sceneOf();
+    if (!sc || !sc.panel || !sc.panel.btn_restart || !sc.panel.btn_restart.is_visiable) return;
+    sc.panel.btn_restart.onClick();
+  }
+
+  // The board keeps its own shape and is drawn as large as the space beside or
+  // under the strip allows, never larger than the original 640x560.
+  function fit() {
+    var box = document.getElementById('wrapper');
+    if (!box) return;
+    function room(edge) {
+      return Math.min(640, box.clientWidth - edge, (box.clientHeight - edge) * 640 / 560);
+    }
+    // Drawn small, the numbers on the board are too tiny to read: the strip repeats them.
+    var small = room(18) < 560;
+    document.body.classList.toggle('small', small);
+    box.style.setProperty('--board', Math.max(160, Math.floor(room(small ? 10 : 18))) + 'px');
+  }
+
+  // The strip says what the board says: money, life, score and wave, and
+  // whether Pause or Restart is what the game offers now.
+  function sync() {
+    var TD = game(), sc = sceneOf();
+    if (!TD || !sc || !sc.panel) return;
+    var line = document.getElementById('readout');
+    var words = [TD._t('panel_money_title') + TD.money, TD._t('panel_life_title') + TD.life,
+      TD._t('panel_score_title') + TD.score, TD._t('wave_info', [sc.wave])];
+    var key = words.join('|');
+    if (line && line.getAttribute('data-now') !== key) {
+      line.setAttribute('data-now', key);
+      line.textContent = '';
+      words.forEach(function (w) {
+        var s = document.createElement('span');
+        s.textContent = w;
+        line.appendChild(s);
+      });
+    }
+    var ps = document.getElementById('pauseBtn'), rs = document.getElementById('restartBtn');
+    var label = sc.state === 2 ? 'Continue' : 'Pause';
+    if (ps && ps.textContent !== label) ps.textContent = label;
+    if (rs) rs.disabled = !(sc.panel.btn_restart && sc.panel.btn_restart.is_visiable);
+  }
+
   function init() {
     var wrap = document.getElementById('picker');
     if (!wrap) return;
@@ -67,7 +111,14 @@
     if (up) up.addEventListener('click', function (e) { e.preventDefault(); upgrade(); });
     if (sl) sl.addEventListener('click', function (e) { e.preventDefault(); sell(); });
     if (ps) ps.addEventListener('click', function (e) { e.preventDefault(); pause(); });
+    var rs = document.getElementById('restartBtn');
+    if (rs) rs.addEventListener('click', function (e) { e.preventDefault(); restart(); });
     wrap.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    fit();
+    window.addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('wrapper'));
+    sync();
+    setInterval(sync, 250);
   }
 
   root.Touch = { init: init, pick: pick };

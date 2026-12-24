@@ -32,7 +32,7 @@ body {
 #brand {
   font-weight: 700;
   letter-spacing: .04em;
-  color: #1A74BA;
+  color: #155f99;
   font-size: 18px;
 }
 #actions {
@@ -52,7 +52,7 @@ body {
   background: #c5e4f4;
   color: #0b2a44;
 }
-#shareBtn { background: #1A74BA; color: #fff; }
+#actions #shareBtn { background: #1A74BA; color: #fff; }
 body.together #shareBtn { display: none; }
 
 #friend-bar {
@@ -99,7 +99,7 @@ body.together #shareBtn { display: none; }
   background: #d5eef8;
 }
 #picker .pick.on { background: #1A74BA; color: #fff; }
-#upBtn, #sellBtn, #pauseBtn { background: #fff; box-shadow: inset 0 0 0 1px #b7d7ea; }
+#picker #upBtn, #picker #sellBtn, #picker #pauseBtn, #picker #restartBtn { background: #fff; box-shadow: inset 0 0 0 1px #b7d7ea; }
 #picker button { min-height: 36px; }
 
 #wrapper {
@@ -121,8 +121,9 @@ body.together #shareBtn { display: none; }
   background: #fff;
   border: solid 1px #cdf;
   touch-action: none;
-  max-width: 100%;
-  height: auto;
+  /* The game writes its own size on the canvas; the space decides instead, and the squares stay square. */
+  width: var(--board, 640px) !important;
+  height: auto !important;
 }
 #td-loading {
   font-size: 18px;
@@ -134,5 +135,42 @@ body.together #shareBtn { display: none; }
 
 @media only screen and (max-width: 520px) {
   #brand { font-size: 16px; }
-  #actions button, #picker button { padding: 8px 10px; font-size: 12px; }
+}
+
+button:active { filter: brightness(.9); }
+button:focus-visible { outline: 2px solid #0b2a44; outline-offset: 2px; }
+
+/* The strip repeats the board's numbers only when the board is drawn small. */
+#side { flex: 0 0 auto; min-width: 0; }
+#restartBtn { display: none; }
+#picker #restartBtn:disabled { opacity: .5; cursor: default; }
+#readout {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 0 max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: #d5eef8;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+body.small #readout { display: flex; }
+body.small #td-wrapper { padding: 4px; }
+
+/* A finger gets the full tap height: five towers on one row, the four actions under them. */
+@media (pointer: coarse) {
+  #actions button, .friend-actions button { min-height: 44px; }
+  #picker button { flex: 1 1 calc(25% - 6px); min-width: 0; min-height: 44px; padding: 4px; line-height: 1.25; }
+  #picker .pick { flex-basis: calc(20% - 6px); }
+  #restartBtn { display: block; }
+}
+
+/* A phone on its side: the buttons on the left, the whole board on the right. */
+@media (min-width: 560px) and (max-height: 520px) {
+  body { flex-direction: row; }
+  #side { flex: 1 1 0; overflow-y: auto; background: #d5eef8; display: flex; flex-direction: column; }
+  /* On a shared map the towers stay in reach; who is here comes under them. */
+  #friend-bar { order: 1; }
+  #wrapper { flex: 0 0 auto; width: calc((100vh - 10px) * 640 / 560 + 10px); max-width: 60%; align-items: center; }
 }
