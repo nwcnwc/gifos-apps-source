@@ -612,7 +612,7 @@
     view = 'welcome';
     var touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || touchy;
     var how = touch
-      ? 'Swipe the board, or use the <strong>pad</strong> under it.'
+      ? 'Swipe the board, or use the <strong>pad</strong>.'
       : 'Use the <strong>arrow keys</strong> (or WASD) to play.';
     if (presentCount() >= 2) {
       how = 'A friend is here. Both snakes share one board. Last one moving wins.';
@@ -629,13 +629,16 @@
 
   function layout() {
     var box = (playEl || stageEl).getBoundingClientRect();
-    var padH = 0;
+    var padH = 0, padW = 0;
+    // A wide, short window puts the pad beside the board: it takes width there, not height.
+    var beside = !!(playEl && getComputedStyle(playEl).flexDirection === 'row');
     if (pad && (document.body.classList.contains('touch') || (!pad.hidden && pad.offsetParent))) {
-      var ph = pad.getBoundingClientRect().height;
-      padH = (ph > 0 ? ph : 162) + 10;
+      var pr = pad.getBoundingClientRect();
+      if (beside) padW = (pr.width > 0 ? pr.width : 162) + 24;
+      else padH = (pr.height > 0 ? pr.height : 162) + 10;
     }
     dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-    cell = Math.max(8, Math.floor(Math.min(box.width / G.COLS, Math.max(40, box.height - padH) / G.ROWS)));
+    cell = Math.max(8, Math.floor(Math.min((box.width - padW) / G.COLS, Math.max(40, box.height - padH) / G.ROWS)));
     canvas.width = (G.COLS * cell * dpr) | 0;
     canvas.height = (G.ROWS * cell * dpr) | 0;
     canvas.style.width = (G.COLS * cell) + 'px';

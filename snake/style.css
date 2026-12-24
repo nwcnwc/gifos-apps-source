@@ -118,3 +118,36 @@ body.touch #hud { font-size: 13px; }
   }
   .dlg { font-size: 13px; padding: .85rem .9rem .95rem; }
 }
+
+.dlg button:focus-visible, #pad button:focus-visible, #modes select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dlg button:hover { background: #ffff8c; }
+#dlg-new:hover { background: #2a2a10; }
+
+/* A finger gets a full-height speed menu, in type large enough that the page does not zoom. */
+@media (pointer: coarse) {
+  #hud { align-items: center; }
+  #modes select { min-height: 44px; font-size: 16px; padding: .12rem .4rem; }
+}
+/* An upright phone has the room for a bigger pad. */
+@media (pointer: coarse) and (max-width: 519px) and (min-height: 560px) {
+  #pad { grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); margin-top: .9rem; }
+  #pad button { font-size: 22px; }
+}
+/* A phone on its side: the pad stands beside the board, under the right thumb. */
+@media (min-width: 560px) and (max-height: 520px) {
+  #play { flex-direction: row; gap: 24px; }
+  #stage { width: auto; }
+  #pad { margin: 0; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); }
+}
+/* There, the scores and the speed sit above the pad, so the board gets the whole height. */
+@media (pointer: coarse) and (min-width: 640px) and (max-height: 520px) {
+  #shell { position: relative; padding: .45rem max(2.2rem, env(safe-area-inset-right, 0px)) .45rem max(2.2rem, env(safe-area-inset-left, 0px)); }
+  #hud {
+    position: absolute; top: .3rem; right: max(2.2rem, env(safe-area-inset-right, 0px)); width: 180px; padding: 0;
+    flex-direction: column; flex-wrap: nowrap; align-items: center; gap: .1rem;
+  }
+  #scores { margin: 0; }
+  #roster { flex: 0 0 auto; justify-content: center; }
+  #play { justify-content: space-between; }
+  #pad { align-self: flex-end; margin-top: 70px; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 54px); }
+}
