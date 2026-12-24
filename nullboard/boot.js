@@ -43,10 +43,23 @@
     return false;
   }
 
+  // Font size, line height and list width are CSS variables, some written as
+  // calc(). Nullboard's own reader works those out with eval, which an app may
+  // not use, so the browser does the sum: flex-grow takes any plain number.
+  function readVar(name) {
+    var el = document.createElement('i');
+    el.style.cssText = 'position:absolute;visibility:hidden;flex-grow:var(' + name + ')';
+    document.documentElement.appendChild(el);
+    var v = parseFloat(getComputedStyle(el).flexGrow);
+    document.documentElement.removeChild(el);
+    return v;
+  }
+
   var started = false;
   function boot() {
     if (started) return;
     started = true;
+    root.getVar = readVar;
     root.NBHooks = { afterSave: afterSave };
     if (root.NBLocal) root.NBLocal._onPersist(persistLs);
     if (typeof root.startNullboard !== 'function') return;
