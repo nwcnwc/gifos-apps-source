@@ -3,7 +3,7 @@
   "appId": "mermaid",
   "name": "Mermaid",
   "shortName": "Mermaid",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "minBuild": 5861,
   "description": "Type a diagram. See it live. Close it, come back \u2014 the last chart is still there.",
   "entry": "index.html",
