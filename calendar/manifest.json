@@ -3,7 +3,7 @@
   "appId": "calendar",
   "name": "Calendar",
   "version": "1.0",
-  "minBuild": 9066,
+  "minBuild": 9061,
   "description": "Your own calendar, kept on this device: month, week, day and agenda, repeats, alarms, invitations, and the Today and Month widgets on the Home Screen.",
   "entry": "index.html",
   "accent": [
