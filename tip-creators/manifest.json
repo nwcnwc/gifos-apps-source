@@ -3,7 +3,7 @@
   "appId": "tip-creators",
   "name": "Tip GifOS Creators",
   "shortName": "Tip",
-  "version": "1.3",
+  "version": "1.4",
   "minBuild": 947,
   "description": "Say thanks with a few dollars. Every payment shows you exactly who gets it before anything is charged.",
   "entry": "index.html",
