@@ -27,6 +27,26 @@
   .more { font-size:.75rem; color:var(--muted); margin-top:.25rem; }
   .foot { font-size:.75rem; color:var(--muted); opacity:.85; }
   input[type=file] { display:none; }
+  /* The button answers a press, and the keyboard's place is always visible. */
+  button:not(:disabled):active { filter:brightness(.88); }
+  button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+  /* A finger gets a full-height Download button. */
+  @media (pointer: coarse) { button { min-height:44px; } }
+  /* On a phone: the small print and the preview are a readable size, with a little less padding around them. */
+  html[data-compact] .foot, html[data-compact] .more, html[data-compact] .cap, html[data-compact] table { font-size:.8125rem; }
+  html[data-compact] #drop div:last-child { font-size:.8125rem !important; }
+  html[data-compact] .wrap { padding:1rem .9rem 2.2rem; }
+  html[data-compact] .card { padding:.85rem .95rem; }
+  /* A wide, short window (a phone on its side): the drop box and Download share one row, so both are on the first screen. */
+  @media (min-width: 640px) and (max-height: 420px) {
+    .wrap { padding-top:.5rem; }
+    h1 { font-size:1.25rem; margin:.2rem 0 .1rem; }
+    .lead { margin-bottom:.6rem; }
+    .card { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem .8rem; }
+    #drop { flex:1 1 20rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.1rem .7rem; padding:.6rem 1rem; }
+    .card .row { margin-top:0; }
+    #status { flex:1 1 100%; margin-top:0; }
+  }
 </style>
 </head>
 <body>
