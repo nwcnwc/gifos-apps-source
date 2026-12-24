@@ -3,7 +3,7 @@
   "appId": "offline-tts-kokoro",
   "name": "Offline Neural TTS (Kokoro, GPU)",
   "shortName": "Kokoro TTS",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 1250,
   "description": "A higher-quality neural voice for your whole computer, running entirely on your device — and GPU-accelerated where the device has a GPU. A Provider app: put it in your Providers folder, assign it to Text → speech in Settings → AI models, and every app that speaks uses it. Eight voices, built on Kokoro-82M (Apache-2.0), whose fp16 weights arrive once as a hash-pinned 163 MB download. It runs on WebGPU when the device exposes one and falls back to CPU (WebAssembly) otherwise — faster on a real GPU, and it still works everywhere. Its tiny sibling, Offline Neural Text to Speech (KittenTTS), stays the instant, always-CPU option; pick one in Settings.",
   "entry": "index.html",
