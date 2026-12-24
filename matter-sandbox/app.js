@@ -247,6 +247,8 @@
     });
 
     root.addEventListener('resize', fit);
+    // Opening or closing the friend panel changes the room left for the pile.
+    if (root.ResizeObserver) new root.ResizeObserver(fit).observe($('stage'));
   }
 
   function mount(cv, opts) {
