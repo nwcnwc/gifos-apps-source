@@ -151,6 +151,12 @@ if (/<button[^>]*>\s*Invite/i.test(html) || /id=["']invite/i.test(html)) {
   throw new Error('invite is OS chrome — do not add an invite button');
 }
 
+// Zoom only scales the drawing. Sizing the stage, or announcing a resize from the
+// zoom code, made the editor grow without end.
+if (/Event\(['"]resize['"]|stage\.style\.(width|height)/.test(files['touch.js'])) {
+  throw new Error('touch.js must only scale the stage — no stage size, no resize event');
+}
+
 const src = files['shim.js'] + files['net.js'] + files['touch.js'] + files['boot.js'];
 for (const bad of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'navigator.sendBeacon', 'eval(', 'new Function(']) {
   if (src.includes(bad)) throw new Error('a shell script uses ' + bad);
