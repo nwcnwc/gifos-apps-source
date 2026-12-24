@@ -123,3 +123,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #bar { padding-right: max(.55rem, env(safe-area-inset-right)); }
   .speed input { width: 4.2rem; }
 }
+
+/* A finger gets the full tap height on every button in the top bar; the ten levels stay on one row
+   as tall pills. */
+@media (pointer: coarse) {
+  #back, #hint, #run, #reset, #check, #modal-ok { min-height: 44px; }
+  #hint { width: 44px; }
+  #levels { gap: 3px; }
+  #levels button { width: 2.1rem; height: 44px; border-radius: 999px; font-size: 13px; }
+  #bar h1 { min-width: 0; }
+  .speed input { width: 4.2rem; }
+}
+button:focus-visible { outline: 2px solid #7ecf7e; outline-offset: 2px; }
