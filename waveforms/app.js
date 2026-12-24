@@ -428,6 +428,8 @@
     if (n === step) return false;
     step = n;
     applyStep();
+    // A new step starts at its first line, however far down the last one was read.
+    if (root.scrollTo) root.scrollTo(0, 0);
     return true;
   }
 
