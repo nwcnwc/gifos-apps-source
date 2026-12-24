@@ -77,6 +77,7 @@
         '<text x="' + (P.l - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" class="ylab">' + esc(money(v)) + '</text>';
     }).join('');
     var base = H - P.b;
+    var every = Math.max(ms.length <= 14 ? 1 : 2, Math.ceil(38 / iw));   // room for each month's label
     var bars = ms.map(function (m, i) {
       var cx = P.l + i * iw + iw / 2;
       var hatch = m.partial ? ' partial' : '';
@@ -87,7 +88,7 @@
         '<rect x="' + (cx + 1).toFixed(1) + '" y="' + y(m.spend).toFixed(1) + '" width="' + bw.toFixed(1) +
           '" height="' + Math.max(0, base - y(m.spend)).toFixed(1) + '" class="bar out' + hatch + '"><title>' +
           esc(m.month + ' out ' + Math.round(m.spend).toLocaleString('en-US') + (m.partial ? ' (part month)' : '')) + '</title></rect>' +
-        (ms.length <= 14 || i % 2 === 0 ? '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" class="xlab mid">' + esc(lab) + '</text>' : '');
+        (i % every === 0 ? '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" class="xlab mid">' + esc(lab) + '</text>' : '');
     }).join('');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart" role="img" aria-label="Money in and out each month">' +
       '<defs><pattern id="hatch" width="4" height="4" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
