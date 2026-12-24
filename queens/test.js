@@ -174,7 +174,8 @@ function shell(opts) {
   El.prototype.setAttribute = function (k, v) { this.attrs[k] = String(v); };
   El.prototype.appendChild = function (c) { c.parentNode = this; this.children.push(c); return c; };
   El.prototype.addEventListener = function (t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); };
-  El.prototype.setPointerCapture = function () {};
+  let held = null, under = null;
+  El.prototype.setPointerCapture = function () { held = this; };
   El.prototype.closest = function (sel) { let e = this; while (e) { if (sel[0] === '.' && (' ' + e.className + ' ').indexOf(' ' + sel.slice(1) + ' ') >= 0) return e; e = e.parentNode; } return null; };
   Object.defineProperty(El.prototype, 'innerHTML', { get() { return ''; }, set(v) { this.children = []; } });
   El.prototype.click = function () {
@@ -211,7 +212,7 @@ function shell(opts) {
       getElementById: (id) => els[id] || null,
       createElement: (t) => new El(t),
       addEventListener() {},
-      elementFromPoint: () => null,
+      elementFromPoint: () => under,
     },
     navigator: { sendBeacon: (...a) => { net.calls.push(['sendBeacon', a[0]]); return true; } },
     fetch: (u) => { net.calls.push(['fetch', u]); return Promise.reject(new Error('offline')); },
@@ -223,7 +224,20 @@ function shell(opts) {
   for (const f of ['vendor/levels.js', 'game.js', 'app.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), sandbox, { filename: f });
   const cells = () => els.board.children;
   const cellAt = (r, c) => cells().find((x) => x.getAttribute('data-r') === String(r) && x.getAttribute('data-c') === String(c));
-  return { els, puts, roomPuts, sub: () => sub, back: () => back && back(), net, gifosCalls, cells, cellAt };
+  // A pointer pressed on the first cell, moved over the rest and let go on the last,
+  // with the browser's rule that whoever holds the pointer also gets a mouse's click.
+  const fire = (el, type, ev) => { let e = el; while (e) { for (const fn of e.listeners[type] || []) fn.call(e, ev); e = e.parentNode; } };
+  const press = (path) => {
+    held = null;
+    const ev = (target, buttons) => ({ target, buttons, pointerId: 1, pointerType: 'mouse', clientX: 0, clientY: 0, preventDefault() {} });
+    under = path[0]; fire(under, 'pointerdown', ev(under, 1));
+    for (const c of path.slice(1)) { under = c; fire(held || c, 'pointermove', ev(held || c, 1)); }
+    const last = path[path.length - 1], to = held || (path[0] === last ? last : els.board);
+    fire(held || last, 'pointerup', ev(held || last, 0)); held = null;
+    to.click();
+  };
+  const hover = (c) => { under = c; fire(c, 'pointermove', { target: c, buttons: 0, pointerId: 1, pointerType: 'mouse', clientX: 0, clientY: 0 }); };
+  return { press, hover, fire, els, puts, roomPuts, sub: () => sub, back: () => back && back(), net, gifosCalls, cells, cellAt };
 }
 
 (async () => {
@@ -250,6 +264,25 @@ function shell(opts) {
     // Reopening resumes the same board.
     S.els.playBtn.click();
     check('Play after Back resumes the same board', / q\b/.test(S.cellAt(0, 0).className) && / x\b/.test(S.cellAt(5, 5).className));
+  }
+  {
+    // The board under a mouse: a click marks its square, a drag stamps Xes and is not also a click.
+    const S = shell();
+    await flush();
+    S.els.playBtn.click();
+    const marks = () => S.cells().map((c) => c.textContent === '♛' ? 'Q' : c.textContent ? 'x' : '.').join('');
+    S.press([S.cellAt(2, 2)]);
+    check('a mouse click on an empty square marks an X there', S.cellAt(2, 2).textContent === '×' && marks().replace(/\./g, '').length === 1, marks());
+    S.press([S.cellAt(2, 2)]);
+    check('a second click puts the queen there', S.cellAt(2, 2).textContent === '♛', marks());
+    S.els.clearBtn.click();
+    S.press([S.cellAt(1, 0), S.cellAt(1, 1), S.cellAt(1, 2)]);
+    check('a drag stamps Xes on the squares it crosses and nothing else', marks() === '......xxx' + '.'.repeat(27), marks());
+    S.els.undoBtn.click();
+    check('one Undo takes the whole drag back', /^\.+$/.test(marks()), marks());
+    S.fire(S.cellAt(0, 0), 'pointerdown', { target: S.cellAt(0, 0), buttons: 1, pointerId: 1, pointerType: 'mouse' });
+    S.hover(S.cellAt(3, 3)); S.hover(S.cellAt(3, 4));
+    check('a button let go outside the board leaves no drag behind', /^\.+$/.test(marks()), marks());
   }
   {
     // A saved board for a different-size level is not forced onto this one.
