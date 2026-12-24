@@ -27,7 +27,7 @@ body { overflow: auto; }
 #brand .eight { font-size: 28px; font-weight: 800; letter-spacing: 2px; color: #e9e8e7; }
 #brand .sub {
   margin-left: 10px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #9b9fa0;
@@ -78,7 +78,7 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   padding-bottom: 6px;
 }
 .col {
-  flex: 0 0 78px;
+  flex: 1 0 78px;
   background: #1c1e1f;
   border-radius: 6px;
   padding: 6px 6px 8px;
@@ -88,7 +88,7 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   text-align: center;
   color: inherit;
 }
-.col.on { outline: 2px solid #ff5a00; }
+.col.on { outline: 2px solid #ff5a00; outline-offset: -2px; }
 .col .short {
   background: #f6edc6;
   color: #232425;
@@ -97,21 +97,20 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   border-radius: 3px;
   padding: 4px 0;
 }
-.col .iname { font-size: 9px; color: #9b9fa0; min-height: 2.2em; line-height: 1.1; }
+.col .iname { font-size: 12px; color: #9b9fa0; min-height: 2.2em; line-height: 1.1; }
 .col label {
   display: flex;
   flex-direction: column;
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: .04em;
   color: #9b9fa0;
   gap: 2px;
 }
 .col input[type=range] { width: 100%; accent-color: #ff5a00; }
-.col .sw { display: flex; gap: 2px; }
+.col .sw { display: flex; flex-wrap: wrap; gap: 2px; }
 .col .sw button {
-  flex: 1;
-  font-size: 9px;
+  flex: 1 0 auto;
+  font-size: 12px;
   padding: 4px 0;
   background: #313335;
 }
@@ -125,7 +124,7 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   margin: 10px 0;
 }
 #transport .group { display: flex; align-items: center; gap: 4px; }
-#transport .lab { font-size: 10px; color: #9b9fa0; text-transform: uppercase; }
+#transport .lab { font-size: 12px; color: #9b9fa0; text-transform: uppercase; }
 #transport .group button {
   background: #111;
   min-width: 36px;
@@ -133,12 +132,12 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   font-size: 12px;
 }
 #transport .group button.on { background: #eab210; color: #111; font-weight: 700; }
-.knob { display: flex; flex-direction: column; font-size: 10px; text-transform: uppercase; color: #9b9fa0; min-width: 90px; }
-.knob b { color: #eab210; font-size: 14px; }
-.knob input { accent-color: #eab210; width: 100%; }
+.knob { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: baseline; font-size: 12px; text-transform: uppercase; color: #9b9fa0; min-width: 90px; }
+.knob b { color: #eab210; font-size: 14px; line-height: 1; }
+.knob input { grid-column: 1 / -1; accent-color: #eab210; width: 100%; min-width: 0; }
 
 .row-lab {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: .14em;
   text-transform: uppercase;
   color: #9b9fa0;
@@ -152,7 +151,7 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
 .pat {
   background: #111;
   padding: 8px 0;
-  font-size: 11px;
+  font-size: 13px;
 }
 .pat.on { background: #ff5a00; color: #111; font-weight: 800; }
 .step {
@@ -170,11 +169,12 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
   background: #570000;
   display: block;
 }
-.step.hit { background: #e98e2f; }
-.step.play i { background: #fe0000; box-shadow: 0 0 6px #fe0000; }
+/* A step with a hit on it is the kit's orange, so the beat can be read at a glance. */
+.step.hit { background: #ff5a00; }
+.step.play i { background: #fe0000; box-shadow: 0 0 0 2px #fff, 0 0 8px 2px #fe0000; }
 .step.off { opacity: .35; }
 .step span { font-weight: 800; font-size: 12px; }
-.step em { font-style: normal; font-size: 9px; color: #7a4a00; }
+.step em { font-style: normal; font-size: 12px; line-height: 1; color: #2b1800; }
 
 .foot {
   font-size: 12px;
@@ -186,4 +186,45 @@ button.start.go { background: #fe0000; box-shadow: 0 0 0 2px #fe0000; }
 @media (max-width: 720px) {
   .pats, .steps { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   #brand .sub { display: none; }
+}
+
+button:not(.col):active { filter: brightness(1.25); }
+button:focus-visible, input:focus-visible { outline: 2px solid #e9e8e7; outline-offset: 1px; }
+
+/* A roomy window: taller pads. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .pat { padding: 12px 0; }
+  .step { min-height: 88px; justify-content: center; gap: 6px; }
+  .step span { font-size: 16px; }
+}
+
+/* Fingers get the full tap height and words they can read. */
+@media (pointer: coarse) {
+  button:not(.col) { min-height: 44px; }
+  .col { flex-basis: 100px; }
+  .col .iname, .col label, .col .sw button, #brand .sub, #transport .lab, .knob, .row-lab, .step em, .foot { font-size: 13px; }
+  .col input[type=range], .knob input { height: 28px; margin: 0; }
+  #transport .group button { min-width: 44px; font-size: 14px; }
+  #transport .knob { flex: 1 1 110px; }
+  .pat, .step span { font-size: 14px; }
+}
+
+html[data-compact] #shell { padding: 8px 10px max(8px, env(safe-area-inset-bottom)); gap: 8px; }
+html[data-compact] #panel { padding: 8px; }
+html[data-compact] .foot { margin: 0 2px; }
+
+/* Wide but short (a phone on its side, the kit in a meeting): Start, the steps and the voices come
+   first, on one screen; the pattern buttons are a scroll away. */
+@media (min-width: 560px) and (max-height: 520px) {
+  #shell { padding-top: 6px; gap: 6px; }
+  #panel { display: flex; flex-direction: column; }
+  #transport { order: 1; margin: 0; }
+  .lab-steps { display: none; }
+  #steps { order: 2; margin: 6px 0; }
+  .instruments { order: 3; flex-shrink: 0; }
+  .lab-pats { order: 4; }
+  #pats { order: 5; }
+  #transport .lab { display: none; }
+  #transport .knob { flex: 1 1 70px; min-width: 70px; column-gap: 4px; }
+  .pats, .steps { grid-template-columns: repeat(16, minmax(0, 1fr)); }
 }
