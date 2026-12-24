@@ -100,3 +100,29 @@ body.touch #c { cursor: none; }
   border: 1px solid rgba(255, 200, 80, .45);
 }
 body:not(.touch) #touch { display: none; }
+
+/* The terminal scrolls like one: once the text is taller than the screen, the newest line stays in view. */
+#a { transform: translateY(min(0px, calc(100vh - 100% - 2 * max(8px, 2vw)))); }
+/* The soldier count sits clear below the floor and best-floor lines. */
+#hud { font-size: clamp(13px, 1.4vw, 16px); line-height: 1.2; }
+#tally {
+  top: calc(max(8px, 2vw, env(safe-area-inset-top)) + 2.4 * clamp(13px, 1.4vw, 16px) + 6px);
+  right: max(10px, env(safe-area-inset-right));
+  font-size: 13px;
+}
+#tally:active { background: rgba(238, 153, 0, .3); }
+@media (pointer: coarse) {
+  #tally { min-height: 44px; padding: 0 14px; line-height: 42px; }
+}
+/* A narrow screen wraps the briefing instead of cutting it off. */
+@media (max-width: 640px) {
+  #a { white-space: normal; overflow-wrap: anywhere; }
+  #a div { padding-left: 2ch; text-indent: -2ch; }
+}
+/* A phone held upright: the corridor sits midway between the top of the screen and the thumbs. */
+@media (pointer: coarse) and (max-aspect-ratio: 3/4) {
+  #c { top: calc((100vh - 9.8rem) / 2); transform: translate(-50%, -50%); }
+}
+/* Column headings sit over their numbers. */
+#score th { padding-right: 8px; }
+#score th:nth-child(n+2) { text-align: right; }
