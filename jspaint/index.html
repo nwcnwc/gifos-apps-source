@@ -5,6 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>JS Paint</title>
 <link rel="stylesheet" href="vendor/style.css">
+<style>
+/* On a touch screen the tools, the colours and the menus are drawn at a size a finger can hit.
+   View > Enlarge UI keeps its own sizes, so these rules step aside for it. */
+@media (pointer: coarse) {
+  body:not(.enlarge-ui) .component-area .tools-component { zoom: 1.76; }
+  body:not(.enlarge-ui) .component-area .colors-component.wide { zoom: 1.45; }
+  body:not(.enlarge-ui) .menus .menu-button { height: auto; padding: 9px 10px; }
+  body:not(.enlarge-ui) .menu-popup .menu-item > * { padding-top: 7px; padding-bottom: 7px; }
+}
+/* A menu taller than the window scrolls. */
+@media (max-height: 520px) {
+  body .menu-popup { max-height: calc(100vh - 36px); overflow-y: auto; }
+}
+/* A phone on its side: the tools four across with their options under them, and the colours down the right edge. */
+@media (pointer: coarse) and (min-width: 560px) and (max-height: 340px) {
+  body:not(.enlarge-ui) .vertical { position: relative; }
+  body:not(.enlarge-ui) .menus .menu-button { padding: 5px 10px; }
+  body:not(.enlarge-ui) .component-area .tools-component { zoom: 1; height: auto; }
+  body:not(.enlarge-ui) .component-area .tools-component .tools { width: 100px; height: 100px; zoom: 1.68; }
+  body:not(.enlarge-ui) .horizontal { margin-right: 104px; }
+  body:not(.enlarge-ui) .vertical > .component-area.bottom {
+    display: flex; position: absolute; top: 28px; right: 0; bottom: 0; width: 104px; margin: 0;
+  }
+  body:not(.enlarge-ui) .component-area .colors-component.wide { zoom: 1; height: auto; margin: 0 !important; flex: 1; }
+  body:not(.enlarge-ui) .colors-component.wide .color-box { flex-direction: column; align-items: center; height: auto; }
+  body:not(.enlarge-ui) .colors-component.wide .palette {
+    display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 28px); gap: 1px;
+    width: auto !important; height: auto; margin-top: 4px;
+  }
+  body:not(.enlarge-ui) .colors-component.wide .color-button { width: 23px; height: 28px; }
+}
+</style>
 </head>
 <body>
 <div id="about-paint" style="display:none">
@@ -12,7 +44,7 @@
     <img src="images/icons/128x128.png" width="64" height="64" id="about-paint-icon" alt="">
     <div id="about-paint-beside-icon">
       <h1 id="jspaint-project-name">JS Paint</h1>
-      <div id="jspaint-version">Version 1.1.0</div>
+      <div id="jspaint-version">Version 1.2.0</div>
     </div>
   </div>
   <p>MS Paint remake by <a href="https://isaiahodhner.io/" target="_blank">Isaiah Odhner</a></p>
