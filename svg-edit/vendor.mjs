@@ -180,6 +180,15 @@ for (const [from, to] of PROMPT_PATCHES) {
   if (js.split(from).length !== 2) throw new Error('prompt() patch did not match exactly once: ' + from.slice(0, 60));
   js = js.replace(from, to);
 }
+// Every toolbar button, tool and dialog button is wired through one helper
+// that listens for both `click` and `touchend`. A finger tap makes both, so one
+// tap ran the button twice: Undo took back two steps, and Rectangle or Ellipse
+// was not picked. A tap always ends in a click, so listen for the click only.
+{
+  const both = 'e.addEventListener(`click`,t),e.addEventListener(`touchend`,t)}';
+  if (js.split(both).length !== 2) throw new Error('the click + touchend helper did not match exactly once');
+  js = js.replace(both, 'e.addEventListener(`click`,t)}');
+}
 writeFileSync(join(outDir, 'iife-Editor.js'), js);
 writeFileSync(join(outDir, 'svgedit.css'), css);
 writeFileSync(join(outDir, 'images.js'), imagesJs);
@@ -194,7 +203,9 @@ writeFileSync(join(outDir, 'UPSTREAM.txt'),
   'npm:      ' + PKG + '\n' +
   'entry:    dist/editor/iife-Editor.js (classic IIFE, window.Editor)\n' +
   'images:   dist/editor/images + jgraduate, inlined as vendor/images.js\n' +
-  'store:    gifos.db via boot.js / app.js (noDefaultExtensions, noStorageOnLoad)\n\n' +
+  'store:    gifos.db via boot.js / app.js (noDefaultExtensions, noStorageOnLoad)\n' +
+  'extPath:  forced to ./extensions — new URL(relative, about:srcdoc) throws\n' +
+  'taps:     the button helper listens for click only, so one finger tap runs a button once\n\n' +
   'SVG-Edit is MIT (COPYING.txt). jGraduate / context menu are Apache-2.0\n' +
   '(COPYING-Apache-2.0.txt). The IIFE also bundles i18next, elix, html2canvas,\n' +
   'jsPDF and svg2pdf (MIT). Notices travel inside the GIF.\n');
