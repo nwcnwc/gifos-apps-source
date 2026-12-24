@@ -3,7 +3,7 @@
   "appId": "webamp",
   "name": "Webamp",
   "shortName": "Webamp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [0, 255, 0],
