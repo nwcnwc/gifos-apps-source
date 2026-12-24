@@ -268,9 +268,15 @@
     var playBtn = mkBtn('Play', 'Play or pause', function () {
       unlockAudio();
       client.clock.togglePlay(false);
-      playBtn.textContent = client.clock.isPaused ? 'Play' : 'Pause';
     });
     playBtn.id = 'play';
+    /* The key says what it will do, whoever started or stopped the clock. */
+    var draw = client.update;
+    client.update = function () {
+      draw();
+      var label = client.clock.isPaused ? 'Play' : 'Pause';
+      if (playBtn.textContent !== label) playBtn.textContent = label;
+    };
     row1.appendChild(hearBtn);
     row1.appendChild(playBtn);
     row1.appendChild(mkBtn('Guide', 'Operator guide', function () { client.toggleGuide(); }));
@@ -351,6 +357,9 @@
     dock = document.createElement('div');
     dock.id = 'dock';
     document.body.appendChild(dock);
+    /* Orca moves its cursor to any press on the page, as if the grid ran on
+       under the dock. A press on the pad or the lesson is not on the grid. */
+    dock.addEventListener('mousedown', function (e) { e.stopPropagation(); });
 
     hud = document.createElement('p');
     hud.id = 'lesson';
@@ -414,6 +423,7 @@
       showLesson(true);
       if (client.clock.isPaused) client.clock.play();
       if (client.resize) client.resize();
+      client.update();
     }
 
     if (db && db.get) {
