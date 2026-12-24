@@ -3,7 +3,7 @@
   "appId": "drawnix",
   "name": "Drawnix",
   "shortName": "Drawnix",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [70, 120, 230],
