@@ -128,3 +128,26 @@ canvas { display: block; pointer-events: none; }
 .t-go { width: 6.2rem; height: 6.2rem; font-size: .9rem; color: #f66439; background: rgba(246,100,57,.22); }
 .t-btn.on { background: rgba(207,232,244,.32); }
 body:not(.touch) #touch { display: none; }
+
+/* A finger gets the full tap height on every menu line, and the BRAKE label is readable. */
+@media (pointer: coarse) {
+  #menu-list div { padding: .7rem 0; }
+}
+.t-btn { font-size: .82rem; }
+
+/* Credits fill the screen behind their column, and a long list scrolls from its first line. */
+#credits { max-width: none; width: 100%; justify-content: flex-start; padding: 1.5rem max(1.5rem, calc(50% - 13rem)); }
+#credits > :first-child { margin-top: auto; }
+#credits > :last-child { margin-bottom: auto; }
+
+/* A phone on its side, or the game in a meeting: the title on the left, the menu on the right. */
+@media (min-width: 600px) and (max-height: 520px) {
+  #menu {
+    display: grid; grid-template-columns: auto minmax(0, 22rem); column-gap: 2.5rem;
+    align-content: center; justify-content: center; align-items: center;
+  }
+  #title, #menu .sub, #best-line, #room-note { grid-column: 1; text-align: center; }
+  #best-line { margin-bottom: 0; }
+  #menu-list { grid-column: 2; grid-row: 1 / span 4; width: 100%; }
+  #menu-list div { margin: 0; }
+}
