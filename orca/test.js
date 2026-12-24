@@ -240,6 +240,16 @@ function bootOrca(opts) {
     const was = c.clock.isPaused;
     if (play) play.click();
     check('the pad Play key toggles the clock', !!play && c.clock.isPaused === !was);
+    c.clock.isPaused = false; c.update();
+    const running = play && play.textContent;
+    c.clock.isPaused = true; c.update();
+    check('the Play key says Pause while the clock runs and Play when it is stopped', running === 'Pause' && play.textContent === 'Play', [running, play && play.textContent]);
+
+    // Orca's own document-wide mousedown moves the cursor to the cell under the pointer: a press on the pad must not reach it.
+    const reaches = (el) => { let e = el, stopped = false; const ev = { button: 0, target: el, preventDefault() {}, stopPropagation() { stopped = true; } }; while (e && !stopped) { for (const fn of e.listeners.mousedown || []) fn(ev); e = e.parentNode; } return !stopped; };
+    check('a press on a pad key does not move the cursor', !!firstGlyph && reaches(firstGlyph) === false);
+    check('a press on the lesson does not move the cursor', reaches(b.document.getElementById('hudHear')) === false);
+    check('a press on the grid still moves the cursor', reaches(c.el) === true);
 
     // The lesson: Hear/Got it in the HUD; Back closes it, then has nothing left to close.
     const lesson = b.document.getElementById('lesson');
