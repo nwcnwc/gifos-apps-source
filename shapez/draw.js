@@ -425,7 +425,7 @@
     var fakeG = { zoom: z / TILE, camX: 0.5, camY: 0.5, time: 0.4, mach: {}, cell: function () { return null; } };
     ctx.restore();
     if (kind === 'hand') {
-      ctx.fillStyle = locked ? '#889' : '#2a3344';
+      ctx.fillStyle = locked ? '#889' : '#dfe7f4';
       ctx.font = (w * 0.55) + 'px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -433,7 +433,7 @@
       return;
     }
     if (kind === 'erase') {
-      ctx.fillStyle = locked ? '#889' : '#a33';
+      ctx.fillStyle = locked ? '#889' : '#ff7b7b';
       ctx.font = (w * 0.5) + 'px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
