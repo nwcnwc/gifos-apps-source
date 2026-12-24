@@ -174,3 +174,33 @@ html, body {
 #menuCard button:active { filter: brightness(1.08); }
 #btnHot { background: #1a6a38; }
 #menuStatus { min-height: 1.2em; color: #fff0a0; margin: 8px 0 0; }
+
+/* The two menu buttons: full tap height, and words large enough to read on the green. */
+#menuCard button { min-height: 44px; font-size: 19px; font-weight: 700; }
+
+/* A finger gets the full tap size on the sound and New rack buttons. */
+@media (pointer: coarse) {
+  #soundBtn { width: 44px; height: 44px; }
+  #againBtn { height: 44px; top: 58px; }
+  #sheet { right: 60px; }
+}
+
+/* Wide but short (a phone on its side, a game in a meeting): the menu card
+   puts the words on the left and the buttons on the right, so it all fits. */
+@media (min-width: 600px) and (max-height: 520px) {
+  #menuCard {
+    width: min(680px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: center;
+    padding: 14px 20px;
+  }
+  #menuCard h1 { grid-column: 1; font-size: 24px; }
+  #menuCard .tag, #menuCard .invite { grid-column: 1; margin-bottom: 8px; font-size: 14px; line-height: 1.4; }
+  #menuCard .invite { margin-bottom: 0; }
+  #menuCard button, #menuStatus { grid-column: 2; }
+  #btnSolo { grid-row: 1 / span 2; align-self: end; }
+  #btnHot { grid-row: 3; align-self: start; }
+  #menuStatus { grid-row: 4; margin: 0; }
+}
