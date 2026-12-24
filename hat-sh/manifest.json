@@ -3,7 +3,7 @@
   "appId": "hat-sh",
   "name": "hat.sh",
   "shortName": "hat.sh",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 947,
   "description": "Encrypt and decrypt files in this tab with a password or a key pair. Nothing leaves this device — there is no network path at all.",
   "entry": "index.html",

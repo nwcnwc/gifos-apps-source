@@ -21,6 +21,7 @@
 
   <section id="panel-encrypt" class="panel">
     <div class="card">
+      <div class="col-file">
       <div id="drop-enc" class="drop">
         <div class="drop-icon">🔒</div>
         <div><b>Drop files here</b> or tap to choose</div>
@@ -28,6 +29,8 @@
       </div>
       <input type="file" id="file-enc" multiple>
       <ul id="list-enc" class="files"></ul>
+      </div>
+      <div class="col-lock">
 
       <fieldset class="method">
         <legend>Lock with</legend>
@@ -64,11 +67,13 @@
       </div>
       <div id="status-enc" class="status"></div>
       <div id="out-enc" class="out"></div>
+      </div>
     </div>
   </section>
 
   <section id="panel-decrypt" class="panel" hidden>
     <div class="card">
+      <div class="col-file">
       <div id="drop-dec" class="drop">
         <div class="drop-icon">🔓</div>
         <div><b>Drop a .enc file here</b> or tap to choose</div>
@@ -76,6 +81,8 @@
       </div>
       <input type="file" id="file-dec" multiple>
       <ul id="list-dec" class="files"></ul>
+      </div>
+      <div class="col-lock">
 
       <fieldset class="method">
         <legend>Unlock with</legend>
@@ -107,6 +114,7 @@
       </div>
       <div id="status-dec" class="status"></div>
       <div id="out-dec" class="out"></div>
+      </div>
     </div>
   </section>
 
