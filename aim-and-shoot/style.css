@@ -43,6 +43,15 @@ body.touch #arena {
   top: max(30px, env(safe-area-inset-top));
   bottom: calc(168px + env(safe-area-inset-bottom));
 }
+/* A phone on its side: the stick and FIRE sit to the left and right of the arena instead of under it,
+   so the arena keeps the height of the screen and the thumbs still cover nothing you are shooting at. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.touch #arena {
+    left: calc(150px + env(safe-area-inset-left));
+    right: calc(112px + env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
 header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 5;
   display: flex; justify-content: space-between; gap: .8rem;
@@ -52,7 +61,7 @@ header {
   color: #fff;
 }
 #hi { font-weight: 700; letter-spacing: .06em; }
-#status { color: #ddd; font-size: .8rem; text-align: right; }
+#status { color: #ddd; font-size: 12px; text-align: right; }
 #roster {
   position: fixed; right: .6rem; top: 2.2rem; z-index: 5;
   background: rgba(0,0,0,.55); border-radius: .5rem;
