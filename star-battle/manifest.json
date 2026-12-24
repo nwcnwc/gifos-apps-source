@@ -3,7 +3,7 @@
   "appId": "star-battle",
   "name": "Star Battle",
   "shortName": "Star Battle",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [232, 176, 48],
