@@ -51,13 +51,19 @@ html, body {
   padding: 0;
 }
 #soundBtn.off { color: #887868; }
+#soundBtn:active { background: rgba(0,0,0,.6); }
+#soundBtn:focus-visible { outline: 2px solid #f4f0e8; outline-offset: 2px; }
+/* A finger gets a full-size sound button. */
+@media (pointer: coarse) {
+  #soundBtn { width: 44px; height: 44px; top: max(4px, env(safe-area-inset-top)); }
+}
 #note {
   position: absolute;
   left: 50%;
   top: max(52px, env(safe-area-inset-top));
   transform: translateX(-50%);
   max-width: 90vw;
-  font-size: clamp(12px, 2.4vw, 15px);
+  font-size: clamp(13px, 2.4vw, 15px);
   color: #ffe08a;
   text-align: center;
 }
@@ -67,8 +73,15 @@ html, body {
   left: 50%;
   bottom: max(10px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  font-size: clamp(11px, 2vw, 15px);
-  color: rgba(255,255,255,.78);
+  font-size: clamp(13px, 2vw, 15px);
+  color: rgba(255,255,255,.9);
+  /* The line sits over the bright near edge of the table: a dark pill keeps it readable. */
+  background: rgba(0,0,0,.5);
+  padding: 3px 12px;
+  border-radius: 999px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   letter-spacing: .03em;
   text-align: center;
   white-space: nowrap;
