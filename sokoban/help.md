@@ -17,7 +17,7 @@ Park all the boxes. There are **fifty** rooms, easy first. A tick appears on a r
 
 **Mouse** — the floor is not click-to-move. Use **Undo**, **Restart**, and the level list in the bar. **Next warehouse** is on the clear sheet.
 
-**Phone / touch** — **swipe the floor**. A swipe that keeps going steps again every short distance. A **pad** of arrows appears the first time a finger lands; hold an arrow to keep walking.
+**Phone / touch** — **swipe the floor**. A swipe that keeps going steps again every short distance. A **pad** of arrows is on the screen of a phone or tablet (on a laptop it appears the first time a finger lands); hold an arrow to keep walking.
 
 ## Rules
 
