@@ -473,3 +473,313 @@ body {
     transform: none;
   }
 }
+
+/* The menu and every card scroll inside the window, so their first button is
+   always reachable, however short the window is. */
+#main-menu-modal > div,
+#save-modal > div,
+#share-modal > div {
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow-y: auto;
+}
+#modal-card {
+  max-height: 100vh;
+  overflow-y: auto;
+}
+#campaign-debrief-modal {
+  overflow-y: auto;
+}
+
+/* The corner panels stop above the toolbar instead of sliding under it, and
+   the right-hand column scrolls when it is taller than the window. */
+#sandboxPanel {
+  bottom: 9rem;
+}
+@media (min-height: 700px) {
+  #objectivesPanel {
+    bottom: 9rem;
+  }
+}
+#sandboxPanel {
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+}
+#statsPanel + .absolute {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #374151 transparent;
+}
+#detailsPanel,
+#healthPanel,
+#metricsPanel,
+#financesPanel {
+  flex-shrink: 0;
+}
+
+/* On a laptop the whole menu fits without scrolling. */
+@media (max-height: 800px) {
+  #main-menu-modal > div {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  #main-menu-modal .mt-8 {
+    display: none;
+  }
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* The lab button only shows while there is a lab to open. */
+html:has(#sandboxPanel.hidden) .ss-lab-toggle {
+  display: none !important;
+}
+
+/* A finger gets full-size tabs, settings, time buttons and close marks. */
+@media (pointer: coarse) {
+  #time-bar .time-btn {
+    height: 44px !important;
+  }
+  #lang-select {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  #service-tabs button {
+    min-height: 40px;
+    min-width: 44px;
+    font-size: 12px;
+  }
+  #tool-help,
+  #tool-music,
+  #tool-sfx,
+  #tool-badges {
+    width: 44px;
+    height: 44px;
+  }
+  #menu-music-btn,
+  #menu-sfx-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #faq-modal button,
+  #trophies-modal button,
+  #campaign-select-modal button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #tutorial-skip,
+  #tutorial-next {
+    min-height: 44px;
+  }
+}
+
+/* Phone upright: everything in the stats card stays inside it, the time bar
+   shares the width, and a tool's description sits above the toolbar. */
+@media (max-width: 700px) {
+  html.ss-narrow #statsPanel {
+    top: 68px;
+  }
+  html.ss-narrow #statsPanel .w-24 {
+    width: 2.25rem;
+  }
+  html.ss-narrow #time-bar {
+    gap: 4px;
+  }
+  html.ss-narrow #time-bar .time-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 44px;
+    margin-right: 0;
+  }
+  html.ss-narrow #main-menu-modal > div {
+    padding-top: 4rem;
+  }
+  html.ss-narrow #sandboxPanel.ss-open {
+    bottom: 11.5rem;
+  }
+  html.ss-narrow .ss-lab-toggle {
+    bottom: 8.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  html.ss-narrow #tooltip {
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: 8.5rem;
+    max-width: none !important;
+  }
+}
+
+/* Phone on its side: one slim row of numbers and time buttons on top, the
+   toolbar along the bottom edge, and the board in between. */
+@media (min-width: 701px) and (max-height: 480px) {
+  html.ss-narrow .ss-desk-only,
+  html.ss-narrow #detailsPanel,
+  html.ss-narrow #healthPanel,
+  html.ss-narrow #metricsPanel,
+  html.ss-narrow #financesPanel,
+  html.ss-narrow #objectivesPanel,
+  html.ss-narrow #sandboxPanel {
+    display: none !important;
+  }
+  html.ss-narrow #statsPanel {
+    top: 4px;
+    left: 8px;
+    width: 13rem;
+    padding: 4px 10px;
+  }
+  html.ss-narrow #statsPanel > div:first-child {
+    display: none;
+  }
+  html.ss-narrow #statsPanel .space-y-2 > * {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  html.ss-narrow #statsPanel .w-24 {
+    width: 2.5rem;
+  }
+  html.ss-narrow #statsPanel span {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  html.ss-narrow #time-bar {
+    top: 4px;
+    left: auto;
+    right: 8px;
+    transform: none;
+    padding: 4px;
+    gap: 6px;
+  }
+  html.ss-narrow #time-bar .time-btn {
+    width: 44px;
+    margin-right: 0;
+  }
+  /* The toolbar's own strip. */
+  html.ss-narrow body > .bottom-6 {
+    bottom: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  html.ss-narrow body > .bottom-6 > div {
+    padding: 4px;
+  }
+  html.ss-narrow .service-btn.w-16 {
+    width: 3.25rem;
+    height: 3rem;
+    padding: 0.25rem;
+  }
+  html.ss-narrow #main-menu-modal > div,
+  html.ss-narrow #save-modal > div,
+  html.ss-narrow #share-modal > div {
+    max-width: 40rem;
+    padding: 0.75rem 1.25rem;
+  }
+  html.ss-narrow #main-menu-modal h1,
+  html.ss-narrow #save-modal h1,
+  html.ss-narrow #share-modal h1 {
+    font-size: 1.5rem;
+    line-height: 44px;
+    margin-bottom: 0.5rem;
+  }
+  html.ss-narrow #main-menu-modal .top-4 {
+    top: 0.75rem;
+  }
+  html.ss-narrow #main-menu-modal .space-y-4,
+  html.ss-narrow #save-modal .space-y-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html.ss-narrow #main-menu-modal .space-y-4 > *,
+  html.ss-narrow #save-modal .space-y-4 > * {
+    margin-top: 0;
+  }
+  html.ss-narrow #main-menu-modal .space-y-4 button,
+  html.ss-narrow #save-modal .space-y-4 button,
+  html.ss-narrow #share-modal .space-y-4 button {
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+  }
+  html.ss-narrow #save-copy-note {
+    order: 1;
+  }
+  html.ss-narrow #main-menu-modal .mt-8,
+  html.ss-narrow #save-modal .mt-8,
+  html.ss-narrow #share-modal .mt-8 {
+    display: none;
+  }
+  /* Cards beside the board, never over the toolbar or the time buttons. */
+  html.ss-narrow #tutorial-popup {
+    left: 8px !important;
+    right: auto !important;
+    top: 4px !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 320px;
+    max-width: none !important;
+    max-height: calc(100vh - 118px) !important;
+    overflow-y: auto;
+    padding: 10px !important;
+  }
+  html.ss-narrow #tutorial-popup .mb-4 {
+    margin-bottom: 6px;
+  }
+  html.ss-narrow #tutorial-popup > .justify-between {
+    position: sticky;
+    bottom: -10px;
+    margin: 0 -10px -10px;
+    padding: 4px 10px;
+    background: #0f172a;
+  }
+  html.ss-narrow #tutorial-popup .w-12 {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.1rem;
+  }
+  html.ss-narrow #tutorial-popup .leading-relaxed {
+    line-height: 1.35;
+  }
+  html.ss-narrow #tutorial-progress {
+    display: none;
+  }
+  html.ss-narrow #sandboxPanel.ss-open {
+    display: block !important;
+    left: 8px;
+    top: 4px;
+    bottom: auto;
+    width: 320px;
+    max-height: calc(100vh - 118px);
+    overflow-y: auto;
+    padding: 8px;
+  }
+  html.ss-narrow .ss-lab-toggle {
+    display: block;
+    position: absolute;
+    right: 8px;
+    top: 64px;
+    z-index: 20;
+    min-width: 44px;
+    min-height: 44px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #c4b5fd;
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    border-radius: 8px;
+    font: 700 13px/1 ui-monospace, monospace;
+    text-transform: uppercase;
+  }
+  html.ss-narrow #tooltip {
+    left: auto !important;
+    right: 64px;
+    top: 64px !important;
+    max-width: 17rem !important;
+    padding: 6px 10px;
+  }
+}
