@@ -300,3 +300,63 @@ body.cover .bingo-card{max-width:520px}
   .call-ball{width:64px;height:64px}
   .call-ball .num{font-size:22px}
 }
+
+/* The word on the waiting ball stays inside the ball, whatever size the ball is drawn. */
+body .call-ball.empty .num{font-size:12px}
+body.caller .call-ball.empty .num{font-size:14px}
+@media (min-width:720px){
+  body.caller .call-ball.empty .num,body.solo .call-ball.empty .num{font-size:18px}
+}
+
+/* A finger gets a full-size target on the small buttons: back, Auto, Leave, and passing the ball. */
+@media (pointer:coarse){
+  .ghost.tiny{min-width:44px;min-height:44px}
+  .lobby-list li .pass{min-height:44px;padding:5px 14px}
+}
+/* On a phone the small print is never smaller than the system's smallest text. */
+html[data-compact] .lvlnote,html[data-compact] .role,html[data-compact] .engine-chip,
+html[data-compact] .lobby-list li .meta,html[data-compact] .lobby-list li .pass{font-size:13px}
+
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* A wide, short window (a phone on its side, a game inside a meeting): the ball and the
+   buttons sit on the left, the whole card on the right, and nothing lies on top of the card. */
+@media (min-width:600px) and (max-height:480px){
+  main{padding-top:6px;padding-bottom:6px}
+  body.solo main,body.player main{max-width:860px}
+  body.solo #play,body.player #play{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:
+      "stage card"
+      "status card"
+      "strip card"
+      "reveal card"
+      "controls card";
+    gap:6px 14px;
+  }
+  body.solo .stage,body.player .stage{grid-area:stage}
+  body.solo #playStatus,body.player #playStatus{grid-area:status}
+  body.solo .called-strip,body.player .called-strip{grid-area:strip}
+  body.solo .reveal,body.player .reveal{grid-area:reveal;align-self:start;padding:8px 12px}
+  body.solo .controls,body.player .controls{grid-area:controls;align-self:end}
+  body.solo .people,body.player .people{display:none}
+  body.solo .card-wrap,body.player .card-wrap{grid-area:card;min-height:236px}
+  body.solo .bingo-card,body.player .bingo-card{gap:4px;padding:6px 8px;border-radius:12px}
+  body.solo .bingo-card .ch,body.player .bingo-card .ch{font-size:16px;padding:1px 0 2px}
+  body.solo .cell,body.player .cell{border-radius:8px}
+  body.solo .call-ball,body.player .call-ball{width:76px;height:76px}
+  body.solo .call-ball .num,body.player .call-ball .num{font-size:28px}
+  body.solo .call-ball.empty .num,body.player .call-ball.empty .num{font-size:12px}
+  .stage{padding:6px 8px;gap:8px}
+  .call-name{font-size:16px}
+  .controls .primary,.controls .bingo{padding:10px;min-height:44px}
+  body.player .bingo{min-height:48px;font-size:20px}
+
+  /* The first screen: both ways to play side by side, so neither is under the fold. */
+  header{padding-top:6px}
+  .setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px 14px}
+  .setup h2,.setup .lede,.setup .lvlnote{grid-column:1 / -1;margin:0}
+  .setup .primary,.setup .ghost.wide{margin:0;min-height:48px}
+}
