@@ -291,7 +291,7 @@
       var main = $('main');
       var painted = document.querySelector('#slideshow canvas') ||
         (document.querySelector('.textbox') && (document.querySelector('.textbox').innerText || '').length > 2);
-      if (main && main.style.display === 'block' && painted) { hideBoot(); return; }
+      if (main && main.style.display === 'block' && painted) { fitStage(); hideBoot(); return; }
       waited += 40;
       if (waited >= 15000) {
         noteError(document.body.getAttribute('data-trust-err') || 'The essay did not paint.');

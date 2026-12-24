@@ -119,7 +119,22 @@ body.phone #select .dot {
   height: 22px;
   margin: 0 3px;
 }
-body.phone #sound { transform: scale(.85); transform-origin: top left; }
+body.phone #sound { transform: scale(.9); transform-origin: top left; }
 
 .button #hitbox { touch-action: manipulation; }
 .slider, .incdec { touch-action: none; }
+
+/* A finger gets the full tap height on the Close button of the notes. */
+@media (pointer: coarse) {
+  #notes-close { min-height: 44px; min-width: 44px; }
+}
+#notes-close:focus-visible { outline: 2px solid #4089DD; outline-offset: 2px; }
+
+/* A phone held upright: the chapter dots get a row of their own under the sound switch,
+   so they never sit on top of it, and they are a little bigger to tap. */
+@media (max-width: 480px) {
+  body.phone #footer { height: 100px; }
+  body.phone #main { height: calc(100% - 100px); }
+  body.phone #select { padding-top: 60px; }
+  body.phone #select .dot { width: 28px; height: 28px; margin: 0 3px; }
+}
