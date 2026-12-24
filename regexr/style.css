@@ -8,7 +8,7 @@
   --muted: #9aa0a6;
   --line: #3a3f46;
   --accent: #70b0e0;
-  --match: rgba(255, 210, 70, 0.42);
+  --match: rgba(255, 210, 70, 0.39);
   --match2: rgba(255, 180, 60, 0.28);
   --sel: rgba(112, 176, 224, 0.45);
   --err: #e07070;
@@ -145,7 +145,7 @@ button.row-del svg { display: block; pointer-events: none; }
 
 #tools { flex: 0 0 34%; min-height: 8rem; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 #substRow { display: flex; align-items: center; gap: .5rem; padding: .35rem .6rem; border-bottom: 1px solid var(--line); }
-#substRow label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+#substRow label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
 #subst {
   flex: 1; background: var(--field); color: var(--ink);
   border: 1px solid var(--line); border-radius: 4px; height: 28px;
@@ -175,7 +175,7 @@ button.row-del svg { display: block; pointer-events: none; }
 }
 #sideBody { flex: 1; overflow: auto; padding: .5rem .6rem 1rem; }
 .cheat { width: 100%; border-collapse: collapse; font-size: 12px; }
-.cheat th { text-align: left; color: var(--accent); padding: .55rem 0 .25rem; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.cheat th { text-align: left; color: var(--accent); padding: .55rem 0 .25rem; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
 .cheat td { padding: .18rem .3rem .18rem 0; vertical-align: top; border-bottom: 1px solid #2c3036; }
 .cheat tr[data-ins] { cursor: pointer; }
 .cheat tr[data-ins]:hover { background: #2c323a; }
@@ -185,7 +185,7 @@ button.row-del svg { display: block; pointer-events: none; }
 .refitem { padding: .35rem 0 .45rem; border-bottom: 1px solid var(--line); }
 .refitem code { color: var(--quant); }
 .refitem p { margin: .2rem 0; color: var(--muted); }
-.loadex { height: 24px; margin-top: .2rem; font-size: 11px; }
+.loadex { height: 24px; margin-top: .2rem; font-size: 12px; }
 .recents { list-style: none; margin: 0; padding: 0; }
 .recents li { padding: .4rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .recents li:hover { background: #2c323a; }
@@ -248,7 +248,7 @@ body.exp-bad .exp-row { box-shadow: inset 0 -2px 0 var(--err); }
 .panel h2 { margin: 0 auto 0 0; }
 .x { width: 32px; padding: 0; }
 
-@media (max-width: 820px) {
+@media (max-width: 820px), (max-width: 1000px) and (max-height: 520px) {
   #app {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -266,6 +266,87 @@ body.exp-bad .exp-row { box-shadow: inset 0 -2px 0 var(--err); }
     box-shadow: 0 -12px 32px rgba(0,0,0,.4);
   }
   body.side-open #side { display: flex; }
-  .phone-only { display: inline-flex; }
+  .phone-only { display: inline-flex; align-items: center; justify-content: center; }
   #tools { flex-basis: 40%; }
+}
+
+/* Buttons answer the mouse and the keyboard; the box you are typing in is marked. */
+button:hover { border-color: #5a616a; }
+button.on:hover, .flag.on:hover { border-color: var(--accent); }
+button:focus-visible, .refsec summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.exp-row:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+.text-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* The expression is one line: a long one runs on, it does not fold under the box. */
+.exp-box pre { white-space: pre; }
+
+/* A finger gets the full tap height, and typing does not zoom the page. */
+@media (pointer: coarse) {
+  button, .tabs button { height: 44px; min-width: 44px; font-size: 13px; }
+  .flag { width: 44px; height: 44px; font-size: 15px; }
+  .result, .status, #meet, .cheat, .cheat code, .cheat th, .ex-row small, .recents small, #tip,
+  #top h1, #tools > header h2, #substRow label { font-size: 13px; }
+  .hl-box pre, .hl-box input, .hl-box textarea { font-size: 16px; }
+  .exp-box, .exp-box input { height: 44px; }
+  .exp-box input, .exp-box pre { padding-top: .65rem; }
+  .slash, .flag-echo { padding-top: .65rem; }
+  .exp-row { padding-top: 0; padding-bottom: 0; }
+  #subst, #sideSearch, .test .tn, .test .tt { height: 44px; font-size: 16px; }
+  .test .tn { min-width: 0; }
+  .test .tb { font-size: 16px; }
+  button.row-del { width: 44px; height: 44px; }
+  .cheat tr[data-ins] td { height: 44px; vertical-align: middle; }
+  .refsec summary { padding: .75rem 0; }
+  .loadex { height: 44px; margin-top: .4rem; }
+  .recents li { padding: .75rem 0; }
+  .x { width: 44px; }
+}
+
+/* An upright phone: the flags fill one row and the four buttons the next. */
+@media (max-width: 560px) {
+  #top h1 { order: 0; }
+  #top .spacer { order: 1; }
+  #top .result { order: 2; }
+  #top .flags { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  #top .flag { width: auto; }
+  #top button:not(.flag) { order: 4; flex: 1 1 auto; padding: 0 .5rem; }
+}
+
+/* A phone on its side, or a meeting: text on the left, tools on the right, the cheatsheet over both. */
+@media (min-width: 561px) and (max-width: 1000px) and (max-height: 520px) {
+  #app {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(150px, 1fr) auto;
+    grid-template-areas:
+      "top top"
+      "exp exp"
+      "mid mid"
+      "status meet";
+    flex: none; height: 100%;
+  }
+  #top { padding: .25rem .5rem; }
+  #top .brand, #top h1, #top .spacer, #tools > header h2 { display: none; }
+  #top .result { flex: 1 1 0; min-width: 0; text-align: center; line-height: 1.2; }
+  #top .result.err { order: 1; flex: 1 0 100%; text-align: left; }
+  #top .result.err ~ #btnKeep { margin-left: auto; }
+  #top button:not(.flag) { flex: none; padding: 0 .5rem; }
+  #mid { flex-direction: row; border-right: 0; }
+  #textPane, #tools { flex: 1 1 0; min-width: 0; min-height: 0; }
+  #tools { border-top: 0; border-left: 1px solid var(--line); }
+  #textPane > header, #tools > header { padding: .15rem .5rem; }
+  #substRow { padding: .15rem .5rem; }
+  .text-box { min-height: 0; }
+  #subst { min-width: 0; }
+  #meet { border-top: 1px solid var(--line); text-align: right; }
+  .status, #meet { padding-top: .1rem; padding-bottom: .1rem; }
+  #side { height: 100%; }
+  body.side-open #side {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #sideTabs { padding: .25rem 0 .25rem .5rem; }
+  #sideTabs .x { order: 1; }
+  #sideSearch { margin: .25rem .5rem; }
+  #sideBody { grid-column: 1 / -1; }
 }
