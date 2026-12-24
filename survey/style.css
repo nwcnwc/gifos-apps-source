@@ -133,3 +133,14 @@ html[data-compact] .check{min-height:var(--gifos-tap,44px);font-size:max(var(--g
 html[data-compact] .dock{gap:6px;padding:2px 0 6px}
 html[data-compact] .wait{padding:20px 12px;gap:10px}
 html[data-compact] .wait p{font-size:calc(18px*var(--gifos-scale,1))}
+/* Setting up: each question, the extras and Add question stand a little apart, and inside a question the box, the
+   choice lines and their buttons no longer touch, so a finger lands on the one it meant. */
+#build{display:flex;flex-direction:column;gap:12px}
+#build .q{display:flex;flex-direction:column;gap:8px}
+#build .q > div:not([class]){display:flex;flex-direction:column;gap:8px}
+#build .qhead{margin-bottom:0}
+#build .q > button{align-self:flex-start}
+#build textarea{min-height:72px}
+html[data-compact] #build textarea{min-height:68px}
+/* Side by side on a wide screen, Saved and New survey sit on one line. */
+.dock{align-items:flex-end}
