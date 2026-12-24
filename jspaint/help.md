@@ -35,7 +35,7 @@ Left-click paints with the **foreground** colour. Right-click paints with the **
 
 ## Phone
 
-Your finger is the mouse: tap a tool, then drag on the canvas. There is no separate pan gesture — zoom with the **Magnifier** or **View → Zoom**, then scroll the canvas. The toolbox and colour box are the same as on a computer; they are small, so zoom the UI from **View → Enlarge UI** if the hits are tight. There is no right-click: the background colour is the second swatch; tap it to swap.
+Your finger is the mouse: tap a tool, then drag on the canvas. There is no separate pan gesture — zoom with the **Magnifier** or **View → Zoom**, then scroll the canvas. The toolbox, colour box and menus are drawn larger than on a computer so a finger can hit them. On a phone on its side the tools sit four across and the colour box is on the right. There is no right-click: the background colour is the second swatch; tap it to swap.
 
 ## What is saved
 
