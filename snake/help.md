@@ -14,7 +14,7 @@ Steer the snake. Each apple adds length. Last as long as you can — or, with a 
 
 **Mouse** — the board is not click-to-steer. Use the keys, or the pad if a finger has already touched.
 
-**Phone / touch** — **swipe** the board, or use the **pad** under it (arrows plus pause). The pad appears the first time a finger lands. On a phone the snake also runs a little slower, so a swipe has time to land.
+**Phone / touch** — **swipe** the board, or use the **pad** under it, or beside it on a phone held sideways (arrows plus pause). The pad appears the first time a finger lands. On a phone the snake also runs a little slower, so a swipe has time to land.
 
 ## Rules
 
