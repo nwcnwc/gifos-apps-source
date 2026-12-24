@@ -149,7 +149,10 @@
     var acr = 2 * W + 1, dwn = (H - 1) * SQRT3 + 2;
     var wide = spin ? dwn : acr;
     var tall = spin ? acr : dwn;
-    return Math.min(availW / wide, availH / (tall * ct + 3.2));
+    // The near half of a tilted table comes toward you and is drawn larger, so
+    // leave it room — otherwise the near rim is cut off on a wide screen.
+    var near = 1 + Math.sqrt(1 - ct * ct) * availH / 2 / PERSPECTIVE;
+    return Math.min(availW / wide, availH / (tall * ct * near + 3.2));
   }
 
   function layout() {
