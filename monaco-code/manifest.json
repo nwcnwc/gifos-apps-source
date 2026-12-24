@@ -3,7 +3,7 @@
   "appId": "monaco-code",
   "name": "Monaco Code",
   "shortName": "Monaco",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 1178,
   "description": "VS Code’s editor. The buffers live in this file. Invite is a pair session.",
   "entry": "index.html",
