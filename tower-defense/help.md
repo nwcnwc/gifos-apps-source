@@ -24,7 +24,7 @@ Tap a gun you already placed to **Upgrade** (about three-quarters of what you ha
 
 **Computer** — click a gun on the right-hand panel, then click a square. The same panel has Start, Pause, Upgrade, and Sell. Hover a gun for what it does.
 
-**Phone** — the strip above the map is the same palette, sized for a thumb: pick a gun, then tap a square. **Pause**, **Upgrade**, and **Sell** are there too. **Start** and **Restart** still live on the original panel to the right of the map — tap Start once your first gun is down, or the waves never come.
+**Phone** — the strip above the map is the same palette, sized for a thumb: pick a gun, then tap a square. **Upgrade**, **Sell**, **Pause** and **Restart** are there too (pause first, then Restart), with your money, life, score and wave under them. The waves come once your first gun is down.
 
 ## Solo vs a friend
 
