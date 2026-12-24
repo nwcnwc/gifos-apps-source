@@ -3,7 +3,7 @@
   "appId": "milkdown",
   "name": "Milkdown",
   "shortName": "Milkdown",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minBuild": 5861,
   "description": "WYSIWYG markdown. Close it, come back — the document is still there.",
   "entry": "index.html",
