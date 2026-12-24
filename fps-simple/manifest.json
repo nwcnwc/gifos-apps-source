@@ -3,7 +3,7 @@
   "appId": "fps-simple",
   "name": "FPS Simple",
   "shortName": "FPS",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "minBuild": 1314,
   "entry": "index.html",
   "accent": [

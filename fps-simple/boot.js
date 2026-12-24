@@ -24,7 +24,7 @@
 
   // Stamped onto a saved quality, so a choice made against another build of the
   // game is not mistaken for a judgement about this one.
-  var APP_VERSION = '0.9.1';
+  var APP_VERSION = '0.10.0';
 
   var RESPAWN_MS = 3200;
 

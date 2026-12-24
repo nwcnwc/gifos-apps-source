@@ -1,6 +1,7 @@
 /* FPS Simple — the GifOS shell around upstream's game.
-   Upstream ships its own HUD styles and injects them into #ui; nothing here
-   touches those. This is the gate, the touch controls and the scoreboard. */
+   Upstream ships its own HUD styles and injects them into #ui; the only thing
+   changed here is where two of its panels sit while the thumb controls are up
+   (last section). This is the gate, the touch controls and the scoreboard. */
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #e8e8f0; }
@@ -166,4 +167,34 @@ body.touch #gate-keys { display: none; }
   margin: .5rem 0 .3rem; font-size: .78rem; line-height: 1.5;
   color: #b9b9cc; text-align: left;
   border-left: 2px solid var(--accent, #d6ac4e); padding-left: .6rem;
+}
+
+/* ---- small and short screens ------------------------------------------- */
+/* The card scrolls when the window is shorter than it (a phone on its side, a game in a meeting), so Play and
+   Watch demo can always be reached; on a short screen the card also tightens up so Play is on the first screen. */
+#gate { display: flex; overflow-y: auto; }
+.gate-box { margin: auto; }
+@media (max-height: 520px) {
+  #gate { padding: .6rem 1.25rem; }
+  .gate-box h1 { font-size: 1.45rem; margin-bottom: .3rem; }
+  .sub { line-height: 1.35; }
+  #gate-load { margin: .7rem 0 .4rem; }
+  #gate-go { margin-top: .7rem; }
+  #gate-demo { margin-top: .8rem; }
+}
+/* A finger gets the full tap height on Play and Watch demo; Watch demo stays the quiet one, set apart. */
+@media (pointer: coarse) {
+  #gate-go, #gate-demo { min-height: 44px; }
+}
+
+/* ---- the game's readouts and the thumb controls ------------------------- */
+/* Upstream's ammo panel lives in the corner where FIRE, ADS, RELOAD, JUMP and CROUCH go on a phone, so the count
+   could not be read through them. While the thumb controls are up it sits just above FIRE; on a phone on its side
+   it sits beside the buttons, and the map is smaller so the movement pad is clear of it. */
+.t-btn { min-height: 44px; }
+body.touch .ow-ammo { right: max(.9rem, env(safe-area-inset-right)); bottom: calc(max(1.4rem, env(safe-area-inset-bottom)) + 11.2rem); }
+@media (max-height: 520px) {
+  body.touch .ow-ammo { right: calc(max(.9rem, env(safe-area-inset-right)) + 10.4rem); bottom: max(1.4rem, env(safe-area-inset-bottom)); }
+  body.touch .ow-minimap { width: 92px; height: 92px; }
+  body.touch .ow-mm-tag { white-space: nowrap; gap: .4rem; }
 }
