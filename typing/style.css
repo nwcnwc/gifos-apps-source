@@ -1,8 +1,8 @@
 :root{
   --bg:#0a0a0f; --surface:#14141c; --surface2:#1c1c28; --border:#2a2a3a;
-  --text:#e8e8f0; --muted:#7a7a90; --caret:#ffc14a; --ok:#7dffb3;
+  --text:#e8e8f0; --muted:#8b8ba2; --caret:#ffc14a; --ok:#7dffb3;
   --bad:#ff6b7a; --accent:#ffc14a; --onaccent:#1a1204;
-  --typed:#cfd0dc; --todo:#56566c;
+  --typed:#cfd0dc; --todo:#80809a;
   --vv-pad:0px;
 }
 *{box-sizing:border-box}
@@ -57,22 +57,21 @@ button{font:inherit}
   padding:2px 0 6px}
 .stats > div{text-align:center;min-width:4.2em}
 .stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--caret);line-height:1.1;font-weight:800}
-.stats span{display:block;font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:3px;text-transform:lowercase}
+.stats span{display:block;font-size:12px;letter-spacing:.14em;color:var(--muted);margin-top:3px;text-transform:lowercase}
 
 #run,#friend,#lessons,#result,#home{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 #run[hidden],#friend[hidden],#lessons[hidden],#result[hidden],#home[hidden]{display:none!important}
 
 .stage{position:relative;flex:1;min-height:180px;padding:18px 8px 28px;overflow:auto;
-  display:flex;align-items:center}
+  display:flex;align-items:flex-start}
 .passage{font:22px/1.7 ui-monospace,'SF Mono',Menlo,Consolas,monospace;
   white-space:pre-wrap;word-break:break-word;position:relative;z-index:1;pointer-events:none;
-  width:100%;letter-spacing:.01em}
+  width:100%;letter-spacing:.01em;margin:auto 0}
 .passage span{border-radius:2px}
 .passage .ok{color:var(--typed)}
 .passage .bad{color:#ff8a96;text-decoration:underline;text-underline-offset:3px;
   background:rgba(255,107,122,.14);border-radius:2px}
 .passage .todo{color:var(--todo)}
-.passage .sp{display:inline-block;min-width:.55em}
 
 .caret-el{
   position:absolute;width:3px;background:var(--caret);border-radius:1px;
@@ -177,4 +176,58 @@ body.live .vhead:hover,body.live header:hover{opacity:1}
   .vhead{flex-wrap:wrap}
   #kindSeg{order:3;width:100%;justify-content:center;margin-top:2px}
   .wait-card{inset:10px;padding:16px}
+}
+
+button:hover{filter:brightness(1.1)}
+button:focus-visible{outline:2px solid var(--caret);outline-offset:2px}
+
+@media (pointer:coarse){
+  .seg button,.vhead .ghost{min-height:44px}
+  .seg button{padding:7px 14px;font-size:14px}
+  .stats span,.chip,.history .meta,.lesson .hint,.lesson .k,.hist-h,.big-l{font-size:13px}
+}
+
+/* Lessons in two columns wherever there is room. */
+@media (min-width:640px){
+  .lesson-list{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+}
+
+/* A phone on its side: every screen fits without hunting for it. Home shows recent runs beside the
+   buttons, a passage gets the full width under one row of controls, a race keeps the seats beside
+   the passage, and a result sits beside Again. */
+@media (min-width:640px) and (max-height:480px){
+  header{padding:3px 16px}
+  main{max-width:none;padding:8px 16px 0}
+  #home,#run,#friend,#result{display:grid;gap:8px 16px;align-content:start}
+
+  #home{grid-template-columns:1fr 1fr}
+  .lede{grid-column:1/-1;margin:0}
+  #home > button,#home > .best{grid-column:1}
+  .hist-h{grid-column:2;grid-row:2;margin:0;align-self:center}
+  #history{grid-column:2;grid-row:3/span 3}
+
+  #lessons,.lesson-list{flex:none;overflow:visible}
+
+  #run{grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}
+  #run .stats{width:auto;padding:0}
+  #run .stage,#run .hint{grid-column:1/-1}
+  .stage{min-height:90px;padding:6px 8px}
+  .passage{font-size:20px;line-height:1.55}
+  .hint{margin:0}
+
+  #friend{grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch}
+  #friend .vhead{grid-column:1;grid-row:1}
+  #friend .seats{grid-column:1;grid-row:2}
+  #friend .status{grid-column:1;grid-row:3/5}
+  #friend .stats{grid-column:2;grid-row:1;padding:0}
+  #friend .stage{grid-column:2;grid-row:2/4}
+  #friend .hint{grid-column:2;grid-row:4}
+  .wait-card{top:0;right:0;bottom:0;left:0}
+
+  #result{grid-template-columns:1fr 1fr;align-content:center}
+  .result-card{grid-row:1/3;padding:18px 16px}
+  .big{font-size:52px}
+  .big-l{margin:4px 0 8px}
+  #againBtn{align-self:end}
+  #resultHome{align-self:start}
 }
