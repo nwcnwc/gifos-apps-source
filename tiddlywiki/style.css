@@ -50,3 +50,95 @@ html, body {
     transition: none !important;
   }
 }
+
+/* A finger gets the full tap height at every width: page buttons, note buttons, sidebar tabs, the editor's
+   toolbar. Fields keep 16px text so the phone does not zoom, and a note's title stays bigger than its body. */
+@media (pointer: coarse) {
+  .tc-page-controls svg,
+  .tc-tiddler-controls svg {
+    width: 22px;
+    height: 22px;
+  }
+  .tc-btn-invisible,
+  .tc-page-controls button,
+  .tc-tiddler-controls button,
+  .tc-editor-toolbar button,
+  .tc-edit-tags button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .tc-page-controls {
+    margin: 6px 0 6px -11px;
+  }
+  .tc-page-controls button {
+    margin-right: 0;
+  }
+  .tc-sidebar-lists .tc-tab-buttons button {
+    min-height: 44px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  textarea,
+  input[type="text"],
+  input[type="search"],
+  input:not([type]),
+  .tc-edit-texteditor {
+    font-size: 16px !important;
+  }
+  .tc-sidebar-search input {
+    min-height: 36px;
+    width: 170px;
+    box-sizing: border-box;
+  }
+  /* A tag looks like a tag, but the tap reaches past its edge. */
+  .tc-tag-label.tc-btn-invisible {
+    display: inline-flex;
+    align-items: center;
+    border: 7px solid transparent;
+    border-width: 7px 0;
+    border-radius: 22px;
+    background-clip: padding-box;
+  }
+  .tc-edit-tags .tc-tag-label .tc-btn-invisible {
+    margin: -7px 0;
+  }
+  .tc-titlebar.tc-edit-texteditor {
+    font-size: 24px !important;
+  }
+}
+
+/* A phone on its side: the notes on the left, the sidebar on the right with its own scroll, the way a wide
+   window shows them. Hide the sidebar and the notes take the whole width. */
+@media (min-width: 600px) and (max-width: 56em) and (max-height: 520px) {
+  .tc-page-container-inner {
+    display: flex;
+    align-items: flex-start;
+  }
+  .tc-story-river {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .tc-sidebar-scrollable {
+    order: 1;
+    flex: 0 0 auto;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+  .tc-sidebar-header > .tc-reveal {
+    width: 228px;
+  }
+  .tc-site-title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
+/* An upright phone: a long title gets a line of its own words, not a word broken by the buttons beside it. */
+@media (max-width: 480px) {
+  .tc-tiddler-view-frame .tc-titlebar {
+    font-size: 28px;
+  }
+}
