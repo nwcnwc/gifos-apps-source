@@ -671,10 +671,13 @@
 
   // ---- money screen --------------------------------------------------------
 
+  // Drawn at the width it is shown at, so a phone gets full-size labels instead of a shrunken desktop chart.
+  function chartWidth() { return Math.max(280, Math.min(640, window.innerWidth - 64)); }
+
   function paintMoney() {
     var xf = M.findTransfers(state.tx);
     var months = M.monthly(state.tx, { transfers: xf.ids });
-    $('barsChart').innerHTML = CH.monthBars(months) ||
+    $('barsChart').innerHTML = CH.monthBars(months, { width: chartWidth() }) ||
       '<p class="muted">Nothing imported yet.</p>';
     var complete = months.filter(function (m) { return !m.partial; });
     var note = $('moneyNote');
@@ -755,7 +758,7 @@
   // ---- history -------------------------------------------------------------
 
   function paintHistory() {
-    $('nwChart').innerHTML = CH.netWorthChart(state.snaps) || '';
+    $('nwChart').innerHTML = CH.netWorthChart(state.snaps, { width: chartWidth() }) || '';
     var note = $('histNote');
     if (state.snaps.length < 2) {
       note.textContent = 'A net worth chart needs at least two dated figures. ' +
