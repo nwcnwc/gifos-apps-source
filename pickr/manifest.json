@@ -3,7 +3,7 @@
   "appId": "pickr",
   "name": "Pickr",
   "shortName": "Pickr",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 947,
   "description": "Pick a color. Copy the code. Nothing is uploaded.",
   "entry": "index.html",
