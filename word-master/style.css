@@ -31,6 +31,7 @@ html, body {
 }
 body { min-height: 100vh; min-height: 100dvh; }
 .app {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -96,6 +97,11 @@ h1 {
   max-width: 90%;
   font-weight: 600;
   font-size: .9rem;
+  /* Over the title, so the board stays still under the player's eyes. */
+  position: absolute;
+  top: 10px; left: 0; right: 0;
+  width: max-content;
+  z-index: 5;
 }
 
 .board-wrap {
@@ -114,8 +120,8 @@ h1 {
   gap: clamp(8px, 2.2vw, 16px);
 }
 .tile {
-  width: min(13vw, 4.4rem);
-  height: min(13vw, 4.4rem);
+  width: var(--cell, min(13vw, 4.4rem));
+  height: var(--cell, min(13vw, 4.4rem));
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -180,12 +186,33 @@ h1 {
   display: flex; align-items: center; justify-content: center;
   height: 100%; width: 100%; border-radius: 3px;
 }
-.key.wide { flex: 0 0 3.4rem; min-width: 3.1rem; font-size: .7rem; }
+.key.wide { flex: 0 0 3.4rem; min-width: 3.1rem; font-size: .8rem; }
 .key .green { background: var(--green); color: #f9fafb; }
 .key .yellow { background: var(--yellow); color: #f9fafb; }
 .key .gray { background: var(--gray); color: #f9fafb; }
 @media (min-width: 475px) {
   .key { height: 56px; min-width: 2.4rem; }
+}
+.key:active, .again:active, .icon-btn:active { filter: brightness(.85); }
+button:focus-visible, .toggle input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+/* The circles shrink to the height left, so board and keyboard fit together. */
+.app { --cell: max(34px, min(13vw, 4.4rem, calc((100vh - 390px) / 6))); }
+.versus:not([hidden]) ~ .board-wrap { --cell: max(34px, min(13vw, 4.4rem, calc((100vh - 465px) / 6))); }
+@supports (height: 1dvh) {
+  .app { --cell: max(34px, min(13vw, 4.4rem, calc((100dvh - 390px) / 6))); }
+  .versus:not([hidden]) ~ .board-wrap { --cell: max(34px, min(13vw, 4.4rem, calc((100dvh - 465px) / 6))); }
+}
+
+/* A finger gets full-size buttons and wider keys. */
+@media (pointer: coarse) {
+  .icon-btn { width: 44px; height: 44px; }
+  .hdr-pad { width: 44px; height: 44px; flex-basis: 44px; }
+  .seg button, .toggle { min-height: 44px; }
+  .key { margin: 0 2.5px; }
+}
+@media (pointer: coarse) and (max-width: 474px) and (min-height: 700px) {
+  .key { height: 52px; }
 }
 
 .modal {
@@ -244,4 +271,37 @@ h1 {
 .stat dd { margin: .2rem 0 0; font-size: 1.8rem; font-weight: 800; }
 .answer { font-size: 1.15rem; margin: .8rem 0; }
 .answer strong { letter-spacing: .08em; }
+
+/* A phone on its side: the board on the left, title and keyboard on the right. */
+@media (min-width: 560px) and (max-height: 480px) {
+  .app {
+    --cell: calc((100vh - 46px) / 6);
+    max-width: 900px;
+    padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 20px;
+  }
+  .versus:not([hidden]) ~ .board-wrap { --cell: calc((100vh - 46px) / 6); }
+  .board-wrap { display: contents; }
+  .board { grid-column: 1; grid-row: 1 / span 4; align-self: center; gap: 6px; }
+  .tile { font-size: 1.05rem; }
+  header { grid-column: 2; grid-row: 1; padding: 4px 0; }
+  h1 { font-size: 1.3rem; }
+  .versus { grid-column: 2; grid-row: 2; padding: 0 0 4px; gap: 2px 8px; }
+  .toast { grid-column: 2; grid-row: 1; }
+  .again { grid-column: 2; grid-row: 3; align-self: center; justify-self: center; margin: 0; padding: .45rem 1.6rem; }
+  .keyboard { grid-column: 2; grid-row: 4; padding: 0 0 4px; }
+  .krow { margin: 4px 0; }
+  .key { height: 44px; flex: 1 1 0; min-width: 0; max-width: 3rem; }
+  .key.wide { flex: 0 0 4rem; max-width: none; }
+  .modal { padding: .5rem; }
+  .sheet { max-height: 100%; padding: 1rem 1.2rem; }
+  .sheet h2 { margin-bottom: .4rem; font-size: 1.3rem; }
+  .toggle { margin: 0; }
+  .hint { margin-top: .4rem; }
+  .stat { display: inline-block; min-width: 30%; margin: .3rem; padding: .5rem .8rem; }
+  .answer { margin: .3rem 0; }
+}
 [hidden] { display: none !important; }
