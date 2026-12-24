@@ -3,7 +3,7 @@
   "appId": "offline-tts-neural",
   "name": "Offline Neural Text to Speech",
   "shortName": "Neural TTS",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 1205,
   "description": "A natural-sounding voice for your whole computer, running entirely on your device. A Provider app: put it in your Providers folder, assign it to Text \u2192 speech in Settings \u2192 AI models, and every app that speaks uses it \u2014 no account, no key, nothing leaves your device. Eight voices, built on KittenTTS Nano (Apache-2.0), whose weights arrive once as a hash-pinned 24 MB download. It is a neural voice rather than a formant synthesiser, so it sounds like a person \u2014 and it needs a moment to warm up before the first words, where a rule-based voice would start instantly.",
   "entry": "index.html",
