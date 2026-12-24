@@ -70,8 +70,11 @@
     return arr;
   }
   var swap32IfBE = isLE ? (u) => u : byteSwap32;
-  var nextTick = async () => {
-  };
+  var nextTick = () => new Promise((resolve) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = () => { c.port1.close(); resolve(); };
+    c.port2.postMessage(0);
+  });
   function utf8ToBytes(str) {
     if (typeof str !== "string")
       throw new Error("string expected");
