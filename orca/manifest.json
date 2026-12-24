@@ -3,7 +3,7 @@
   "appId": "orca",
   "name": "Orca",
   "shortName": "Orca",
-  "version": "1.0",
+  "version": "1.1",
   "minBuild": 947,
   "description": "A livecoding sequencer. Each letter is an operator. The grid is the save.",
   "entry": "index.html",
