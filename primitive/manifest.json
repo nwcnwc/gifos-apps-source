@@ -3,7 +3,7 @@
   "appId": "primitive",
   "name": "Primitive",
   "shortName": "Primitive",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 947,
   "description": "Redraw a photo with triangles on this device. The picture and the reconstruction stay in the file.",
   "entry": "index.html",
