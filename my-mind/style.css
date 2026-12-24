@@ -21,9 +21,48 @@ html, body { height: 100%; margin: 0; background: #eed; }
 .meet {
   position: absolute; left: 12px; top: 8px; z-index: 3;
   margin: 0; max-width: 22rem;
-  font: 12px/1.35 system-ui, sans-serif; color: #445;
+  font: 13px/1.35 system-ui, sans-serif; color: #445;
   background: rgba(255,255,245,.88); border: 1px solid #ddd;
   padding: .25rem .5rem; border-radius: 4px;
+}
+
+#context-menu { z-index: 31; }
+/* The panel: its four file buttons are an even pair of rows, and look like buttons. */
+.pane#ui p.row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pane#ui p.row button, .pane#io p.row button {
+  width: auto; min-height: 30px; padding: 0 6px;
+  border: 1px solid #c8cdd3; border-radius: 6px; background: #f7f4ea; color: #223;
+  font: 600 13px/1 system-ui, sans-serif; cursor: pointer;
+}
+.pane#io p.row { gap: 6px; }
+.pane#io p.row button { flex: 1; }
+.pane#ui p.row button:hover, .pane#io p.row button:hover { background: #ece6d2; }
+.pane#ui p.row button:active, .pane#io p.row button:active, #phone-bar button:active { background: #e2dac0; }
+.pane button:focus-visible, .pane a:focus-visible, .pane select:focus-visible, #phone-bar button:focus-visible {
+  outline: 2px solid #4488dd; outline-offset: 1px;
+}
+.pane label span, .pane#ui p > span:not(.color-picker) { font: 12px/1.6 system-ui, sans-serif; text-transform: uppercase; }
+.pane#ui #icons, .pane#ui #icons option { font-family: FontAwesome, system-ui, sans-serif; }
+
+/* A finger gets full-size buttons, swatches and menu rows, and a panel handle that is all on the screen. */
+@media (pointer: coarse) {
+  .pane#ui, .pane#io { width: min(264px, 78vw); }
+  .pane#ui p.row button, .pane#io p.row button { min-height: 44px; font-size: 15px; }
+  .pane select { min-height: 44px; font-size: 16px; }
+  .pane label span, .pane#ui p > span:not(.color-picker) { font-size: 13px; }
+  .pane#ui .color-picker { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .pane#ui .color-picker [data-color] {
+    width: auto; height: 44px; margin: 0; padding: 7px; border: 0; border-radius: 12px;
+    box-sizing: border-box; background-clip: content-box;
+  }
+  .pane#ui .color-picker [data-color]:first-child { outline: 1px solid #000; outline-offset: -8px; }
+  .pane#ui #toggle {
+    left: -44px; width: 44px; height: 52px; margin-top: -26px; padding: 0; text-align: center;
+    border-radius: 12px 0 0 12px; line-height: 1;
+  }
+  .pane#ui button[data-command=help] { left: -100px; min-width: 44px; height: 44px; }
+  #context-menu { width: 160px; }
+  #context-menu button { min-height: 44px; padding: 3px 12px; }
 }
 
 @media (max-width: 700px) {
@@ -61,9 +100,29 @@ html, body { height: 100%; margin: 0; background: #eed; }
     border: none;
     border-top: 1px solid #ddd;
     background: #f7f4ea;
-    font-size: 11px;
     padding: 4px 10px;
   }
-  .pane#ui { width: min(220px, 78vw); }
   .pane#ui button[data-command=help] { display: none; }
+  /* The panel ends where the bar begins, so its last row is never behind it. */
+  .pane#ui { height: calc(100% - 88px - env(safe-area-inset-bottom, 0px)); }
+}
+/* A phone on its side has no Tab or Enter key either: it gets the same bar, beside the panel. */
+@media (min-width: 701px) and (max-width: 1000px) and (max-height: 520px) and (pointer: coarse) {
+  #phone-bar {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 6px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: #fff; box-shadow: 0 -2px 8px rgba(0,0,0,.12);
+  }
+  #ui:not([hidden]) ~ #phone-bar { right: 264px; }
+  #phone-bar button {
+    flex: 1; min-height: 44px; padding: 0 4px;
+    border: 1px solid #c8cdd3; border-radius: 8px; background: #f7f4ea; color: #223;
+    font: 600 14px/1 system-ui, sans-serif;
+  }
+  #tip, .pane#ui button[data-command=help] { display: none; }
+  #empty .desk { display: none; }
+  #empty .phone { display: inline; }
+  /* Two columns, so the long-press menu is never taller than the screen. */
+  #context-menu:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; width: 260px; }
+  #context-menu span { display: none; }
 }
