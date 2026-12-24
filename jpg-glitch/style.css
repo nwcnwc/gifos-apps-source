@@ -166,3 +166,69 @@ input[type=range]::-moz-range-thumb {
 @media (min-width: 520px) {
   .empty-actions { flex-direction: row; justify-content: center; }
 }
+
+/* The lines under the work area never squeeze into each other; the page scrolls instead. */
+header, .work, #status, .foot { flex-shrink: 0; }
+/* A stage too short for its content scrolls from the top, so nothing is cut off above. */
+.stage { justify-content: flex-start; }
+.stage > .empty, .stage > canvas { margin-top: auto; margin-bottom: auto; }
+/* "Hold to see the original" stays readable over any picture. */
+.holdhint {
+  left: 50%; right: auto;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
+  background: rgba(9, 7, 12, .72);
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-shadow: none;
+}
+/* Pressed and keyboard-focus states. */
+button:active, .preset:active { filter: brightness(.88); }
+button:focus-visible, .preset:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* A finger gets the full tap height on the recipe chips. */
+@media (pointer: coarse) { .preset { min-height: 44px; } }
+/* With room beside each other, each first-screen button keeps its words on one line. */
+@media (min-width: 520px) {
+  .empty { max-width: 460px; }
+  .empty-actions button { white-space: nowrap; }
+}
+/* On a phone the picture, the sliders and the notes under them fit one screen. */
+html[data-compact] .wrap { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+html[data-compact] .controls { gap: 0; }
+html[data-compact] .controls label { line-height: 1.2; }
+
+/* Wide and short (a phone on its side): the picture on the left, the controls beside it. */
+@media (min-width: 700px) and (max-height: 520px) {
+  .wrap {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row dense;
+    align-content: start;
+    column-gap: 14px;
+    row-gap: 6px;
+    padding-top: 8px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; }
+  h1 { font-size: 1.15rem; }
+  .lead { margin: 0; }
+  .stage {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    position: sticky;
+    top: 8px;
+    height: calc(100vh - 56px);
+    min-height: 160px;
+  }
+  .empty { max-width: 560px; padding: 12px 16px; }
+  .empty-ico { display: none; }
+  .empty-copy { margin-bottom: 10px; }
+  .work { grid-column: 2; grid-row: 2; width: min(46vw, 360px); }
+  .row { margin-top: 0; }
+  .controls label { line-height: 1.2; }
+  #status, .foot { grid-column: 1 / -1; }
+  .work:not([hidden]) ~ #status, .work:not([hidden]) ~ .foot { grid-column: 2; width: min(46vw, 360px); }
+}
