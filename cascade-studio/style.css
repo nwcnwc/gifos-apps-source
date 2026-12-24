@@ -79,3 +79,41 @@ button:disabled { opacity: .45; cursor: default; }
   #sketch-wrap { min-height: 140px; }
   #orbit { display: none; }
 }
+
+/* A finger gets full-height buttons and sliders. */
+@media (pointer: coarse) {
+  button { min-height: 44px; }
+  #sliders input[type=range] { min-height: 32px; }
+  html[data-compact] #hint, html[data-compact] #status, html[data-compact] #hud { font-size: 13px; }
+}
+
+/* A phone upright: the four buttons share one row, so the panel never cuts off its last buttons. */
+@media (max-width: 720px) {
+  #panel { overflow-y: auto; }
+  #sketch-wrap { min-height: 96px; }
+  #btns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #btns button { padding: 4px 6px; line-height: 1.15; }
+}
+
+/* Wide and short (a phone on its side, an app in a meeting): the sketch on the left of the panel, sliders and
+ * buttons beside it, so everything fits the height next to the 3D view. */
+@media (min-width: 600px) and (max-height: 420px) {
+  #panel {
+    width: min(60vw, 460px); max-width: none; min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 8px 12px;
+    overflow-y: auto;
+  }
+  #panel-head { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  #sketch-wrap { grid-column: 1; grid-row: 2 / 5; min-height: 0; }
+  #sliders { grid-column: 2; grid-row: 2; margin: 0 0 8px; gap: 4px; }
+  #sliders input[type=range] { min-height: 24px; }
+  #btns { grid-column: 2; grid-row: 3; }
+  #btns button { padding: 4px 6px; line-height: 1.15; }
+  #status { grid-column: 2; grid-row: 4; margin-top: 6px; }
+  #solid { white-space: nowrap; }
+  #orbit { text-align: right; }
+}
