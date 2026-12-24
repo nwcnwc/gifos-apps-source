@@ -281,3 +281,72 @@ body.friend #shareBtn { display: none; }
 @media (min-width: 720px) {
   #recipe { max-height: 5.2em; }
 }
+
+/* The page's one dark button is the one that copies the whole ramp. */
+#bar #copyBtn { background: #1a1220; color: #fff; }
+/* Names stay readable over the pale ramps too. */
+#namebox, #brand { text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 1px 14px rgba(0,0,0,.45); }
+#how { opacity: 1; font-weight: 600; max-width: 34em; }
+/* The recipe shows whole when there is room, not half a line of it. */
+#recipe { font-size: 13px; max-height: 14.4em; }
+/* A tile's ramp runs edge to edge, under its border. */
+#grid button { background-origin: border-box !important; }
+/* Back and the search box stay in reach all the way down the gallery. */
+#browse { padding-top: 0; }
+#browse-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -12px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  background: #141018;
+}
+#hud button:active, #bar button:active, .nav:active, #leaveBtn:active,
+#browse button:active, #swatches li:active { filter: brightness(.88); }
+#hud button:focus-visible, #bar button:focus-visible, .nav:focus-visible, #leaveBtn:focus-visible,
+#browse button:focus-visible, #swatches li:focus-visible, #recipe:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* A finger gets the full tap height on every control. */
+@media (pointer: coarse) {
+  #hud button, #bar button, #leaveBtn, #browse-head button, #search, #filters button { min-height: 44px; }
+  #swatches li { min-height: 44px; padding: 6px 14px 6px 10px; }
+}
+
+/* An upright phone: the two top buttons share a row, the colour filters are an even block. */
+@media (max-width: 480px) {
+  #brand { flex: 1 0 100%; }
+  #hud button { flex: 1 1 0; }
+  body.friend #brand { flex: 1 0 auto; }
+  body.friend #hud button { flex: none; }
+  #filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #filters button { padding: 6px 2px; }
+}
+
+/* A phone on its side: the ramp's name and the arrows on the left, its colours and recipe on the right. */
+@media (min-width: 600px) and (max-height: 480px) {
+  #stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  #hud, #friend-bar { grid-column: 1 / -1; }
+  .nav { position: static; grid-column: 1; grid-row: 3; align-self: center; }
+  #prevBtn { justify-self: start; }
+  #nextBtn { justify-self: end; }
+  #namebox { grid-column: 1; grid-row: 3; padding: 8px 52px; }
+  #which { font-size: 30px; }
+  #how { margin-top: 6px; }
+  #bar { grid-column: 2; grid-row: 3; align-self: center; margin: 8px 0 0; gap: 6px; }
+  #bar .actions { flex-wrap: nowrap; gap: 6px; }
+  #bar .actions button { flex: 1 1 auto; padding: 8px 6px; font-size: 14px; white-space: nowrap; }
+  #recipe { max-height: 5.7em; }
+  #friend-bar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+  #friend-bar > * { grid-column: 1; }
+  #friend-scores { margin: 0; }
+  #friend-bar .friend-actions { grid-column: 2; grid-row: 1 / span 3; }
+  #filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
