@@ -211,3 +211,52 @@ body.friend .foot { display: none; }
   #friend-status { flex-basis: 100%; }
   #pad button { height: 54px; }
 }
+
+/* Quiet words still readable on the dark well. */
+.foot { color: #7a838f; }
+.next-label { font-size: 12px; }
+
+/* A finger gets the full tap height on every button. */
+@media (pointer: coarse) {
+  .actions button, #againBtn, #leaveBtn { min-height: 44px; }
+}
+/* On a phone no word is smaller than GifOS's phone minimum. */
+html[data-compact] #scores,
+html[data-compact] .well-name,
+html[data-compact] .next-label { font-size: 13px; }
+
+/* Wide but short (a phone on its side, an app in a meeting): the well stands
+   full height on the right, the scores, buttons and the touch pad sit beside it. */
+@media (min-width: 600px) and (max-height: 700px) {
+  body, body.touch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    column-gap: 16px;
+    min-height: 100vh;
+    padding: 10px;
+  }
+  #shell { display: contents; }
+  #hud, .actions, #friend-bar, #how, .foot { grid-column: 1; margin-bottom: 8px; }
+  #hud { grid-row: 1; }
+  .actions { grid-row: 2; }
+  #friend-bar { grid-row: 3; }
+  #how { grid-row: 4; }
+  .foot { grid-row: 5; }
+  #stage { grid-column: 2; grid-row: 1 / -1; }
+  .well.mine canvas,
+  body.friend .well.mine canvas { width: auto; height: calc(100vh - 24px); }
+  body.friend .well.mine canvas { height: calc(100vh - 44px); }
+  .well.them canvas { width: auto; height: calc((100vh - 44px) * 0.65); }
+  body.touch #pad,
+  body.touch #pad[hidden] {
+    position: static;
+    grid-column: 1;
+    grid-row: 7;
+    align-self: end;
+    border: 1px solid #2a3140;
+    border-radius: 12px;
+    padding: 8px;
+  }
+  #pad button { height: 48px; }
+}
