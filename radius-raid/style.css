@@ -79,3 +79,10 @@ canvas {
   border-radius: .55rem;
   cursor: pointer;
 }
+
+/* The original's frame is drawn outside the 800x600 picture: the same on all four sides, with the arena centred. */
+#wrap { box-sizing: content-box; }
+
+/* A finger gets the full tap height on pause. */
+#t-pause { width: 44px; height: 44px; padding: 0; font-size: .8rem; }
+#t-pause:active { background: rgba(0, 220, 255, .3); }
