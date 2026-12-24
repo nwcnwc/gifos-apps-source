@@ -3,8 +3,9 @@
   --ink: #111111;
   --muted: #555555;
   --blue: #0ebeff;
-  --blue-d: #0a9ad4;
+  --blue-d: #07719c;
   --green: #47cf73;
+  --green-d: #1d7f40;
   --yellow: #fcd000;
   --red: #ff3c41;
   --card: #ffffff;
@@ -34,7 +35,7 @@ button { touch-action: manipulation; }
 }
 #app { max-width: 520px; margin: 0 auto; }
 header {
-  display: flex; align-items: baseline; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
 }
 h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; color: var(--blue-d); }
@@ -62,12 +63,12 @@ h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; color: var(--blue-d
 }
 .race-row:first-child { border-top: none; }
 .race-row.me .who { color: var(--blue-d); font-weight: 700; }
-.race-row.win .who { color: var(--green); }
+.race-row.win .who { color: var(--green-d); }
 .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .when { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .bar-track { flex: 0 0 72px; height: 6px; background: var(--hl); border-radius: 99px; overflow: hidden; }
 .bar-fill { display: block; height: 100%; border-radius: 99px; }
-.state { font-size: 12px; color: var(--muted); min-width: 4.5rem; text-align: right; }
+.state { font-size: 13px; color: var(--muted); min-width: 4.5rem; text-align: right; }
 #race-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .race-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
 #againBtn {
@@ -117,7 +118,7 @@ h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; color: var(--blue-d
   background: var(--blue); color: #111; border-color: var(--blue);
 }
 #crossBtn[aria-pressed="true"] {
-  background: var(--red); color: #fff; border-color: var(--red);
+  background: var(--red); color: #111; border-color: var(--red);
 }
 
 #controls, #bar {
@@ -130,4 +131,49 @@ h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; color: var(--blue-d
 
 #invite-hint { color: var(--muted); font-size: 13px; line-height: 1.45; }
 #invite-hint b { color: var(--blue-d); }
-.credit { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 14px; }
+.credit { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 14px; }
+
+/* Buttons answer a mouse, a press and the keyboard. */
+@media (hover: hover) {
+  button:hover:not(:disabled) { filter: brightness(.96); }
+}
+button:active:not(:disabled) { filter: brightness(.9); }
+button:disabled { cursor: default; }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--blue-d); outline-offset: 2px; }
+
+/* A finger gets the full tap height on everything it presses. */
+@media (pointer: coarse) {
+  #size, .timer, #againBtn, #won-next, #controls button, #bar button { min-height: 44px; }
+  #size { font-size: 16px; }
+}
+
+/* Wide but not tall (a laptop, a phone on its side, a meeting): the whole
+   board on the left, every button beside it. */
+@media (min-width: 700px) and (max-height: 860px) {
+  body { padding-top: 10px; padding-bottom: 10px; }
+  #app {
+    --board: 640px;
+    --board: min(calc(100vh - 20px), 640px, 58vw);
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: var(--board) minmax(0, 360px);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: 16px;
+    justify-content: center;
+    align-items: start;
+  }
+  #stage { grid-column: 1; grid-row: 1 / 8; width: 100%; position: sticky; top: 10px; }
+  header, #race, #pad, #controls, #bar, #invite-hint, .credit { grid-column: 2; }
+  header { grid-row: 1; margin-bottom: 0; }
+  #race { grid-row: 2; margin: 10px 0 0; }
+  #pad { grid-row: 3; }
+  #controls { grid-row: 4; }
+  #bar { grid-row: 5; }
+  #invite-hint { grid-row: 6; margin: 10px 0 0; }
+  .credit { grid-row: 7; margin: 10px 0 0; }
+}
+/* A phone on its side: in a race, Fill and Cross stay on screen above the standings. */
+@media (min-width: 700px) and (max-height: 520px) {
+  #pad { grid-row: 2; }
+  #race { grid-row: 3; }
+}

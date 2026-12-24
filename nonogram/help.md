@@ -17,7 +17,7 @@ Squares start blank.
 - **Fill** paints a square (part of the picture).
 - **Cross** marks a square empty, so you remember not to paint it.
 
-Tap the buttons under the board to pick the brush, then tap a square. Drag to paint a whole row or column in a straight line. Tap a painted square with the same brush to clear it back to blank.
+Tap the buttons by the board to pick the brush, then tap a square. Drag to paint a whole row or column in a straight line. Tap a painted square with the same brush to clear it back to blank.
 
 **Mouse:** left-drag uses the current brush. Right-click (or right-drag) uses the other one. The small control on the board also flips Fill and Cross.
 
