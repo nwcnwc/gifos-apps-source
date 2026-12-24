@@ -142,3 +142,47 @@ button.row-del, button.icon {
 #status { min-height: 1.3em; color: var(--muted); font-size: 12px; }
 #status.err { color: var(--err); }
 .foot { color: var(--muted); font-size: 12px; }
+
+/* Every control shows a ring when reached from the keyboard, and answers a press. */
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+button:active { filter: brightness(.9); }
+.toolbar select, .add select { min-height: 40px; }
+
+/* The texture stays in view while you edit, so it never takes more than its share of the height. */
+#tex { max-height: 40vh; }
+
+/* Room for two columns: the texture on the left, the recipe on the right. */
+@media (min-width: 640px) {
+  .wrap {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(8, auto) 1fr;
+    column-gap: 16px;
+  }
+  .wrap > * { grid-column: 2; min-width: 0; }
+  .wrap > .stage { grid-column: 1; grid-row: 1 / -1; align-self: start; top: 10px; margin-bottom: 0; }
+  #tex { max-height: calc(100vh - 100px); }
+}
+/* With height to spare, every preset is in sight instead of off the end of a row. */
+@media (min-width: 640px) and (min-height: 521px) {
+  .presets { flex-wrap: wrap; overflow-x: visible; }
+}
+/* A phone on its side: the texture is drawn smaller than its pixels, so smooth it. */
+@media (min-width: 640px) and (max-height: 520px) {
+  #tex { image-rendering: auto; }
+  .stage-bar { padding: 6px 2px; }
+}
+
+/* A finger gets the full tap height, a layer's buttons get a row of their own, and typing does not zoom the page. */
+@media (pointer: coarse) {
+  select, .toolbar select, .add select, input[type=text], input[type=range], .presets button { min-height: 44px; }
+  #size { min-width: 82px; }
+  select, input[type=text] { font-size: 16px; }
+  label, #meta, #status, .foot, .params label, .presets button { font-size: 13px; }
+  .layer-head b { flex: 1 0 100%; }
+  .layer-head select { flex: 1 1 64px; }
+  button.row-del, button.icon { flex: 1 1 44px; min-height: 44px; font-size: 13px; }
+  .params { gap: 2px; }
+  .swatch { width: 44px; height: 44px; }
+}
