@@ -56,3 +56,38 @@ html, body {
     font-size: 20px;
   }
 }
+
+/* On a touch screen the field is the whole screen: no frame line hanging off
+   the edge, and Start Game is a full-size tap target. */
+@media (pointer: coarse) {
+  #game { left: 0 !important; top: 0 !important; border: 0; border-radius: 0; }
+  #menu #start-button { min-height: 44px; }
+}
+/* A phone on its side, or the game in a meeting: a smaller title and a wider
+   instructions box, so Start Game is on the screen. */
+@media (max-height: 520px) {
+  #menu {
+    height: auto !important;
+    padding: 8px 12px 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  #menu h1 { font-size: 40px; margin: 4px 8px 6px; }
+  #score { margin: 4px 0; }
+  #score h3 { font-size: 16px; }
+  #score p { font-size: 40px; }
+  #menu .welcome { width: auto; max-width: 32em; padding: 10px 14px; }
+  #menu .welcome h2 { margin-bottom: 4px; }
+  #menu .welcome p { max-width: none; margin-bottom: .4em; font-size: 13px; }
+  #menu #start-button { margin-top: 6px; }
+  /* Wide enough for two: the title or the score on the left, the
+     instructions and Start Game on the right. */
+  #menu .menu-head, #menu .welcome {
+    display: inline-block; vertical-align: middle; box-sizing: border-box; margin: 0;
+  }
+  #menu .menu-head { width: 36%; }
+  #menu .welcome { width: 60%; max-width: none; }
+}
+@media (max-height: 520px) and (max-width: 560px) {
+  #menu .menu-head, #menu .welcome { display: block; width: auto; margin: 0 auto; }
+}
