@@ -3,7 +3,7 @@
   "appId": "piskel",
   "name": "Piskel",
   "shortName": "Piskel",
-  "version": "0.15.2",
+  "version": "0.15.3",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [255, 215, 0],

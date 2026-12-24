@@ -225,6 +225,41 @@
 
   root.__gifosReady = load();
 
+  // Upstream sizes the canvas as "window minus the side columns". In the small
+  // layouts (style.css) the columns sit above and below the canvas instead, so
+  // there the canvas takes the size of its own column.
+  function fitCanvasToColumn() {
+    var D = pskl.controller.DrawingController.prototype;
+    var width = D.getAvailableWidth_, height = D.getAvailableHeight_, relayout = D.relayout_;
+    function column() {
+      var el = document.querySelector('.main-column');
+      return el && getComputedStyle(el).position === 'absolute' ? el.getBoundingClientRect() : null;
+    }
+    D.getAvailableWidth_ = function () { var c = column(); return c ? c.width : width.call(this); };
+    D.getAvailableHeight_ = function () { var c = column(); return c ? c.height : height.call(this); };
+    // In the small layouts the side panel scrolls as one piece: drawing the layer
+    // list again must not move it away from what the person was looking at.
+    var L = pskl.controller.LayersListController.prototype, renderLayers = L.renderLayerList_;
+    L.renderLayerList_ = function () {
+      var panel = document.querySelector('.right-column'), top = panel ? panel.scrollTop : 0;
+      renderLayers.call(this);
+      if (panel && column()) panel.scrollTop = top;
+    };
+    // The shortcuts button sits in the top right corner there: open its label downwards.
+    var keys = document.querySelector('.cheatsheet-link');
+    if (keys && column()) keys.setAttribute('data-placement', 'bottom');
+    // A touch draws only when it starts on the canvas, as a mouse press does:
+    // a tap on a button or an open drawer must not leave a dot underneath.
+    var touchstart = D.onTouchstart_;
+    D.onTouchstart_ = function (e) { if (this.container.contains(e.target)) touchstart.call(this, e); };
+    // Turning the phone changes the canvas shape: show the whole sprite again.
+    D.relayout_ = function () {
+      var turned = column() && this.getAvailableWidth_() !== this.compositeRenderer.getDisplaySize().width;
+      if (turned) this.onFrameSizeChange_();
+      else relayout.call(this);
+    };
+  }
+
   root.__gifosStartPiskel = function () {
     if (!root.pskl || !pskl.app) return;
     var mask = document.getElementById('loading-mask');
@@ -234,6 +269,7 @@
         if (mask.parentNode) mask.parentNode.removeChild(mask);
       }, 600);
     }
+    fitCanvasToColumn();
     pskl.app.init();
     pskl._releaseVersion = '0.15.2';
     if (root.piskelReadyCallbacks) {
