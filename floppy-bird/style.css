@@ -108,3 +108,16 @@ body.racing #splash { top: 118px; }
   padding: 1px 2px;
   color: #fff;
 }
+
+/* The credits stay readable over the ground and the bushes. */
+#footer { font-size: 12px; }
+#footer span { text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+html[data-compact] #footer { font-size: 13px; }
+
+/* A very short window (a phone on its side, an app in a meeting): the sky keeps the whole flying area on screen,
+   so the ceiling, the tops of the pipes and the score are visible; the ground gives up its height instead. */
+@media (max-height: 349px) {
+  #sky { height: max(80%, 280px); }
+  #land { height: calc(100% - 280px); }
+  #scoreboard { top: 4px; }
+}
