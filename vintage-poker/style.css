@@ -79,3 +79,71 @@ body.play-on header{padding-bottom:4px}
   .bar{gap:6px;padding:8px 10px 4px}
   .bar button{padding:12px 4px;font-size:14px}
 }
+
+/* Leave and the news of the hand share one line, so the whole table fits without scrolling. */
+#play{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+#play>*{grid-column:1/-1;min-width:0}
+#play>.vhead{grid-column:1;grid-row:1;margin:0;padding-right:0}
+#play>.statusline{grid-column:2;grid-row:1}
+/* A seat keeps its height as the hand goes on; shown cards sit beside the last move. */
+.seat{display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:10px;min-height:73px}
+.seat.empty{align-content:center;justify-content:center}
+.seat>.name,.seat>.meta{flex:0 0 100%}
+.seat .mini{margin:0 0 0 auto}
+#raiseRange{accent-color:var(--gold);min-height:44px;margin:0}
+.empty-note{text-align:center;margin:12px 14px 0}
+.rules,.hole-lab{font-size:13px;letter-spacing:.03em}
+button:active{filter:brightness(.85)}
+button:focus-visible,#raiseRange:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:480px){ .rules{letter-spacing:0} }
+@media (pointer:coarse){ .ghost.tiny{min-height:44px} }
+@media (min-width:600px) and (min-height:481px){ #play>.statusline{padding-right:72px} }
+/* A small upright phone: cards and table shrink a little so the buttons do not cover your hand. */
+@media (max-width:480px) and (max-height:680px){
+  :root{ --cw:42px; }
+  .rules{margin-bottom:0}
+  .felt{min-height:0;margin:4px 12px;padding:8px 12px 10px}
+  .board{margin:4px 0 0}
+  .seats{gap:6px;padding-top:4px}
+  .seat{padding:5px 10px;min-height:65px}
+  .hole{margin:4px 0 0}
+  .hole-lab{margin-bottom:2px}
+  .legal{margin:0 14px}
+  .dock{padding:0 0 calc(4px + env(safe-area-inset-bottom))}
+  .raise-row{flex-wrap:nowrap;gap:6px;padding:4px 10px}
+  .chipbtn{padding:8px 6px;min-width:46px}
+  #raiseAmt{min-width:2.4em}
+}
+/* A phone on its side: players on the left, the table and your cards in the middle, the buttons on the right. */
+@media (min-width:600px) and (max-height:480px){
+  :root{ --cw:40px; }
+  header,#play,#lobby{max-width:900px}
+  header{padding:6px 14px 4px}
+  .rules{margin:-27px 0 6px;line-height:23px;pointer-events:none}
+  .panel{max-width:700px;margin:10px auto;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center}
+  .panel h2{font-size:19px;margin:0}
+  .panel .lede{margin:0;grid-column:1;grid-row:2}
+  .panel #soloBtn{grid-column:2;grid-row:1}
+  .panel #friendBtn{grid-column:2;grid-row:2}
+  .panel .lvlnote{grid-column:1/-1}
+  #play{grid-template-columns:150px minmax(0,1fr) 72px 216px;grid-template-rows:auto auto auto 1fr;column-gap:10px;padding:0 10px 4px}
+  #play>.seats{grid-column:1;grid-row:1/span 4;align-self:start;grid-template-columns:minmax(0,1fr);gap:5px;padding:0}
+  .seat{padding:4px 8px;line-height:1.25;min-height:58px}
+  .seat.empty{min-height:26px}
+  #play>.felt{grid-column:2;grid-row:1/span 2;margin:0;padding:8px 6px 10px;min-height:0;border-width:4px;border-radius:28px}
+  .board{gap:4px;margin:6px 0 0}
+  .pcard .tl{font-size:14px}
+  #play>.hole{grid-column:2;grid-row:3;margin:6px 0 0}
+  .hole-lab{margin-bottom:3px}
+  #play>.vhead{grid-column:3;grid-row:1;padding:0;flex-direction:column;align-items:stretch;gap:6px}
+  .vhead .tiny{padding:4px 6px}
+  #play>.statusline{grid-column:4;grid-row:1;margin:0;line-height:1.25}
+  #play>.legal{grid-column:3/-1;grid-row:2;margin:0}
+  #play>.dock{grid-column:3/-1;grid-row:3;padding:0;background:none}
+  .bar{padding:4px 0;gap:6px}
+  .raise-row{flex-wrap:nowrap;padding:4px 0 0;gap:6px}
+  .chipbtn{padding:8px 6px;min-width:46px}
+  .raise-row input{min-width:60px}
+  #raiseAmt{min-width:2.4em}
+  .wait-pill{margin:0}
+}
