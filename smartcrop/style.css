@@ -22,12 +22,12 @@ html, body {
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: auto;
+  min-height: 100vh;
   min-height: 100dvh;
 }
 .wrap {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
@@ -45,7 +45,7 @@ h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
 [hidden] { display: none !important; }
 .stage {
   flex: 1 1 auto;
-  min-height: 200px;
+  min-height: 236px;
   background: #0b0a0e;
   border-radius: 12px;
   overflow: hidden;
@@ -67,52 +67,44 @@ h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
 .empty-title { margin: 0 0 6px; font-weight: 700; font-size: 1.05rem; }
 .empty-copy { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
 .empty-actions { display: flex; flex-direction: column; gap: 8px; }
-#overlay, #result {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
+/* The picture and its crop stand side by side, each as large as the stage allows, above the line of words. */
 #overlay {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 100%;
-  width: min(100%, 720px);
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc(62% - 16px);
+  height: calc(100% - 40px);
   object-fit: contain;
 }
 .resultwrap {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px 10px;
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 38%;
   background: #08070a;
-  border-top: 1px solid #2a241c;
+  border-left: 1px solid #2a241c;
 }
 #result {
-  max-height: 132px;
-  width: auto;
+  position: absolute;
+  top: 0; right: 0; bottom: 24px; left: 0;
+  margin: auto;
+  max-width: calc(100% - 22px);
+  max-height: calc(100% - 46px);
   background: #0b0a0e;
   border-radius: 6px;
   box-shadow: 0 0 0 3px var(--accent);
 }
 .stage.comparing #overlay { display: none !important; }
+.stage.comparing .holdhint { right: 0; }
 .stage.comparing .resultwrap {
-  flex: 1 1 auto;
-  border-top: 0;
-  min-height: 0;
-}
-.stage.comparing #result {
-  max-height: calc(100% - 16px);
-  max-width: calc(100% - 16px);
+  width: 100%;
+  border-left: 0;
 }
 .holdhint {
   position: absolute;
-  left: 0; right: 0; bottom: 8px;
+  left: 0; right: 38%; bottom: 6px;
   margin: 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   pointer-events: none;
   text-shadow: 0 1px 4px #000;
@@ -148,8 +140,8 @@ button.ghost {
   font: inherit;
   font-size: 13px;
   font-weight: 700;
-  padding: 8px 12px;
-  min-height: 40px;
+  padding: 4px 12px;
+  min-height: 44px;
   border: 0;
   border-radius: 999px;
   background: var(--card);
@@ -165,23 +157,23 @@ button.ghost {
 .achip small {
   display: block;
   font-weight: 600;
-  font-size: 10px;
-  opacity: .8;
-  letter-spacing: .04em;
+  font-size: 12px;
+  line-height: 1.2;
+  opacity: .85;
 }
 .controls { display: grid; gap: 6px; margin-bottom: 4px; }
 .controls label { display: block; color: var(--muted); font-size: 13px; }
 .toggles { display: flex; flex-wrap: wrap; gap: 12px; }
-.chk {
+.controls .chk {
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--text) !important;
   font-size: 14px !important;
-  min-height: 36px;
+  min-height: 44px;
 }
-.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
-.hint { color: var(--muted); font-size: 12px; margin: 0; }
+.chk input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
 .cands {
   display: flex;
   gap: 8px;
@@ -201,12 +193,18 @@ button.ghost {
   box-shadow: inset 0 0 0 2px var(--border);
   position: relative;
 }
-.cand.on { box-shadow: inset 0 0 0 3px var(--accent); }
+.cand.on::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  border: 3px solid var(--accent);
+  border-radius: 8px;
+}
 .cand canvas { display: block; width: 100%; height: 100%; }
 .cand .sc {
   position: absolute;
-  right: 4px; bottom: 3px;
-  font-size: 10px;
+  right: 5px; bottom: 3px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--accent);
   text-shadow: 0 1px 2px #000;
@@ -253,6 +251,66 @@ input[type=range]::-moz-range-thumb {
 }
 
 @media (min-width: 520px) {
+  .empty { max-width: 480px; }
   .empty-actions { flex-direction: row; justify-content: center; }
   .achip small { display: inline; margin-left: 6px; }
+}
+
+button:active { filter: brightness(.88); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.ghost:hover, .achip:not(.on):hover { box-shadow: inset 0 0 0 2px var(--muted); }
+
+/* An upright phone: one row of buttons and two even rows of frames. */
+@media (max-width: 519px) {
+  .work .row { flex-wrap: nowrap; }
+  .work .row button { flex: 1 1 auto; padding: 10px 5px; font-size: 14px; white-space: nowrap; }
+  #aspectlist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .achip { padding: 4px 2px; }
+}
+
+/* Room for two columns: the picture on the left, its controls on the right. */
+@media (min-width: 900px) {
+  .wrap {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(300px, 1fr) auto auto auto;
+    grid-template-areas: 'head head' 'stage work' 'cands work' 'status work' 'foot foot';
+    gap: 8px 18px;
+  }
+  .work { width: 340px; }
+}
+/* A phone on its side: runner-ups, picture and controls next to each other, and the picture stays while you scroll. */
+@media (min-width: 640px) and (max-height: 520px) {
+  .wrap {
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: 'head head head' 'cands stage work' 'status status status' 'foot foot foot';
+    align-items: start;
+    gap: 8px 10px;
+    padding-top: 8px;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .stage { min-height: 200px; height: calc(100vh - 56px); position: sticky; top: 8px; }
+  .empty { max-width: 500px; padding: 8px 12px; }
+  .empty-ico { display: none; }
+  .cands { flex-direction: column; overflow: visible; padding: 0; gap: 6px; position: sticky; top: 8px; }
+  .cand { width: 48px; height: 48px; }
+  .work { width: 330px; }
+  #status, .foot { position: relative; z-index: 1; background: var(--bg); }
+}
+header { grid-area: head; }
+.stage { grid-area: stage; }
+.cands { grid-area: cands; }
+.work { grid-area: work; }
+#status { grid-area: status; }
+.foot { grid-area: foot; }
+@media (min-width: 640px) and (max-height: 520px), (min-width: 900px) {
+  .work .row { flex-wrap: nowrap; margin-top: 0; }
+  .work .row button { flex: 1 1 auto; padding: 10px 5px; font-size: 14px; white-space: nowrap; }
+  #aspectlist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .achip { padding: 4px 2px; }
+  .achip small { display: block; margin-left: 0; }
 }

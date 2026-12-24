@@ -32,7 +32,7 @@ Tap a frame. Each one is a real size people actually use:
 
 ## Pick a runner-up
 
-Under the picture, the top-scoring cuts appear as thumbs. The gold one is the winner. Tap another if you like that frame better.
+Under the picture (beside it on a phone held sideways), the top-scoring cuts appear as thumbs. The gold one is the winner. Tap another if you like that frame better.
 
 ## Save
 
