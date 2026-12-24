@@ -28,7 +28,7 @@ This is real work. The song is heard in six-second pieces.
 
 - On the processor alone, expect about **ten times** the length of the track — a four-minute song is most of an hour.
 - On a phone it can be three to four times longer still.
-- A device with a usable **graphics chip is much faster**. The engine line at the top tells you which this device is using, and the bar times itself from the first piece.
+- A device with a usable **graphics chip is much faster**. The **Engine** box tells you which this device is using, and the bar times itself from the first piece.
 
 **Stop** finishes the current piece and quits. Results only last while this page is open — download what you want before you close it.
 
