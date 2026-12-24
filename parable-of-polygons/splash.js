@@ -17,10 +17,12 @@
     var self = this;
     canvas.addEventListener('pointermove', function (ev) {
       var r = canvas.getBoundingClientRect();
-      var sx = canvas.width / (r.width || 1);
-      var sy = canvas.height / (r.height || 1);
-      self.mouse.x = (ev.clientX - r.left) * sx;
-      self.mouse.y = (ev.clientY - r.top) * sy;
+      var W = canvas.width, H = canvas.height;
+      var kx = (r.width || 1) / W, ky = (r.height || 1) / H;
+      /* Below its own width the banner is cropped at the sides, not squeezed (style.css). */
+      if (r.width < W) kx = ky = Math.max(kx, ky);
+      self.mouse.x = (ev.clientX - r.left - r.width / 2) / kx + W / 2;
+      self.mouse.y = (ev.clientY - r.top - r.height / 2) / ky + H / 2;
     });
     if (typeof IntersectionObserver === 'function') {
       var io = new IntersectionObserver(function (es) {
