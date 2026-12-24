@@ -258,3 +258,33 @@ body.solo .liveboard{align-self:start}
   body.buzzer .stage-top,body.solo .stage-top{margin-bottom:2px}
   body.buzzer .buzzed{display:none}
 }
+
+/* Small labels stay readable on a phone. */
+.engine-chip,.cat,.qmeta,.field-label{font-size:13px}
+/* Keyboard focus is visible on every button. */
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* A phone on its side. Home: the three ways to play sit in one row under the title, on the first screen. */
+@media (min-width:560px) and (max-height:420px){
+  header{padding:6px 14px 0;max-width:760px}
+  main{padding:6px 14px 8px;max-width:760px}
+  #home{
+    display:grid;grid-template-columns:132px repeat(3,minmax(0,1fr));column-gap:10px;row-gap:0;
+    padding:12px 14px;
+  }
+  #home .hero-pads{grid-column:1;grid-row:1 / span 6;height:auto;margin:0 6px 0 0}
+  #home h2,#home .lede,#home .stats,#home .lvlnote{grid-column:2 / -1}
+  #home h2{font-size:22px;margin:0 0 4px}
+  #home .lede{font-size:14px;margin:0 0 2px}
+  #home .stats{margin:4px 0 0}
+  #home .primary,#home .ghost.wide{width:auto;margin-top:8px;padding:12px 8px;font-size:16px}
+
+  /* Playing: the four answers in one row, so the question, the clock, the result and Next are all on screen. */
+  body.buzzer .play,body.solo .play{gap:6px}
+  body.buzzer .play-grid,body.solo .play-grid{flex:1 0 auto}
+  body.buzzer .pads,body.solo .pads{grid-template-columns:repeat(4,minmax(0,1fr));min-height:72px}
+  body.buzzer .pad,body.solo .pad{min-height:0;padding:8px 10px 12px;border-radius:16px;font-size:clamp(15px,2.6vw,22px)}
+  .clockwrap{width:44px;height:44px}
+  .clock{font-size:17px}
+  .hostbar .primary,.hostbar .ghost{padding:10px}
+}
