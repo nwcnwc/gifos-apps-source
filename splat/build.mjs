@@ -198,6 +198,19 @@ if (files['vendor/main.js'].includes('new Worker')) {
   console.log('demo scene:', n, 'specks,', scene.length, 'bytes');
 }
 
+// Every drag, key and frame inverts the camera matrix twice. If invert4 is not
+// exact, the camera flies away and the scene goes black at the first touch.
+{
+  const src = files['vendor/main.js'];
+  const from = src.indexOf('function invert4(');
+  const invert4 = vm.runInNewContext('(' + src.slice(from, src.indexOf('function rotate4(', from)) + ')');
+  const c = Math.cos(0.7), s = Math.sin(0.7);
+  const m = [c, 0.6 * s, 0.8 * s, 0, 0, 0.8, -0.6, 0, -s, 0.6 * c, 0.8 * c, 0, 0.07, 0.3, 6.55, 1];
+  let v = m;
+  for (let i = 0; i < 40; i++) v = invert4(v);
+  if (v.some((x, i) => Math.abs(x - m[i]) > 1e-6)) throw new Error('invert4 does not invert the camera matrix');
+}
+
 const shot = screenshotPng();
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 writeFileSync(join(dir, 'screenshot.png'), shot);
