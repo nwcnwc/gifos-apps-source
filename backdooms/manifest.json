@@ -3,7 +3,7 @@
   "appId": "backdooms",
   "name": "Backdooms",
   "shortName": "Backdooms",
-  "version": "1.3",
+  "version": "1.4",
   "minBuild": 5861,
   "description": "A pump shotgun, yellow halls that go on forever, and things that walk toward you. Your best run stays with the app.",
   "entry": "index.html",
