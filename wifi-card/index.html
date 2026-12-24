@@ -19,6 +19,7 @@
   <p class="lead">Print a simple card with your WiFi login details. Tape it to the fridge, keep it in your wallet, etc.</p>
   <p class="lead privacy">Your WiFi information is never uploaded. Nothing leaves this device unless you press <b>Invite</b> to show the same card in a meeting.</p>
 
+  <div class="main">
   <article id="card" class="card">
     <div class="card-head">
       <svg class="wifi-mark small" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -47,6 +48,12 @@
     <p id="err" class="err" hidden></p>
   </article>
 
+  <div class="actions">
+    <button type="button" id="printBtn">Print</button>
+  </div>
+  <p id="meet" class="meet">Press <b>Invite</b> (top bar) to show this card in a meeting. Nothing is uploaded on its own.</p>
+  </div>
+
   <section id="settings">
     <label class="check"><input type="checkbox" id="portrait"> Rotate</label>
     <label class="check"><input type="checkbox" id="hidePassword"> Hide password</label>
@@ -64,10 +71,6 @@
     </fieldset>
   </section>
 
-  <div class="actions">
-    <button type="button" id="printBtn">Print</button>
-  </div>
-  <p id="meet" class="meet">Press <b>Invite</b> (top bar) to show this card in a meeting. Nothing is uploaded on its own.</p>
 </div>
 
 <div id="print-area" hidden></div>
