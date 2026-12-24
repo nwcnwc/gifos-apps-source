@@ -986,8 +986,8 @@
     ctx.font = '700 22px ui-sans-serif, system-ui, sans-serif';
     ctx.fillStyle = '#e8f4f0';
     ctx.fillText(String(me.score | 0), pad, chipY + 26);
-    ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(200,232,224,.6)';
+    ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(200,232,224,.75)';
     ctx.fillText(best ? ('best  ' + best) : 'score', pad, chipY + 40);
 
     ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
