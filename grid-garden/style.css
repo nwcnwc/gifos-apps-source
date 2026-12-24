@@ -434,3 +434,28 @@ button:not(.disabled):hover { background-color: #C97B00; }
   #css { height: 260px; }
   #level-indicator { width: 132px; }
 }
+
+/* A finger gets the full tap height on the level arrows, the level picker and Next. */
+@media (pointer: coarse) {
+  #level-counter { height: 44px; }
+  #level-indicator, .arrow { height: 44px; }
+  #level-indicator { line-height: 44px; }
+  .arrow { padding: 0 0.85em; min-width: 44px; justify-content: center; }
+  #levelsWrapper { top: 44px; }
+  #next { min-height: 44px; }
+}
+
+/* Wide and short (a phone on its side, an app in a meeting): the lesson and code on the
+   left, scrolling, and the whole square garden on the right, sized to the height. */
+@media only screen and (min-width: 600px) and (max-height: 520px) {
+  body { flex-direction: row; align-items: stretch; height: 100%; }
+  #sidebar { width: auto; flex: 1 1 0; min-width: 0; padding: 0.75em 1em 1.5em; }
+  #view { flex: none; min-height: 0; padding: 0.6em 0.6em 0.6em 0; }
+  #board {
+    position: sticky; top: 0.6em; margin: 0;
+    width: calc(100vh - 1.2em); height: calc(100vh - 1.2em);
+    min-width: 0; min-height: 0;
+  }
+  .header { justify-content: space-between; }
+  #editor { margin-top: 1em; }
+}
