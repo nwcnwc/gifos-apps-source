@@ -56,3 +56,38 @@ body.playing #hint { display: none; }
 #score td:nth-child(2) { text-align: right; }
 #score tr.me td { color: #fff; }
 #score tr.dead td { opacity: .45; }
+
+/* The one instruction sits on pale mist: give it the same dark plate as the
+   sword count, so it reads on the picture as well as on the black. */
+#hint {
+  color: #fff; background: rgba(0, 0, 0, .5);
+  padding: 5px 12px; white-space: nowrap; text-shadow: none;
+}
+
+/* The room list: the two headings sit over their own columns, and a quiet
+   row is still readable. */
+#tally { font-size: 13px; }
+#score th { color: rgba(255, 255, 255, .7); }
+#score th:nth-child(2) { text-align: right; padding-right: 8px; }
+#score tr.dead td { opacity: .65; }
+@media (pointer: coarse) {
+  #tally { display: flex; align-items: center; min-height: 44px; padding: 4px 12px; }
+}
+
+/* Where the picture leaves black beside it, the list opens there, under the
+   sword count, and not over the fight. */
+@media (min-width: 720px) and (min-aspect-ratio: 2/1), (min-width: 1000px) and (min-aspect-ratio: 8/5) {
+  #score {
+    left: auto; right: max(12px, env(safe-area-inset-right)); top: 64px;
+    transform: none; min-width: 0; width: 14rem;
+  }
+}
+/* A tall phone leaves black under the picture (which is 11 wide, 16 tall):
+   the sword count and the list go there. */
+@media (max-aspect-ratio: 1/2) {
+  #tally { top: calc(100vw * 16 / 11 + 12px); }
+  #score {
+    left: max(12px, env(safe-area-inset-left)); top: calc(100vw * 16 / 11 + 12px);
+    transform: none; min-width: 0; width: 14.5rem;
+  }
+}
