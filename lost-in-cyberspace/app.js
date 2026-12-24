@@ -136,6 +136,7 @@
 
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; // the words in the room are big enough to read on a phone
 
     // ceiling
     for (y = 0; y < H / 2; y++) {
@@ -182,8 +183,8 @@
         ctx.strokeStyle = '#c8fff4';
         ctx.strokeRect(dx, dy, dw, dh);
         ctx.fillStyle = rgb(col, 1);
-        ctx.font = '11px monospace';
-        ctx.fillText(side < 0 ? '◀' : '▶', dx + dw / 2 - 6, dy + dh / 2);
+        ctx.font = '22px monospace';
+        ctx.fillText(side < 0 ? '◀' : '▶', dx + dw / 2, dy + dh / 2 + 8);
       }
     }
     wallPoly(leftOpen, -1);
@@ -197,14 +198,14 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(dx, dy, dw, dh);
       ctx.fillStyle = node.target ? '#fc3' : '#1fc';
-      ctx.font = '13px monospace';
-      ctx.fillText('DOOR', dx + 26, dy + dh / 2);
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText('DOOR', W / 2, dy + dh / 2);
     } else {
       ctx.fillStyle = 'rgba(255,255,255,0.06)';
       ctx.fillRect(farL + 16, horizon + 14, farR - farL - 32, 70);
       ctx.fillStyle = '#fff';
-      ctx.font = '15px monospace';
-      ctx.fillText('WALL', W / 2 - 20, horizon + 54);
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText('WALL', W / 2, horizon + 58);
     }
 
     // floor grid
@@ -226,8 +227,8 @@
     ctx.strokeStyle = '#1fc';
     ctx.strokeRect(W / 2 - 70, floorY - 36, 140, 28);
     ctx.fillStyle = '#1fc';
-    ctx.font = '10px monospace';
-    ctx.fillText(node.code || '·····', W / 2 - 28, floorY - 18);
+    ctx.font = '22px monospace';
+    ctx.fillText(node.code || '·····', W / 2, floorY - 14);
 
     if (node.target) {
       ctx.strokeStyle = '#fc3';
@@ -237,8 +238,8 @@
       ctx.moveTo(W / 2 + 22, H / 2 - 10); ctx.lineTo(W / 2 - 22, H / 2 + 34);
       ctx.stroke();
       ctx.fillStyle = '#fc3';
-      ctx.font = '12px monospace';
-      ctx.fillText('TARGET', W / 2 - 24, H / 2 - 18);
+      ctx.font = 'bold 22px monospace';
+      ctx.fillText('TARGET', W / 2, H / 2 - 40);
     }
     if (node.trap) {
       ctx.fillStyle = 'rgba(255,0,0,' + (0.12 + 0.1 * Math.sin(nowMs() / 180)) + ')';
@@ -322,6 +323,8 @@
       lines.push('> ' + (node.target ? 'TARGET NODE' : 'sector ' + node.sector));
     }
     $('nodeTerm').textContent = lines.join('\n');
+    // HELP opens over the room, so the walking keys stay where the thumb is
+    document.body.classList.toggle('help-on', helpOn && !node.trap && !state.win && !state.over && !node.hacked);
     var st = $('hackerStatus');
     if (state.win) {
       st.className = 'statusline good';
