@@ -102,6 +102,12 @@
     return null;
   }
 
+  // The coloured pattern is drawn over the real one: when a long pattern runs
+  // past the box, both have to show the same part of it.
+  function syncExp() {
+    $('expHl').scrollLeft = $('exp').scrollLeft;
+  }
+
   function paintExpression() {
     var pre = $('expHl');
     var inp = $('exp');
@@ -122,6 +128,7 @@
       t = t.next;
     }
     pre.innerHTML = html || esc(S.pattern);
+    syncExp();
     var errN = (lexer.errors || []).filter(function (e) { return e.error && !e.error.warning; }).length;
     document.body.classList.toggle('exp-bad', errN > 0);
   }
@@ -422,9 +429,28 @@
     say('Sample pattern.');
   }
 
+  // GifOS does not hand apps the clipboard directly, so copy the way a page
+  // always could: select the words in a field and copy the selection.
+  function copyByHand(text) {
+    var back = document.activeElement, ta = document.createElement('textarea'), did = false;
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    try {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(0, text.length);
+      did = document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+    if (back && back.focus) back.focus({ preventScroll: true });
+    return did;
+  }
+
   function copyOut() {
     var pre = $('toolBody') && $('toolBody').querySelector('.out');
     var txt = pre ? pre.textContent : S.pattern;
+    if (copyByHand(txt)) { say('Copied.'); return; }
     if (root.navigator && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(function () { say('Copied.'); }).catch(function () { say('Could not copy.', true); });
     } else say('Could not copy.', true);
@@ -456,6 +482,9 @@
     $('exp').addEventListener('input', function () {
       S.pattern = $('exp').value;
       schedule();
+    });
+    ['input', 'scroll', 'keydown', 'keyup', 'select', 'blur'].forEach(function (t) {
+      $('exp').addEventListener(t, function () { requestAnimationFrame(syncExp); });
     });
     $('text').addEventListener('input', function () {
       S.text = $('text').value;
@@ -540,7 +569,7 @@
       var inp = $('exp');
       var idx = 1 + (inp.selectionStart | 0); // +1 for leading /
       // approximate: use caret if moving? Use offset
-      var dx = e.offsetX;
+      var dx = e.offsetX + inp.scrollLeft;
       var ch = Math.max(0, Math.min(S.pattern.length, Math.round(dx / 7.8)));
       var tok = tokenAt(1 + ch);
       hoverTok = tok;
