@@ -3,7 +3,7 @@
   "appId": "smartcrop",
   "name": "Smartcrop",
   "shortName": "Smartcrop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 947,
   "description": "Content-aware crop on this device. Faces stay in the frame. Nothing is uploaded.",
   "entry": "index.html",
