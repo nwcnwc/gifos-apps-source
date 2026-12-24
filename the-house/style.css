@@ -100,40 +100,74 @@ embed[type="application/x-shockwave-flash"] {
   left: -9999px !important;
 }
 
-/* Phone: the original intro parks "Enter" at top: 610px, off a 390×844 frame. */
-@media (max-width: 520px), (max-height: 740px) {
-  #intro #head_back,
-  #intro #head_hole,
-  #intro .head {
-    top: 8px;
-    transform: scale(0.58);
-    transform-origin: top center;
-  }
-  #intro #house {
-    top: 36px;
-    transform: scale(0.78);
-    transform-origin: top center;
-  }
-  #intro #logo {
-    top: auto;
-    bottom: 88px;
-  }
-  #intro #enter {
-    top: auto;
-    bottom: 28px;
-    font-size: 18px;
-    line-height: 1.2;
-    padding: 14px 22px;
+/* The original sheet loads after this one, so the rules below start with "body" to win over it. */
+
+/* The buttons along the top stay above the room: the character must never cover them or take their tap. */
+body #wrap { width: auto; max-width: 1024px; margin: 0 auto; left: 0; right: 0; z-index: 8000; }
+
+/* The way out of a window view is pinned to the screen, whatever the size of the view behind it. */
+body .view { min-width: 0; min-height: 0; }
+body #room_view .close { position: fixed; }
+
+/* A narrow screen: the three buttons share the top row, and boxes keep inside the edges. */
+@media (max-width: 700px) {
+  body #switch_sound { right: 10px; }
+  body #dialogue_box,
+  body #dialogue_box.big {
+    box-sizing: border-box;
     width: auto;
-    margin-left: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.55);
-    border-radius: 6px;
+    max-width: 362px;
+    margin: 0 auto;
+    left: 10px;
+    right: 10px;
+    bottom: 90px; /* clear of the credits button in the corner */
   }
+  body #lightbox { box-sizing: border-box; height: 100%; padding: 84px 14px 0; }
+  body #lightbox img { margin-top: 20px; max-width: 100%; object-fit: contain; }
+  body #room_view .object { zoom: .7; }
+}
+@media (max-width: 380px) {
+  body #settings { left: 0; }
+  body #switch_sound { right: 0; }
 }
 
-/* Coarse pointer: the note is 58×34 — a thumb misses it next to the desk. */
+/* Too short for the title screen as drawn: the same picture, smaller. */
+@media (max-height: 690px) {
+  body #intro #head_back,
+  body #intro #head_hole { top: -77px; transform: scale(.58); }
+  body #intro #house { left: 50%; top: -4px; margin-left: -86px; transform: scale(.58); }
+  body #intro #logo { top: 310px; }
+  body #intro #enter { top: 360px; }
+}
+/* Wide and short: the picture on the left, the title and Enter on the right. */
+@media (min-width: 600px) and (max-height: 690px) {
+  body #intro #head_back,
+  body #intro #head_hole { left: 32%; top: calc(50% - 230px); transform: scale(.85); }
+  body #intro #house { left: 32%; top: calc(50% - 178px); margin-left: -79px; transform: scale(.85); }
+  body #intro #logo { left: 68%; top: calc(50% - 46px); }
+  body #intro #enter { left: 68%; top: calc(50% + 6px); }
+}
+
+/* A phone on its side. */
+@media (min-width: 600px) and (max-height: 520px) {
+  body #intro #head_back,
+  body #intro #head_hole { transform: scale(.52); }
+  body #intro #house { top: calc(50% - 153px); margin-left: -87px; transform: scale(.52); }
+  body #intro #message_1,
+  body #intro #message_3 { top: 50px; }
+  body #intro #message_2 { top: 90px; }
+  body #intro #message_4 { bottom: 90px; }
+  body #intro #message_5 { bottom: 50px; }
+  body #dialogue_box { bottom: 10px; left: auto; right: 20px; margin-left: 0; }
+  body #dialogue_box_image { margin: 10px 0 0 20px; }
+  body #lightbox { box-sizing: border-box; height: 100%; padding: 14px 135px 0; }
+  body #lightbox img { margin-top: 12px; }
+  body #keypad { margin-top: -175px; transform: scale(.75); }
+  body #room_view .object { zoom: .5; }
+}
+
+/* A finger: the note is 58×34 and a thumb misses it next to the desk; the buttons take a tap a little
+   outside their picture (taller buttons would show a strip of the next picture). */
 @media (pointer: coarse) {
   #room #note {
     min-width: 58px;
@@ -141,14 +175,19 @@ embed[type="application/x-shockwave-flash"] {
     padding-bottom: 12px;
     background-position: right top;
   }
-  #intro #enter,
-  #intro #logo,
-  #intro #head_hole,
-  #switch_sound,
-  #items #button,
-  #settings,
-  #settings li,
-  .close {
-    min-height: 44px;
+  #switch_sound::after,
+  #items #button::after,
+  #settings::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: 0;
+    height: 48px;
+    left: 0;
   }
+  body #settings ul { font-size: 14px; }
+  body #settings li { line-height: 44px; }
+  body #intro #logo { min-height: 44px; }
+  body #intro #enter { font-size: 18px; line-height: 44px; }
+  body #options li { line-height: 44px; background-position: 0 19px; }
 }
