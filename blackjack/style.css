@@ -58,3 +58,26 @@ h2 span{color:var(--gold);letter-spacing:0;text-transform:none}
   .felt{border-radius:28px;margin:0 8px 8px}
   .bar button{flex:1 1 46%;min-height:48px}
 }
+
+/* The house rules line stays readable. */
+.rules{font-size:12px;letter-spacing:.08em}
+html[data-compact] .rules{font-size:13px;letter-spacing:.04em}
+html[data-compact] .hint,html[data-compact] .who{font-size:13px}
+.rules,.hint{text-wrap:balance}
+.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* A wide, short window (a phone on its side): the table on the left, as tall as the window, with
+   the chips, the message and the buttons beside it. */
+@media (min-width:700px) and (max-height:520px){
+  :root{ --cw:clamp(48px, calc((100vh - 60px) / 3.9), 68px); }
+  body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;
+    column-gap:12px;align-items:start;padding:8px 12px 0}
+  body > *{grid-column:2}
+  .felt{grid-column:1;grid-row:1 / -1;width:100%;margin:0;min-height:0;height:calc(100vh - 16px);
+    overflow:auto;padding:10px 12px;border-radius:28px}
+  header{padding:4px 2px;width:100%}
+  .msg{margin:8px 0 4px}
+  .bar{padding:4px 0 8px;width:100%}
+  .hint{padding:0 0 8px}
+  html[data-compact] .rules{letter-spacing:.02em}
+}
