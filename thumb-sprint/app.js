@@ -655,7 +655,7 @@
     ctx.fillStyle = '#f4f1ea';
     ctx.font = 'bold 12px system-ui,sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillText(name, x + 18, by + boxH / 2 - (showFs || (lane && lane.finishedAt) ? 7 : 0));
+    ctx.fillText(name, x + 18, by + boxH / 2 - (showFs || (lane && lane.finishedAt) ? 7 : 0), w - 24);
     if (showFs) {
       ctx.fillStyle = '#ff7a6b';
       ctx.font = 'bold 9px system-ui,sans-serif';
