@@ -68,6 +68,21 @@ const out = join(vendor, 'argon2.js');
 run('npx', ['--yes', 'esbuild', entry, '--bundle', '--format=iife', '--platform=browser',
   '--outfile=' + out, '--legal-comments=none'], tmp);
 
+// LOCAL CHANGE. @noble/hashes pauses its key derivation with a promise that is
+// already resolved, which lets nothing else run: a vault with a heavy key
+// derivation froze the page, and a press of Lock waited for it to end. Pause
+// with a real task instead, so taps, timers and drawing get their turn.
+// (Not setTimeout: a tab in the background would get one turn a second.)
+const TICK = '  var nextTick = async () => {\n  };\n';
+const YIELD = '  var nextTick = () => new Promise((resolve) => {\n' +
+  '    const c = new MessageChannel();\n' +
+  '    c.port1.onmessage = () => { c.port1.close(); resolve(); };\n' +
+  '    c.port2.postMessage(0);\n' +
+  '  });\n';
+const bundled = readFileSync(out, 'utf8');
+if (bundled.split(TICK).length !== 2) throw new Error('nextTick not found once in the Argon2 bundle — check the local change');
+writeFileSync(out, bundled.replace(TICK, () => YIELD));
+
 const argon = readFileSync(out, 'utf8');
 if (/<\/script/i.test(argon)) throw new Error('argon2.js contains </script — cannot inline');
 if (/<\/script/i.test(readFileSync(join(vendor, 'kdbxweb.js'), 'utf8'))) {
@@ -81,6 +96,8 @@ writeFileSync(join(vendor, 'UPSTREAM.txt'), [
   'kdbxweb:        https://github.com/keeweb/kdbxweb  npm ' + KDBXWEB,
   '                git 9b86a035a53f1827e427a0fc081bdcccc24f4f1b',
   'argon2:         @noble/hashes ' + NOBLE + ' (Paul Miller, MIT) — pure JS, no WASM',
+  '                one local change, made by vendor.mjs: nextTick() pauses with a real',
+  '                task, so a long key derivation does not freeze the page or hold up Lock',
   'keeweb (UI/product this is a port of):',
   '                https://github.com/keeweb/keeweb  MIT, Antelle',
   '',

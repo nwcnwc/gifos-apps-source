@@ -15,8 +15,10 @@ app.js          groups, entries, copy, generator, TOTP, import/export
 icon.mjs        procedural key icon
 vendor.mjs      rebuilds vendor/kdbxweb.js + vendor/argon2.js from the pins
 build.mjs       packs the GIF into site/apps/keeweb/keeweb.gif
+test.js         Lock empties the page before it saves, and loses nothing
 vendor/kdbxweb.js   GENERATED. kdbxweb 2.1.1 UMD. Never edit.
-vendor/argon2.js    GENERATED. @noble/hashes Argon2 IIFE. Never edit.
+vendor/argon2.js    GENERATED. @noble/hashes Argon2 IIFE, with one local change that vendor.mjs
+                    makes: it yields to the page while it works. Never edit.
 ```
 
 ## Why this can run as a GifOS app
