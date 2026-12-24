@@ -1,13 +1,15 @@
 /* Tip GifOS Creators — one screen, warm, nothing clever. */
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html { height: 100%; }
+/* Centred when there is room; when the window is shorter than the page, it starts at the top and scrolls. */
 body {
+  margin: 0; min-height: 100%;
   font: 16px/1.55 system-ui, -apple-system, sans-serif;
   background: #14141f; color: #e8e8f4;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
   padding: 1.2rem;
 }
-main { max-width: 24rem; width: 100%; text-align: center; }
+main { max-width: 24rem; width: 100%; margin: auto; text-align: center; }
 
 .coin {
   width: 4.4rem; height: 4.4rem; margin: 0 auto .9rem;
@@ -26,14 +28,18 @@ h1 { margin: 0 0 .4rem; font-size: 1.45rem; }
   border: 1px solid #2a2a3f; border-radius: .6rem; cursor: pointer;
 }
 .amt.sel { background: #ffc439; color: #171712; border-color: #ffc439; }
+.amt:active, .send:active, .ghost:active { transform: translateY(1px); }
+.amt:focus-visible, .send:focus-visible, .ghost:focus-visible, #custom-usd:focus-visible {
+  outline: 2px solid #ffe08a; outline-offset: 2px;
+}
 
 .custom { margin-bottom: 1.2rem; }
 .custom label { display: block; color: #9a9ab5; font-size: .82rem; margin-bottom: .35rem; }
 .custom-row { display: flex; align-items: center; gap: .4rem; justify-content: center; }
 .dollar { color: #9a9ab5; }
 #custom-usd {
-  width: 7rem; padding: .5rem .6rem; font: inherit; text-align: center;
-  background: #1d1d2c; color: #e8e8f4;
+  width: 7rem; min-height: 44px; padding: .5rem .6rem; font: inherit; text-align: center;
+  background: #1d1d2c; color: #e8e8f4; color-scheme: dark;
   border: 1px solid #2a2a3f; border-radius: .5rem;
 }
 
@@ -42,7 +48,7 @@ h1 { margin: 0 0 .4rem; font-size: 1.45rem; }
   background: #ffc439; color: #171712; border: none; border-radius: .7rem; cursor: pointer;
 }
 .send:disabled { opacity: .55; cursor: default; }
-.note { color: #9a9ab5; font-size: .8rem; margin-top: .8rem; }
+.note { color: #9a9ab5; font-size: .82rem; margin: .8rem 0 0; }
 
 .thanks { margin-top: 1.4rem; }
 .thanks h2 { margin: 0 0 .3rem; }
@@ -51,4 +57,21 @@ h1 { margin: 0 0 .4rem; font-size: 1.45rem; }
   padding: .5rem 1.2rem; font: inherit;
   background: transparent; color: #b6b6cf;
   border: 1px solid #2a2a3f; border-radius: .5rem; cursor: pointer;
+}
+
+/* A wide, short window (a phone on its side): what this is on the left, the amounts and the button on the right,
+   so the whole tip jar is on one screen. */
+@media (min-width: 640px) and (max-height: 480px) {
+  body { padding: .6rem 1.2rem; }
+  main {
+    max-width: 44rem;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 2rem; align-items: center;
+  }
+  .coin { width: 3.4rem; height: 3.4rem; line-height: 3.4rem; font-size: 1.6rem; margin-bottom: .6rem; }
+  .lead { margin-bottom: 0; }
+  .amounts { margin-bottom: .5rem; }
+  .custom { margin-bottom: .7rem; }
+  .custom label { margin-bottom: .2rem; }
+  .note { margin-top: .5rem; line-height: 1.4; }
 }
