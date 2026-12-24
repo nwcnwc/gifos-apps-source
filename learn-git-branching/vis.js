@@ -10,6 +10,8 @@
     return HUES[h % HUES.length];
   }
 
+  function labelWidth(text) { return Math.max(36, text.length * 7.2 + 12); }
+
   function depthMap(commits) {
     var d = {};
     function depth(id) {
@@ -74,11 +76,23 @@
     var YGAP = 58;
     var PADX = 36;
     var PADY = 48;
+    // A column is as wide as the names beside its commits, so no commit covers one.
+    var named = {};
+    function nameAt(text, id) { named[id] = Math.max(named[id] || 0, labelWidth(text)); }
+    branchNames.forEach(function (n) { nameAt(n, branches[n].target); });
+    Object.keys(tags).forEach(function (n) { nameAt(n, tags[n].target); });
+    var gaps = [];
+    ids.forEach(function (id) {
+      var need = named[id] ? R + 10 + named[id] + 10 + R : 0;
+      gaps[colOf[id]] = Math.max(gaps[colOf[id]] || XGAP, need);
+    });
+    var colX = [PADX];
+    for (var c = 1; c < colCount; c++) colX[c] = colX[c - 1] + (gaps[c - 1] || XGAP);
     var nodes = {};
     ids.forEach(function (id) {
       nodes[id] = {
         id: id,
-        x: PADX + colOf[id] * XGAP,
+        x: colX[colOf[id]],
         y: PADY + (maxD - depths[id]) * YGAP,
         r: R
       };
@@ -109,7 +123,7 @@
       addLabel('HEAD', headAt, 'head', 0);
     }
 
-    var width = PADX * 2 + (colCount - 1) * XGAP + 120;
+    var width = colX[colCount - 1] + Math.max(PADX + 120, (gaps[colCount - 1] || 0));
     var height = PADY * 2 + maxD * YGAP;
     return { nodes: nodes, edges: edges, labels: labels, width: width, height: height, branches: branches, commits: commits };
   }
@@ -208,7 +222,7 @@
         var rect = svgEl('rect', {
           x: x, y: y + i * 22 - 9,
           rx: 4, ry: 4,
-          width: Math.max(36, lab.text.length * 7.2 + 12),
+          width: labelWidth(lab.text),
           height: 18,
           fill: bg
         });
