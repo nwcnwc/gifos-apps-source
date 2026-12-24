@@ -24,6 +24,14 @@
     color: #9aa0b4;
     letter-spacing: .02em;
   }
+  /* In a narrow window the menu, undo and zoom move to the bottom corners, so
+     no toolbar sits on top of the drawing tools. (A phone gets Drawnix's own
+     phone layout.) */
+  @media (max-width: 600px) {
+    .drawnix:not(.drawnix--mobile) .app-toolbar { top: auto; bottom: 20px; left: 20px; }
+    .drawnix:not(.drawnix--mobile) .zoom-toolbar { top: auto; bottom: 20px; right: 20px; }
+    .drawnix:not(.drawnix--mobile) .theme-toolbar { bottom: 76px; right: 20px; }
+  }
 </style>
 </head>
 <body>
