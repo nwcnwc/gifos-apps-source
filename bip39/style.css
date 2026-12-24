@@ -113,3 +113,43 @@ body {
     color: #1a7f4b;
     font-weight: 600;
 }
+
+/* The address table scrolls sideways inside its own box, so the page stays as wide as the screen. */
+#table > .col-md-12 {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+/* On a touch screen: buttons, menus, tick boxes, language names and tabs are full-size targets,
+   and typing in a field does not make the phone zoom the page. */
+@media (pointer: coarse) {
+    button,
+    .btn,
+    select.form-control,
+    input.form-control,
+    input.bip38-password,
+    input[type="number"] {
+        min-height: 44px;
+    }
+    input.form-control,
+    select.form-control,
+    textarea.form-control,
+    input.bip38-password,
+    input[type="number"] {
+        font-size: 16px;
+    }
+    .checkbox label,
+    label.text-weight-normal {
+        display: inline-block;
+        min-height: 44px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .languages a {
+        display: inline-block;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+    .nav-tabs > li > a {
+        min-height: 44px;
+    }
+}
