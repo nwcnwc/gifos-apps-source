@@ -158,3 +158,32 @@ body.on #hint { display: none; }
 .face.a { right: 0; top: 0; background: #ef7d57; }
 body:not(.touch) #touch { display: none; }
 body.touch #stage { bottom: 7.2rem; }
+
+button:focus-visible { outline: 2px solid #ffcd75; outline-offset: 2px; }
+.lib-card header { align-items: center; justify-content: space-between; }
+.face.a { color: #1a1c2c; }
+
+/* A finger gets the full tap height, and the pad has its own space under the picture. */
+@media (pointer: coarse) {
+  #bar { padding-bottom: .2rem; padding-top: max(.2rem, env(safe-area-inset-top)); }
+  #bar button, #lib-close, #btn-start, #btn-drop2, .sys { min-height: 44px; min-width: 54px; }
+  #stage { top: calc(44px + .4rem + 1px + env(safe-area-inset-top)); }
+  .sys, #who, .cart .m, .lib-card h2 { font-size: 13px; }
+  .modal-card .close { top: 0; right: 0; width: 44px; height: 44px; line-height: 44px; text-align: center; }
+}
+body.touch #stage { bottom: calc(9.8rem + env(safe-area-inset-bottom)); }
+
+/* Between the pad and the buttons on an upright phone, Esc sits above Run. */
+@media (max-width: 480px) {
+  #sys { flex-direction: column; }
+}
+
+/* A phone on its side: the picture stands between the pad and the buttons, as tall as the window allows. */
+@media (min-width: 560px) and (max-height: 520px) {
+  body.touch #stage {
+    left: calc(8.8rem + max(.6rem, env(safe-area-inset-left)));
+    right: calc(8.8rem + max(.6rem, env(safe-area-inset-right)));
+    bottom: 0;
+  }
+  #sys { left: auto; right: max(.8rem, env(safe-area-inset-right)); top: calc(3.6rem + env(safe-area-inset-top)); bottom: auto; transform: none; }
+}
