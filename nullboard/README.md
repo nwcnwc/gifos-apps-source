@@ -27,6 +27,9 @@ build.mjs                  packs site/apps/nullboard/nullboard.gif
 Upstream is one page, jQuery, Barlow, and localStorage. The sandbox has no
 localStorage and no network, so the store is a memory facade that dumps into
 `gifos.db`, Barlow rides as a data URL, and the jQuery CDN fallback is gone.
+There is no `eval` either: upstream's `getVar()` uses it to work out a `calc()`
+in a CSS variable, so `boot.js` replaces that one function with a reader that
+lets the browser do the sum.
 Auto-backup to a Nullboard Agent is not in this copy: the file is the save.
 
 ## capabilities
