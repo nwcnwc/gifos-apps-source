@@ -183,3 +183,40 @@ kbd{
   header{padding-left:14px;padding-right:14px}
   main{padding-left:14px;padding-right:14px}
 }
+.config button:focus-visible,.lang:focus-visible,.texty:focus-visible,.primary:focus-visible,.ghost:focus-visible{
+  outline:2px solid var(--main);outline-offset:2px
+}
+/* The command list never runs past the bottom of the window: it scrolls. */
+.cmd-box{max-height:100%;display:flex;flex-direction:column}
+.cmd-list{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.cmd-list button{flex:none}
+
+/* A finger gets the full tap height on every choice. */
+@media (pointer:coarse){
+  .config button,.lang,.texty,.cmd-list button{min-height:44px}
+  .config button,.lang{min-width:44px}
+  .config{padding:2px 6px}
+  .cmd-box input{font-size:16px}
+  kbd{font-size:13px;padding:1px 4px;margin:0}
+  .hint{white-space:nowrap}
+  .hint .texty{padding:4px}
+}
+/* A phone on its side: the test, its choices and restart are all on one screen. */
+@media (max-height:520px){
+  header{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:2px}
+  .config{margin-top:2px}
+  main{padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  .words-wrap{margin:6px 0 0}
+  .hint{margin-top:4px}
+  .stats .big b{font-size:3rem}
+  .row{margin-top:0}
+  #resultView{padding-top:0;gap:4px}
+  .hist,#resultView .hint{order:1}
+  .lede{margin-bottom:4px}
+  .people{margin-bottom:8px}
+  .cmd{padding-top:8px;padding-bottom:8px}
+}
+/* On a tall computer window the test sits nearer the middle. */
+@media (min-width:900px) and (min-height:640px){
+  main{padding-top:14vh}
+}
