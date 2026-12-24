@@ -29,6 +29,14 @@
   function fit() {
     var w = root.innerWidth, h = root.innerHeight;
     var padH = touchOn ? Math.min(300, Math.max(226, h * 0.30)) : 0; /* pad + the button slot above it */
+    /* A wide, short window (a phone on its side): when the board at full
+       height leaves room for the pad on both sides, the pad sits beside the
+       board instead of under it and the board keeps the whole height. */
+    var tall = h / 240;
+    if (tall >= 1) tall = Math.floor(tall * 4) / 4;
+    var beside = touchOn && (w - 256 * tall) / 2 >= 176;
+    if (beside) padH = 0;
+    document.body.classList.toggle('pad-beside', beside);
     var availH = Math.max(120, h - padH);
     var scale = Math.min(w / 256, availH / 240);
     if (scale >= 1) scale = Math.floor(scale * 4) / 4;

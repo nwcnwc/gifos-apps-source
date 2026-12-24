@@ -91,13 +91,24 @@ body {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: 76px;
-  height: 38px;
+  width: 84px;
+  height: 44px;
   border-radius: 8px;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 /* Above the d-pad, not beside it: the centre column between the pad and FIRE
    is only ~114px on a 390pt phone and vanishes entirely on a 320pt one, so a
    button parked there lands on the right arrow. Only one of the two is ever
    visible, so they share the slot. */
-#t-start, #t-pause { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 172px); }
+#t-start, #t-pause { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 166px); }
+
+/* A phone on its side: the pad sits beside the board, so START and PAUSE move
+   to the corner above FIRE, clear of the picture. */
+.pad-beside #t-start, .pad-beside #t-pause {
+  left: auto;
+  transform: none;
+  right: max(16px, env(safe-area-inset-right));
+  top: 10px;
+  bottom: auto;
+  width: 92px;
+}
