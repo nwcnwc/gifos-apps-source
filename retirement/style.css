@@ -634,3 +634,62 @@ svg.chart {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ------------------------------------------------------- fingers and phones */
+
+/* A finger gets the full tap height on everything that is tapped: the plan
+ * bar, the chart switches, "See the numbers", Try it, the section headers and
+ * the row fields. The pinned answer starts below the taller plan bar. */
+@media (pointer: coarse) {
+  .btn, .small-btn, .scen-name, .menu-item,
+  .segmented button, .segmented.small button, .segmented.tiny button,
+  .advice-apply { min-height: var(--tap); }
+  .icon-btn { min-width: var(--tap); }
+  .scen-right .btn { padding-left: .55rem; padding-right: .55rem; }
+  .advice-apply { padding: .2rem .9rem; }
+  button.row-del { width: var(--tap); height: var(--tap); }
+  .row-item input[type="text"], .row-item input[type="number"] { min-height: var(--tap); }
+  .tabledrop > summary { display: flex; align-items: center; gap: .3rem; min-height: var(--tap); padding: 0; }
+  details.card { padding-top: .3rem; padding-bottom: .3rem; }
+  details.card[open] { padding-bottom: .8rem; }
+  details.card > summary { min-height: var(--tap); align-items: center; }
+  .linky { padding: .75rem .5rem; }
+  /* The tick boxes get their larger size (the rule at the top of this file is
+   * written before the sizes it means to replace, so it never applied). */
+  .row-item .r-check input, .checkline input { width: 24px; height: 24px; }
+  #verdict { top: 61px; }
+}
+
+/* On a phone the small print follows the system's smallest comfortable size. */
+html[data-compact] .hint, html[data-compact] .card-head .sub, html[data-compact] .sum-value,
+html[data-compact] .legend-item, html[data-compact] .tabledrop > summary,
+html[data-compact] .stat-label, html[data-compact] .row-sum,
+html[data-compact] .row-item .r-check label, html[data-compact] .segmented.small button,
+html[data-compact] .advice-apply, html[data-compact] .tip-head,
+html[data-compact] #foot { font-size: var(--gifos-text-min, 13px); }
+#foot .fine { opacity: 1; }
+
+/* A long plan name shortens with an ellipsis instead of sliding under Save,
+ * and on a narrow phone the plan bar closes up so a short name shows whole. */
+.scen-name { min-width: 0; }
+@media (max-width: 420px) {
+  #scenbar { padding-left: .5rem; padding-right: .5rem; gap: .35rem; }
+  .scen-name { padding-left: .25rem; padding-right: .25rem; }
+  .scen-right { gap: .25rem; }
+}
+@media (max-width: 380px) {
+  .scen-right .btn { padding-left: .4rem; padding-right: .4rem; font-size: .8rem; }
+}
+.stat-label { font-size: .75rem; }
+
+/* A tablet, or a phone on its side: the answer and its two numbers share one
+ * row, and the input cards sit two abreast instead of stretching edge to edge. */
+@media (min-width: 700px) and (max-width: 859px) {
+  #verdict { display: flex; align-items: center; gap: 1rem; padding: .5rem .75rem .6rem; }
+  .verdict-main { flex: 1 1 auto; }
+  .verdict-stats { margin: 0; flex: 0 0 auto; }
+  .stat { min-width: 9.5rem; }
+  .stat-label { white-space: nowrap; }
+  #inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .reset-line { grid-column: 1 / -1; }
+}
