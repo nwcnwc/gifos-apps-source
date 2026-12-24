@@ -15,12 +15,12 @@ html, body {
 
 #ts {
   position: absolute; bottom: 2em; left: 0; right: 0;
-  font-size: 1.2vw; font-weight: bold; text-align: center; pointer-events: none;
+  font-size: max(14px, 1.2vw); font-weight: bold; text-align: center; pointer-events: none;
 }
 #ts h1 { font-size: 16vw; margin: 0; }
 #msg {
   position: absolute; top: 8vw; left: 0; right: 0;
-  font-size: 1.2vw; font-weight: bold; text-align: center;
+  font-size: max(14px, 1.2vw); font-weight: bold; text-align: center;
   display: none; pointer-events: none;
 }
 #a, #h {
@@ -33,6 +33,9 @@ html, body {
 body.phone #ts { font-size: .9rem; bottom: 12.4rem; }
 body.phone #ts h1 { font-size: 3.1rem; }
 body.phone #msg { font-size: 1rem; top: 12%; }
+/* Upright, a message sits just above the picture; on its side, below the player count. */
+@media (orientation: portrait) { body.phone #msg { top: auto; bottom: calc(50% + 28.2vw + .5rem); } }
+@media (orientation: landscape) { body.phone #msg { top: max(12%, 3rem); } }
 body.phone #h, body.phone #a {
   font-size: 1.55rem; bottom: 11.4rem; width: auto; right: auto;
 }
@@ -43,7 +46,7 @@ body.phone #a { left: auto; right: max(1.1rem, env(safe-area-inset-right)); text
 #gate {
   position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
   background: radial-gradient(120% 120% at 50% 0%, #3a2218 0%, #120c0a 70%);
-  padding: 1.25rem; transition: opacity .35s ease;
+  padding: 1.25rem; transition: opacity .35s ease; overflow-y: auto;
 }
 #gate.gone { opacity: 0; pointer-events: none; }
 .gate-box { width: min(30rem, 100%); text-align: center; }
@@ -52,15 +55,19 @@ body.phone #a { left: auto; right: max(1.1rem, env(safe-area-inset-right)); text
 #gate-actions { display: flex; flex-direction: column; align-items: center; gap: .7rem; }
 #gate-go, #gate-cont {
   margin-top: 1.1rem; padding: .72rem 2.6rem; font: inherit; font-weight: 600; font-size: 1.02rem;
-  border: 0; border-radius: .6rem; background: #c45c24; color: #14120c; cursor: pointer;
+  border: 0; border-radius: .6rem; background: #c45c24; color: #0a0604; cursor: pointer; min-height: 44px;
 }
-#gate-cont { margin-top: 0; }
+#gate-go:active, #gate-cont:active, .t-btn:active { filter: brightness(.88); }
+:focus-visible { outline: 2px solid #ffc878; outline-offset: 2px; }
+/* Continue, when there is one, is the first choice. */
+#gate-cont:not([hidden]) { order: -1; margin-top: 1.1rem; }
+#gate-go.secondary { margin-top: 0; }
 #gate-go[disabled], #gate-cont[disabled] { opacity: .35; cursor: default; }
 #gate-go.secondary, #gate-cont.secondary {
   background: transparent; color: #d0b0a0; border: 1px solid rgba(224,120,40,.4);
   padding: .5rem 1.4rem; font-size: .88rem; font-weight: 500;
 }
-#gate-keys { margin-top: 1.5rem; font-size: .76rem; line-height: 1.9; color: #8a7064; }
+#gate-keys { margin-top: 1.5rem; font-size: .82rem; line-height: 1.9; color: #a08878; }
 #gate-keys b { color: #d0b0a0; font-weight: 600; }
 #gate-keys-phone {
   display: none; margin-top: 1.5rem; font-size: .82rem; line-height: 1.9; color: #c4a090;
@@ -68,10 +75,26 @@ body.phone #a { left: auto; right: max(1.1rem, env(safe-area-inset-right)); text
 #gate-keys-phone b { color: #e07828; font-weight: 600; }
 body.phone #gate-keys { display: none; }
 body.phone #gate-keys-phone { display: block; }
-.opts { margin-top: 1rem; font-size: .82rem; color: #a09080; }
-.opts input { vertical-align: middle; }
+.opts { margin-top: 1rem; font-size: .82rem; color: #a09080; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; }
+.opts label { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; }
+.opts input { accent-color: #e07828; }
+#mi { width: 18px; height: 18px; }
+@media (pointer: coarse) { .opts label { min-height: 44px; } #m { height: 44px; } #mi { width: 24px; height: 24px; } }
 #gate-room { margin-top: 1rem; font-size: .84rem; color: #c4a090; min-height: 1.2em; }
 #gate-room b { color: #e07828; }
+
+/* Short and wide (a phone on its side): the start button on the left, the controls and look speed on the right. */
+@media (max-height: 420px) and (min-width: 600px) {
+  #gate { padding: .75rem 1.25rem; }
+  .gate-box { width: min(44rem, 100%); display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+  .gate-box > * { grid-column: 2; }
+  .gate-box h1 { grid-column: 1; grid-row: 1; font-size: 2rem; margin-bottom: .3rem; }
+  .sub { grid-column: 1; grid-row: 2; }
+  #gate-actions { grid-column: 1; grid-row: 3 / 5; }
+  #gate-keys, #gate-keys-phone { grid-row: 1 / 3; margin-top: .4rem; align-self: center; }
+  .opts { grid-row: 3; margin-top: .6rem; align-self: start; }
+  #gate-room { grid-row: 4; margin-top: .4rem; }
+}
 
 /* ---- touch ------------------------------------------------------------ */
 #touch { position: fixed; inset: 0; z-index: 30; pointer-events: none; touch-action: none; user-select: none; }
@@ -91,7 +114,7 @@ body.phone #gate-keys-phone { display: block; }
   display: grid; grid-template-columns: 4.5rem 4.5rem; gap: .45rem; z-index: 1;
 }
 .t-btn {
-  pointer-events: auto; font: inherit; font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+  pointer-events: auto; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .06em;
   color: #f4e4d4; background: rgba(28, 16, 10, .78); border: 2px solid rgba(224, 120, 40, .55);
   border-radius: .7rem; padding: .9rem .2rem; cursor: pointer;
 }
@@ -114,9 +137,10 @@ body.phone #gate-keys-phone { display: block; }
 #score tr.dead td:first-child { opacity: .45; }
 #tally {
   position: fixed; z-index: 29; top: max(.7rem, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  font-size: .8rem; letter-spacing: .04em; color: #e0c8b0; background: rgba(12,8,6,.5);
+  font-size: 13px; letter-spacing: .04em; color: #e0c8b0; background: rgba(12,8,6,.5);
   padding: .3rem .7rem; border-radius: .5rem; pointer-events: auto; cursor: pointer;
 }
+#tally::before { content: ""; position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; }
 #tally[hidden] { display: none; }
 
 #no-pointer {
