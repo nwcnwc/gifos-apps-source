@@ -67,3 +67,16 @@
   .dg.main { margin-right: 0 !important; }
   .dg .c input[type=text] { font-size: 16px; } /* stop iOS zoom */
 }
+
+/* A finger gets the full tap height on every setting and on Open / Close Controls. */
+@media (pointer: coarse) {
+  html .dg li:not(.folder), html .dg .cr { height: 44px; line-height: 44px; }
+  html .dg .c input[type=text], html .dg .slider { margin-top: 10px; height: 24px; }
+  html .dg .c input[type=checkbox] { margin-top: 13px; width: 18px; height: 18px; }
+  html .dg .c select { margin-top: 10px; min-height: 24px; }
+  html .dg.main .close-button { height: 44px; line-height: 44px; }
+  html .dg li.title { background-position: 6px 50%; }
+}
+/* On a phone the settings, the hint and the notes are never smaller than GifOS's smallest text. */
+html[data-compact] .dg { font-size: 13px; }
+html[data-compact] .hint, html[data-compact] .note { font-size: 13px; }
