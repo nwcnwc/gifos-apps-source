@@ -3,7 +3,7 @@
   "appId": "svg-edit",
   "name": "SVG-Edit",
   "shortName": "SVG-Edit",
-  "version": "7.4.2",
+  "version": "7.4.3",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [249, 188, 1],
