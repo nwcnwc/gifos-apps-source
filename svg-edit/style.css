@@ -137,5 +137,7 @@ html, body {
   .svg_editor { grid-template-columns: 136px 15px 36px minmax(0, 1fr) 28px; }
   .svg_editor.open { grid-template-columns: 136px 15px 36px minmax(0, 1fr) 220px; }
   #tools_top { margin: 0 372px 0 -80px; }
+  /* only as wide as it looks: its empty right half lay over Undo and took the tap */
+  #main_button { justify-self: start; }
   #tools_left { width: 132px; display: flex; flex-wrap: wrap; align-content: flex-start; }
 }
