@@ -94,6 +94,8 @@
 
   function changed() {
     if (applying) return;
+    // "Sign first." is answered once there is ink.
+    if (pad && !pad.isEmpty()) say('');
     if (root.Pad && root.Pad.Mp && root.Pad.Mp.isOn()) {
       root.Pad.Mp.onChanged();
       return;
