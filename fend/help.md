@@ -21,7 +21,7 @@ A line that does not calculate says why, in a sentence. Currency rates are not i
 
 The history is the notepad: each line you typed, then the answer under it. Tap a line to put it back in the prompt. **Up / Down** walks previous lines. **Clear pad** starts a new page (the old one is gone).
 
-On a phone a keypad sits under the prompt — digits, operators, and chips for **ft**, **cm**, **to**, and the rest — so you can convert without a keyboard. **abc** opens the device keyboard for names and variables.
+On a phone a keypad sits under the prompt (beside it, when the phone is on its side) — digits, operators, and chips for **ft**, **cm**, **to**, and the rest — so you can convert without a keyboard. **abc** opens the device keyboard for names and variables.
 
 ## What is saved
 
