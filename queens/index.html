@@ -13,11 +13,14 @@
 </header>
 <main>
   <section class="card setup" id="home">
+    <div class="start">
     <h2>Place the queens</h2>
     <p class="lede">One per row, column, and colour. None may touch at a corner. Hundreds of boards, in this file.</p>
     <p class="progress" id="progress">0 of 0 solved</p>
     <button class="primary" id="playBtn" type="button">Play</button>
     <p class="lvlnote">A friend sits the same puzzle: press Invite in the bar above and send the link. You each mark your own board.</p>
+    </div>
+    <div class="pick">
     <div class="sizes" id="sizeRow" role="tablist" aria-label="Board size"></div>
     <label class="hide-done"><input type="checkbox" id="hideDone"> Hide solved</label>
     <div class="jump">
@@ -27,6 +30,7 @@
     </div>
     <p class="empty" id="emptyFilter" hidden>No boards in this filter.</p>
     <div class="levels" id="levelGrid"></div>
+    </div>
   </section>
 
   <section class="game" id="play" hidden>
