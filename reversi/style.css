@@ -4,7 +4,7 @@
   --onaccent:#06140e; --good:#6dce7a; --bad:#ff7a6b;
   --green:#3a8664; --green2:#2f7356; --frame:#2a4545;
   --gold:#e8c547;
-  --board-size: min(94vw, calc(100dvh - 220px), 460px);
+  --board-size: min(calc(100vw - 32px), calc(100dvh - 220px), 560px);
   --disk-size: calc(var(--board-size) / 8 * 0.78);
 }
 *{box-sizing:border-box}
@@ -20,28 +20,29 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 .brand .logo{width:22px;height:22px;border-radius:50%;flex:none;
   background:linear-gradient(135deg, #1a1a1a 50%, #f4f4f0 50%);
   box-shadow:0 1px 3px rgba(0,0,0,.6), inset 0 1px 2px rgba(255,255,255,.25)}
-.engine-chip{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+.engine-chip{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
   background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 11px}
 .engine-chip .dot{width:8px;height:8px;border-radius:50%;background:#c98b3a;box-shadow:0 0 8px #c98b3a}
 .engine-chip.ready .dot{background:var(--good);box-shadow:0 0 8px var(--good)}
 .engine-chip.thinking .dot{background:var(--accent2);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 
-main{width:100%;max-width:480px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;
+main{width:100%;max-width:592px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;
   flex:1;min-height:0}
 main:has(#setup:not([hidden])){justify-content:center}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;
+  width:100%;max-width:448px;margin:0 auto}
 h2{margin:0 0 12px;font-size:17px;color:var(--text)}
 .lede{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.45}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-weight:600}
 .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .seg button{padding:10px 12px;min-height:44px;border-radius:10px;background:var(--surface2);color:var(--text);
   border:1px solid var(--border);cursor:pointer;font:inherit;font-weight:600}
-.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:12.5px;min-height:16px}
+.seg button.on{background:#35795a;color:#fff;border-color:var(--accent2)}
+.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:13px;min-height:16px}
 button{font:inherit}
 .primary{width:100%;margin-top:10px;padding:13px;min-height:48px;border:0;border-radius:12px;cursor:pointer;
-  background:linear-gradient(180deg,#4e9d78,var(--accent));color:#fff;font-weight:800;font-size:15px}
+  background:linear-gradient(180deg,#3c8262,#2f6e50);color:#fff;font-weight:800;font-size:15px}
 .primary:disabled{opacity:.55;cursor:default;filter:grayscale(.4)}
 
 .game{display:flex;flex-direction:column;gap:8px;align-items:center;flex:1;min-height:0;width:100%}
@@ -125,7 +126,7 @@ button{font:inherit}
 .statusline{min-height:22px;font-weight:700;text-align:center;color:var(--text)}
 .statusline.warn{color:var(--bad)}.statusline.good{color:var(--good)}
 
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:var(--board-size)}
 .ghost{flex:1;min-width:96px;padding:12px;min-height:44px;border-radius:11px;cursor:pointer;
   background:var(--surface);color:var(--text);border:1px solid var(--border);font-weight:700}
 .ghost:disabled{opacity:.45;cursor:default}
@@ -134,17 +135,55 @@ button{font:inherit}
 
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-bottom:4px}
 .vhead h2{margin:0}
-.vhead .ghost{flex:none;min-width:0;padding:8px 12px;min-height:40px}
+.vhead .ghost{flex:none;min-width:0;padding:8px 12px;min-height:44px}
 .seats{display:flex;gap:10px;width:100%;justify-content:center}
 .seat{flex:1;max-width:200px;text-align:center;background:var(--surface2);border:1px solid var(--border);
   border-radius:12px;padding:9px 12px;min-height:44px;font-weight:700;font-size:14px;
-  display:flex;align-items:center;justify-content:center}
+  display:flex;align-items:center;justify-content:center;gap:.3em}
 .seat.me{border-color:var(--accent)}
 .seat.turn{box-shadow:0 0 0 2px var(--accent2) inset}
 .seat .open{color:var(--muted);font-weight:600;font-style:italic}
-.fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px;width:100%}
+.fqueue{color:var(--muted);font-size:13px;text-align:center;min-height:14px;width:100%}
 
 @media (max-width:420px){
   .hint{min-width:12px;min-height:12px;width:28%;height:28%}
   .square.last::after{width:9px;height:9px}
+}
+
+button:focus-visible,.square:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;z-index:5}
+.primary:active,.seg button:active{filter:brightness(.88)}
+@media (hover:hover){.ghost:hover:not(:disabled),.seg button:hover{border-color:var(--accent2)}}
+
+/* The shared board also has the players above it: leave them room. */
+#friend{
+  --board-size: max(min(calc(100vw - 32px), calc(100dvh - 336px), 560px), min(calc(100vw - 32px), 300px));
+  --disk-size: calc(var(--board-size) / 8 * 0.78);
+}
+
+/* A phone on its side, or a meeting: the board fills the height, the score and the buttons sit beside it. */
+@media (min-width:560px) and (max-height:520px){
+  :root,#friend{
+    --board-size: min(calc(100dvh - 16px), 52vw);
+    --disk-size: calc((var(--board-size) - 16px) / 8 * 0.78);
+  }
+  header{padding:6px 16px}
+  main{max-width:900px;padding:8px 16px}
+  .game{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;column-gap:20px;
+    align-content:center;min-height:calc(100dvh - 16px)}
+  .game > *{grid-column:2}
+  .game > .boardwrap{grid-column:1;grid-row:1 / span 9;width:auto;align-self:center}
+  body:has(#game:not([hidden])) header,body:has(#friend:not([hidden])) header{display:none}
+  .fqueue:empty{display:none}
+  .vhead{margin-bottom:0}
+  .controls{max-width:none}
+
+  .card{max-width:680px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:24px}
+  .card > *{grid-column:1}
+  .card h2{margin-bottom:6px}
+  .card .lede{margin-bottom:4px}
+  .card > .row{grid-column:2;grid-row:1 / span 2;margin:0;align-self:center}
+  .card > #cpuOpts,.card > #hotseatNote{grid-column:2;grid-row:3 / span 2}
+  .card > .lvlnote{margin-top:10px}
+  .card > #needsNewer{grid-column:1 / -1;grid-row:5}
+  #cpuOpts .row{margin:4px 0 8px}
 }
