@@ -276,3 +276,23 @@ body.touch #pauseBtn, body.touch #restartBtn { bottom: 6.4rem; }
   #inst_main_body { width: calc(100% - 70px); }
   .centeredHeader { font-size: 2rem; line-height: 0.6rem; }
 }
+
+/* The back button stays above the How to play page, so it is always there to close it. */
+#openSideBar { z-index: 45; }
+
+/* LEFT, FAST and RIGHT show while a game is on, not over the title screen and Play a friend. */
+body.touch:not(.playing) #touch { display: none; }
+.t-btn { font-size: 0.82rem; }
+
+/* A finger gets the full tap height on Play a friend, Solo and Play again. */
+@media (pointer: coarse) {
+  #friendBtn, .friend-actions button { min-height: 44px; }
+}
+
+/* A phone on its side, or the game in a meeting: FAST sits beside LEFT, clear of the hexagon, and Play a friend
+   moves to the corner. */
+@media (min-width: 600px) and (max-height: 520px) {
+  #touch { justify-content: flex-start; gap: 10px; }
+  #touch .t-btn[data-act="right"] { margin-left: auto; }
+  #friendBtn { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; }
+}
