@@ -53,7 +53,7 @@ body.portrait #gameArea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  opacity: .45;
+  opacity: .7;
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -62,13 +62,13 @@ body.portrait #gameArea {
   background: rgba(0, 0, 0, .35);
   box-shadow: 0 0 0 1px rgba(200, 232, 160, .35);
 }
-.who b { font-weight: 700; }
+.who b { font-weight: 700; max-width: 24vw; overflow: hidden; text-overflow: ellipsis; }
 .who em {
   font-style: normal;
   font-size: .85em;
   opacity: .8;
-  min-width: 0.8em;
 }
+.who em:empty { display: none; }
 .chip {
   width: 10px;
   height: 10px;
@@ -79,7 +79,7 @@ body.portrait #gameArea {
 }
 .chip.red { background: #d23a32; }
 .chip.yellow { background: #e8c22a; }
-#vs { opacity: .45; font-size: .8em; }
+#vs { opacity: .7; font-size: .8em; }
 #soundBtn {
   pointer-events: auto;
   position: absolute;
@@ -95,7 +95,9 @@ body.portrait #gameArea {
   cursor: pointer;
   padding: 0;
 }
-#soundBtn.off { color: #667766; }
+#soundBtn.off { color: #8a9a8a; }
+#soundBtn:active { background: rgba(60, 110, 60, .6); }
+button:focus-visible { outline: 2px solid #c8e87a; outline-offset: 2px; }
 #power {
   position: absolute;
   left: 50%;
@@ -128,6 +130,9 @@ body.portrait #gameArea {
   text-align: center;
   white-space: nowrap;
   max-width: 92%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .45);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -136,7 +141,7 @@ body.portrait #gameArea {
   left: 50%;
   top: 42%;
   transform: translate(-50%, -50%);
-  font-size: clamp(22px, 6vw, 42px);
+  font-size: clamp(22px, min(6vw, 11vh), 42px);
   font-weight: 800;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -155,9 +160,12 @@ body.portrait #gameArea {
   background: rgba(8, 6, 4, .72);
   padding: env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
   z-index: 5;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 #menu[hidden] { display: none; }
 #menuCard {
+  margin: auto;
   width: min(420px, 100%);
   background: #16331c;
   border: 1px solid #2e6a3a;
@@ -188,23 +196,53 @@ body.portrait #gameArea {
   background: #2f9a4a;
   color: #f4fff0;
   font: inherit;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   cursor: pointer;
   min-height: 48px;
 }
 #menuCard button:active { filter: brightness(1.08); }
-#btnHot { background: #245c32; }
+#menuCard #btnHot { background: #245c32; }
 #diff { display: flex; gap: 8px; }
 #diff[hidden] { display: none; }
-#diff button { flex: 1; background: #245c32; font-weight: 500; }
+#diff button { flex: 1; background: #245c32; font-size: 16px; font-weight: 600; }
 #menuStatus { min-height: 1.2em; color: #f0d48a; margin: 8px 0 0; }
+#menuCard .invite { margin: 14px 0 0; }
+#menuStatus:empty { display: none; }
 
 @media (max-width: 520px) {
-  #names { font-size: 12px; top: 6px; gap: 6px; }
+  #names { font-size: 13px; gap: 6px; }
   .chip { width: 8px; height: 8px; }
   #power { bottom: 11%; height: 12px; width: min(70vw, 280px); }
-  #hint { bottom: 3.5%; font-size: 13px; }
+  #hint { bottom: 8px; font-size: 13px; }
   #menuCard { padding: 22px 16px 16px; }
   #menuCard h1 { font-size: 30px; }
+}
+
+/* A finger gets a full-size sound button, level with the names. */
+@media (pointer: coarse) {
+  #names { top: 0; height: 44px; }
+  #soundBtn { top: 0; right: 4px; width: 44px; height: 44px; font-size: 18px; }
+}
+/* Short and wide (a phone on its side): the names and the sound button use the empty space beside the table. */
+@media (max-height: 420px) and (min-aspect-ratio: 12/5) {
+  #names { left: 0; right: 0; top: 8px; height: auto; transform: none; max-width: none; justify-content: space-between; padding: 0 6px; font-size: 13px; gap: 0; }
+  #names .who { max-width: calc(50vw - 91vh - 8px); padding: 2px 6px; gap: 4px; letter-spacing: 0; }
+  #names .who b { max-width: none; }
+  #vs { display: none; }
+  #soundBtn { top: 44px; right: 10px; }
+  #hint { bottom: 2px; font-size: 13px; }
+}
+/* The menu beside its explanation, so every button is in view on a short screen. */
+@media (max-height: 420px) and (min-width: 600px) {
+  #menuCard { width: min(680px, 100%); padding: 14px 22px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; align-items: center; }
+  #menuCard > * { grid-column: 1; }
+  #menuCard h1, #menuCard .tag { margin: 0; }
+  #menuCard .invite { margin: 0; grid-row: 3; }
+  #menuCard > button, #diff { grid-column: 2; }
+  #btnCpu { grid-row: 1; }
+  #diff { grid-row: 2; }
+  #btnHot { grid-row: 3; }
+  #diff[hidden] + #btnHot { grid-row: 2; }
+  #menuStatus { grid-column: 1 / -1; }
 }
