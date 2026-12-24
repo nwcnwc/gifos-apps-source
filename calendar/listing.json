@@ -1,0 +1,15 @@
+{
+  "tagline": "Your own calendar, kept on this device. Today and Month widgets on the Home Screen.",
+  "description": "Month, Week, Day and Agenda. Tap + or an empty time to add something, tap an event to change it. Repeats, with this time only, this and the ones after, or the whole series. Alarms that ring while GifOS is open.\n\nAdd a meeting and the event carries a room link. Invite people you have a private room with: they get the invitation in GifOS and can accept or decline, and you see their answers.\n\nImport a calendar file, or export one event or a whole calendar. Several calendars, each with its own colour, shown or hidden.\n\nNothing is sent anywhere: the calendar lives on this device. Other apps may ask to see your events or add one, and GifOS asks you each time.\n\nEvery Home Screen has Calendar in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": ["Productivity"],
+  "tags": ["calendar", "events", "agenda", "invitations", "widgets", "offline"],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/calendar",
+  "cover": "screenshot.png",
+  "screenshots": []
+}
