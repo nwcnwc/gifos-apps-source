@@ -60,6 +60,21 @@ part of the worker script itself — which `worker-src blob:` allows — and
 reached. Image.js's bitmap fonts are rewritten to `data:` URLs at pack time
 (the worker would otherwise `fetch('assets/fonts/…')` against `about:srcdoc`).
 
+**The loading picture.** CyberChef draws the Bombe in an `<object>` and looks it
+up as it starts. GifOS removes `<object>` from every app, so CyberChef stopped at
+its error page. `build.mjs` packs the same drawing as an `<img>`; it does not turn.
+
+**Code made from text.** There is no `'unsafe-eval'`. The Entropy chart's script,
+which `main.js` ran with `eval`, runs as an inline script instead. In the worker,
+`boot.js` wraps `Function`: the Avro library builds functions as it loads, so it
+gets stand-ins (otherwise Avro and every module after it, URL and YARA among them,
+would be missing), and an operation that really needs one fails with a plain
+sentence. Those are CSS selector, Template, YARA Rules, Avro to JSON, Bzip2
+Compress, Protobuf Encode, and Protobuf Decode with a schema.
+
+**Small screens.** CyberChef has no phone layout and its panes need 1000px. `boot.js`
+keeps that size in a smaller frame and lets the page pan.
+
 Google Analytics is stripped at pack time. Tesseract/OCR is not vendored: it
 fetches a language model, which `connect-src` cannot. HTTP request /
 DNS-over-HTTPS / "show on map" fail the same way and say so.

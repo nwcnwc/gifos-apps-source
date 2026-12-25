@@ -83,6 +83,37 @@
     };
   } catch (e4) {}
 
+  // main.js hands over the script inside a result (the Entropy chart) to run.
+  window.GIFOS_CC_RUN = function (code) {
+    var s = document.createElement('script');
+    s.textContent = '(function(){' + code + '\n})();';
+    document.body.appendChild(s);
+    s.remove();
+  };
+
+  // A few operations turn text into code as they run, which an app may not do.
+  // The browser's own message for that means nothing to a person, so say it plainly.
+  // The Avro library does it as soon as it loads, and that would take every
+  // operation after it down too: while the modules load, hand it a function that
+  // only complains once Avro is really used.
+  var NO_CODE = '(' + function () {
+    var F = self.Function;
+    function no() {
+      throw new Error('This needs to write and run its own code, which an app in GifOS may not do, so it is not available in this copy.');
+    }
+    function guard(make) {
+      try { return make(); } catch (e) {
+        if (!(e instanceof EvalError)) throw e;
+        if (self.GIFOS_CC_LOADED) no();
+        return function () { return function () { no(); }; };
+      }
+    }
+    self.Function = new Proxy(F, {
+      apply: function (t, me, a) { return guard(function () { return Reflect.apply(t, me, a); }); },
+      construct: function (t, a) { return guard(function () { return Reflect.construct(t, a); }); }
+    });
+  } + ')();\n';
+
   var chefBlob = null;
   function installBlobWrap(mods) {
     var OrigBlob = window.Blob;
@@ -94,10 +125,10 @@
           for (var i = 0; i < parts.length; i++) if (typeof parts[i] === 'string') text += parts[i];
           if (text.indexOf('loadRequiredModules') !== -1) {
             if (chefBlob) return chefBlob;
-            p = Array.prototype.slice.call(parts);
+            p = [NO_CODE].concat(Array.prototype.slice.call(parts));
             var names = Object.keys(mods);
             for (var j = 0; j < names.length; j++) p.push('\n;', mods[names[j]]);
-            p.push('\n;self.importScripts=function(){throw new Error("This GifOS port cannot load extra CyberChef modules from the network.");};\n');
+            p.push('\n;self.GIFOS_CC_LOADED=true;self.importScripts=function(){throw new Error("This GifOS port cannot load extra CyberChef modules from the network.");};\n');
             chefBlob = new OrigBlob(p, opts);
             return chefBlob;
           }
@@ -129,7 +160,16 @@
     el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#1a1a1a;color:#c8c8c8;font:12px/1.4 system-ui,sans-serif;padding:6px 12px;border-top:1px solid #f44336;';
     el.innerHTML = 'Unofficial GifOS port of CyberChef · © Crown Copyright · not affiliated with or endorsed by GCHQ · recipes save on this device';
     document.body.appendChild(el);
-    try { document.body.style.paddingBottom = '28px'; } catch (e) {}
+    // CyberChef's panes need 1000px side by side. In a smaller frame it squeezed the
+    // recipe to nothing and put the input and output below a page that cannot move:
+    // keep its size and let the page pan. End it above the note, which hid Bake.
+    // With a finger, the help that opens on the first tap must not catch the second.
+    var st = document.createElement('style');
+    st.textContent = 'html{overflow:hidden}' +
+      'body{position:absolute;top:0;left:0;right:0;bottom:' + el.offsetHeight + 'px;overflow:auto}' +
+      '#content-wrapper{min-width:1000px;min-height:480px}' +
+      '@media (hover:none){.popover{pointer-events:none}}';
+    document.head.appendChild(st);
   }
 
   function gunzipText(buf) {
@@ -150,13 +190,13 @@
 
   function injectMain(src) {
     function go() {
+      banner(); // before main.js, which measures its panes as it starts
       var s = document.createElement('script');
       s.textContent = src;
       document.body.appendChild(s);
       if (document.readyState !== 'loading') {
         document.dispatchEvent(new Event('DOMContentLoaded'));
       }
-      banner();
     }
     if (document.body) go();
     else origAdd('DOMContentLoaded', go);
