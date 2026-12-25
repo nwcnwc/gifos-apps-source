@@ -3,7 +3,7 @@
   "appId": "epub-reader",
   "name": "EPUB Reader",
   "shortName": "EPUB",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 947,
   "description": "Open an EPUB on this device. The book stays here. Invite is follow-along.",
   "entry": "index.html",

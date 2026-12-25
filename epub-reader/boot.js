@@ -290,6 +290,7 @@
       viewer.pageI = 0;
       openBytes(rec.name || 'shared.epub', buf, true).then(function () {
         net.setApplying(false);
+        net.opened();
       });
     },
     onCursor: function (rec) {
@@ -319,8 +320,14 @@
       $('meet').textContent = n + ' is reading with you. Hold on the page to point.';
     }
   }).then(function () {
-    return net.loadSaved();
-  }).then(function (rec) {
+    // A friend reads the owner's book; it comes by itself.
+    if (!net.owner()) return;
+    return net.loadSaved().then(openMine).then(net.opened);
+  }).catch(function (e) {
+    status((e && e.message) || String(e));
+  });
+
+  function openMine(rec) {
     if (rec && rec.bytes) {
       var buf = net.bufOf(rec.bytes);
       if (buf) {
@@ -336,9 +343,7 @@
       viewer.pageI = 0;
       return openBytes('paper-boats.epub', sample, false);
     }
-  }).catch(function (e) {
-    status((e && e.message) || String(e));
-  });
+  }
 
   root.addEventListener('resize', function () {
     if (viewer.book) viewer.relayout();
