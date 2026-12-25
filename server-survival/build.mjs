@@ -40,7 +40,7 @@ const NEED = [
   'vendor/assets/sounds/game-background.mp3', 'vendor/assets/sounds/menu.mp3',
   'vendor/assets/sounds/click-5.mp3', 'vendor/assets/sounds/click-9.mp3',
   'vendor/assets/sounds/click-10.mp3',
-  'shim.js', 'app.js', 'style.css', 'index.html', 'help.md'
+  'shim.js', 'sounds.js', 'app.js', 'style.css', 'index.html', 'help.md'
 ];
 for (const need of NEED) {
   if (!existsSync(join(dir, need))) {
@@ -48,7 +48,8 @@ for (const need of NEED) {
   }
 }
 
-if (manifest.minBuild !== 947) throw new Error('minBuild must be 947');
+// 1206 is the first GifOS that hands a packed .assets/ file to the app.
+if (manifest.minBuild !== 1206) throw new Error('minBuild must be 1206');
 if (manifest.appId !== 'server-survival') throw new Error('appId');
 if (manifest.shortName !== 'Servers') throw new Error('shortName');
 if (!manifest.capabilities || manifest.capabilities.db !== true) throw new Error('db required');
@@ -86,12 +87,13 @@ if (audioBg < 3_000_000 || audioMenu < 6_000_000) {
   throw new Error('soundtrack too small — do not drop the audio (' + audioBg + '+' + audioMenu + ')');
 }
 
-const SCRIPTS = ['shim.js', 'vendor/three.min.js', 'vendor/game.js', 'app.js'];
+const SCRIPTS = ['shim.js', 'sounds.js', 'vendor/three.min.js', 'vendor/game.js', 'app.js'];
 const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'shim.js': read('shim.js'),
+  'sounds.js': read('sounds.js'),
   'app.js': read('app.js'),
   'vendor/three.min.js': three,
   'vendor/game.js': read('vendor/game.js'),
@@ -99,11 +101,11 @@ const files = {
   'COPYING-server-survival.txt': read('vendor/COPYING-server-survival.txt'),
   'COPYING-three.txt': read('vendor/COPYING-three.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),
-  'assets/sounds/game-background.mp3': bin('vendor/assets/sounds/game-background.mp3'),
-  'assets/sounds/menu.mp3': bin('vendor/assets/sounds/menu.mp3'),
-  'assets/sounds/click-5.mp3': bin('vendor/assets/sounds/click-5.mp3'),
-  'assets/sounds/click-9.mp3': bin('vendor/assets/sounds/click-9.mp3'),
-  'assets/sounds/click-10.mp3': bin('vendor/assets/sounds/click-10.mp3')
+  '.assets/sounds/game-background.mp3': bin('vendor/assets/sounds/game-background.mp3'),
+  '.assets/sounds/menu.mp3': bin('vendor/assets/sounds/menu.mp3'),
+  '.assets/sounds/click-5.mp3': bin('vendor/assets/sounds/click-5.mp3'),
+  '.assets/sounds/click-9.mp3': bin('vendor/assets/sounds/click-9.mp3'),
+  '.assets/sounds/click-10.mp3': bin('vendor/assets/sounds/click-10.mp3')
 };
 {
   const helpMd = read('help.md').trim();

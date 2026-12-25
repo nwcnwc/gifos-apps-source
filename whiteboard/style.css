@@ -195,5 +195,12 @@ html[data-compact] .wb-menu:has(.sw) { width: 150px; }
   html[data-compact] .wb-menu { right: calc(100% + 6px); bottom: auto; max-height: calc(100vh - 16px); overflow-y: auto; }
 }
 
+/* A very low window (a phone on its side with the browser's own bars showing):
+   stacked, the engine's lock and hand end up behind its bottom bar. There is
+   room for one row between the two bars. */
+@media (max-height: 280px) and (min-width: 641px) {
+  .excalidraw .mobile-misc-tools-container { flex-direction: row; align-items: center; }
+}
+
 /* an older GifOS: the words that say sharing needs an update */
 #wb-needs { position: fixed; left: 12px; right: 12px; bottom: 64px; z-index: 20; padding: 10px 14px; border-radius: 10px; background: #1e1e1e; color: #fff; font: 14px/1.35 system-ui, sans-serif; text-align: center; pointer-events: none; }

@@ -564,7 +564,7 @@ function loadApp(opts) {
   const clip = [];
   const sandbox = {
     console, Math, Object, Array, JSON, Date, String, Number, Boolean, Error, Promise, RegExp, parseInt, isNaN,
-    setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {},
+    setTimeout, clearTimeout, setInterval: opts.setInterval || (() => 0), clearInterval() {},
     document: dom.document, gifos: opts.gifos || null,
     navigator: { clipboard: { writeText: (t) => { clip.push(t); return Promise.resolve(); } } },
     FileReader: function () {},
@@ -723,13 +723,21 @@ function loadApp(opts) {
     // the person who opened the app is z-owner; this copy is a guest whose id sorts first
     const gif = fakeGifos();
     gif.people = () => Promise.resolve([{ id: 'a-me', name: 'Me', me: true, here: 'here' }, { id: 'z-owner', name: 'Ada', me: false, here: 'here' }]);
-    const A = loadApp({ gifos: gif });
+    const ticks = [];
+    const A = loadApp({ gifos: gif, setInterval: (f) => { ticks.push(f); return 0; } });
     await wait(50);
     gif.subs.room([{ id: 'a-me', text: A.$('src').value }, { id: 'z-owner', text: '{"shared": 1}', host: 1 }]);
     check('a guest follows the person who opened the app, whoever\'s id sorts first',
       A.$('src').value === '{"shared": 1}' && /Showing Ada/.test(A.$('meet').textContent), [A.$('src').value.slice(0, 30), A.$('meet').textContent]);
+    check('a guest is told whose document it is and that only that person can change it, and nothing offers to change it',
+      A.$('guest-note').textContent === 'Showing Ada\'s document. Only Ada can change it.' && !A.$('guest-note').hidden && A.$('src').readOnly === true &&
+      ['format', 'minify', 'sample', 'file-input'].every((id) => A.$(id).disabled), A.$('guest-note').textContent);
+    gif.people = () => Promise.resolve([{ id: 'a-me', name: 'Me', me: true, here: 'here' }]);
+    ticks.forEach((f) => f());
+    await wait(50);
+    check('when that person has gone, the buttons and the typing are back', A.$('src').readOnly === false && A.$('guest-note').hidden && !A.$('format').disabled);
     const own = fakeGifos();
-    own.people = gif.people; own.info = () => Promise.resolve({ owner: true });
+    own.people = () => Promise.resolve([{ id: 'a-me', name: 'Me', me: true, here: 'here' }]); own.info = () => Promise.resolve({ owner: true });
     loadApp({ gifos: own });
     await wait(50);
     const rows = own.writes.filter((w) => w.name === 'room');

@@ -22,6 +22,10 @@ Each **object** or **array** is a card. Nested objects and arrays stay as a row 
 - Tap a card's **–** to fold its children; tap **+** to open them.
 - Tap a row to copy that value.
 
+## In a meeting
+
+When others are with you, they see your document, and the text and the graph change as you type. Only you can change it; they can move around, zoom and fold cards on their own screen.
+
 ## What is saved
 
 The document you were editing stays on this device. Close it, come back, it is still there.

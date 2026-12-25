@@ -291,6 +291,14 @@
       applying = false;
       parseAndDraw();
     },
+    // Watching someone else's document: nothing here can change it, so nothing offers to.
+    setGuest: function (on, note) {
+      document.body.classList.toggle('guest', !!on);
+      $('src').readOnly = !!on;
+      $('guest-note').textContent = note || '';
+      $('guest-note').hidden = !on;
+      ['format', 'minify', 'sample', 'file-input'].forEach(function (id) { $(id).disabled = !!on; });
+    },
     parseAndDraw: parseAndDraw,
     fit: fit,
     setTab: setTab

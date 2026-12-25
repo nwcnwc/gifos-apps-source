@@ -28,12 +28,16 @@
   var owner = true;
   var saveTimer = 0;
 
-  // The day the app opens on, the layers it opens with. This is NASA's own
-  // default view — true colour from Terra with coastlines — plus the two
+  // The day the app opens on, the layers it opens with: true colour with
+  // coastlines, as NASA's own viewer does, from a satellite that is working
+  // (Terra stopped on 2 December 2026; if this one stops too, D.source draws
+  // the same picture from the next one) — plus the two
   // things only this version has: the Blue Marble underneath so the map is
   // never empty, and labels you can search offline.
   function defaultState() {
-    var day = U.latestDay();
+    // The newest day NASA has all of. Today is half black until the satellite
+    // has been all the way round; the Today button goes there.
+    var day = U.addDays(U.latestDay(), -1);
     return {
       date: day,
       minutes: 720,
@@ -46,7 +50,7 @@
         // where the help promises five, and concluded the help was lying.
         { id: 'wv:borders', on: false, opacity: 1 },
         { id: 'wv:coast', on: true, opacity: 1 },
-        { id: 'MODIS_Terra_CorrectedReflectance_TrueColor', on: true, opacity: 1 },
+        { id: 'VIIRS_NOAA20_CorrectedReflectance_TrueColor', on: true, opacity: 1 },
         { id: 'wv:base', on: true, opacity: 1 },
       ],
       compare: { on: false, x: 0.5, date: U.addDays(day, -365), layers: null },
@@ -154,7 +158,7 @@
     queueSave();
     App.mpPush();
     var cov = D.coverage(L, state.date);
-    if (!cov.ok) UI.toast(L.title + ' has no data on ' + U.prettyDate(state.date) + ' — ' + cov.why);
+    if (!cov.ok && !D.source(L, state.date)) UI.toast(L.title + ' has no data on ' + U.prettyDate(state.date) + ' — ' + cov.why);
   };
 
   App.setOpacity = function (id, v) {
@@ -411,7 +415,9 @@
             return lg;
           });
         })
-        .catch(function () { return 'wire'; });
+        // NASA's 404 often arrives without the header that lets an app see it.
+        // With the connection known good, that is what this was.
+        .catch(function () { return T.net === 'live' ? 'none' : 'wire'; });
     });
   };
 
@@ -492,6 +498,10 @@
 
   function bindMap() {
     M.setState(state);
+    D.onUnknown = T.askRecord;
+    // An answer changes what can be drawn and what the rows say.
+    T.onRecord = function () { UI.refreshStatus(); M.invalidate(); };
+    T.onNet = function () { UI.renderNet(); UI.refreshStatus(); };
     M.onMove(function () {
       UI.renderReadout();
       queueSave();
@@ -570,7 +580,7 @@
     Promise.all([
       gifos.me().catch(function () { return me; }),
       gifos.info().catch(function () { return { owner: true }; }),
-      T.attach(gifos, {}),
+      T.attach(gifos, {}).then(function () { return T.loadRecords(gifos); }),
       db.prefs.get('state').catch(function () { return null; }),
     ]).then(function (res) {
       me = res[0] || me;

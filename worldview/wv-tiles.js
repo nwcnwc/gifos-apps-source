@@ -82,7 +82,15 @@
     return d;
   };
 
+  // Fires and orbit tracks are kept as shapes, not pictures; NASA's map server
+  // draws the same square of the world as a picture.
   T.url = function (layer, time, level, row, col) {
+    if (layer.wms) {
+      var s = T.span(level), w = -180 + col * s, n = 90 - row * s;
+      return HOST + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=' + layer.id +
+             '&STYLES=&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:4326&BBOX=' + [w, n - s, w + s, n].join(',') +
+             '&WIDTH=' + TILE + '&HEIGHT=' + TILE + '&TIME=' + time;
+    }
     return ENDPOINT + '/' + layer.id + '/default/' + time + '/' + layer.set +
            '/' + level + '/' + row + '/' + col + '.' + layer.fmt;
   };
@@ -115,7 +123,14 @@
     v.at = Date.now();
     return v.bmp;
   };
-  T.isMissing = function (key) { return missing.has(key); };
+  // "Refused while NASA was answering" is remembered for ten minutes, a real
+  // 404 for the session.
+  T.isMissing = function (key) {
+    var at = missing.get(key);
+    if (!at) return false;
+    if (at < 0 && Date.now() + at > 600000) { missing.delete(key); return false; }
+    return true;
+  };
   T.isFailed = function (key) {
     var at = failed.get(key);
     if (!at) return false;
@@ -276,9 +291,8 @@
   }
 
   // ---- the queue -----------------------------------------------------------
-  var queue = [];                 // { key, url, layer, pri, pin }
+  var queue = [];                 // { key, layer, url, pri, pin }
   var inflight = 0;
-  var consecutiveFails = 0;
   var pending = new Set();
   var onTile = null;              // called when a tile lands: repaint
 
@@ -290,9 +304,9 @@
 
   T.want = function (layer, time, level, row, col, pri, pin) {
     var key = T.key(layer.id, time, level, row, col);
-    if (mem.has(key) || pending.has(key) || missing.has(key) || T.isFailed(key)) return key;
+    if (mem.has(key) || pending.has(key) || T.isMissing(key) || T.isFailed(key)) return key;
     pending.add(key);
-    queue.push({ key: key, url: T.url(layer, time, level, row, col), pri: pri || 0, pin: !!pin });
+    queue.push({ key: key, layer: layer, url: T.url(layer, time, level, row, col), pri: pri || 0, pin: !!pin });
     pump();
     return key;
   };
@@ -349,7 +363,6 @@
     var key = job.key;
     if (!window.gifos || !gifos.fetch) { failed.set(key, Date.now()); done(key); return; }
     return gifos.fetch(job.url, { method: 'GET' }).then(function (r) {
-      consecutiveFails = 0;
       if (r.status === 404 || r.status === 400) {
         // GIBS answers 404 for a tile with no data — a cloudless swath gap, a
         // day before the instrument flew. That is information, not a failure:
@@ -360,7 +373,6 @@
         return;
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      consecutiveFails = 0;
       return r.arrayBuffer().then(function (buf) {
         var bytes = new Uint8Array(buf);
         T.net = 'live';
@@ -380,21 +392,102 @@
       });
     }).catch(function (err) {
       /*
-       * What counts as "offline" is not a message. The runtime, the browser and
-       * the OS all word a dead connection differently ("OFFLINE:", "Failed to
-       * fetch", "net::ERR_INTERNET_DISCONNECTED", a bare abort), and matching
-       * strings is how an app ends up cheerfully saying "Live" in aeroplane
-       * mode. Three consecutive failures with no success in between IS the
-       * signal; one success anywhere clears it.
+       * A failed picture does not say WHY it failed. The runtime, the browser
+       * and the OS all word a dead connection differently, and NASA's "no such
+       * picture" (a 404 without the header a browser needs to show it to an
+       * app) looks exactly like one. Counting failures therefore called a
+       * working connection "offline" the week a satellite stopped. So ask NASA
+       * something it always answers: which days it has of this layer.
        */
-      var msg = String(err && err.message || err);
-      if (/^OFFLINE|^UNREACHABLE/.test(msg)) T.net = 'offline';
-      else if (++consecutiveFails >= 3) T.net = 'offline';
       failed.set(key, Date.now());
       T.stats.failed++;
       done(key);
+      checkNet(job.layer).then(function (live) {
+        if (!live || !failed.has(key)) return;
+        failed.delete(key);
+        missing.set(key, -Date.now());
+        if (onTile) onTile(key);
+      });
     });
   }
+
+  // ---- what NASA has, and whether NASA can be reached ------------------------
+  var prefs = null;
+  var asking = {};                // layer id -> promise of true (answered) / false
+  var checking = null, checkedAt = 0;
+  var RECORD_MS = 6 * 3600 * 1000;
+  var NOT_YET_MS = 30 * 60 * 1000;  // when the newest day is not there yet
+
+  // The days NASA holds of one layer, about 500 bytes. True when it answered.
+  function askRecord(layer) {
+    if (asking[layer.id]) return asking[layer.id];
+    if (!window.gifos || !gifos.fetch) return Promise.resolve(false);
+    var latest = U.latestDay();
+    var url = ENDPOINT + '/1.0.0/' + layer.id + '/default/' + layer.set + '/all/' +
+              (layer.start || '2000-01-01') + '--' + latest + '.xml' +
+              '?t=' + Date.now();            // never the browser's own copy: that one answers with no wire
+    var p = gifos.fetch(url, { method: 'GET' }).then(function (r) {
+      if (!r.ok) return true;                // it answered; it just has no list
+      return r.text().then(function (xml) {
+        var m = /<Domain>([^<]*)<\/Domain>/.exec(xml);
+        if (m) {
+          var D = window.WVData;
+          D.records[layer.id] = {
+            asked: latest, at: Date.now(),
+            ranges: m[1].split(',').filter(Boolean).map(function (s) {
+              var q = s.trim().split('/');
+              return [q[0].slice(0, 10), (q[1] || q[0]).slice(0, 10)];
+            }),
+          };
+          if (prefs) prefs.put({ id: 'records', records: D.records }).catch(function () {});
+          if (T.onRecord) T.onRecord(layer);
+        }
+        return true;
+      });
+    }).catch(function () { return false; }).then(function (ok) {
+      delete asking[layer.id];
+      if (ok) T.net = 'live';
+      return ok;
+    });
+    asking[layer.id] = p;
+    return p;
+  }
+
+  // Asked once per layer, and again when the answer is old. A question that got
+  // no answer is not repeated for half a minute.
+  var askedAt = {};
+  T.askRecord = function (layer) {
+    if (layer.builtin || layer.period !== 'daily') return;
+    var rec = window.WVData.records[layer.id];
+    var end = rec && rec.ranges.length ? rec.ranges[rec.ranges.length - 1][1] : '';
+    if (rec && Date.now() - rec.at < (end < rec.asked ? NOT_YET_MS : RECORD_MS) && rec.asked === U.latestDay()) return;
+    if (Date.now() - (askedAt[layer.id] || 0) < 30000) return;
+    askedAt[layer.id] = Date.now();
+    askRecord(layer);
+  };
+
+  // One question at a time, however many pictures failed together.
+  function checkNet(layer) {
+    if (checking) return checking;
+    // Never answer from the last check: the wire may have gone since.
+    var wait = Math.max(0, 5000 - (Date.now() - checkedAt));
+    checking = new Promise(function (ok) { setTimeout(ok, wait); }).then(function () {
+      return askRecord(layer);
+    }).then(function (ok) {
+      checking = null; checkedAt = Date.now();
+      T.net = ok ? 'live' : 'offline';
+      if (T.onNet) T.onNet();
+      return ok;
+    });
+    return checking;
+  }
+
+  T.loadRecords = function (gifos) {
+    prefs = gifos.db('prefs');
+    return prefs.get('records').then(function (rec) {
+      if (rec && rec.records) window.WVData.records = rec.records;
+    }).catch(function () {});
+  };
 
   T.busy = function () { return inflight + queue.length; };
 
@@ -405,7 +498,7 @@
     var t0 = Date.now();
     return new Promise(function (resolve) {
       (function check() {
-        var left = keys.filter(function (k) { return !mem.has(k) && !missing.has(k) && !T.isFailed(k); });
+        var left = keys.filter(function (k) { return !mem.has(k) && !T.isMissing(k) && !T.isFailed(k); });
         if (!left.length || Date.now() - t0 > (timeoutMs || 12000)) return resolve(!left.length);
         setTimeout(check, 90);
       })();
