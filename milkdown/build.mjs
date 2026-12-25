@@ -106,6 +106,10 @@ if (!files['app.js'].includes("db('save')") || !files['app.js'].includes("id: 'd
   throw new Error('app.js must save the document privately');
 }
 if (!files['app.js'].includes('Milkdown.create')) throw new Error('app.js must construct Milkdown');
+// The format bar asks for commands by name: each name has to be in the bundle.
+for (const [, name] of files['app.js'].slice(files['app.js'].indexOf('var COMMANDS')).split('};')[0].matchAll(/: '(\w+)'/g)) {
+  if (!files['vendor/milkdown.js'].includes('"' + name + '"')) throw new Error('milkdown.js has no command ' + name);
+}
 if (!files['COPYING-milkdown.txt'].includes('Mirone')) throw new Error('COPYING must name Mirone');
 if (/url\(\s*['"]?https?:/i.test(files['vendor/milkdown.css']) || /fonts\.google/i.test(files['vendor/milkdown.css'])) {
   throw new Error('vendor css fetches remote');

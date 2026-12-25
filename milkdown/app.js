@@ -172,11 +172,69 @@
     persist();
   }
 
+  // Milkdown's own names for its commands. Its key objects only exist once an
+  // editor has started, so the bar asks for each command by name.
+  var COMMANDS = {
+    bold: 'ToggleStrong', italic: 'ToggleEmphasis', strike: 'ToggleStrikeThrough', code: 'ToggleInlineCode',
+    heading: 'WrapInHeading', quote: 'WrapInBlockquote', bullet: 'WrapInBulletList', ordered: 'WrapInOrderedList',
+    codeBlock: 'CreateCodeBlock', table: 'InsertTable', hr: 'InsertHr', link: 'ToggleLink'
+  };
+
   function run(name, payload) {
-    if (!ed || !ed.keys || mode !== 'write') return;
-    var key = ed.keys[name];
-    if (!key) return;
-    try { ed.command(key, payload); ed.focus(); } catch (e) {}
+    if (!ed || mode !== 'write') return;
+    try { ed.command(COMMANDS[name], payload); ed.focus(); } catch (e) {}
+  }
+
+  // The list rows the selection touches, innermost first where they nest.
+  function rowsAt(state) {
+    var rows = [], sel = state.selection;
+    for (var d = sel.$from.depth; d > 0; d--) {
+      if (sel.$from.node(d).type.name === 'list_item') { rows.push({ pos: sel.$from.before(d), node: sel.$from.node(d) }); break; }
+    }
+    state.doc.nodesBetween(sel.from, sel.to, function (node, pos) {
+      if (node.type.name === 'list_item' && pos > sel.from) rows.push({ pos: pos, node: node });
+    });
+    return rows;
+  }
+
+  // A task is a list row with a box: make the line a row if it is not one yet, then give it the box.
+  function addTask() {
+    if (!ed || mode !== 'write') return;
+    try {
+      ed.editor.action(function (ctx) {
+        var view = ctx.get('editorView');
+        if (!rowsAt(view.state).length) ed.command(COMMANDS.bullet);
+        var tr = view.state.tr;
+        rowsAt(view.state).forEach(function (row) {
+          if (row.node.attrs.checked != null) return;
+          tr.setNodeMarkup(row.pos, null, Object.assign({}, row.node.attrs, { checked: false }));
+        });
+        if (tr.docChanged) view.dispatch(tr);
+      });
+      ed.focus();
+    } catch (e) {}
+  }
+
+  // A divider goes under the block the cursor is in (Milkdown's own command cuts that block in two),
+  // or takes the place of an empty line. The cursor moves on to the line below it.
+  function addDivider() {
+    if (!ed || mode !== 'write') return;
+    try {
+      ed.editor.action(function (ctx) {
+        var view = ctx.get('editorView'), state = view.state, at = state.selection.$to, hr = state.schema.nodes.hr;
+        for (var d = at.depth; d > 0; d--) {
+          var parent = at.node(d - 1), i = at.index(d - 1);
+          var empty = d === at.depth && !at.parent.content.size && parent.canReplaceWith(i, i + 1, hr);
+          if (!empty && !parent.canReplaceWith(i + 1, i + 1, hr)) continue;
+          var from = empty ? at.before(d) : at.after(d), tr = state.tr.replaceWith(from, at.after(d), hr.create());
+          if (i === parent.childCount - 1) tr.insert(from + 1, state.schema.nodes.paragraph.create());
+          view.dispatch(tr.setSelection(state.selection.constructor.near(tr.doc.resolve(from + 1), 1)).scrollIntoView());
+          return;
+        }
+        ed.command(COMMANDS.hr); // no block to go under: the cursor is on a divider or a picture
+      });
+      ed.focus();
+    } catch (e) {}
   }
 
   function insertMd(chunk) {
@@ -225,9 +283,9 @@
       insertMd('[' + href + '](' + href + ')');
       return;
     }
-    if (!ed || !ed.keys) return;
+    if (!ed) return;
     try {
-      var ok = ed.command(ed.keys.link, { href: href });
+      var ok = ed.command(COMMANDS.link, { href: href });
       if (!ok) ed.insert('[' + href + '](' + href + ')');
       ed.focus();
     } catch (e) {
@@ -312,10 +370,10 @@
     $('btnQuote').addEventListener('click', function () { run('quote'); });
     $('btnBullet').addEventListener('click', function () { run('bullet'); });
     $('btnOrdered').addEventListener('click', function () { run('ordered'); });
-    $('btnTask').addEventListener('click', function () { insertMd('- [ ] '); });
+    $('btnTask').addEventListener('click', addTask);
     $('btnCodeBlock').addEventListener('click', function () { run('codeBlock'); });
     $('btnTable').addEventListener('click', function () { run('table', { row: 3, col: 3 }); });
-    $('btnHr').addEventListener('click', function () { run('hr'); });
+    $('btnHr').addEventListener('click', addDivider);
     $('btnLink').addEventListener('click', openSheet);
     $('linkCancel').addEventListener('click', closeSheet);
     $('linkApply').addEventListener('click', applyLink);
