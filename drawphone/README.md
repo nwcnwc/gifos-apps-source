@@ -141,9 +141,9 @@ as if nothing had happened. "Watch instead" is no lost seat: it takes effect at 
   game says so on the sharer's first screen. **A reload of that person's page ends the game too**, for
   everyone. Anyone, the sharer included, can stop playing with "Watch
   instead" and stay; if that person kept score, the next player takes over at once.
-- **After a reload, a player waits.** Anyone but the sharer can reload: their page shows the game again in a few
-  seconds, but it can take 10 seconds to a minute until the others' devices hear it and the player has the
-  seat back; the longer they had been playing, the longer it takes. Their points are kept. A round they were
+- **After a reload, a player waits.** Anyone but the sharer can reload: most
+  are back in a few seconds, but somebody who joined the meeting late can wait up to about two minutes until
+  the others' devices hear their page again. Their points are kept. A round they were
   drawing ends, and nobody scores in it.
 - The translations (de, es, ru, zh-Hans), of the screens and of the word pack, were not checked by native
   speakers.
