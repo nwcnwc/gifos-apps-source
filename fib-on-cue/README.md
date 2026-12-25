@@ -150,8 +150,8 @@ Play with people you trust: the device that keeps the score has to be believed f
 - "Not asked twice in one evening" is kept per device in the file and passed to the table when a game
   starts. A guest's list may not outlive a reload, so after everyone reloads a question can come back.
 
-- If a meeting falls apart into two groups that both play on, and then comes together again, a device can warn about points
-  although nobody cheated.
+- If a meeting falls apart into two groups that both play on, and then comes together again, a device can warn
+  about points, or about a changed card, although nobody cheated.
 - With a mouse, the meeting's own bar slides over the lowest part of the panel. The game keeps every button above
   that part and leaves room to scroll, so a long list of players never hides a button for good.
 

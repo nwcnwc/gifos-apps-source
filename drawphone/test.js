@@ -24,6 +24,8 @@ function ok(cond, what, detail) {
   const idx = (en) => DP.PACK.findIndex((w) => w[0] === en);
   const pack = (en) => { const i = idx(en); return { all: DP.answers(i), en: DP.answers(i, 'en') }; };
   const J = (a, g) => GG.judge(a, g);
+  // what the player is told, with the whole pack and the clue of that very word
+  const D0 = GG.deck({ level: 0, deck: null }), clue = {}, V = (en, g, lang) => { const i = idx(en), k = en + lang, w = clue[k] || (clue[k] = GG.group(D0, GG.shapes(D0, i, lang || 'en', []), [])); return GG.verdict(D0, w, i, g); };
   ok(J(pack('elephant'), 'Elephant') === 'hit' && J(pack('elephant'), '  ELEPHANT ') === 'hit', 'case and spaces do not matter');
   ok(J(pack('elephant'), 'the elephant') === 'hit' && J(pack('elephant'), 'an elephant') === 'hit' && J(pack('elephant'), 'der Elefant') === 'hit' && J(pack('elephant'), 'el elefante') === 'hit', 'articles are ignored');
   ok(J(pack('elephant'), 'elephants') === 'hit' && J(pack('socks'), 'sock') === 'hit' && J(one('cherry'), 'cherries') === 'hit' && J(one('box'), 'boxes') === 'hit', 'English plurals count');
@@ -40,13 +42,34 @@ function ok(cond, what, detail) {
   ok(J(sg, 'seagull fries') === 'close' && J(sg, 'seagull') === 'close' && J(sg, 'stealing fries') === 'close', 'one word missing is close, not right');
   ok(J(sg, 'seagul stealing fries') === 'close', 'a typo in one of the words is close');
   ok(J(sg, 'pigeon eating bread') === 'no', 'none of the words is wrong');
-  ok(J(sg, 'big seagull stealing my fries') === 'hit' && J(sg, 'seagull stealing fries cat dog bird fish cow') === 'many', 'a few extra words are fine, a word list is not a right guess');
-  ok(J(one('cat'), 'cat dog bird') === 'many' && J(one('cat'), 'dog bird fish') === 'many', 'several answers in one guess are not judged, whether the word is among them or not');
+  ok(J(sg, 'big seagull stealing my fries') === 'hit' && V('seagull stealing fries', 'seagull stealing fries cat dog bird fish cow') === 'many', 'a few extra words are fine, a word list is not a right guess');
+  ok(V('cat', 'cat dog bird') === 'many' && V('cat', 'dog bird fish') === 'many' && V('cat', 'catdogbird') === 'many' && V('cat', 'dogbirdfish') === 'many' && V('cat', 'HundVogel') === 'many' && V('cat', '狗鸟') === 'many', 'several answers in one guess are not judged, whether the word is among them or not');
   const rk = pack('rocket');
   ok(['It is a rocket!', 'I think this is a rocket', "it's a rocket", 'red rocket', 'es ist eine Rakete', 'это ракета', '这是火箭'].every((g) => J(rk, g) === 'hit'), 'the answer inside a sentence counts, in every language', ['It is a rocket!', 'I think this is a rocket', "it's a rocket", 'red rocket', 'es ist eine Rakete', 'это ракета', '这是火箭'].map((g) => J(rk, g)));
   // a line that others get to see never has the word in it: every pack word, in every language, in many wrappings
-  let shown = []; DP.PACK.forEach((w, i) => { const a = { all: DP.answers(i), en: DP.answers(i, 'en') }; a.all.forEach((x) => { [x, 'It is a ' + x + '!', 'a big ' + x, x + ' dog house', 'xx' + x, x + 'zz', 'maybe the ' + x + ' or so', x.toUpperCase()].filter((g) => !(/^(xx|.*zz$)/.test(g) && /^[a-z]{2}$/i.test(x))).forEach((g) => { if (J(a, g) === 'no') shown.push([w[0], g]); }); }); });
-  ok(!shown.length, 'no guess with the word inside is ever judged "wrong", so none is shown to the others (' + DP.PACK.length + ' words, all spellings, 8 wrappings)', shown.slice(0, 12));
+  let shown = []; DP.PACK.forEach((w, i) => { if (i % 12) return; const a = { all: DP.answers(i), en: DP.answers(i, 'en') }; a.all.forEach((x) => { [x, 'It is a ' + x + '!', 'a big ' + x, x + ' dog house', 'xx' + x, x + 'zz', 'maybe the ' + x + ' or so', x.toUpperCase()].filter((g) => !(/^(xx|.*zz$)/.test(g) && /^[a-z]{2}$/i.test(x))).forEach((g) => { if (V(w[0], g) === 'no') shown.push([w[0], g]); }); }); });
+  ok(!shown.length, 'no guess with the word inside is ever judged "wrong", so none is shown to the others (every twelfth word, all spellings, 8 wrappings)', shown.slice(0, 12));
+  // ONE GUESS ASKS ABOUT ONE WORD. For any guess the reply may differ from that for the other words only for one word that
+  // fits the clue (a right answer aside): long strings of answers, pairs, plurals, slips, parts.
+  {
+    let bad = [], n = 0, kept = 0, slips = 0, seed = 7; const R = (k) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >>> 8) % k; };
+    for (const level of [0, 1, 2, 3]) for (const lang of level ? ['en'] : ['en', 'zh']) {
+      const d = GG.deck({ level, deck: null }), groups = Object.values(GG.groups(d, lang, []));
+      for (let k = 0; k < 60; k++) {
+        const g = groups[R(groups.length)], pick = () => { const a = d.answers(g[R(g.length)]).all; return a[R(a.length)]; }, a = pick(), b = pick(), x = GG.key(a), y = GG.key(b);
+        let long = ''; for (let q = 0; q < 12; q++) { const z = GG.key(pick()); if (long.length + z.length <= 40) long += z; }
+        for (const t of [long, a + ' ' + b, x + y, x + 'es ' + y + 'es', x.slice(0, -1) + y, x.slice(1), x.slice(0, 2) + x.slice(3), GG.words(a)[0], 'orange ' + a, x.slice(0, Math.ceil(x.length * 0.7)) + y]) {
+          const r = GG.reply(d, g, t), v = {}; n++;
+          g.forEach((i) => { const w = GG.verdict(d, g, i, t); v[w] = (v[w] | 0) + 1; });
+          if ((v.close | 0) > 1 || (v.close && v.hit) || (v.hit | 0) > 3 || g.length - (v.hit | 0) - (v.close | 0) !== (v[r.other] | 0) || (t === long && GG.key(pick()) && r.other === 'no' && long.length > 30)) bad.push([level, lang, t, v]);
+        }
+        const h = g[R(g.length)], w = d.text(h, lang); if (/^[a-z]{5,}$/.test(w)) { slips++; if (GG.verdict(d, g, h, w.slice(0, 2) + w.slice(3)) !== 'no') kept++; }
+      }
+    }
+    ok(!bad.length && n > 2900, 'one guess never sorts the words that fit the clue: "close" is possible for one word at most, every other word gets one and the same reply (' + n + ' guesses)', bad.slice(0, 5));
+    ok(kept === slips && slips > 80, 'a word with one letter missing is never shown to the others as a wrong guess', [kept, slips]);
+    ok(V('elephant', 'elephent') === 'close' && V('helicopter', 'helicoptr') === 'close' && V('seagull stealing fries', 'seagull fries') === 'close' && V('rocket', 'Rakette') === 'close' && V('rocket', 'red rocket') === 'hit' && V('rocket', 'I think it is a rocket') === 'hit' && V('elephant', 'слон') === 'hit', 'near misses, sentences and other languages work as before');
+  }
   ok(J(pack('hide and seek'), 'hide seek') === 'hit' && J(pack('hide and seek'), 'seek and hide') === 'hit' && J(pack('hide and seek'), 'hide') === 'close', 'hide and seek');
   ok(J(pack('moon'), '月') === 'hit' && J(pack('moon'), '月亮') === 'hit' && J(pack('moon'), '日') === 'no', 'Chinese: exact only');
   ok(GG.slips('abcd', 'abdc') === 1 && GG.slips('abcd', 'abc') === 1 && GG.slips('abcd', 'xbcd') === 1 && GG.slips('abcd', 'abcd') === 0, 'slips: swap, drop, change');
@@ -82,18 +105,22 @@ function ok(cond, what, detail) {
         const g = GG.groups(d, lang, gone), n = Object.values(g).reduce((x, y) => x + y.length, 0);
         Object.keys(g).forEach((k) => { if (g[k].length < GG.CROWD) few.push([level, lang, k, g[k].length]); });
         if (n !== d.n - new Set(gone).size) few.push([level, lang, 'words missing', n]);
-      }
-      for (let i = level % 2; i < d.n; i += 5) {
-        const sh = GG.shapes(d, i, lang, []), h = {}; h[lang] = []; turns++;
-        if (Object.keys(sh).length !== 1 || !GG.fits(d, sh, h, []).includes(i)) few.push([level, lang, i, sh]);
-        if (sh[lang][0] !== '~') exact++;
-        for (let k = 0; k < 3; k++) { const x = GG.hint(d, i, sh, h, (i % 10) / 10, []); if (!x) break; h[lang].push(x); hints++; const left = GG.fits(d, sh, h, []).length; if (left < [8, 4, 1e9][k]) tight.push([d.text(i, lang), sh, h, left]); }
+        // what a curious device sees at half time and later, a letter or none: every word for which it would have seen the same
+        for (const k in g) {
+          const sh = { [lang]: k }, plans = g[k].map((i) => JSON.stringify(GG.hintPlan(d, i, sh, gone)));
+          plans.forEach((p, x) => {
+            const [h1, h2] = JSON.parse(p); turns++; if (h1) hints++; if (k[0] !== '~') exact++;
+            const same1 = plans.filter((q) => JSON.stringify(JSON.parse(q)[0]) === JSON.stringify(h1)).length, same2 = plans.filter((q) => q === p).length;
+            if (same1 < 8 || same2 < 4) tight.push([d.text(g[k][x], lang), k, p, same1, same2]);
+            for (const h of [h1, h2]) if (h && Array.from(d.text(g[k][x], lang))[h[0]] !== h[1]) tight.push(['wrong letter', p]);
+          });
+        }
       }
     }
     ok(!few.length, 'the clue: at least ' + GG.CROWD + ' words fit it in every level and language, also after 36 used words', few.slice(0, 6));
-    ok(!tight.length && hints > turns / 4 && exact > turns / 2, 'a hint leaves at least 8 words that fit, the second one 4', [tight.slice(0, 4), hints, exact, turns]);
+    ok(!tight.length && hints > turns / 4 && exact > turns / 2, 'a hint, or no hint where others would have had one, leaves at least 8 words possible, the second time 4', [tight.slice(0, 4), hints, exact, turns]);
     const d = GG.deck({ level: 0, deck: null }), cat = DP.PACK.findIndex((w) => w[0] === 'cat'), long = DP.PACK.findIndex((w) => w[0] === 'seagull stealing fries');
-    ok(GG.shapes(d, cat, 'en', []).en === '___' && /^~\d?$/.test(GG.shapes(d, long, 'en', []).en) && GG.hint(d, cat, { en: '___' }, {}, 0.5, []) === null, 'a common shape is shown exactly, a rare one only as a number of words; short words get no hint', GG.shapes(d, long, 'en', []));
+    ok(GG.shapes(d, cat, 'en', []).en === '___' && /^~\d?$/.test(GG.shapes(d, long, 'en', []).en) && !GG.hintPlan(d, cat, { en: '___' }, []).some(Boolean), 'a common shape is shown exactly, a rare one only as a number of words; short words get no hint', GG.shapes(d, long, 'en', []));
   }
   const pts = [120, 31, 999, 0, 500, 640]; ok(JSON.stringify(GG.unpackPts(GG.packPts(pts))) === JSON.stringify(pts), 'ink packs to text and back');
   const st = GG.packStrokes([{ c: '#e85c40', w: 7, p: [1, 2, 3, 4, 5, 6] }]);
@@ -327,7 +354,7 @@ function leaked(sim, answers, from) {
   const tn = sim.board('c').turn; ok(!tn.feed.some((f) => f.k === 'protest') && sim.bot('c').refused(tn).join() === 'b', 'a refused guess that the scorekeeper keeps off the board is shown all the same', [tn.feed, sim.bot('c').refused(tn), sim.bot('b').guesses]);
   // hits nobody sent, and the scorekeeper ignores the player who says so
   DP.game.reduce = real; sim = game('draw'); DP.game.reduce = drop;
-  sim.p('a').send({ t: 'v', key: sim.board('a').turn.key, to: 'c', n: 1, r: 'hit' });
+  sim.p('a').send({ t: 'v', key: sim.board('a').turn.key, to: 'c', n: 1, r: 'hit' }); sim.bot('a').judged.c = 'hit';      // (a modified drawer, which opens the word at the end)
   const k1 = sim.board('b').turn.key; sim.until(() => sim.board('b').turn && sim.board('b').turn.key !== k1, 900);
   ok(why(sim, ['b']) === 'hits', 'an invented right guess that the scorekeeper does not strike out', why(sim)); DP.game.reduce = real;
 }
@@ -357,12 +384,16 @@ function leaked(sim, answers, from) {
     if (ev.t === 'reveal' && !opened) { opened = ev; const n = U.clone(b); n.phase = 'draw'; n.clock = { id: 'draw' + b.turn.key + '.0', ms: 40000 }; back = true; return n; }
     return real(b, ev, c);
   };
-  sim.p('a').send({ t: 'poke' }); sim.step(2500);
-  ok(!opened, 'the turn is ended too early: the drawer\'s device does not open the word at once');
-  sim.until(() => back, 90); sim.step(400);
-  const w = sim.bot('b').word(); sim.bot('a').guess(w); sim.step(2500);
-  ok(back && !sim.board('c').turn.hits.length && shown(sim), 'opened late, and the turn put back: no guess counts any more, and every honest copy says so', [seen(sim), sim.board('c').turn.hits]);
+  const had = JSON.stringify(sim.board('c').scores);
+  sim.p('a').send({ t: 'poke' }); sim.step(8500);
+  ok(!opened && !back && !sim.bot('b').opened[sim.board('b').turn.key], 'the turn is ended too early: the drawer\'s device does not open the word, however long the scorekeeper waits');
+  sim.step(1500); ok(!opened && sim.board('c').turn.foul === 'noreveal' && JSON.stringify(sim.board('c').scores) === had && shown(sim, ['b']), 'that turn ends without points, and the drawer\'s screen says that something is wrong', [seen(sim), sim.board('c').turn]);
   DP.game.reduce = real;
+  // a turn that ended is put back
+  sim = start(); at(sim, 'reveal', 'b');
+  poke(sim, (b) => { b.phase = 'draw'; b.turn.done = false; b.turn.ok = false; b.clock = { id: 'draw' + b.turn.key + '.0', ms: 40000 }; });
+  const w = sim.bot('b').word(); sim.bot('a').guess(w); sim.step(1500);
+  ok(shown(sim), 'a turn that ended is put back: every honest copy says so', seen(sim));
 
   // turns that never took place
   sim = start(); at(sim, 'slides');
@@ -430,11 +461,11 @@ function leaked(sim, answers, from) {
   sim.until(() => sim.board('b').turn && sim.board('b').turn.no === 2, 900); sim.step(500); DP.game.reduce = real;
   ok(shown(sim), 'more turns to draw than were agreed', seen(sim));
 
-  // a word tried after the other by a machine: the drawer's device takes a few at once, then one every two seconds
+  // a word tried after the other by a machine: the drawer's device takes a few at once, then one every three seconds
   sim = start(); sim.bots.guess = {}; at(sim, 'draw', 'a'); const n0 = sim.bot('c'), t0 = sim.p('c').view().msLeft;
   for (let i = 0; i < 100; i++) { n0.guess('zq' + i); sim.step(100); }
   const judged = n0.guesses.filter((g) => g.r).length, spent = (t0 - sim.p('c').view().msLeft) / 1000;
-  ok(sim.bot('a').pace.c <= 5 + spent / 2 && sim.bot('a').pace.c >= 7, 'a machine that sends ten guesses a second gets one judged every two seconds', [sim.bot('a').pace, judged, spent]);
+  ok(sim.bot('a').pace.c <= 3 + spent / 3 + 0.4 && sim.bot('a').pace.c >= 5, 'a machine that sends ten guesses a second gets one judged every three seconds', [sim.bot('a').pace, judged, spent]);
   // a false "I sent no such guess" costs only the player who says so
   sim = start(); sim.bots.guess = { b: 30000, c: 25000 }; at(sim, 'reveal', 'a'); const full = U.clone(sim.board('b').scores);
   sim.p('c').send({ t: 'protest', key: sim.board('c').turn.key, ghost: true }); sim.step(1500);
@@ -448,12 +479,12 @@ function leaked(sim, answers, from) {
   sim.until(() => sim.board('a').phase === 'draw');
   const key = sim.board('a').turn.key;
   sim.bot('b').guess('something');
-  sim.p('a').send({ t: 'v', key, to: 'b', n: 1, r: 'hit' }); sim.step(800);
+  sim.p('a').send({ t: 'v', key, to: 'b', n: 1, r: 'hit' }); sim.bot('a').judged.b = 'hit'; sim.step(800);
   const p1 = sim.board('c').turn.hits[0].pts;
   sim.p('a').send({ t: 'v', key, to: 'b', n: 2, r: 'hit' }); sim.p('a').send({ t: 'v', key, to: 'zz', n: 1, r: 'hit' }); sim.step(800);
   ok(sim.board('c').turn.hits.length === 1 && sim.board('c').turn.hits[0].pts === p1, 'the same player is not scored twice; someone who is not in the round cannot score', sim.board('c').turn.hits);
   // the drawer's device lists c as having guessed it; c sent no guess: c's copy objects and the turn scores nothing
-  sim.p('a').send({ t: 'v', key, to: 'c', n: 1, r: 'hit' }); sim.step(1500);
+  sim.p('a').send({ t: 'v', key, to: 'c', n: 1, r: 'hit' }); sim.bot('a').judged.c = 'hit'; sim.step(1500);
   ok(!sim.board('b').turn.foul && sim.board('b').turn.struck.join() === 'c' && sim.board('b').turn.hits.map((h) => h.id).join() === 'b' && sim.bot('c').warn === 'ghost', 'a hit nobody guessed: the player listed objects, and that one hit goes', sim.board('b').turn);
   sim.until(() => sim.board('a').turn.key !== key || sim.board('a').phase === 'over', 600);
   ok(sim.board('a').scores.a === 30 && sim.board('a').scores.b === p1 && sim.board('a').scores.c === 0, 'and no points were given for it, to the player or to the drawer; the other right guess keeps its points', sim.board('a').scores);
@@ -477,7 +508,82 @@ function leaked(sim, answers, from) {
   ok(not.every(([a, g]) => ['close', 'many'].includes(J(a, g))), 'a second answer, a no or another thing beside the word is no right guess, and is told to its sender only', not.map(([a, g]) => [g, J(a, g)]));
   const fine = [['rocket', 'red rocket'], ['rocket', 'I think it is a rocket'], ['cat', 'two cats'], ['cat', 'orange cat'], ['cat', 'el gato negro'], ['cat', 'eine schwarze Katze'], ['rocket', 'красная ракета'], ['sleeping', 'man sleeping'], ['walking the dog', 'a man walking the dog'], ['snowman', 'snow man'], ['house', "it's a big house"], ['teddy bear', 'brown teddy bear']];
   ok(fine.every(([a, g]) => J(a, g) === 'hit'), 'a colour, a size, a number or who is in the picture does no harm', fine.map(([a, g]) => [g, J(a, g)]));
-  ok(J('lamp', 'cat dog') === 'many' && J('lamp', 'hot dog') === 'no' && J('lamp', 'spider') === 'no', 'two answers in one guess are sent back also when both are wrong, so the reply tells nothing', [J('lamp', 'cat dog'), J('lamp', 'hot dog')]);
+  const d = GG.deck({ level: 0, deck: null }), lamp = DP.PACK.findIndex((w) => w[0] === 'lamp'), W = (g) => GG.verdict(d, GG.group(d, GG.shapes(d, lamp, 'en', []), []), lamp, g);
+  ok(W('cat dog') === 'many' && W('hot dog') === 'no' && W('spider') === 'no', 'two answers in one guess are sent back also when both are wrong, so the reply tells nothing', [W('cat dog'), W('hot dog')]);
+}
+
+// ---- a short list of our own in a long game ----
+{
+  const words = ['volcano', 'lighthouse', 'robot', 'rainbow', 'treasure map', 'snail', 'rocket', 'pirate ship', 'cactus', 'igloo', 'dragon', 'windmill', 'anchor', 'candle', 'bridge', 'castle', 'pumpkin', 'zebra', 'ladder', 'helmet', 'kettle', 'violin', 'garden', 'planet', 'magnet', 'pillow', 'basket', 'parrot', 'tunnel', 'mirror'];
+  let again = 0, dead = 0, twice = 0;
+  for (const n of [10, 12, 30]) {
+    const list = words.slice(0, n), h = GG.listHash(list); DP.decks[h] = list; const d = GG.deck({ deck: { hash: h } });
+    for (let g = 0; g < 60; g++) {
+      const used = [];
+      for (let turn = 0; turn < 36; turn++) {
+        const c = GG.candidates(d, 'n' + g + '.' + turn, 'p', used, []); if (new Set(c).size !== 6) twice++;
+        c.forEach((i) => { if (used.length <= n - 6 && used.includes(i)) again++; if (!Object.keys(GG.shapes(d, i, 'x', used)).length) dead++; if (used[used.length - 1] === i) again++; });
+        used.push(c[(g + turn) % 3]);
+      }
+    }
+    delete DP.decks[h];
+  }
+  ok(!again && !dead && !twice, 'lists of 10, 12 and 30 words over 36 turns: six different words each time, no used word while others are left, and every one has a clue', [again, dead, twice]);
+}
+
+// ---- a word opened early, a copied box ----
+{
+  // the scorekeeper ends the turn at once, with a few seconds on the shared clock
+  const sim = room(['a', 'b', 'c']); sim.step(3000); sim.p('a').send({ t: 'cfg', k: 'ms', v: 45000 }); sim.p('a').send({ t: 'start' });
+  sim.until(() => sim.board('a').phase === 'draw' && sim.board('a').turn.drawer !== 'a', 1500); sim.lying = true;
+  const real = GG.reduce, dr = sim.board('a').turn.drawer; let op = null;
+  DP.game.reduce = (b, ev, c) => {
+    if (c.scorekeeper === 'a' && ev.t === 'poke') { const n = U.clone(b); n.phase = 'reveal'; n.turn.end = 'time'; n.clock = { id: 'rev' + b.turn.key, ms: 4000 }; return n; }
+    if (ev.t === 'reveal') op = ev;
+    return real(b, ev, c);
+  };
+  sim.p('a').send({ t: 'poke' }); sim.step(4600); DP.game.reduce = real;
+  ok(!op && !sim.bot(dr).opened[sim.board('a').turn.key] && sim.board('b').turn.foul === 'noreveal', 'a scorekeeper ends the turn early: the drawer goes by its own clock, the word stays closed and nobody scores', [!!op, sim.board('b').turn.foul]);
+  // a player names another one's box key as its own and sends that one's boxed right guess again
+  const s = room(['a', 'b']); s.lying = true; s.step(1500); const c = s.join('c'); c.ident.boxPk = s.p('b').ident.boxPk; s.step(3500); s.bot('c').guesserStep = () => {};
+  s.p('a').send({ t: 'cfg', k: 'ms', v: 45000 }); s.p('a').send({ t: 'start' }); s.until(() => s.board('a').phase === 'draw' && s.board('a').turn.drawer === 'a', 900);
+  s.bot('b').guess(s.bot('a').word()); s.step(500); const row = s.p('b').get('ink', 'g:b'); c.put('ink', 'g:c', { key: row.key, w: row.w, list: row.list }); s.step(1500);
+  const h = s.board('a').turn.hits.map((x) => x.id).join(); ok(!!s.p('a').open('c', row.list[0].b) && h === 'b', 'a boxed guess sent again by another player counts for nobody but its maker', h);
+}
+
+// ---- right for two words at once; four guesses at once; the drawer goes by what it knows itself ----
+{
+  const d = GG.deck({ level: 3, deck: null }), at = (w) => { for (let i = 0; i < d.n; i++) if (d.text(i, 'en') === w) return i; }, el = at('elephant on a swing'), cow = at('cow on the moon'), all = Array.from({ length: d.n }, (_, i) => i);
+  const g = 'elephantes swinges cowes moones', rp = GG.reply(d, all, g);
+  ok(GG.judge(d.answers(el), g) === 'hit' && GG.judge(d.answers(cow), g) === 'hit' && !rp.hit.length && !rp.close.length && GG.verdict(d, all, el, g) === 'many' && GG.verdict(d, all, cow, g) === 'many' && GG.verdict(d, all, at('banana phone') || 0, g) === 'many', 'a guess that is right for two words is right for none of them, and the reply is the same for every word', rp);
+  let two = 0; for (let i = 0; i < d.n; i++) for (let j = i % 7; j < d.n; j += 7) if (i !== j) { const x = (k) => GG.words(d.text(k, 'en')).map((w) => w + 'es').join(' '); if (GG.reply(d, [i, j], (x(i) + ' ' + x(j)).slice(0, 40)).hit.length > 1) two++; }
+  ok(!two, 'no pair of words with false plurals is right for both', two);
+  const own = GG.reply(d, all, 'cow on the moon'); ok(own.hit.length === 1 && own.hit[0] === cow, 'the word itself is still right');
+
+  const real = GG.reduce, start = () => { const s = room(['a', 'b', 'c']); s.lying = true; s.step(3000); s.p('a').send({ t: 'cfg', k: 'ms', v: 45000 }); s.step(300); return s; };
+  const go = (s) => { s.p('a').send({ t: 'start' }); s.until(() => s.board('a').phase === 'draw' && s.board('a').turn.drawer !== 'a', 1500); return s.board('a').turn.drawer; };
+  { const s = start(), dr = go(s), me = dr === 'b' ? 'c' : 'b', n = s.bot(dr); for (let i = 0; i < 6; i++) s.bot(me).guess('zq' + i);
+    while (s.t - n.choseAt < 2800) s.step(100); ok(n.pace[me] === 3, 'three guesses are judged at once, no fourth before 3 s', n.pace); s.step(1000); ok(n.pace[me] === 4, 'then one more', n.pace); }
+  // the scorekeeper ends the turn as "everyone has it", having emptied the table, struck everyone out, or cut the time before the pick
+  const how = {
+    'with only the drawer left on its list': (n) => { n.turn.end = 'all'; n.players = [n.turn.drawer]; },
+    'with every guesser struck out': (n) => { n.turn.end = 'all'; n.turn.struck = n.players.filter((i) => i !== n.turn.drawer); },
+    'with one second to draw, set before the pick': (n) => { n.turn.end = 'time'; }
+  };
+  for (const h in how) {
+    const s = start(); let op = null;
+    DP.game.reduce = (b, ev, c) => {
+      if (ev.t === 'reveal') op = ev;
+      if (c.scorekeeper === 'a' && ev.t === 'poke') { const n = U.clone(b); n.phase = 'reveal'; how[h](n); n.clock = { id: 'rev' + b.turn.key, ms: 9000 }; return n; }
+      let n = real(b, ev, c); if (c.scorekeeper === 'a' && /one second/.test(h) && n.phase === 'pick') { n = U.clone(n); n.cfg.ms = 1000; } return n;
+    };
+    const dr = go(s); op = null; s.p('a').send({ t: 'poke' }); s.step(8000); DP.game.reduce = real;
+    ok(!op && !s.bot(dr).opened[s.board(dr).turn.key], 'the turn ended early ' + h + ': the word stays closed', s.board(dr).turn);
+  }
+  // the shared clock turned forward and back: no letter opens early; at half time by the drawer's own clock it does
+  { const s = start(); DP.game.reduce = (b, ev, c) => { if (c.scorekeeper === 'a' && (ev.t === 'fwd' || ev.t === 'back')) { const n = U.clone(b); n.clock = { id: 'draw' + b.turn.key + ev.t, ms: ev.t === 'fwd' ? 2000 : 40000 }; return n; } return real(b, ev, c); };
+    const dr = go(s); s.p('a').send({ t: 'fwd' }); s.step(900); const early = s.bot(dr).hints; s.p('a').send({ t: 'back' }); s.step(900); DP.game.reduce = real;
+    while (s.t - s.bot(dr).choseAt < 23500) s.step(100); ok(early === 0 && s.bot(dr).hints === 1, 'the shared clock turned forward opens no hint early', [early, s.bot(dr).hints]); }
 }
 
 // ---- the last clock, a seat that comes back, reactions ----

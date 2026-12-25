@@ -25,8 +25,8 @@ Anyone at the table can choose the game and press **Start**:
 
 1. The drawer is offered **three words** that nobody else can see, and picks one. **Other words** shows three more, once a turn.
 2. The drawer draws. No letters, no numbers. Everyone else sees the drawing grow and a clue to the word: one box per letter, or only the number of words when the exact shape would give the answer away. The clue is in the language of the person who pressed Start.
-3. Type guesses as fast as you like, one answer at a time. A wrong guess shows to everyone. A right guess shows only as "got it". If you are close, only you are told. A sentence counts too: "It is a cat!", and so does "red rocket" for a rocket. Two answers at once ("cat dog") do not.
-4. Letters may open as hints at half time and again later, for longer words, as long as several words still fit.
+3. Type guesses as fast as you like, one answer at a time. A wrong guess shows to everyone. A right guess shows only as "got it". If you are close to the word, only you are told. If what you typed could mean several words, you are told that instead, whatever the word is. A sentence counts too: "It is a cat!", and so does "red rocket" for a rocket. Two answers at once ("cat dog") do not.
+4. Letters may open as hints at half time and again later, for longer words. Sometimes none opens.
 5. Once you have it, your answer stays on your screen, and four **reactions** take the place of the guess box. They float over every screen.
 6. When only one player is left guessing, the clock goes down to **15 seconds**. That player loses no points by it.
 7. The turn ends when the time is up or everyone has it. Then the word is revealed and checked on every device.
@@ -49,9 +49,10 @@ Then the chains are shown **one step at a time, on every screen at once**: anyon
 
 ## Fair play
 
-- **What no player can do:** read the word from what the devices send, score or judge in somebody else's name, or change the word once the clue is out.
+- **What no player can do:** read the word itself in what the devices send, score or judge in somebody else's name, or change the word once the clue is out.
 - **What the other devices notice:** points that do not add up, or a turn, setting or team changed after it was settled. A red line then names the device that keeps score. It is a warning: a very bad connection can in rare cases cause one too.
 - **What a changed scorekeeper's device can still do unnoticed:** set a speed bonus within its limits, ignore a guess as too late, skip a turn or end the game early.
+- **Trying words:** a changed guesser's device can go through the word list, one word every three seconds. Without looking at the drawing it has the word within half a minute in about one turn in three. Everyone sees its wrong guesses. With a short list of your own (30 words or fewer) that works in most turns.
 
 Play with people you trust: the device that keeps the score has to be believed for the rest. The menu says whose it is.
 

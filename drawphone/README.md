@@ -33,17 +33,22 @@ vendor/        the MIT notice of Drawphone (packed inside the GIF too)
    steer them, because the commitment was locked before the random values existed. The first three are
    offered, the next three are the "other words".
 3. **The clue.** The drawer publishes one clue, in the language of the person who pressed Start, and a sealed note of which
-   of the six it took. The clue is the exact shape (one mark per letter) only when at least 20 words left in the deck have
-   that shape; otherwise it is just the number of words, or no more than "length not shown". So at least 20 words always
-   fit it. Later single letters open as hints, and only letters that leave at least 8 words that fit, then at least 4.
-4. **Guesses** travel boxed to the drawer's key. The drawer's device judges them and publishes
-   verdicts: a wrong guess in words, a right one only as "got it", a near miss only as "close" for
-   that guesser. A guess that has the word anywhere in it is never published as a wrong one. It judges four guesses
-   of one player at once and then one more every two seconds, so trying the whole deck takes a machine far too long.
-5. **The reveal.** When the turn ends the drawer opens the commitment. The drawer's device does not take the
-   scorekeeper's word for it: it waits until its own clock has run out, everyone here has guessed right, or only one guesser has been left for 15
-   seconds. Failing that, it opens the word a few seconds late. From the moment
-   it opens the word it counts no guess. The scorekeeper and every other
+   of the six it took. With the built-in words the clue is the exact shape (one mark per letter) only when at least 20 unused
+   words have that shape; otherwise it is just the number of words, or no more than "length not shown". So each built-in level
+   starts with 20 words or more that fit. A list of your own can have fewer.
+   Later, single letters open as hints. The drawer does not choose them: one rule splits the words that fit into parts of at
+   least 8, the second time at least 4, and the word's part decides which letter opens, or that none does. So a missing hint
+   gives away no more than a hint. (With fewer than 20 words at the start these parts can be smaller.)
+4. **Guesses** travel boxed to the drawer's key, with the name of their maker and the turn inside, so nobody can send
+   somebody else's again. The drawer's device judges them and publishes verdicts: a wrong guess in words, a right one only
+   as "got it", a near miss only as "close" for that guesser. **One guess asks about one word:** "close" is said only when the
+   guess is near a single one of the words that fit the clue. A guess with several answers in it, joined up or not, or one that
+   is near several words, gets one and the same reply whatever the word is. The device judges three guesses of one player at
+   once and then one more every three seconds.
+5. **The reveal.** When the turn ends the drawer opens the commitment, but only when its own clock has run out, everyone here
+   has guessed right by its own judging, or one guesser has been left for 15 seconds. If the scorekeeper ends the turn
+   earlier, the word stays closed and the turn ends without points. From the moment it opens the word the drawer's device
+   counts no guess. The scorekeeper and every other
    device recompute the words and check that the revealed one was on offer and that the clue and the
    hints were true. Points go on the board only then. A reveal that fails, or never comes, means
    nobody scores that turn, and everyone is told.
@@ -58,10 +63,10 @@ counts the words that fit the clue at every level and in every language.
 
 **What no player can do** (anyone but the player whose device keeps score):
 
-- Read the word, or its number, from what the devices send each other before it is revealed. What is public always leaves
-  several words possible: 20 at first, at least 8 and then 4 once letters are open.
+- Read the word itself, or its number, from what the devices send each other before it is revealed. What is public narrows it
+  down to a group of words (see "Knowing the deck" below), not to one.
 - Score, judge, open hints or reveal in somebody else's name. Every row is signed, and only players at the table count.
-- Read what somebody else guessed right or nearly right. Those guesses are boxed to the drawer.
+- Read what somebody else guessed right or nearly right, or send that guess again as their own. Guesses are boxed to the drawer.
 - As the drawer: choose the words that are dealt, or change the word after the clue is out.
 - Send words with a reaction. Its row holds the number of one of four pictures, and nothing else is shown.
 
@@ -87,9 +92,11 @@ Play with people you trust: the device that keeps the score has to be believed f
 Some things need no modified scorekeeper:
 
 - **Telling someone.** The drawer, or anyone who has it, can say the word aloud, or agree on a code (reactions too).
-- **Knowing the deck.** The word pack is open. A modified guesser's device can list the words that fit the clue and the open
-  letters and try them, one every two seconds. Its wrong guesses stand on every screen. It can also see that somebody was
-  just told "close".
+- **Knowing the deck.** The word pack is open, so a modified guesser's device can list the words that fit the clue and try them
+  one by one: three at once, then one every three seconds, without looking at the drawing. In simulated turns such a device
+  knew the word after 15 seconds in about one turn in five, and after 30 seconds in about two in five.
+  Its wrong guesses stand on every screen. **A short list of your own is no protection:** with 30 words it was one
+  turn in two after 30 seconds, with 10 words nearly every turn.
 - **Two players together.** The drawer and the last player to add a random value can pick the words between them.
 - **The drawer judges.** A modified drawer's device can accept a wrong guess from a friend, and it knows the "other words"
   from the start. A drawer who never opens the word spoils the turn: nobody scores.
@@ -128,7 +135,8 @@ as if nothing had happened. "Watch instead" is no lost seat: it takes effect at 
 
 - The clue is in one language for the whole table: that of the person who pressed Start. Others see which language it is.
   A guess still counts in all five.
-- With an own list of fewer than 40 words the clue is usually left out, because too few words share a shape.
+- With an own list of fewer than 40 words the clue is usually left out, because too few words share a shape. In a long game
+  a short list runs dry; then the words used longest ago can come back.
 - **In a meeting the game closes for everyone when the person who shared it leaves the meeting.** The
   game says so on the sharer's first screen. **A reload of that person's page ends the game too**, for
   everyone. Anyone, the sharer included, can stop playing with "Watch

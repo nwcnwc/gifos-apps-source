@@ -360,6 +360,47 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   ok(sim.until(() => sim.board('d').phase === 'over', 600) && sim.board('d').note === 'few', 'everyone else leaves: the game ends, nothing hangs', [sim.board('d').phase, sim.board('d').note]);
 }
 
+// ---- somebody leaves in the middle of a phrase and another device hears nothing for a while ----
+// In a meeting a page can get the game's rows through one neighbour. When that person leaves, it may hear nothing for up to
+// half a minute, although it is connected and what it sends still arrives.
+{
+  const deaf = (sim, id) => {
+    const T = sim.p(id), room = T.onRoom, rows = T.onRows; T.onRoom = T.onRows = () => {};
+    return () => { T.onRoom = room; T.onRows = rows; T.seenV = {}; sim.pushRoom(); };
+  };
+  // d keeps score, a speaks. d leaves within a second of the lips moving; the last tap comes 1.7 s later
+  const play = (who, ids, reads) => {
+    const sim = room(ids); sim.step(3000); sim.bots.read = reads || {}; sim.p('a').send({ t: 'laps', v: 1 }); sim.p('a').send({ t: 'start' });
+    sim.bots.go = false;
+    for (const id of ids.slice(0, ids.indexOf('a'))) { sim.until(() => sim.board('a').turn && sim.board('a').turn.speaker === id && sim.board('a').phase === 'ready', 100); sim.bot(id).pass(); }
+    sim.bots.go = true; sim.bots.at = {}; ids.forEach((id) => { sim.bots.at[id] = id === who ? 14500 : 12300; });
+    sim.until(() => sim.board('a').turn.speaker === 'a' && sim.board('a').phase === 'mouth', 300);
+    if (who === 'b') sim.until(() => sim.board('a').turn.cur.picks.some((p) => p.id === 'b'), 30);
+    const hear = deaf(sim, who); sim.leave('d');
+    return { sim, hear };
+  };
+  let { sim, hear } = play('a', ['d', 'e', 'a']);
+  ok(sim.until(() => sim.board('e').phase === 'open' && sim.p('e').view().scorekeeper === 'e', 60) && !sim.board('e').turn.cur.rv, 'the scorekeeper leaves, the next one takes over, and the last tap comes in while the speaker\'s device hears nothing');
+  sim.step(20000);
+  ok(sim.board('e').phase === 'open' && sim.board('a').phase === 'mouth', 'the phrase is not given up: the board waits for the speaker', [sim.board('e').phase, sim.board('e').turn && sim.board('e').turn.end]);
+  hear();
+  ok(sim.until(() => sim.board('a').phase === 'show', 60) && sim.board('e').turn.cur.gain.e === 2 && sim.board('e').turn.cur.gain.a === 1, 'when it hears again after 26 s the phrase is opened and scored', sim.board('e').turn && sim.board('e').turn.cur);
+  ok(all(sim, (b, id) => !sim.bot(id).warn && !sim.bot(id).sealWarn && !sim.bot(id).scoreWarn), 'and no device raises a false alarm');
+  ({ sim, hear } = play('b', ['d', 'c', 'a', 'b']));
+  sim.until(() => sim.board('c').phase === 'open' && sim.board('c').turn.cur.rv, 60); sim.step(20000);
+  const p = sim.board('c').phase; hear(); sim.until(() => sim.board('c').phase === 'show', 60);
+  ok(p === 'open' && sim.board('c').turn.cur.gain.b >= 1 && all(sim, (b, id) => !sim.bot(id).warn && !sim.bot(id).sealWarn && !sim.bot(id).scoreWarn), 'the same for a reader who had tapped: the answer is opened late and counts', [p, sim.board('c').turn.cur]);
+  // a speaker's device that stays silent holds the table up once, and not for ever
+  ({ sim, hear } = play('a', ['d', 'e', 'c', 'a']));
+  sim.until(() => sim.board('e').phase === 'open', 60); const t0 = sim.t;
+  ok(sim.until(() => sim.board('e').phase === 'void', 500) && sim.board('e').turn.end === 'noreveal' && sim.t - t0 < LO.OPEN_MS + LO.WAIT_MS + 1500, 'one that stays silent ends the turn after the wait', [sim.t - t0, sim.board('e').turn.end]);
+  // the reader who had tapped reloads after somebody left: nobody waits for an answer that page can no longer open
+  ({ sim, hear } = play('c', ['d', 'e', 'a', 'b', 'c'], { e: 'none' })); hear();
+  sim.until(() => ['b', 'c'].every((id) => sim.board('a').turn.cur.picks.some((x) => x.id === id)), 60); sim.reload('b');
+  sim.until(() => sim.board('a').phase === 'open' && sim.board('b'), 400); const t1 = sim.t;
+  ok(sim.until(() => sim.board('a').phase === 'show', 400) && sim.t - t1 < 3000 && sim.board('a').turn.cur.gain.b === undefined && sim.board('a').turn.cur.gain.c >= 1, 'a page that was reloaded says that it cannot open its answer: nobody waits for it', [sim.t - t1, sim.board('a').turn.cur]);
+}
+
 // ---- a reader's page reloads: before the tap they still play the phrase, after it that tap cannot be opened ----
 {
   const sim = room(['a', 'b', 'c', 'd']); sim.step(3000);
@@ -684,7 +725,7 @@ for (const k of [0, 3]) {
       return real(b, ev, x);
     };
     sim.until(() => sim.board('b').turn.cur.target != null, 300); const was = quiet(sim); sim.bots.next = false; sim.leave('a');
-    sim.until(() => sim.board('b').phase === 'show' && sim.board('b').turn.cur.opened.x, 300); LO.game.reduce = real;
+    sim.until(() => sim.board('b').phase === 'show' && sim.board('b').turn.cur.opened.x, 300 + LO.WAIT_MS / 100); LO.game.reduce = real;      // c never opens, so the board waits for it first
     ok(was && sim.board('b').turn.k === 0 && sim.board('b').turn.cur.gain.x === 2 && told(sim, 'sealed'), 'a new scorekeeper adds an answer after the phrase was open: noticed', see(sim));
   }
   // honest: a game ended early, the first screen, a new game, a copy that slept through all of it, a second new game

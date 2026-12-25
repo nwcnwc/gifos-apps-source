@@ -465,6 +465,7 @@
       if (!g.el || g.shown === g.r) return;
       g.shown = g.r;
       if (g.r === 'many') { g.el.className = 'bubble me close'; g.el.textContent = T('gg.many'); play('close'); }
+      else if (g.r === 'again') { g.el.className = 'bubble me close'; g.el.textContent = T('gg.again'); play('close'); }
       else if (g.r === 'close') { g.el.className = 'bubble me close'; g.el.textContent = T('gg.close', { text: g.text }); play('close'); }
       else if (g.r === 'hit') { g.el.className = 'bubble me hit'; once('hit' + t.key, function () { play('good'); }); }
     });

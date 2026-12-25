@@ -22,7 +22,7 @@
     this.warn = null; this.book = {}; this.scoreFault = '';
     this.kept = {}; this.sealFault = null; this.seedOf = {}; this.votes = null; this.objections = {};
     this.looked = 0; this.wokeAt = -1e9; this.revAt = 0; this.quiet = 0; this.endAt = -1e9; this.objected = {}; this.waits = {};
-    this.met = {}; this.presence = {}; this.opened = {}; this.guessed = {}; this.listed = {}; this.pace = {};
+    this.met = {}; this.presence = {}; this.table = {}; this.opened = {}; this.guessed = {}; this.listed = {}; this.pace = {};
   }
   var A = Keeper.prototype;
   A.board = function () { return this.p.view().board; };
@@ -36,7 +36,8 @@
     // A copy that starts in the middle of a game it is already dealt into is a restarted device: the others
     // give its new key no secrets until the next game, so it gives up its turns to draw in this one.
     if (this.first === undefined) { this.first = b.gid; this.firstNo = b.phase === 'lobby' ? 0 : b.no | 0; this.cameLate = b.phase === 'slides' || b.phase === 'over'; if (b.phase !== 'lobby' && b.phase !== 'over' && (b.players || []).indexOf(me) >= 0) this.restartedIn = b.gid; }
-    if (this.gid !== b.gid) { this.gid = b.gid; if (this.p.trust) this.p.trust(); }      // a new game: every key is taken as it is
+    if (this.gid !== b.gid) { this.gid = b.gid; this.table = {}; this.gameMs = GG.TIMES.indexOf(b.cfg.ms) >= 0 ? b.cfg.ms : GG.TIMES[GG.TIMES.length - 1]; if (this.p.trust) this.p.trust(); }      // a new game: every key is taken as it is
+    if (b.phase !== 'lobby') (b.players || []).forEach(function (id) { self.table[id] = 1; });
     this.stillIn();
     this.look(v, b);
     this.audit(v, b);
@@ -210,7 +211,7 @@
     if ((b.phase === 'pick' || b.phase === 'draw') && !this.cand && t.pub) this.cand = GG.candidates(deck, secret.nonce, t.pub, b.used, b.usedGroups);
     if (b.phase === 'pick' && !this.choice && b.hold == null && v.msLeft > 0 && v.msLeft < 2500) this.choose(this.page * 3);
     if (b.phase === 'draw' && this.choice && !this.repick && !this.opened[t.key]) {      // (once the word is open, no guess counts)
-      var ans = deck.answers(this.choice.i);
+      var group = GG.group(deck, t.shapes, b.used);
       b.players.forEach(function (id) {
         if (id === me || t.hits.some(function (h) { return h.id === id; })) return;
         if (self.judged[id] === 'hit') { if (t.struck.indexOf(id) < 0 || self.again[id]) return; self.again[id] = 1; self.judged[id] = self.hitN[id]; }      // they said it was not theirs: they may guess again
@@ -219,28 +220,30 @@
         row.list.forEach(function (g) {
           if (!g || !(g.n > (self.judged[id] | 0)) || self.judged[id] === 'hit') return;
           // nobody types faster than this: a machine that tries word after word has to wait its turn
-          if ((self.pace[id] | 0) >= GG.PACE[0] + (self.now() - self.choseAt) / GG.PACE[1]) return;
+          if ((self.pace[id] | 0) >= GG.PACE[0] + Math.floor((self.now() - self.choseAt) / GG.PACE[1])) return;
           self.pace[id] = (self.pace[id] | 0) + 1;
-          var open = self.p.open(id, g.b), text = open && typeof open.g === 'string' ? open.g.slice(0, 40) : null;
+          var open = self.p.open(id, g.b), text = open && typeof open.g === 'string' && open.by === id && open.k === t.key + '.' + t.rewords ? open.g.slice(0, 40) : null;      // (made by this player for this word: a copied box counts for nobody)
           self.judged[id] = g.n;
           if (text === null) return;
-          var r = GG.judge(ans, text), e = { t: 'v', key: t.key, to: id, n: g.n, r: r };
+          var r = GG.verdict(deck, group, self.choice.i, text), e = { t: 'v', key: t.key, to: id, n: g.n, r: r };
           if (r === 'no') e.text = text;
           if (r === 'hit') { self.judged[id] = 'hit'; self.hitN[id] = g.n; }
           self.p.send(e);
         });
       });
       // how long, by my own judging, only one player has been left who does not have it (once sure who is here, once in doubt)
-      var rest = b.players.filter(function (id) { return id !== me && self.judged[id] !== 'hit' && t.struck.indexOf(id) < 0; }), some = b.players.some(function (id) { return self.judged[id] === 'hit'; });
+      var rest = this.unhit(t), some = Object.keys(this.table).some(function (id) { return self.judged[id] === 'hit'; });
       var near = function (sure) { return some && rest.filter(function (id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return p && p.here && (!sure || self.knows.unsure.indexOf(id) < 0); }).length <= 1; };
       if (!this.oneAt && near(false)) this.oneAt = this.now();
       if (!this.oneMaybe && near(true)) this.oneMaybe = this.now();
       // hints: one letter at half time, one more at three quarters
-      var total = t.last ? GG.LAST_MS : b.cfg.ms, left = v.msLeft + (b.cut | 0) - (t.stop | 0), want = left < total * 0.25 ? 2 : left < total * 0.5 ? 1 : 0;
+      // (by my own clock: the shared one could be turned forward to open them early)
+      var part = function (from, all) { var f = (self.now() - from) / all; return f > 0.75 ? 2 : f > 0.5 ? 1 : 0; };
+      var want = Math.max(part(this.choseAt, this.choseMs), t.last && this.oneAt ? part(this.oneAt, GG.LAST_MS) : 0);
       if (want > this.hints && v.msLeft > 0 && b.hold == null) {
-        this.hints = want;
-        var open = {}, h = GG.hint(deck, this.choice.i, t.shapes, t.hints, this.rand(), b.used);
-        if (h) { open[Object.keys(t.shapes)[0]] = h; this.p.send({ t: 'hint', key: t.key, open: open }); }
+        for (var plan = GG.hintPlan(deck, this.choice.i, t.shapes, b.used), open; this.hints < want; this.hints++) if (plan[this.hints]) {
+          open = {}; open[Object.keys(t.shapes)[0]] = plan[this.hints]; this.p.send({ t: 'hint', key: t.key, open: open });
+        }
       }
     }
     if (b.phase === 'reveal' && !t.done && this.choice && !this.done['rv' + t.key] && this.mayOpen(v, b, t)) {
@@ -251,17 +254,20 @@
     }
   };
   // Is the turn really over? The scorekeeper says so, but a word opened too early is a word it could use. My own clock has run
-  // out, or everyone here has it by my own judging, or only one player has been left for the short last clock. Otherwise I wait: only shortly before nobody would score it is opened all
-  // the same (someone may have left whom I still see), and no guess counts from then on.
+  // out, or everyone here has it by my own judging, or only one player has been left for the short last clock. Otherwise the
+  // word stays closed, whatever the shared clock shows, and the turn ends without points.
+  // What it goes by is its own: who was dealt in at any time in this game (never fewer), who is here, whom it judged right, who
+  // objected in their own signed row, and the time to draw as it was when the game began.
+  A.unhit = function (t) {
+    var self = this, me = this.p.view().me;
+    return Object.keys(this.table).filter(function (id) { return id !== me && self.judged[id] !== 'hit' && !(t.struck.indexOf(id) >= 0 && self.objected[t.key + '/' + id]); });
+  };
   A.mayOpen = function (v, b, t) {
     var self = this;
     if (this.now() - this.choseAt >= this.choseMs - 1500) return true;
     if (t.last && this.oneAt && this.now() - this.oneAt >= GG.LAST_MS - 1500) return true;
-    if (t.end === 'all' && b.players.every(function (id) {
-      var p = v.players.filter(function (x) { return x.id === id; })[0];
-      return id === v.me || !p || !p.here || self.judged[id] === 'hit' || t.struck.indexOf(id) >= 0;
-    })) return true;
-    return v.msLeft < 5000;
+    if (t.end === 'all' && this.unhit(t).every(function (id) { var p = v.players.filter(function (x) { return x.id === id; })[0]; return !p || !p.here; })) return true;
+    return false;
   };
   // The drawer: the three words on offer now: [{ k, text }]. Empty until the deal is done.
   A.offers = function () {
@@ -286,7 +292,7 @@
     if (!t || !this.isDrawer() || !this.cand || !deck || this.cand[k] == null) return false;
     if (!(b.phase === 'pick' && !this.choice) && !(b.phase === 'draw' && this.repick)) return false;
     this.choice = { k: k, i: this.cand[k] }; this.repick = false; this.hints = 0; this.judged = {};
-    this.pace = {}; this.again = {}; this.hitN = {}; this.choseAt = this.now(); this.choseMs = b.cfg.ms; this.choseKey = t.key; this.rang = false; this.oneAt = 0; this.oneMaybe = 0;
+    this.pace = {}; this.again = {}; this.hitN = {}; this.choseAt = this.now(); this.choseMs = this.gameMs; this.choseKey = t.key; this.rang = false; this.oneAt = 0; this.oneMaybe = 0;
     this.p.send({ t: 'chose', key: t.key, shapes: GG.shapes(deck, this.choice.i, GG.roomLang(deck, b.cfg), b.used), lock: GG.lock(this.commits[t.commit].nonce, k) });
     return true;
   };
@@ -309,7 +315,7 @@
     if (this.guesses.length && (b.phase === 'draw' || b.phase === 'reveal')) {
       this.p.recent(t.drawer).forEach(function (e) {
         if (!e || e.t !== 'v' || e.to !== me || e.key !== t.key) return;
-        self.guesses.forEach(function (g) { if (g.n === e.n && !g.r && (e.r === 'hit' || e.r === 'close' || e.r === 'many' || e.r === 'no')) g.r = e.r; });
+        self.guesses.forEach(function (g) { if (g.n === e.n && !g.r && (e.r === 'hit' || e.r === 'close' || e.r === 'many' || e.r === 'again' || e.r === 'no')) g.r = e.r; });
       });
     }
     // after the reveal: was a right guess of mine refused?
@@ -317,8 +323,8 @@
       this.done['pr' + t.key] = 1;
       var deck = GG.deck(b.cfg);
       if (deck && t.word >= 0 && !t.hits.some(function (h) { return h.id === me; })) {
-        var ans = deck.answers(t.word);
-        if (this.guesses.some(function (g) { return g.w === t.rewords && g.r && GG.judge(ans, g.text) === 'hit'; })) { this.warn = 'denied'; this.p.send({ t: 'protest', key: t.key }); }
+        var group = GG.group(deck, t.shapes, this.before(b).used);
+        if (this.guesses.some(function (g) { return g.w === t.rewords && g.r && GG.verdict(deck, group, t.word, g.text) === 'hit'; })) { this.warn = 'denied'; this.p.send({ t: 'protest', key: t.key }); }
       }
     }
   };
@@ -374,7 +380,7 @@
     this.guesses.push({ n: ++this.gn, text: text, r: null, w: t.rewords });
     if (this.guesses.length > 30) this.guesses.shift();
     var list = this.guesses.filter(function (g) { return !g.r && g.w === t.rewords; }).slice(-6), self = this, out = [];
-    list.forEach(function (g) { var bx = self.p.seal(t.drawer, { g: g.text }, 96); if (bx) out.push({ n: g.n, b: bx }); });
+    list.forEach(function (g) { var bx = self.p.seal(t.drawer, { g: g.text, by: v.me, k: t.key + '.' + t.rewords }, 256); if (bx) out.push({ n: g.n, b: bx }); });
     this.p.put(LIVE, 'g:' + v.me, { key: t.key, w: t.rewords, list: out }, { fast: true });
     this.guessRow = true;
     return true;

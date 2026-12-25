@@ -22,7 +22,7 @@
   GG.LAST_MS = 15000;       // only one player is left who does not have it: the clock goes down to this
   GG.GRACE_MS = 6000;       // a seat that is lost may come back: nobody is given up before this
   GG.PICTURES = ['\uD83E\uDD29', '\uD83E\uDD2F', '\uD83E\uDD14', '\uD83D\uDE1C'];      // reactions: none of them pictures a word of the pack
-  GG.PACE = [4, 2000];      // guesses judged for one player: four at once, then one more every 2 s
+  GG.PACE = [3, 3000];      // guesses judged for one player: three at once, then one more every 3 s
 
   // ---------------------------------------------------------------- the judge ----
   var SMALL = {};
@@ -66,7 +66,7 @@
   function near(a, b) {
     var len = Math.max(a.length, b.length);
     if (/[^\u0000-\u024f\u0400-\u04ff]/.test(a + b)) return false;      // no "nearly" for Chinese: one sign off is another word
-    return len >= 4 && GG.slips(a, b) <= (len >= 8 ? 2 : 1);
+    return len >= 4 && Math.abs(a.length - b.length) <= 2 && GG.slips(a, b) <= (len >= 8 ? 2 : 1);
   }
   // Words around an answer: "It is a rocket!", "I think it's ...". They never count for or against a guess.
   var FILLER = {};
@@ -97,9 +97,12 @@
   function describes(G, at) { return !!DESCRIBES[G[at]] && (at === 0 || !isKnown(G[at])); }
   // 2: the same word (or its English plural, when allowed), 1: a slip away, 0: different.
   function wordFit(a, g, en) { return a === g || (en && plural(a, g)) ? 2 : near(a, g) ? 1 : 0; }
+  // the content words of an answer, worked out once
+  var partsOf = {}, partsN = 0;
+  function parts(answer) { var k = 'w' + answer; if (!partsOf[k]) { if (partsN++ > 9000) { partsOf = {}; partsN = 0; } partsOf[k] = GG.words(answer); } return partsOf[k]; }
   // One answer against a guess: 'hit', 'close' or 'no'.
   function judgeOne(answer, G, en) {
-    var A = GG.words(answer), aj = A.join(''), gj = G.join(''), i, j, fit, best, at = 0, used = {}, exact = 0, some = 0;
+    var A = parts(answer), aj = A.join(''), gj = G.join(''), i, j, fit, best, at = 0, used = {}, exact = 0, some = 0;
     if (!gj || !aj) return 'no';
     if (aj === gj || (en && plural(aj, gj))) return 'hit';
     if (A.length === 1) {
@@ -119,31 +122,63 @@
     if (some > 0 || near(aj, gj)) return 'close';
     return 'no';
   }
-  // answers: { all: [every right spelling, any language], en: [the English ones] }.
-  // 'hit', 'close' (told to the sender only), 'many' (several answers at once: told to the sender only) or 'no'.
-  GG.judge = function (answers, guess) {
+  // How a guess stands to ONE word. answers: { all: [every right spelling, any language], en: [the English ones] }.
+  // 'hit', 'close' (a slip away, a part of it, or the word stands inside the guess) or 'no'. What a player is told is
+  // GG.verdict: this alone would tell too much.
+  GG.judge = function (answers, guess) { return judgeAll(answers, reading(guess)); };
+  // a guess, read once: all its words, those that count, and everything joined up
+  function reading(guess) {
     guess = String(guess == null ? '' : guess).replace(/^(我觉得|我猜|这是|那是|这|是|好像|一[个只辆把条棵朵艘])+(?=[\u4e00-\u9fff])/, '').replace(/([\u4e00-\u9fff])[吧吗]$/, '$1');
-    var out = 'no', i, r, en = {}, G = GG.words(guess), bare = G.filter(function (w) { return !FILLER[w]; }), longest = 1, beside = false, flat, a;
-    if (!bare.length) bare = G;
-    (answers.en || []).forEach(function (a) { en[a] = 1; });
+    var G = GG.words(guess);
+    return { G: G, bare: bareOf(G), flat: G.join('') };
+  }
+  function judgeAll(answers, g) {
+    var out = 'no', i, r, a, en;
     for (i = 0; i < answers.all.length; i++) {
-      r = judgeOne(answers.all[i], bare, !!en[answers.all[i]]);
-      if (r !== 'hit' && bare.length !== G.length) r = judgeOne(answers.all[i], G, !!en[answers.all[i]]) === 'hit' ? 'hit' : r;
+      a = answers.all[i]; en = !!answers.en && answers.en.indexOf(a) >= 0;
+      r = judgeOne(a, g.bare, en);
+      if (r !== 'hit' && g.bare.length !== g.G.length) r = judgeOne(a, g.G, en) === 'hit' ? 'hit' : r;
       if (r === 'hit') return 'hit';
-      if (r === 'close') out = 'close';
-      if (r === 'beside') beside = true;
-      longest = Math.max(longest, GG.words(answers.all[i]).length);
+      if (r !== 'no') out = 'close';
     }
-    // Several answers in one guess: not judged at all, right or wrong. Whether the word was among them is not said.
-    if (bare.length > longest + 1) return 'many';
-    if (out !== 'close' && bare.length === 2 && isKnown(bare[0]) && isKnown(bare[1]) && !isKnown(bare.join(''))) return 'many';
-    if (beside) return 'close';
-    // A wrong guess is shown to everyone. One that has the word inside ("rocketship") is told to its sender only.
-    if (out === 'no') for (flat = G.join(''), i = 0; i < answers.all.length; i++) {
-      a = GG.key(answers.all[i]);
-      if (a && flat.indexOf(a) >= 0 && (a.length >= 3 || !latin(a) || G.indexOf(a) >= 0)) return 'close';
-    }
+    if (out === 'no') for (i = 0; i < answers.all.length; i++) if (inside(parts(answers.all[i]).join(''), g.flat, g.G)) return 'close';
     return out;
+  }
+  function bareOf(G) { var b = G.filter(function (w) { return !FILLER[w]; }); return b.length ? b : G; }
+  // the word stands inside the guess ("rocketship"); two letters only count as a word of their own
+  function inside(a, flat, G) { return !!a && flat.indexOf(a) >= 0 && (a.length >= 3 || !latin(a) || G.indexOf(a) >= 0); }
+  // How many answers of the deck stand in the guess, one after the other, spaces or not: the longest first.
+  function held(deck, flat) {
+    var sp = deck.spell || (deck.spell = {}), i, n = 0, l, k, top = deck.longest | 0;
+    if (!top) { for (i = 0; i < deck.n; i++) deck.answers(i).all.forEach(function (a) { k = GG.key(a); if (k.length >= 3 || !latin(k)) { sp[k] = 1; top = Math.max(top, k.length); } }); deck.longest = top; }
+    for (i = 0; i < flat.length;) { for (l = Math.min(top, flat.length - i); l > 0; l--) if (sp[flat.substr(i, l)] === 1) break; if (l > 0) { n++; i += l; } else i++; }
+    return n;
+  }
+  // WHAT A GUESS TELLS. Every device can work out which words fit the clue, so an answer that is different for many of them
+  // is a question about all of them at once. Here one guess is a question about ONE word: when it is right for or close to
+  // more than one word that fits the clue, "close" is not said at all, and the reply is the same whatever the word is.
+  //   'hit' | 'close' (only to the sender) | 'many' (several answers in one guess) | 'again' (could mean several words) | 'no'
+  // `group`: the words that fit the clue (GG.group). { hit: [...], close: [...], other: the reply for every other word }
+  GG.WORDS = 6;
+  GG.reply = function (deck, group, guess) {
+    var out = { hit: [], close: [], other: 'no' }, g = reading(guess), exact = false, risky = false, part = false;
+    group.forEach(function (i) {
+      var a = deck.answers(i), r = judgeAll(a, g);
+      if (r === 'no') return;
+      out[r].push(i);
+      a.all.forEach(function (x) { var w = parts(x), k = w.join(''); if (g.bare.every(function (y) { return w.indexOf(y) >= 0; })) part = true;      // (some words of one long answer: "seagull fries")
+        if (k === g.flat || k === g.bare.join('')) exact = true; if (r === 'close' && inside(k, g.flat, g.G)) risky = true; });
+    });
+    if (out.hit.length > 1 && !exact) { out.hit = []; out.close = []; out.other = 'many'; }      // right for two words at once, and exactly none of them
+    else if (g.bare.length > GG.WORDS || (!part && !isKnown(g.flat) && held(deck, g.flat) > 1)) { out.other = 'many'; out.close = []; }
+    else if (out.close.length && out.close.length + out.hit.length > 1) { out.other = exact && !risky ? 'no' : 'again'; out.close = []; }
+    return out;
+  };
+  var said = null;      // the last reply: asked again for each word in the tests
+  GG.verdict = function (deck, group, i, guess) {
+    var r = said && said.deck === deck && said.group === group && said.guess === guess ? said.r : GG.reply(deck, group, guess);
+    said = { deck: deck, group: group, guess: guess, r: r };
+    return r.hit.indexOf(i) >= 0 ? 'hit' : r.close.indexOf(i) >= 0 ? 'close' : r.other;
   };
 
   // ---------------------------------------------------------------- decks ----
@@ -191,10 +226,17 @@
     };
   };
   GG.langs = function (deck) { return deck.custom ? ['x'] : (DP.LANGS || ['en']); };
+  // The words that are out of play. In a long game a short list of our own runs dry: then those used longest ago come back,
+  // so that six are always left.
+  GG.spent = function (deck, used) {
+    var out = [], seen = {}, i;
+    for (i = (used || []).length - 1; i >= 0 && out.length < deck.n - 6; i--) if (!seen[used[i]]) { seen[used[i]] = 1; out.push(used[i]); }
+    return out;
+  };
   // Six cards for a turn: the first three are offered, the next three are the "other words". Skips used words and
   // look-alikes. Everyone gets the same six from (nonce, pub), so the reveal can be checked.
   GG.candidates = function (deck, nonce, pub, used, usedGroups) {
-    var stream = S.draw(nonce, pub, deck.n, Math.min(deck.n, 60), used), out = [], groups = {}, i, g;
+    var gone = GG.spent(deck, used), stream = S.draw(nonce, pub, deck.n, Math.min(deck.n - gone.length, 60), gone), out = [], groups = {}, i, g;
     (usedGroups || []).forEach(function (x) { groups[x] = 1; });
     for (i = 0; i < stream.length && out.length < 6; i++) {
       g = deck.group(stream[i]);
@@ -220,7 +262,7 @@
   GG.roomLang = function (deck, cfg) { return deck.custom ? 'x' : GG.langs(deck).indexOf(cfg && cfg.lang) >= 0 ? cfg.lang : GG.langs(deck)[0]; };
   GG.groups = function (deck, lang, used) {
     var out = {}, pool = {}, rest = [], gone = {}, i, k, m, keys;
-    (used || []).forEach(function (x) { gone[x] = 1; });
+    GG.spent(deck, used).forEach(function (x) { gone[x] = 1; });
     for (i = 0; i < deck.n; i++) if (!gone[i]) { m = GG.mask(deck.text(i, lang)); (out[m] || (out[m] = [])).push(i); }
     Object.keys(out).forEach(function (m) {
       if (out[m].length >= GG.CROWD) return;
@@ -240,26 +282,47 @@
     for (k in g) if (g[k].indexOf(i) >= 0) out[lang] = k;
     return out;
   };
-  // The words that fit everything public: the clue and the open letters. This is what a curious device can work out.
+  // The words that fit the clue.
+  GG.group = function (deck, shapes, used) { var lang = Object.keys(shapes || {})[0]; return GG.groups(deck, lang, used)[shapes[lang]] || []; };
+  // The words that fit the clue and the open letters.
   GG.fits = function (deck, shapes, hints, used) {
-    var lang = Object.keys(shapes || {})[0], g = GG.groups(deck, lang, used)[shapes[lang]] || [], open = (hints && hints[lang]) || [];
-    return g.filter(function (i) { var c = Array.from(deck.text(i, lang)); return open.every(function (h) { return c[h[0]] === h[1]; }); });
+    var lang = Object.keys(shapes || {})[0], open = (hints && hints[lang]) || [];
+    return GG.group(deck, shapes, used).filter(function (i) { var c = Array.from(deck.text(i, lang)); return open.every(function (h) { return c[h[0]] === h[1]; }); });
   };
-  // The next letter to open as a hint: [position, letter]. Null when a third of the letters are open already, for words
-  // under five letters (one letter of "cat" gives it away), and when too few words would fit what is then known: at
-  // least 8 with one letter open, 4 with two. A clue without a shape opens the first letter only.
+  // HINTS. No letter at half time tells something too: a curious device knows for which words there would have been one. So
+  // the hint is no choice of the drawer's. The words still possible are split by one rule, the same on every device, into
+  // parts of at least 8 at half time and at least 4 the second time: one part for each letter at one place, and one part for
+  // which nothing opens. Whatever is seen, or not seen, a whole part stays possible.
+  // Words under five letters get no letter, no word more than a third of its letters, and a clue without a shape only its first.
   GG.FIT = [8, 4];
-  GG.hint = function (deck, i, shapes, hints, rnd, used) {
-    var lang = Object.keys(shapes || {})[0], chars = Array.from(deck.text(i, lang)), open = (hints && hints[lang]) || [], free = [], got = {}, j, left;
-    var vague = String(shapes[lang]).charAt(0) === '~';
-    open.forEach(function (h) { got[h[0]] = 1; });
-    for (j = 0; j < chars.length; j++) if (!/[\s-]/.test(chars[j]) && !got[j]) free.push(j);
-    if (free.length + open.length < 5 || open.length >= Math.floor((free.length + open.length) / 3) || open.length >= GG.FIT.length || (vague && open.length)) return null;
-    left = GG.fits(deck, shapes, hints, used);
-    free = (vague ? [0] : free).filter(function (p) { return left.filter(function (x) { return Array.from(deck.text(x, lang))[p] === chars[p]; }).length >= GG.FIT[open.length]; });
-    if (!free.length) return null;
-    j = free[Math.floor((rnd == null ? 0.5 : rnd) * free.length) % free.length];
-    return [j, chars[j]];
+  GG.split = function (deck, list, shape, lang, step, taken) {
+    var vague = shape.charAt(0) === '~', texts = {}, best = null, places = [], p, len;
+    list.forEach(function (i) { texts[i] = Array.from(deck.text(i, lang)); });
+    function letters(i) { return texts[i].filter(function (c) { return !/[\s-]/.test(c); }).length; }
+    if (vague) { if (!step) places = [0]; } else for (p = 0, len = Array.from(shape).length; p < len; p++) if (shape.charAt(p) === '_' && taken.indexOf(p) < 0) places.push(p);
+    places.forEach(function (p) {
+      var by = {}, quiet = [], keys, said = 0;
+      list.forEach(function (i) { var n = letters(i); if (n < 5 || taken.length >= Math.floor(n / 3)) quiet.push(i); else (by[texts[i][p]] || (by[texts[i][p]] = [])).push(i); });
+      Object.keys(by).forEach(function (c) { if (by[c].length < GG.FIT[step]) { quiet = quiet.concat(by[c]); delete by[c]; } });
+      // too few for whom nothing opens: that would name them, so the smallest part joins them
+      while (quiet.length && quiet.length < GG.FIT[step] && (keys = Object.keys(by)).length) {
+        keys.sort(function (a, b) { return by[a].length - by[b].length || (a < b ? -1 : 1); }); quiet = quiet.concat(by[keys[0]]); delete by[keys[0]];
+      }
+      for (var c in by) said += by[c].length;
+      if (said && (!best || said > best.said)) best = { at: p, by: by, quiet: quiet, said: said };
+    });
+    return best;
+  };
+  // Both hints for word i: [[position, letter] or null, the same again]; `left` gets the words that stay possible.
+  GG.hintPlan = function (deck, i, shapes, used, left) {
+    var lang = Object.keys(shapes || {})[0], list = GG.group(deck, shapes, used), out = [], taken = [], step, s, c;
+    for (step = 0; step < 2; step++) {
+      s = GG.split(deck, list, String(shapes[lang]), lang, step, taken); c = null;
+      if (s) { c = Array.from(deck.text(i, lang))[s.at]; if (s.by[c] && s.by[c].indexOf(i) >= 0) { list = s.by[c]; taken.push(s.at); out.push([s.at, c]); } else { list = s.quiet; out.push(null); } }
+      else out.push(null);
+      if (left) left.push(list);
+    }
+    return out;
   };
   // What a guesser sees: the shape with the open letters filled in.
   GG.shown = function (shape, open) {
@@ -502,7 +565,7 @@
   }
   // Check a reveal against what the board holds. Every copy can run this.
   GG.checkReveal = function (b, rv) {
-    var t = b.turn, deck = GG.deck(b.cfg), cand, i, word, hints, h, chars;
+    var t = b.turn, deck = GG.deck(b.cfg), cand, i, word, hints, h, plan;
     if (!rv || !S.checkCommit(t.commit, rv.salt, rv.nonce)) return { ok: false, why: 'commit' };
     if (!deck) return { ok: true, unchecked: true, i: -1, word: '' };
     cand = GG.candidates(deck, rv.nonce, t.pub, b.used, b.usedGroups);
@@ -510,8 +573,8 @@
     if (i == null || (rv.k | 0) < 0 || (rv.k | 0) > 5 || t.lock !== GG.lock(rv.nonce, rv.k)) return { ok: false, why: 'card' };
     word = GG.roomLang(deck, b.cfg);
     if (!t.shapes || Object.keys(t.shapes).join() !== word || t.shapes[word] !== GG.shapes(deck, i, word, b.used)[word]) return { ok: false, why: 'shape' };
-    hints = (t.hints && t.hints[word]) || []; chars = Array.from(deck.text(i, word));
-    for (h = 0; h < hints.length; h++) if (chars[hints[h][0]] !== hints[h][1]) return { ok: false, why: 'hint' };
+    hints = (t.hints && t.hints[word]) || []; plan = GG.hintPlan(deck, i, t.shapes, b.used).filter(Boolean);
+    for (h = 0; h < hints.length; h++) if (!plan[h] || plan[h][0] !== hints[h][0] || plan[h][1] !== hints[h][1]) return { ok: false, why: 'hint' };
     return { ok: true, i: i, id: deck.id ? deck.id(i) : -1, word: deck.custom ? deck.text(i) : '', group: deck.group(i) };
   };
   // Which of the six words was taken, sealed: published with the shape, opened by the reveal (the nonce is secret until then).

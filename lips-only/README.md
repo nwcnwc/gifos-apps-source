@@ -50,7 +50,8 @@ test.js        node tests: the content, the points, whole games on a simulated t
   waited for. If the speaker leaves, is away for 15 s, or their device restarts, the turn ends and the
   phrase on the table scores nothing. A reader whose page reloads plays on
   once the meeting hears that device again (see Known gaps); a tap made just before the
-  reload can no longer be opened and counts as no answer. If the scorekeeper leaves, the next seat carries on from the
+  reload can no longer be opened and counts as no answer. When somebody
+  has just left, the reveal waits up to half a minute longer for a device that hears nothing for a moment. If the scorekeeper leaves, the next seat carries on from the
   board in the middle of a phrase. With two players left the turn is finished, then the game ends with
   the scores so far and says it needs three.
 - A set is not dealt twice in one evening: each device keeps the sets it has played (for 18 hours) and
