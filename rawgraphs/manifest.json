@@ -3,7 +3,7 @@
   "appId": "rawgraphs",
   "name": "RAWGraphs",
   "shortName": "RAWGraphs",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minBuild": 5861,
   "description": "Paste a table, map columns onto a chart. The dataset lives in this file.",
   "entry": "index.html",

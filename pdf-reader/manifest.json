@@ -3,7 +3,7 @@
   "appId": "pdf-reader",
   "name": "PDF Reader",
   "shortName": "PDF",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 947,
   "description": "Open a PDF on this device. The file stays here. Invite is follow-along.",
   "entry": "index.html",

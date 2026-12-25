@@ -11,7 +11,8 @@
   --quote: #5e81ac;
   --code: #ebcb8b;
   --mark: #a3be8c;
-  --hud: 36px;
+  --hud: 42px;
+  --tap: 32px;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -47,8 +48,8 @@ body {
   flex: none;
   background: transparent; color: var(--muted);
   border: 0; border-radius: 0;
-  font: 700 12px/1 system-ui, sans-serif;
-  height: 26px; min-width: 3.15rem; padding: 0 .55rem; cursor: pointer;
+  font: 700 13px/1 system-ui, sans-serif;
+  height: var(--tap); min-width: 3.15rem; padding: 0 .55rem; cursor: pointer;
 }
 .tab.on, .tab[aria-selected="true"] {
   color: var(--accent-ink); background: var(--accent);
@@ -60,25 +61,29 @@ body {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   scrollbar-width: none;
+  /* The buttons fade out at the edge when there are more to swipe to. */
+  padding-right: 24px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
 .toolbar::-webkit-scrollbar { display: none; }
 .toolbar button {
   flex: none;
-  min-width: 30px; height: 28px; padding: 0 .45rem;
+  min-width: max(34px, var(--tap)); height: var(--tap); padding: 0 .45rem;
   background: transparent; color: var(--ink);
   border: 0; border-radius: 6px;
-  font: 700 12px/1 system-ui, sans-serif; cursor: pointer;
+  font: 700 14px/1 system-ui, sans-serif; cursor: pointer;
 }
 .toolbar button i { font-style: italic; font-weight: 700; }
 .toolbar button s { text-decoration: line-through; }
 .toolbar button:active { background: #1a2030; }
 .split { width: 1px; height: 16px; background: var(--line); flex: none; margin: 0 .1rem; }
 .more {
-  flex: none;
-  width: 32px; height: 28px; padding: 0;
+  flex: none; margin-left: auto;
+  width: max(36px, var(--tap)); height: var(--tap); padding: 0;
   background: transparent; color: var(--ink);
   border: 0; border-radius: 6px;
-  font: 700 16px/1 system-ui, sans-serif; cursor: pointer;
+  font: 700 18px/1 system-ui, sans-serif; cursor: pointer;
 }
 .more:active, .more[aria-expanded="true"] { background: #1a2030; }
 .menu {
@@ -97,7 +102,7 @@ body {
   background: transparent; color: var(--ink);
   border: 0; border-radius: 7px;
   font: 650 15px/1 system-ui, sans-serif;
-  height: 40px; padding: 0 .75rem; cursor: pointer;
+  height: 44px; padding: 0 .75rem; cursor: pointer;
 }
 .menu button:active, .menu .file:active { background: #1a2030; }
 .file { display: inline-flex; align-items: center; position: relative; overflow: hidden; }
@@ -129,11 +134,11 @@ body {
 .foot {
   flex: none;
   display: flex; align-items: center; gap: .6rem;
-  min-height: calc(20px + env(safe-area-inset-bottom, 0px));
+  min-height: calc(24px + env(safe-area-inset-bottom, 0px));
   padding: 0 .7rem env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--line);
   background: #0e1218;
-  color: var(--muted); font-size: .72rem;
+  color: var(--muted); font-size: .8125rem;
   white-space: nowrap; overflow: hidden;
 }
 .status, .meet { flex: none; margin: 0; color: inherit; font-size: inherit; }
@@ -201,7 +206,7 @@ body {
 .milkdown li[data-item-type="task"]::before {
   content: "";
   position: absolute;
-  left: 0; top: .38em;
+  left: 0; top: .22em;
   width: .85em; height: .85em;
   border: 2px solid var(--accent);
   border-radius: 3px;
@@ -264,19 +269,19 @@ body {
 .sheet-card h2 { margin: 0 0 .7rem; font-size: 1.05rem; }
 .sheet-card label {
   display: flex; flex-direction: column; gap: .3rem;
-  font-size: .82rem; color: var(--muted); font-weight: 650;
+  font-size: .875rem; color: var(--muted); font-weight: 650;
 }
 .sheet-card input {
   font: 16px/1.3 system-ui, sans-serif;
   color: var(--ink); background: var(--paper);
   border: 1px solid var(--line); border-radius: 8px;
-  height: 42px; padding: 0 .7rem;
+  height: 44px; padding: 0 .7rem;
 }
 .sheet-actions {
   display: flex; gap: .45rem; justify-content: flex-end; margin-top: .85rem;
 }
 .sheet-actions button {
-  height: 42px; padding: 0 1rem; border-radius: 8px;
+  height: 44px; padding: 0 1rem; border-radius: 8px;
   border: 1px solid var(--line); background: #1a2030; color: var(--ink);
   font: 650 15px/1 system-ui, sans-serif; cursor: pointer;
 }
@@ -286,7 +291,22 @@ body {
 
 body.source-on .toolbar { display: none; }
 
+button:focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tab.on:focus-visible { outline-color: var(--accent-ink); }
+.sheet-actions button:focus-visible { outline-offset: 2px; }
+@media (hover: hover) {
+  .toolbar button:hover, .more:hover, .menu button:hover, .menu .file:hover { background: #1a2030; }
+  .tab:not(.on):hover { color: var(--ink); }
+  .sheet-actions button:hover { filter: brightness(1.12); }
+}
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  :root { --hud: 50px; --tap: 44px; }
+  .toolbar { gap: 0; }
+}
+
 @media (max-width: 480px) {
+  .tab { min-width: 0; padding: 0 .33rem; }
   .milkdown .ProseMirror {
     padding: .7rem .75rem 2.2rem;
     max-width: none;

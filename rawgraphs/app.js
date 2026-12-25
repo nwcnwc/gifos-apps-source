@@ -158,6 +158,20 @@
     box.innerHTML = html;
   }
 
+  // The picture on screen is drawn for the space it has, so its words stay readable
+  // on a phone. Copy SVG keeps the standard 960 by 540 picture.
+  function viewSize(view) {
+    var w = view.clientWidth - 12, h = view.clientHeight - 12;
+    if (!(w > 40 && h > 40)) return null;
+    var pie = chartId === 'piechart';
+    // Pie and stacked bar have a key beside or under them that needs the width.
+    var least = pie ? 640 : chartId === 'stackedbar' ? 800 : 520;
+    // Under 220 high, the names beside bars would run into each other.
+    var vw = Math.max(least, Math.min(1100, w), Math.min(960, 220 * w / h));
+    var vh = Math.max(220, Math.min(vw * (pie ? 0.85 : 1.35), vw * h / w));
+    return { w: Math.round(vw), h: Math.round(vh), labels: true };
+  }
+
   function draw() {
     var view = $('view');
     if (!view) return;
@@ -174,7 +188,9 @@
     }
     setError('');
     lastSvg = out.svg;
-    view.innerHTML = out.svg;
+    var size = viewSize(view);
+    var fitted = size ? root.RawCharts.drawChart(chartId, rows, mapping, size) : null;
+    view.innerHTML = fitted && fitted.ok ? fitted.svg : out.svg;
   }
 
   function applyTable(csv, name, keepMap) {
@@ -245,6 +261,24 @@
     });
   }
 
+  // GifOS does not hand apps the clipboard directly, so copy the way a page
+  // always could: select the words in a field and copy the selection.
+  function copyByHand(text) {
+    var back = document.activeElement, ta = document.createElement('textarea'), did = false;
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    try {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(0, text.length);
+      did = document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+    if (back && back.focus) back.focus({ preventScroll: true });
+    return did;
+  }
+
   function copySvg() {
     var msg = $('copyMsg');
     function say(t) {
@@ -254,6 +288,7 @@
       setTimeout(function () { msg.hidden = true; }, 1600);
     }
     if (!lastSvg) { say('Nothing to copy yet.'); return; }
+    if (copyByHand(lastSvg)) { say('SVG copied.'); return; }
     var clip = navigator.clipboard;
     if (clip && clip.writeText) {
       clip.writeText(lastSvg).then(function () { say('SVG copied.'); }).catch(function () { say('Could not copy.'); });
@@ -328,6 +363,8 @@
     $('tabType').addEventListener('click', function () { setTab('type'); });
     $('tabMap').addEventListener('click', function () { setTab('map'); });
     $('tabChart').addEventListener('click', function () { setTab('chart'); });
+    if (root.ResizeObserver) new root.ResizeObserver(function () { draw(); }).observe($('view'));
+    else root.addEventListener('resize', draw);
     $('shareBtn').addEventListener('click', function () {
       if (root.RawMp && root.RawMp.enter) root.RawMp.enter();
     });

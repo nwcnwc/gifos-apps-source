@@ -3,7 +3,7 @@
   "appId": "regexr",
   "name": "RegExr",
   "shortName": "RegExr",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minBuild": 5861,
   "description": "Live regex tester with a cheatsheet. The pattern lives in this file.",
   "entry": "index.html",
