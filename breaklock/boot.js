@@ -437,6 +437,7 @@
   }
 
   function goHome() {
+    if (G.role === 'solo') soloRow = null;   // given up on purpose
     stopCountdown();
     G.ended = true;
     G.secret = null;
@@ -543,7 +544,8 @@
     renderVersus();
     if (!versusOn()) {
       if (G.role === 'set' || G.role === 'crack' || G.role === 'watch') {
-        if (G.screen === 'game' && !G.secret) goHome();
+        if (soloRow) openSolo();
+        else if (G.screen === 'game' && !G.secret) goHome();
       }
       return;
     }
@@ -675,7 +677,28 @@
     }
   }
 
+  // The lock you were cracking alone. It stays in the save during a match and is back when the match is over for good.
+  var soloRow = null;
+  function noteSolo() {
+    if (G.role !== 'solo' || !G.secret) return;
+    soloRow = G.ended || G.type === TYPE.COUNTDOWN ? null : {
+      secret: G.secret.suite.slice(),
+      attempts: G.attempts.map(function (a) { return { s: a.s, g: a.g, w: a.w }; }),
+      type: G.type, difficulty: G.difficulty, count: G.count
+    };
+  }
+  function openSolo() {
+    G.secret = Pattern.fromSuite(soloRow.secret);
+    G.attempts = soloRow.attempts || [];
+    G.count = soloRow.count | 0;
+    G.type = soloRow.type || TYPE.PRACTICE;
+    G.difficulty = soloRow.difficulty || soloRow.secret.length;
+    $('summary').hidden = true;
+    startSolo(G.type, G.difficulty, true);
+  }
+
   function saveSoon() {
+    noteSolo();
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 200);
   }
@@ -695,16 +718,7 @@
       lastType: G.type,
       lastDiff: G.difficulty
     };
-    if (G.role === 'solo' && G.secret && !G.ended && G.type !== TYPE.COUNTDOWN) {
-      row.secret = G.secret.suite.slice();
-      row.attempts = G.attempts.map(function (a) { return { s: a.s, g: a.g, w: a.w }; });
-      row.type = G.type;
-      row.difficulty = G.difficulty;
-      row.count = G.count;
-    } else {
-      row.secret = null;
-      row.attempts = [];
-    }
+    Object.assign(row, soloRow || { secret: null, attempts: [] });
     prefsDb.put(row).catch(function () {});
   }
 
@@ -723,13 +737,9 @@
       G.type = row.lastType;
       G.typeIndex = G.type === TYPE.PRACTICE ? 0 : G.type === TYPE.CHALLENGE ? 1 : 2;
     }
-    if (row.secret && row.secret.length && row.type !== TYPE.COUNTDOWN && !versusOn()) {
-      G.secret = Pattern.fromSuite(row.secret);
-      G.attempts = row.attempts || [];
-      G.count = row.count | 0;
-      G.type = row.type || TYPE.PRACTICE;
-      G.difficulty = row.difficulty || row.secret.length;
-      startSolo(G.type, G.difficulty, true);
+    if (row.secret && row.secret.length && row.type !== TYPE.COUNTDOWN) {
+      soloRow = { secret: row.secret, attempts: row.attempts || [], type: row.type, difficulty: row.difficulty, count: row.count | 0 };
+      if (!versusOn()) openSolo();
     }
   }
 
