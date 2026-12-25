@@ -4,7 +4,7 @@
   'use strict';
 
   var api = null, room = null, me = { id: null, name: 'You' };
-  var on = false, subscribed = false, guest = false, owner = true;
+  var on = false, loaded = false, subscribed = false, guest = false, owner = true;
   var $ = function (id) { return document.getElementById(id); };
 
   function snapshot() {
@@ -15,7 +15,8 @@
     };
   }
   function publish() {
-    if (!on || !room || !me.id || guest) return;
+    // Nothing goes out before the saved recipe has been read: a friend must not see the empty one.
+    if (!on || !loaded || !room || !me.id || !owner) return;
     room.put(snapshot()).catch(function () {});
   }
   function statusOf() {
@@ -57,6 +58,7 @@
   }
   var Mp = {
     watch: watch, publish: publish,
+    ready: function () { loaded = true; publish(); },
     get guest() { return guest; },
     onHost: null, onStatus: null,
     onState: function (st) {

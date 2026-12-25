@@ -324,6 +324,7 @@
       }).catch(function () {});
     }
     ready.then(function () {
+      if (root.MPMp) root.MPMp.ready();
       if (!picDb) return;
       return picDb.get('pic').then(function (row) {
         if (row && row.jpg) loadUrl(row.jpg, 'Last photo');
