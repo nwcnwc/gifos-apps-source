@@ -5,7 +5,7 @@
   header{background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:8px 14px;font-weight:700;color:var(--accent,#5cc8ff);flex:none;display:flex;align-items:center;gap:12px}
   header #tabs{margin-left:auto;font-weight:700}
   #wrap{flex:1;display:flex;min-height:0}
-  #side{width:290px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--border,#2a2a3f);background:var(--surface,#101018)}
+  #side{width:320px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--border,#2a2a3f);background:var(--surface,#101018)}
   #rows{flex:1;overflow-y:auto;min-height:0}
   .row{display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-bottom:1px solid var(--border,#1c1c2b)}
   .sw{width:18px;height:18px;border-radius:50%;flex:none;margin-top:5px;cursor:pointer;border:2px solid transparent}
@@ -17,8 +17,8 @@
   .row-del{flex:none;background:none;border:0;color:var(--muted,#8888aa);cursor:pointer;padding:4px 6px;margin-top:2px;line-height:0}
   .row-del:hover{color:#ff7878}
   .row-del svg{pointer-events:none}
-  .sl{display:flex;align-items:center;gap:6px;padding:2px 0 4px}
-  .sl input[type=range]{flex:1;accent-color:var(--accent,#5cc8ff)}
+  .sl{display:flex;align-items:center;gap:6px;padding:2px 0 4px;margin-right:-33px}
+  .sl input[type=range]{flex:1;min-width:0;accent-color:var(--accent,#5cc8ff)}
   .sl input[type=number]{width:58px;background:var(--bg,#0a0a0f);border:1px solid var(--border,#2a2a3f);border-radius:5px;color:var(--text,#e0e0f0);font-size:12px;padding:2px 4px}
   .sl .play{background:none;border:1px solid var(--border,#2a2a3f);border-radius:5px;color:var(--text,#e0e0f0);cursor:pointer;font-size:12px;padding:2px 7px}
   .sl .play.on{background:var(--accent,#5cc8ff);color:var(--onaccent,#04223a);border-color:transparent}
@@ -44,6 +44,39 @@
     body.mode-graph #side{display:none}
     body.mode-list #gwrap{display:none}
     body.mode-graph #wrap,body.mode-list #wrap{flex-direction:column}
+  }
+  #keypad button:active,#gbtns button:active,#addrow:active,.sl .play:active{filter:brightness(.92)}
+  button:focus-visible,.sw:focus-visible{outline:2px solid var(--accent,#5cc8ff);outline-offset:1px}
+  /* A finger gets full-size targets: the tabs, every key, the bin, the colour dot, the slider and the zoom buttons. */
+  @media (pointer:coarse){
+    header{padding-top:2px;padding-bottom:2px;min-height:var(--gifos-tap,44px)}
+    #tabs button{min-height:var(--gifos-tap,44px);padding:8px 12px}
+    .row{gap:10px;padding:2px 8px}
+    .sw{position:relative;margin-top:13px}
+    .sw::after{content:"";position:absolute;top:-13px;bottom:-13px;left:-8px;right:-10px}
+    .row input.ex{min-height:var(--gifos-tap,44px)}
+    .row-del{min-width:var(--gifos-tap,44px);min-height:var(--gifos-tap,44px);margin-top:0}
+    .sl{gap:8px;padding:0 0 6px;margin-right:-54px}
+    .sl input[type=range]{min-height:var(--gifos-tap,44px)}
+    .sl input[type=number]{width:60px;min-height:var(--gifos-tap,44px);font-size:var(--gifos-input-text,16px)}
+    .sl .play{min-width:var(--gifos-tap,44px);min-height:var(--gifos-tap,44px);font-size:14px}
+    .err{font-size:var(--gifos-text-min,13px)}
+    #readout{font-size:var(--gifos-text-min,13px)}
+    #addrow{min-height:var(--gifos-tap,44px)}
+    #keypad button{min-height:var(--gifos-tap,44px);padding:0;font-size:16px}
+    #gbtns button{width:var(--gifos-tap,44px);height:var(--gifos-tap,44px)}
+  }
+  @media (pointer:coarse) and (min-width:641px){
+    #side{width:360px}
+  }
+  /* A wide, short window (a phone on its side): the title bar gives its height to the list, and on a touch
+     screen the keys become one row that slides sideways. */
+  @media (min-width:641px) and (max-height:500px){
+    header{display:none}
+  }
+  @media (pointer:coarse) and (min-width:641px) and (max-height:500px){
+    #addrow{margin:6px 8px}
+    #keypad{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46px;overflow-x:auto}
   }
 </style>
 <header><span data-i18n="title">Calculator</span> <div id="tabs"><button type="button" id="tabG" class="on" data-i18n="tab.graph">Graph</button><button type="button" id="tabL" data-i18n="tab.list">List</button></div></header>

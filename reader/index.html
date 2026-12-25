@@ -9,15 +9,43 @@
   #script .sent{border-radius:4px}
   #script .sent.on{background:color-mix(in srgb,#7b5cff 28%,transparent);outline:1px solid #7b5cff}
   .bar{display:flex;gap:8px;align-items:center;padding:10px 18px 8px;flex-wrap:wrap}
-  select{padding:9px 10px;border:1px solid #2a2a3f;border-radius:9px;background:#14141f;color:#e0e0f0;font:inherit}
+  select{max-width:100%;padding:9px 10px;border:1px solid #2a2a3f;border-radius:9px;background:#14141f;color:#e0e0f0;font:inherit}
   .bar button{padding:11px 16px;border:0;border-radius:9px;background:#7b5cff;color:#fff;font-weight:700;cursor:pointer}
   .bar button:disabled{opacity:.5;cursor:default}
   .bar button.ghost{background:#14141f;border:1px solid #2a2a3f;color:#e0e0f0;font-weight:400}
   #status{color:#8888aa;font-size:.82rem;padding:0 18px 8px;min-height:1.1em}
-  .hint{color:#8888aa;font-size:.78rem;padding:0 18px 10px;line-height:1.4}
+  .hint{color:#8888aa;font-size:.82rem;padding:0 18px 10px;line-height:1.4}
   .note{color:#8888aa;font-size:.88rem;padding:0 18px 12px;line-height:1.5}
+  /* The word count and the set-up button follow the computer's theme like the rest of the app. */
+  #wc{color:#8888aa!important}
+  .note button{background:#14141f!important;border-color:#2a2a3f!important;color:#e0e0f0!important}
+  #text{min-height:5.5em}
+  #text:focus{outline:2px solid #7b5cff;outline-offset:-1px}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,select:focus-visible{outline:2px solid #7b5cff;outline-offset:2px}
+  /* A finger gets the full tap height, and the text is large enough that a phone does not zoom in to type. */
+  @media (pointer:coarse){
+    select,.bar button,.note button{min-height:var(--gifos-tap,44px)}
+    #text,select{font-size:var(--gifos-input-text,16px)}
+  }
+  /* A narrow screen: the voice takes a row of its own and the buttons share the next one. */
+  @media (max-width:520px){
+    .bar select{flex:1 1 100%}
+    .bar button{flex:1 1 auto}
+  }
+  /* A wide, short window (a phone on its side): the text on the left, the voice and Read aloud beside it. */
+  @media (min-width:560px) and (max-height:420px){
+    body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);grid-template-rows:auto auto auto auto 1fr;height:auto;min-height:100%}
+    #text,#script{grid-column:1;grid-row:1/6;margin:10px 0 10px 18px;align-self:start;position:-webkit-sticky;position:sticky;top:10px;height:calc(100vh - 20px);min-height:150px}
+    header{grid-row:1;background:none;border:0;padding-top:10px;padding-bottom:0;min-height:10px}
+    header span:first-child{display:none}
+    header,.bar,.hint,#status,.note{grid-column:2;padding-left:12px;padding-right:12px}
+    .bar{grid-row:2} .hint{grid-row:3} #status{grid-row:4} .note{grid-row:5}
+    .bar select{flex:1 1 100%}
+    .bar button{flex:1 1 auto}
+  }
 </style>
-<header><span data-i18n="title">📖 Reader</span><span class="sp"></span><span id="wc" style="color:#8888aa;font-weight:400;font-size:.78rem"></span></header>
+<header><span data-i18n="title">📖 Reader</span><span class="sp"></span><span id="wc" style="color:#8888aa;font-weight:400;font-size:.82rem"></span></header>
 <textarea id="text" placeholder="Paste or type anything here, then press Read aloud." data-i18n-ph="text.placeholder"></textarea>
 <div id="script"></div>
 <div class="bar">

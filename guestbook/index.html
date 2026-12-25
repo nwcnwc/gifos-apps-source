@@ -4,8 +4,8 @@
   body{font:15px system-ui;margin:0;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);display:flex;flex-direction:column;min-height:100vh}
   header{background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:14px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
   header .ttl{font-weight:700;color:var(--accent,#ff5caa)}
-  header .who{color:var(--muted,#8888aa);font-size:12px;font-weight:500}
-  .hint{color:var(--muted,#8888aa);font-size:12px;padding:8px 18px;line-height:1.45}
+  header .who{color:var(--muted,#8888aa);font-size:13px;font-weight:500}
+  .hint{color:var(--muted,#8888aa);font-size:13px;padding:8px 18px;line-height:1.45}
   .hint b{color:var(--accent,#ff5caa)}
   form{display:flex;gap:8px;padding:8px 18px 14px}
   input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--border,#2a2a3f);border-radius:8px;font:inherit;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0)}
@@ -15,9 +15,25 @@
   ul{list-style:none;margin:0;padding:0 18px 18px;flex:1}
   li{padding:10px 12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);border-radius:8px;margin-bottom:8px}
   li b{color:var(--accent,#ff5caa)}
-  li .when{color:var(--muted,#8888aa);font-size:11px;font-weight:400;margin-left:6px}
+  li .when{color:var(--muted,#8888aa);font-size:12px;font-weight:400;margin-left:6px}
   .empty{color:var(--muted,#8888aa);padding:28px 12px;text-align:center;line-height:1.5}
   .empty b{color:var(--accent,#ff5caa)}
+  button:active{filter:brightness(.92)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent,#ff5caa);outline-offset:2px}
+  /* A finger gets the full tap height on Sign and on every stamp, and typing does not zoom the page. */
+  @media (pointer:coarse){
+    button,.stamps button{min-height:var(--gifos-tap,44px);min-width:var(--gifos-tap,44px)}
+    input{min-height:var(--gifos-tap,44px);font-size:var(--gifos-input-text,16px)}
+  }
+  /* A wide, short window, like a phone on its side: the stamps sit beside the box so the entries start higher. */
+  @media (min-width:600px) and (max-height:420px){
+    body{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr}
+    header,.hint,ul{grid-column:1 / -1}
+    header{padding:8px 18px}
+    .hint{padding-bottom:4px}
+    form{padding:6px 8px 10px 18px}
+    .stamps{padding:6px 18px 10px 0;flex-wrap:nowrap;align-items:flex-start}
+  }
 </style>
 <header><span class="ttl" data-i18n="title">Guestbook</span><span class="who" id="who">just you — Invite</span></header>
 <div class="hint" id="hint">Press <b>Invite</b> in the top bar and share the link — everyone signs with their screen name.</div>

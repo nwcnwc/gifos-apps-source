@@ -3,20 +3,20 @@
   *{box-sizing:border-box} html,body{height:100%}
   body{font:15px system-ui;margin:0;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);display:flex;flex-direction:column}
   header{background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:14px 18px;font-weight:700;color:var(--accent,#5cdcb4);display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  header .who{color:var(--muted,#8888aa);font-size:12px;font-weight:500}
+  header .who{color:var(--muted,#8888aa);font-size:13px;font-weight:500}
   .empty{color:var(--muted,#8888aa);text-align:center;padding:48px 18px;line-height:1.5;max-width:28em;margin:auto}
   .empty b{color:var(--accent,#5cdcb4)}
   #log{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
   .m{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f)}
   .m.mine{align-self:flex-end;background:color-mix(in srgb,var(--accent,#5cdcb4) 18%,var(--surface,#173a30));border-color:var(--accent,#2a5a48)}
   .m b{color:var(--accent,#5cdcb4);font-size:12px;display:block;margin-bottom:2px}
-  .m small{color:var(--muted,#667);font-size:10px;margin-left:6px;font-weight:400}
-  .m .st{font-size:10px;color:var(--muted,#889);margin-left:5px;font-weight:400}
+  .m small{color:var(--muted,#667);font-size:12px;margin-left:6px;font-weight:400}
+  .m .st{font-size:12px;color:var(--muted,#889);margin-left:5px;font-weight:400}
   .m .st.ok{color:var(--accent,#5cdcb4)}
   .m .st.fail{color:#ffb86c;cursor:pointer}
   .m img{display:block;max-width:100%;border-radius:8px;margin-top:4px}
   .m a.file{display:inline-flex;gap:6px;align-items:center;color:var(--accent,#5cdcb4);margin-top:4px;text-decoration:none;border:1px solid var(--accent,#2a5a48);border-radius:8px;padding:6px 10px}
-  .m .fsz{color:var(--muted,#889);font-size:11px;font-weight:400}
+  .m .fsz{color:var(--muted,#889);font-size:12px;font-weight:400}
   form{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--border,#2a2a3f)}
   input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--border,#2a2a3f);border-radius:8px;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);font:inherit}
   button{padding:10px 16px;border:0;border-radius:8px;background:var(--accent,#5cdcb4);color:var(--onaccent,#04231b);font-weight:700;cursor:pointer}
@@ -25,6 +25,20 @@
   #ai:disabled{opacity:.6;cursor:default}
   .quick{display:flex;gap:4px;padding:0 18px 8px}
   .quick button{background:var(--surface,#1c1c2b);font-size:18px;padding:6px 10px}
+  button:active{filter:brightness(.92)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent,#5cdcb4);outline-offset:2px}
+  /* A finger gets the full tap height on every button, and typing does not zoom the page. */
+  @media (pointer:coarse){
+    button,.quick button{min-height:var(--gifos-tap,44px);min-width:var(--gifos-tap,44px)}
+    input{min-height:var(--gifos-tap,44px);font-size:var(--gifos-input-text,16px)}
+  }
+  /* A short window, like a phone on its side, keeps more room for the messages. */
+  @media (max-height:420px){
+    header{padding:6px 18px}
+    #log{padding:8px 18px}
+    .quick{padding-bottom:6px}
+    form{padding:6px 18px}
+  }
 </style>
 <header><span data-i18n="title">Chat</span><span class="who" id="who">just you — Invite</span></header>
 <div id="log"></div>

@@ -33,6 +33,13 @@
   html[data-compact] #lapnow{font-size:max(var(--gifos-text-min,13px),calc(14px*var(--gifos-scale,1)))}
   html[data-compact] #laps{margin:4px 0 16px;padding:0 12px}
   html[data-compact] #laps li{padding:6px 4px;font-size:max(var(--gifos-text-min,13px),calc(15px*var(--gifos-scale,1)))}
+  button:not(:disabled):active{filter:brightness(.92)}
+  button:focus-visible{outline:2px solid var(--accent,#ff7878);outline-offset:2px}
+  /* A wide, short window (a phone on its side): the title bar gives its height to the clock, so Start is never cut off. */
+  @media (min-width:560px) and (max-height:500px){
+    header{display:none}
+    #laps{margin-bottom:8px}
+  }
 </style>
 <header data-i18n="title">Timer &amp; Stopwatch</header>
 <div class="tabs"><button id="tabS" class="on" data-i18n="tab.stopwatch">Stopwatch</button><button id="tabT" data-i18n="tab.timer">Timer</button></div>

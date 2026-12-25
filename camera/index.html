@@ -28,6 +28,17 @@
   #toast.on{opacity:1}
   #ui{flex:1;display:flex;flex-direction:column;min-height:0}
   #ui.hide{display:none}
+  button:focus-visible{outline:2px solid #e8b84a;outline-offset:3px}
+  .ghost:active{filter:brightness(1.4)}
+  html[data-compact] #hint{font-size:var(--gifos-text-min,13px)}
+  @media (min-width: 560px) and (max-height: 420px){
+    #ui{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto}
+    #stage{grid-column:1;grid-row:1;min-height:0}
+    #film{grid-column:1;grid-row:2;min-height:0;padding:6px 10px}
+    #film:empty{display:none}
+    #bar{grid-column:2;grid-row:1 / span 2;flex-direction:column;justify-content:center;padding:8px max(14px,env(safe-area-inset-right)) 8px 14px}
+    #toast{bottom:16px}
+  }
 </style></head><body>
 <div id="empty">
   <div class="ring"></div>

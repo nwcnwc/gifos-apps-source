@@ -50,7 +50,15 @@
   #jumper input{width:4.4em}
   #jumper label{color:var(--rmuted);font-size:13px}
   nav button.jump.on{background:var(--rlink);color:var(--rbg);border-color:var(--rlink)}
-  .foot{color:var(--rmuted);font-size:.72rem;text-align:center;padding:28px 20px 0;line-height:1.5;opacity:.85}
+  .foot{color:var(--rmuted);font-size:.75rem;text-align:center;padding:28px 20px 0;line-height:1.5;opacity:.85}
+  #jgo{padding:6px 12px;border-radius:8px;border:1px solid var(--rborder);background:var(--rbg);color:var(--rtext);font:inherit;cursor:pointer}
+  /* a finger gets the full tap height on every button and field; small print stays readable on a phone */
+  @media (pointer:coarse){
+    nav button,#jumper button,#jumper select,#jumper input,.status button{min-height:var(--gifos-tap,44px)}
+    nav button,nav button.chip{min-width:var(--gifos-tap,44px)}
+  }
+  html[data-compact] nav{gap:6px}
+  html[data-compact] header .loc,html[data-compact] .banner,html[data-compact] .foot{font-size:var(--gifos-text-min,13px)}
 </style>
 <header><span class="ttl" data-i18n="title">Bible Browser</span><span class="loc" id="loc"></span></header>
 <nav>

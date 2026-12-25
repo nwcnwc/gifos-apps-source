@@ -4,20 +4,22 @@
   body{font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#0a0a0f;color:#e0e0f0;padding:1.2rem}
   .wrap{max-width:640px;margin:0 auto}
   h1{font-size:1.7rem;margin:.8rem 0 .3rem;background:linear-gradient(135deg,#7b5cff,#5cc8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .lead{color:#9a9ab5;margin-bottom:1.2rem}
+  .lead{color:var(--muted,#9a9ab5);margin-bottom:1.2rem}
   .card{background:#14141f;border:1px solid #2a2a3f;border-radius:1rem;padding:1rem 1.1rem;margin-bottom:.8rem}
   .card h2{font-size:1.02rem;margin-bottom:.3rem}
-  .card p{color:#9a9ab5;font-size:.92rem}
-  .card b{color:#cfcfe8}
+  .card p{color:var(--muted,#9a9ab5);font-size:.92rem}
+  .card b{color:var(--text,#cfcfe8)}
   .emoji{font-size:1.3rem;margin-right:.4rem}
   .try{margin-top:1.2rem}
   .try h2{font-size:1.05rem;margin-bottom:.2rem}
-  .try p{color:#9a9ab5;font-size:.9rem;margin-bottom:.7rem}
+  .try p{color:var(--muted,#9a9ab5);font-size:.9rem;margin-bottom:.7rem}
   label.todo{display:flex;align-items:center;gap:.6rem;background:#14141f;border:1px solid #2a2a3f;border-radius:.7rem;padding:.6rem .8rem;margin-bottom:.5rem;cursor:pointer}
   label.todo input{width:1.15rem;height:1.15rem;accent-color:#7b5cff}
   label.todo.done span{text-decoration:line-through;color:#667}
-  .magic{color:#5cc8ff;font-size:.85rem;margin-top:.6rem;display:none}
+  .magic{color:var(--accent,#5cc8ff);font-size:.85rem;margin-top:.6rem;display:none}
   .magic.show{display:block}
+  /* a card without an icon starts its title at the same edge as its text */
+  .emoji:empty{display:none}
 </style></head><body><div class="wrap">
   <h1 data-i18n="title">Welcome to GifOS</h1>
   <p class="lead" data-i18n-html="lead">Your own computer that lives in your browser. No account, no installs — and everything you make is a file <b>you</b> keep.</p>

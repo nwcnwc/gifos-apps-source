@@ -24,7 +24,24 @@
   .ask{margin:0 12px 12px;text-align:center;color:var(--muted,#8888aa)}
   .ask button{margin:6px 4px 0;padding:7px 14px;border:0;border-radius:8px;background:var(--accent,#ffd23c);color:var(--onaccent,#2a2400);font-weight:700;cursor:pointer}
   .ask .no{background:var(--surface,#14141f);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f)}
-  .best{color:var(--muted,#8888aa);font-size:12px;margin:0 0 12px}
+  .best{color:var(--muted,#8888aa);font-size:13px;margin:0 0 12px}
+  .dens button:hover,.bar button:hover{border-color:var(--accent,#ffd23c)}
+  .dens button:active,.bar button:active,.ask button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent,#ffd23c);outline-offset:2px}
+  /* A finger gets the full tap height on every button around the board. */
+  @media (pointer:coarse){
+    .dens button,.bar button,.ask button{min-height:var(--gifos-tap,44px)}
+    .face{width:var(--gifos-tap,44px);height:var(--gifos-tap,44px)}
+  }
+  /* A wide window that is short (a phone on its side, an app in a meeting): the counters and buttons sit to the left,
+     and the board scrolls on the right, so the buttons never leave the screen. */
+  @media (min-width:560px) and (max-height:500px){
+    header{display:none}
+    body{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-content:start;justify-items:center;min-height:100vh}
+    .hud,.dens,.bar,.status,.ask,.best{grid-column:1;max-width:340px}
+    .hud{margin-top:8px}
+    .boardwrap{grid-column:2;grid-row:1/span 6;max-height:100vh;justify-self:start;padding:0 8px}
+  }
 </style>
 <header data-i18n="title">Minesweeper</header>
 <div class="hud">

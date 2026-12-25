@@ -61,7 +61,7 @@
   html[data-compact] body{font-size:max(var(--gifos-text-min,13px),calc(17px*var(--gifos-scale,1)))}
   html[data-compact] header{padding:8px 12px}
   html[data-compact] header h1{font-size:calc(18px*var(--gifos-scale,1))}
-  html[data-compact] main{padding:10px 12px 20px;gap:10px}
+  html[data-compact] main{padding:10px 12px max(8px,env(safe-area-inset-bottom));gap:10px}
   html[data-compact] .wrap{gap:10px}
   html[data-compact] .now{padding:12px 12px 10px}
   html[data-compact] #who{font-size:calc(clamp(36px,11vw,64px)*var(--gifos-scale,1))}
@@ -72,8 +72,26 @@
   html[data-compact] button.sm,html[data-compact] .seg button{min-height:var(--gifos-tap,44px);padding:6px 12px;font-size:max(var(--gifos-text-min,13px),calc(15px*var(--gifos-scale,1)))}
   html[data-compact] .mv{min-height:var(--gifos-tap,44px);min-width:var(--gifos-tap,44px);padding:0}
   html[data-compact] section{padding:10px 12px}
+  html[data-compact] section h2{margin-bottom:6px}
   html[data-compact] ol li{min-height:var(--gifos-tap,44px);padding:2px}
   html[data-compact] input,html[data-compact] select,html[data-compact] textarea{font-size:var(--gifos-input-text,16px)}
+  #stagenote:empty{display:none}
+  .card{overflow:hidden}
+  button:not(:disabled):active{filter:brightness(.93)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent,#5cc8a8);outline-offset:2px}
+  @media (min-width:600px) and (max-height:420px){
+    .wrap{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:center}
+    .now{grid-column:1;grid-row:1 / span 3}
+    .upnext,.ctl,#note{grid-column:2}
+    .upnext{align-self:end}
+    #note{align-self:start}
+    #newer,#stagenote,.alone,section{grid-column:1 / -1}
+    #who{font-size:40px}
+    .card .hd,.card .ft{padding:6px 14px}
+  }
+  @media (min-width:600px) and (max-height:420px){
+    html[data-compact] #who{font-size:calc(46px*var(--gifos-scale,1))}
+  }
 </style>
 <header><h1 data-i18n="title">Take Turns</h1><span class="chip" id="chip"></span></header>
 <main><div class="wrap">

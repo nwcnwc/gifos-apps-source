@@ -9,17 +9,21 @@
   .tools button,.bar .act{width:36px;height:36px;padding:0;border:1px solid var(--border,#2a2a3f);border-radius:8px;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);cursor:pointer;display:flex;align-items:center;justify-content:center}
   .tools button.on{background:var(--accent2,#ff5caa);color:var(--onaccent,#fff);border-color:transparent}
   .tools button:disabled,.bar .act:disabled{opacity:.35;cursor:default}
-  .bar .act.danger{color:#ff7878}
+  .bar .act.danger{color:#ff7878;width:auto;min-width:36px;padding:0 10px}
+  /* The red of Clear leans towards the theme's ink, so it reads on a light bar and on a dark one. */
+  @supports (color:color-mix(in srgb,red,blue)){.bar .act.danger{color:color-mix(in srgb,#e02020 70%,var(--text,#e0e0f0))}}
+  .tools button:active,.bar .act:active{transform:translateY(1px)}
+  .tools button:focus-visible,.bar .act:focus-visible,.sw:focus-visible,#ask button:focus-visible{outline:2px solid var(--accent2,#ff5caa);outline-offset:2px}
   .pal{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-  .sw{width:22px;height:22px;border-radius:6px;cursor:pointer;border:2px solid transparent;flex:none}
+  .sw{width:22px;height:22px;border-radius:6px;cursor:pointer;border:2px solid transparent;flex:none;box-shadow:0 0 0 1px var(--border,#2a2a3f)}
   .sw.sel{border-color:var(--text,#e0e0f0);box-shadow:0 0 0 1px var(--bg,#0a0a0f)}
   #custom{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer}
   .sz{display:flex;align-items:center;gap:6px;flex:1;min-width:90px;max-width:220px}
-  .sz input{flex:1;accent-color:var(--accent2,#ff5caa)}
-  .sz span{font:11px ui-monospace,monospace;color:var(--muted,#8888aa);min-width:28px}
+  .sz input{flex:1;min-width:0;accent-color:var(--accent2,#ff5caa)}
+  .sz span{font:13px ui-monospace,monospace;color:var(--muted,#8888aa);min-width:28px}
   #stage{flex:1;min-height:0;position:relative;background:var(--bg,#0a0a0f)}
   #cv{position:absolute;top:0;right:0;bottom:0;left:0;margin:auto;touch-action:none;cursor:crosshair;background:#fff;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-  .hint{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#888;font-size:15px;text-align:center;padding:24px}
+  .hint{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#707070;font-size:15px;text-align:center;padding:24px}
   .hint.hide{display:none}
   #ask{display:none;position:absolute;top:0;right:0;bottom:0;left:0;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:4}
   #ask.on{display:flex}
@@ -28,6 +32,22 @@
   #ask .row{display:flex;gap:8px;justify-content:flex-end}
   #ask button{padding:8px 14px;border-radius:8px;border:1px solid var(--border,#2a2a3f);background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);cursor:pointer;font:inherit}
   #ask #askyes{background:var(--accent2,#ff5caa);color:var(--onaccent,#fff);border-color:transparent}
+  /* A finger gets the full tap height on every tool, colour, the size slider and the answers to Clear. */
+  @media (pointer:coarse){
+    .tools button,.bar .act,#ask button{min-width:var(--gifos-tap,44px);height:var(--gifos-tap,44px)}
+    .sw,#custom{width:var(--gifos-tap,44px);height:var(--gifos-tap,44px)}
+    .sw{border-radius:10px}
+    .sz input{height:var(--gifos-tap,44px)}
+  }
+  /* A wide, short window (a phone on its side): the tools stand in a column on the left and the page gets the full height. */
+  @media (min-width:560px) and (max-height:420px){
+    body{flex-direction:row}
+    .bar{width:308px;align-content:flex-start;border-bottom:0;border-right:1px solid var(--border,#2a2a3f);overflow-y:auto}
+    .bar h1{display:none}
+    .sz{max-width:none;flex-basis:200px}
+    #stage{min-width:0}
+    .hint{margin:0 auto;max-width:calc(100vh - 24px);padding:16px;font-size:13px}
+  }
 </style>
 <div class="bar">
   <h1 data-i18n="title">Paint</h1>
