@@ -199,7 +199,7 @@
   function wireBack() {
     if (!root.gifos || !root.gifos.onBack || typeof document === 'undefined') return;
     root.gifos.onBack(function () {
-      var ids = ['io', 'help', 'notes'];
+      var ids = ['io', 'help'];
       for (var i = 0; i < ids.length; i++) {
         var el = document.getElementById(ids[i]);
         if (el && !el.hidden) { el.hidden = true; return true; }

@@ -4,7 +4,7 @@ MIT, Copyright (c) 2013-2019 Ondrej Zara
 files:
   my-mind.js (patched)
   original sha256: f294733e19a504137e2ed824f7ceb8c7a01abbbe1db68eca2cd159076e4d20c8
-  patched sha256:  257ab0c36e1939aefc96230ead21bb0df11ce84fac0071b67dd480f1d777fd61
+  patched sha256:  404d4eceb2bb576c6ae80b45dde1c7c0a30d64b051abcf7e92bf844b32e512c7
   my-mind.css
   sha256: bf6038b3dd37f9b8178827c6f483ee0e6c3891b035076992b33f0db588be4682
   map.css (as map-css.js)
@@ -13,8 +13,8 @@ Patches:
   - I/O backends: Local + File + Image only (no Firebase / Drive / WebDAV)
   - Drive and Firebase API key strings are empty (those backends are not constructed)
   - init14 reads window.MYMIND_MAP_CSS instead of fetch("map.css")
-  - the notes pane's item-select listener checks that its iframe exists (GifOS removes nested
-    frames; without the check every selection threw and the map was never loaded or saved)
+  - the notes pane, its Notes command (Ctrl+M) and its row in the Keys list are removed: the
+    editor was a nested frame, which GifOS removes. Notes already in a map are kept and saved.
   - an item's position is read with its fraction (upstream read 381.00006 as two numbers, so on
     screens that give fractional sizes the map was laid out billions of pixels away)
   - window.MyMind { getJSON, loadJSON, newMap, subscribe }; preserves onReady
