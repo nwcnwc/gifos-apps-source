@@ -39,15 +39,18 @@
     if (nameEl) nameEl.textContent = current;
   }
 
-  var inRun = false;
-  var typeBusy = false;
+  // Keys typed for the person are timed in engine frames, not milliseconds: the
+  // engine reads its keyboard once a frame, and a slow device must not miss one.
+  var KEY_FRAMES = 2;
   var typeQ = [];
+  var typing = null;
+  var framesLeft = 0;
 
   function fireKey(spec, down) {
     var type = down ? 'keydown' : 'keyup';
     var ev = new KeyboardEvent(type, {
       key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
-      shiftKey: !!spec.shift, bubbles: true, cancelable: true
+      altKey: !!spec.alt, bubbles: true, cancelable: true
     });
     try { Object.defineProperty(ev, 'keyCode', { get: function () { return spec.keyCode; } }); } catch (e) {}
     var canvas = $('canvas');
@@ -67,30 +70,34 @@
     var map = {
       Escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
       Enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
-      ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+      Alt: { key: 'Alt', code: 'AltLeft', keyCode: 18, alt: true },
+      'Alt+`': { key: '`', code: 'Backquote', keyCode: 192, alt: true, held: 'Alt' },
       ' ': { key: ' ', code: 'Space', keyCode: 32, ch: ' ' }
     };
     if (map[name]) return map[name];
-    if (name === '&') return { key: '&', code: 'Digit7', keyCode: 55, shift: true, ch: '&' };
     var ch = String(name);
     var up = ch.toUpperCase();
     var code = (ch >= 'a' && ch <= 'z') ? ('Key' + up) : ('Digit' + ch);
     return { key: ch, code: code, keyCode: up.charCodeAt(0), ch: ch };
   }
 
-  function pumpType() {
-    if (typeBusy || !typeQ.length) return;
-    typeBusy = true;
-    var spec = typeQ.shift();
-    if (spec.wait) {
-      setTimeout(function () { typeBusy = false; pumpType(); }, spec.wait);
-      return;
-    }
-    fireKey(spec, true);
-    setTimeout(function () {
-      fireKey(spec, false);
-      setTimeout(function () { typeBusy = false; pumpType(); }, spec.gap || 50);
-    }, spec.hold || 50);
+  function pressKey(spec, down) {
+    if (down && spec.held) fireKey(keySpec(spec.held), true);
+    fireKey(spec, down);
+    if (!down && spec.held) fireKey(keySpec(spec.held), false);
+  }
+
+  // Runs after every engine frame.
+  function typeFrame() {
+    if (framesLeft > 0) { framesLeft--; return; }
+    if (typing) {
+      pressKey(typing, false);
+      typing = null;
+    } else if (typeQ.length) {
+      typing = typeQ.shift();
+      pressKey(typing, true);
+    } else return;
+    framesLeft = KEY_FRAMES;
   }
 
   function typeLine(line) {
@@ -100,7 +107,6 @@
       typeQ.push(keySpec(ch));
     }
     typeQ.push(keySpec('Enter'));
-    pumpType();
   }
 
   function engineLoad(name) {
@@ -109,17 +115,12 @@
     setName(stem);
     if (root.TicNet) root.TicNet.publishSession(stem);
     if (!started) return;
-    if (inRun) {
-      typeQ.push(keySpec('Escape'));
-      typeQ.push({ wait: 220 });
-      typeQ.push(keySpec('ArrowDown'));
-      typeQ.push(keySpec('ArrowDown'));
-      typeQ.push(keySpec('Enter'));
-      typeQ.push({ wait: 220 });
-      inRun = false;
-    }
-    typeLine('load ' + stem + ' & run');
-    inRun = true;
+    // Escape leaves a running cart for its menu, and Alt+` goes to the console from
+    // the menu or any editor. The console takes one command to a line.
+    typeQ.push(keySpec('Escape'));
+    typeQ.push(keySpec('Alt+`'));
+    typeLine('load ' + stem);
+    typeLine('run');
   }
 
   function cmdLoad(name) {
@@ -207,9 +208,9 @@
       onRuntimeInitialized: function () {
         document.body.classList.add('on');
         setName(want);
-        inRun = true;
         if (root.TicFS) root.TicFS.persist();
-      }
+      },
+      postMainLoop: typeFrame
     };
     root.Module = Module;
     if (typeof root.TIC80_START !== 'function') {

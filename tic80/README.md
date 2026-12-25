@@ -10,7 +10,8 @@ style.css           sweetie-16 chrome
 vendor/tic80.js     official 1.1.2837 HTML glue. Never fetched at runtime.
 vendor/tic80.wasm   official 1.1.2837 engine (5.7 MB, packed under .assets/)
 vendor/carts/       hello.lua + fire.lua (MIT demos from the same tag)
-tic80-start.js      generated: glue wrapped as window.TIC80_START
+tic80-start.js      generated: glue wrapped as window.TIC80_START, with FS exported
+                    and a request that cannot open reported as failed
 carts.js            generated: those two demos as .tic bytes
 fs.js               IDBFS → gifos.db; the disk is the file
 touch.js            plus-shaped d-pad, A/B, Esc/Run
