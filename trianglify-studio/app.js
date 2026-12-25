@@ -35,6 +35,8 @@
 
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var paintTimer = 0;
   var lastPattern = null;
@@ -411,7 +413,7 @@
     if (!api || !api.db) return Promise.resolve();
     saveDb = api.db('save');
     return saveDb.get('wallpaper').then(function (row) {
-      if (!row || (root.TFMp && root.TFMp.busy())) return;
+      if (!row) return;
       applyState(row, true);
     }).catch(function () {});
   }
@@ -440,6 +442,7 @@
     bind();
     paint();
     loadSave().then(function () {
+      savedDone();
       loadLaunch();
     });
     if (api && api.onBack) {
@@ -454,6 +457,7 @@
   }
 
   root.TFApp = {
+    saved: saved,
     applyState: applyState,
     persist: persist,
     current: current,
