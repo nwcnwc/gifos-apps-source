@@ -4,144 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Drawphone</title>
+<link rel="stylesheet" href="party-kit.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="brand"><span class="logo" aria-hidden="true"></span> Drawphone</div>
-  <div class="engine-chip ready" id="chip"><span class="dot"></span><span id="chipState"></span></div>
-</header>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Drawphone</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label" hidden>&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
 
-<main>
-  <!-- Everyone in the meeting (or the app room) is at the table: nobody types a name, nobody presses Join. -->
-  <section class="card setup" id="lobby" hidden>
-    <h2 id="lobbyTitle" data-i18n="lobby.title">Draw together</h2>
-    <div class="row"><span data-i18n="lobby.game">Game</span>
-      <div class="seg" id="gameSeg">
-        <button type="button" data-game="guess" class="on" data-i18n="game.guess">Draw &amp; guess</button>
-        <button type="button" data-game="chain" data-i18n="game.chain">Telephone</button>
+  <main>
+    <!-- the table before a game -->
+    <section id="lobby" hidden>
+      <div class="lcol">
+      <div class="opt" id="gameOpt" role="group" data-i18n-label="lobby.game">
+        <button type="button" data-k="game" data-v="guess"><b data-i18n="game.guess">Draw &amp; guess</b><small data-i18n="game.guess.note">One draws, all guess</small></button>
+        <button type="button" data-k="game" data-v="chain"><b data-i18n="game.chain">Telephone</b><small data-i18n="game.chain.note">Draw, pass on, guess</small></button>
       </div>
-    </div>
-    <p class="lvlnote" id="gameNote"></p>
-    <div class="row"><span data-i18n="lobby.time">Time to draw</span>
-      <div class="seg" id="timeSeg">
-        <button type="button" data-ms="45000">45 s</button>
-        <button type="button" data-ms="60000" class="on">60 s</button>
-        <button type="button" data-ms="80000">80 s</button>
+      <div id="guessOpts">
+        <div class="row"><span data-i18n="lobby.who">Play as</span>
+          <div class="seg" id="modeSeg"><button type="button" data-k="mode" data-v="ffa" data-i18n="mode.ffa">Everyone</button><button type="button" data-k="mode" data-v="teams" data-i18n="mode.teams">Two teams</button></div></div>
+        <div class="row"><span data-i18n="lobby.laps">Each draws</span>
+          <div class="seg" id="lapsSeg"><button type="button" data-k="laps" data-v="1">1&times;</button><button type="button" data-k="laps" data-v="2">2&times;</button><button type="button" data-k="laps" data-v="3">3&times;</button></div></div>
+        <div class="row wide"><span data-i18n="lobby.words">Words</span>
+          <div class="seg" id="levelSeg"><button type="button" data-k="level" data-v="1" data-i18n="level.1">Easy</button><button type="button" data-k="level" data-v="0" data-i18n="level.0">Mixed</button><button type="button" data-k="level" data-v="3" data-i18n="level.3">Tricky</button><button type="button" id="listBtn" data-i18n="level.own">Our own</button></div></div>
       </div>
-    </div>
-    <h3 id="peopleHead"></h3>
-    <div class="seats" id="lobbySeats"></div>
-    <button class="primary" id="startBtn" type="button" data-i18n="lobby.start">Start a round</button>
-    <p class="hint" id="lobbyHint"></p>
-    <div id="archiveBox" hidden>
-      <h3 data-i18n="archive.title">Telephone rounds in this file</h3>
-      <ul class="plist" id="archiveList"></ul>
-    </div>
-  </section>
-
-  <!-- Draw & guess -->
-  <section class="game" id="gg" hidden>
-    <div class="ghead">
-      <span id="ggRound" class="count"></span>
-      <span id="ggClock" class="clock"></span>
-    </div>
-    <div class="bar" id="ggBar"><i id="ggBarFill"></i></div>
-    <p class="roleline" id="ggRole"></p>
-    <p class="prompt" id="ggWord"></p>
-    <div class="padslot" id="ggSlot">
-      <div class="padwrap" id="ggWrap">
-        <canvas id="ggPad" width="400" height="400" aria-label="Drawing pad"></canvas>
-        <canvas id="ggView" width="400" height="400" aria-label="The drawing" hidden></canvas>
-        <div class="reveal" id="ggReveal" hidden></div>
+      <div class="row"><span data-i18n="lobby.time">Time to draw</span>
+        <div class="seg" id="timeSeg"><button type="button" data-k="ms" data-v="20000">20</button><button type="button" data-k="ms" data-v="45000">45</button><button type="button" data-k="ms" data-v="60000">60</button><button type="button" data-k="ms" data-v="80000">80</button></div></div>
       </div>
-    </div>
-    <div id="ggTools" hidden>
-      <div class="tools" id="ggColors"></div>
-      <div class="tools">
-        <button type="button" class="ghost slim" data-w="3" data-i18n="pad.thin">Thin</button>
-        <button type="button" class="ghost slim on" data-w="7" data-i18n="pad.medium">Medium</button>
-        <button type="button" class="ghost slim" data-w="14" data-i18n="pad.thick">Thick</button>
-        <button type="button" class="ghost slim" id="ggUndo" data-i18n="pad.undo">Undo</button>
-        <button type="button" class="ghost slim" id="ggClear" data-i18n="pad.clear">Clear</button>
-        <button type="button" class="ghost slim" id="rewordBtn" data-i18n="gg.reword">Another word</button>
-      </div>
-    </div>
-    <form class="guessrow" id="ggGuess" hidden autocomplete="off">
-      <input id="guessIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" enterkeyhint="send">
-      <button class="primary slimbtn" id="guessBtn" type="submit" data-i18n="gg.send">Guess</button>
-    </form>
-    <ul class="feed" id="ggFeed"></ul>
-    <div id="ggOver" hidden>
-      <h2 id="overTitle"></h2>
-      <ol class="standings" id="standings"></ol>
-      <button class="primary" id="nextRoundBtn" type="button" data-i18n="gg.next">Next round</button>
-      <button class="ghost wide" id="otherGameBtn" type="button" data-i18n="gg.otherGame">Play Telephone instead</button>
-    </div>
-    <div class="scores" id="ggScores"></div>
-  </section>
-
-  <!-- Telephone -->
-  <section class="game" id="play" hidden>
-    <div class="vhead">
-      <h2 id="playTitle"></h2>
-      <span id="playClock" class="clock"></span>
-    </div>
-    <p class="statusline" id="playStatus"></p>
-    <p class="count" id="playCount"></p>
-    <p class="fromline" id="fromLine" hidden></p>
-    <p class="note" id="playNote" hidden></p>
-
-    <div id="wordPane" hidden>
-      <div class="padslot" id="guessSlot">
-        <div class="padwrap showwrap" id="guessArtWrap" hidden>
-          <canvas id="guessArt" width="400" height="400" aria-label="The drawing"></canvas>
+      <div class="lcol">
+      <svg id="doodle" viewBox="0 0 460 250" aria-hidden="true">
+        <rect x="118" y="24" width="224" height="214" rx="16" fill="#101129"/><rect x="118" y="16" width="224" height="214" rx="16" fill="#fffaf0"/><rect x="194" y="6" width="74" height="20" rx="3" fill="#ffc93c" transform="rotate(-3 231 16)"/>
+        <g fill="none" stroke="#1d1b33" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M170 150 162 66 199 98h48l37-32-8 84-26 38h-54z"/><path d="M205 128v6M242 128v6M209 158l14 10 14-10M150 140l-24-6M151 156l-24 4M296 140l24-6M295 156l24 4"/></g>
+        <g transform="translate(276 148) rotate(45)"><path d="M0 0 8-20H-8z" fill="#1d1b33"/><rect x="-11" y="-84" width="22" height="64" fill="#ff5a4e"/><rect x="-11" y="-98" width="22" height="16" rx="5" fill="#ffc93c"/></g>
+        <g font-weight="900" font-size="26" text-anchor="middle"><path d="M14 40h72a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-4l12 22-34-22H14A14 14 0 0 1 0 80V54a14 14 0 0 1 14-14z" fill="#ffc93c"/><text x="50" y="77" fill="#1d1b33">?!</text>
+        <path d="M374 120h72a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-46l-34 22 12-22h-4a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14z" fill="#1fae78"/><path d="M392 148l13 13 24-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+      </svg>
+      <div id="table">
+        <div id="lobbyChips"></div>
+        <div id="teamCols" hidden>
+          <div class="team team0"><div class="thead"><h3 data-i18n="team.0">Team Sun</h3><button type="button" class="join" data-team="0" data-i18n="team.join">Join</button></div><div class="members" id="team0"></div></div>
+          <div class="team team1"><div class="thead"><h3 data-i18n="team.1">Team Sea</h3><button type="button" class="join" data-team="1" data-i18n="team.join">Join</button></div><div class="members" id="team1"></div></div>
         </div>
       </div>
-      <input id="wordIn" type="text" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="done">
-      <button class="primary" id="wordSend" type="button" data-i18n="chain.send">Send</button>
-    </div>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p id="sharerLine" hidden></p>
+      <div class="links"><button class="link" id="seatBtn" type="button"></button>
+      <button class="link" id="archiveBtn" type="button" data-i18n="archive.title" hidden>Past Telephone rounds</button></div>
+      </div>
+    </section>
 
-    <div id="drawPane" hidden>
-      <p class="prompt" id="drawPrompt"></p>
-      <div class="padslot" id="padSlot">
-        <div class="padwrap" id="padWrap">
-          <canvas id="pad" width="400" height="400" aria-label="Drawing pad"></canvas>
+    <!-- Draw & guess: one turn -->
+    <section id="play" hidden>
+      <div id="stage">
+        <div id="wordRow" class="wordrow" aria-live="polite"></div>
+        <div id="padSlot"><div id="padWrap">
+          <canvas id="pad" data-i18n-label="pad.label" hidden></canvas>
+          <canvas id="view" data-i18n-label="pad.view"></canvas>
+          <div id="cover" hidden></div>
+        </div></div>
+        <!-- everything said about the drawing stays under it, never on it -->
+        <div id="foot">
+          <div id="tools" hidden></div>
+          <div id="bubbles" aria-hidden="true"></div>
+          <form id="guessForm" autocomplete="off" hidden>
+            <input id="guessIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" data-i18n-placeholder="gg.placeholder">
+            <button class="go" id="guessBtn" type="submit" data-i18n="gg.send">Guess</button>
+          </form>
+          <div id="react" role="group" hidden></div>
+          <div id="result" hidden></div>
         </div>
       </div>
-      <div class="tools" id="colors"></div>
-      <div class="tools">
-        <button type="button" class="ghost slim" data-w="3" id="w3" data-i18n="pad.thin">Thin</button>
-        <button type="button" class="ghost slim on" data-w="7" id="w7" data-i18n="pad.medium">Medium</button>
-        <button type="button" class="ghost slim" data-w="14" id="w14" data-i18n="pad.thick">Thick</button>
-        <button type="button" class="ghost slim" id="undoBtn" data-i18n="pad.undo">Undo</button>
-        <button type="button" class="ghost slim" id="redoBtn" data-i18n="pad.redo">Redo</button>
-        <button type="button" class="ghost slim" id="clearBtn" data-i18n="pad.clear">Clear</button>
+      <aside id="side">
+        <div id="teamScore" hidden></div>
+        <div id="chips"></div>
+        <ul id="feed" aria-live="polite"></ul>
+      </aside>
+    </section>
+
+    <!-- every drawing once more, the same on every screen -->
+    <section id="slides" hidden>
+      <div class="wordrow" id="slideWord"></div>
+      <div id="slideSlot"><div class="paper" id="slidePaper"><canvas id="slideInk" data-i18n-label="pad.view"></canvas></div></div>
+      <p id="slideBy"></p>
+      <button class="big" id="favBtn" type="button"></button>
+      <div id="slideDots" aria-hidden="true"></div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="top"><div id="crown" hidden></div><div id="winner"></div></div>
+      <ol id="standings"></ol>
+      <div id="gallery"></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Change the game</button>
+        <button class="link" id="overSeat" type="button"></button>
       </div>
-      <button class="primary" id="drawSend" type="button" data-i18n="chain.sendDrawing">Send drawing</button>
-    </div>
+    </section>
 
-    <div id="waitPane" hidden>
-      <p class="lead" id="waitLead"></p>
-      <ul class="plist" id="waitList"></ul>
-    </div>
-
-    <div id="resultsPane" hidden>
-      <p class="present" id="presentLine"></p>
-      <div class="chainnav" id="chainNav"></div>
-      <div class="chain" id="chainView"></div>
-      <div class="went" id="wentFrom" hidden></div>
-      <button class="primary" id="revealNext" type="button"></button>
-      <button class="primary" id="againBtn" type="button" data-i18n="chain.again">Play again</button>
-      <button class="ghost wide" id="otherGameBtn2" type="button" data-i18n="chain.otherGame">Play Draw &amp; guess instead</button>
-      <button class="ghost wide" id="archiveBack" type="button" data-i18n="archive.back" hidden>Back</button>
-    </div>
-  </section>
-</main>
-
-<script src="i18n-en.js"></script>
+    <!-- Telephone -->
+    <section id="tel" hidden>
+      <p class="from" id="telFrom" hidden></p>
+      <p class="prompt" id="telPrompt" hidden></p>
+      <div id="telSlot"><div id="telWrap" hidden>
+        <canvas id="telPad" data-i18n-label="pad.label" hidden></canvas>
+        <canvas id="telArt" data-i18n-label="pad.view" hidden></canvas>
+      </div></div>
+      <div id="telTools" hidden></div>
+      <form id="telForm" autocomplete="off" hidden>
+        <input id="telIn" type="text" maxlength="80" autocomplete="off" autocapitalize="off" enterkeyhint="done" data-i18n-placeholder="chain.placeholder">
+        <button class="go" id="telSend" type="submit" data-i18n="chain.send">Send</button>
+      </form>
+      <button class="big" id="telDraw" type="button" data-i18n="chain.sendDrawing" hidden>Send drawing</button>
+      <div id="telWait" hidden></div>
+      <div id="telResults" hidden>
+        <div class="chainnav" id="chainNav"></div>
+        <div class="chain" id="chainView"></div>
+        <div class="btns" id="telBtns">
+          <button class="big" id="revealNext" type="button"></button>
+          <button class="big" id="telAgain" type="button" data-i18n="chain.again">Play again</button>
+          <button class="ghost" id="telLobby" type="button" data-i18n="over.lobby">Change the game</button>
+          <button class="ghost" id="archiveBack" type="button" data-i18n="archive.back" hidden>Back</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="floats" aria-hidden="true"></div>
+<script src="party-kit.js"></script>
 <script src="words.js"></script>
 <script src="game.js"></script>
+<script src="secret.js"></script>
 <script src="draw.js"></script>
 <script src="app.js"></script>
 </body>

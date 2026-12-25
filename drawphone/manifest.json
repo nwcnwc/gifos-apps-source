@@ -3,30 +3,18 @@
   "appId": "drawphone",
   "name": "Drawphone",
   "shortName": "Drawphone",
-  "version": "1.2",
+  "version": "2.0",
   "minBuild": 5861,
   "entry": "index.html",
-  "accent": [
-    232,
-    92,
-    64
-  ],
-  "capabilities": {
-    "db": true,
-    "multiplayer": true
-  },
+  "help": "help.md",
+  "accent": [255, 90, 78],
+  "capabilities": { "db": true, "multiplayer": true },
   "data": {
-    "save": {
-      "visibility": "private"
-    },
-    "room": {
-      "visibility": "read-write"
-    }
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" },
+    "ink": { "visibility": "read-write" },
+    "art": { "visibility": "read-write" },
+    "deck": { "visibility": "read-write" }
   },
-  "room": {
-    "seats": 16,
-    "min": 2,
-    "turns": "free",
-    "moves": []
-  }
+  "room": { "seats": 16, "min": 2, "turns": "free", "moves": [] }
 }
