@@ -36,7 +36,7 @@
       for (i = 0; i < ppl.length; i++) if (ppl[i].me) mine = ppl[i];
       if (mine) { me.id = mine.id; me.name = mine.name || 'Player'; }
       if (handed && ppl.length > 1) { live = true; if (me.id) publish(); }
-      if (changed) { roster(lastList); }
+      if (changed) ingest(lastList);   // a row can be here before the person is on the list
     }, function () {});
   }
 
@@ -57,6 +57,8 @@
   }
 
   function bump() {
+    // Above everything seen: with an equal number the smaller id would lead, and this change would never arrive.
+    lastList.forEach(function (p) { if (p && (p.seq | 0) > seq) seq = p.seq | 0; });
     seq += 1;
     publish();
   }
