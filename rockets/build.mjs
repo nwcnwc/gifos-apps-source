@@ -183,6 +183,17 @@ if (!files['COPYING-rocket-universe.txt'].includes('Laurent Thiebault')) {
     '  R.integrate(fly, { x: 1, y: 0 }, 0.2);\n' +
     '  if (fly.x <= 200) throw new Error("stick right should move the rocket");\n' +
     '  if (Math.abs(fly.angle) > 0.2) throw new Error("stick right should face right");\n' +
+    '  var wait = R.freshSky(3, 1000);\n' +
+    '  wait.endsAt = 0;\n' +
+    '  R.tickRound(wait, 500000, true);\n' +
+    '  if (wait.phase !== "run" || wait.endsAt !== 0) throw new Error("a sky waiting for Play must not run out");\n' +
+    '  R.startClock(wait, 500000);\n' +
+    '  R.tickRound(wait, 500000 + R.ROUND_MS - 1, true);\n' +
+    '  if (wait.phase !== "run") throw new Error("the first round is a full minute from Play");\n' +
+    '  R.tickRound(wait, 500000 + R.ROUND_MS, true);\n' +
+    '  if (wait.phase !== "over") throw new Error("the round ends after its minute");\n' +
+    '  R.tickRound(wait, 500000 + R.ROUND_MS + 4001, true);\n' +
+    '  if (wait.round !== 2 || wait.phase !== "run" || wait.endsAt - wait.startedAt !== R.ROUND_MS) throw new Error("the next round is a full minute too");\n' +
     '  return a.score;\n' +
     '})();',
     ctx
