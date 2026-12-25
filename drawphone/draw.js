@@ -1,12 +1,14 @@
-// Touch drawing pad. Strokes are {c,w,p} with interleaved 0–999 coords.
-// Finger or mouse. Quadratic smoothing + coalesced points so a finger
-// does not look like a polygon. Completed strokes bake to a layer so
-// the live stroke stays cheap. Nothing is fetched.
+// Touch drawing pad and the viewer for everyone else. Strokes are {c,w,p} with interleaved 0-999 coords.
+// Finger or mouse. Quadratic smoothing + coalesced points so a finger does not look like a polygon.
+// Completed strokes bake to a layer so the live stroke stays cheap. The viewer plays ink that arrives in
+// batches as one moving line, so a drawing grows on every screen the way it was drawn.
 (function (root) {
   'use strict';
 
+  var PAPER = '#fffdf6';
+
   function fillPaper(ctx, w, h) {
-    ctx.fillStyle = '#fffdf6';
+    ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -54,7 +56,7 @@
     var self = this;
     this.canvas = canvas;
     this.strokes = [];
-    this.redoStack = [];
+    this.before = [];      // what Undo goes back to: one entry for each finished stroke and each Clear
     this.color = '#111111';
     this.width = 7;
     this._cur = null;
@@ -90,15 +92,15 @@
       self._dirty = true;
     }
     function start(ev) {
-      if (!self.enabled) return;
+      if (!self.enabled || self._cur) return;
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
       ev.preventDefault();
       try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
       var r = canvas.getBoundingClientRect();
       var p = pt(ev, r);
-      self._cur = { c: self.color, w: self.width, p: [p.x, p.y] };
+      // the eraser is wider than the pen of the same size: a line retraced with it leaves no outline on any screen
+      self._cur = { c: self.color, w: self.width + (self.color === PAPER ? 6 + self.width / 2 : 0) | 0, p: [p.x, p.y] };
       self._last = p;
-      self.redoStack = [];
       self._dirty = true;
       self.redraw();
     }
@@ -128,11 +130,12 @@
       if (p) {
         self._cur.p.push(p.x, p.y);
       }
-      if (self._cur.p.length >= 2) self.strokes.push(self._cur);
+      if (self._cur.p.length >= 2) { self.remember(); self.strokes.push(self._cur); }
       self._cur = null;
       self._last = null;
       self.bake();
       self.redraw();
+      if (self.onChange) self.onChange();
     }
     on(canvas, 'pointerdown', start, { passive: false });
     on(canvas, 'pointermove', move, { passive: false });
@@ -203,24 +206,31 @@
     this._dirty = false;
   };
 
+  DrawPad.prototype.remember = function () { this.before.push(this.strokes.slice()); if (this.before.length > 200) this.before.shift(); };
+
+  // The person taps Clear: Undo brings the drawing back.
   DrawPad.prototype.clear = function () {
+    if (!this.strokes.length && !this._cur) return;
+    if (this.strokes.length) this.remember();
     this.strokes = [];
-    this.redoStack = [];
-    this._cur = null;
+    this._cur = null; this._last = null;
     this.redraw();
+    if (this.onChange) this.onChange();
+  };
+
+  // A new sheet of paper (another turn, another word): nothing to go back to.
+  DrawPad.prototype.fresh = function () {
+    this.strokes = []; this.before = []; this._cur = null; this._last = null;
+    this.redraw();
+    if (this.onChange) this.onChange();
   };
 
   DrawPad.prototype.undo = function () {
     if (this._cur) { this._cur = null; this._last = null; this.redraw(); return; }
-    if (!this.strokes.length) return;
-    this.redoStack.push(this.strokes.pop());
+    if (!this.before.length) return;
+    this.strokes = this.before.pop();
     this.redraw();
-  };
-
-  DrawPad.prototype.redo = function () {
-    if (!this.redoStack.length) return;
-    this.strokes.push(this.redoStack.pop());
-    this.redraw();
+    if (this.onChange) this.onChange();
   };
 
   DrawPad.prototype.blank = function () {
@@ -233,7 +243,7 @@
 
   DrawPad.prototype.load = function (strokes, enabled) {
     this.strokes = (strokes || []).slice();
-    this.redoStack = [];
+    this.before = [];
     this._cur = null;
     this.enabled = enabled !== false;
     this.redraw();
@@ -249,6 +259,69 @@
     this._bound = [];
   };
 
+  // The viewer. set(strokes, live): the finished strokes and the one being drawn. New points of the live
+  // stroke are played out over the next few frames instead of jumping in.
+  function InkView(canvas) {
+    this.canvas = canvas; this.done = []; this.live = null; this.shown = 0; this.sig = ''; this._raf = 0;
+    this._layer = document.createElement('canvas');
+  }
+  InkView.prototype.size = function () {
+    var c = this.canvas, w = c.clientWidth || 300, h = c.clientHeight || w, dpr = window.devicePixelRatio || 1;
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; this.sig = ''; }
+    if (this._layer.width !== W || this._layer.height !== H) { this._layer.width = W; this._layer.height = H; }
+    return { w: w, h: h, dpr: dpr };
+  };
+  InkView.prototype.set = function (done, live, liveId) {
+    var sig = done.length + ':' + (done.length ? done[done.length - 1].p.length : 0) + ':' + this.canvas.clientWidth;
+    var z = this.size();
+    if (sig !== this.sig) {
+      // a stroke that was live and is now finished keeps its place on screen: no flash, no replay
+      this.sig = sig; this.done = done;
+      var ctx = this._layer.getContext('2d'); ctx.setTransform(z.dpr, 0, 0, z.dpr, 0, 0);
+      paintStrokes(ctx, done, z.w, z.h);
+    }
+    if (liveId !== this.liveId) { this.liveId = liveId; this.shown = 0; }
+    this.live = live || null;
+    this.frame();
+  };
+  InkView.prototype.frame = function () {
+    var self = this, z = this.size(), ctx = this.canvas.getContext('2d'), live = this.live;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this._layer, 0, 0);
+    if (!live) return;
+    var total = live.p.length, left = total - this.shown;
+    if (left > 0) this.shown += Math.max(2, Math.ceil(left / 8 / 2) * 2);
+    if (this.shown > total) this.shown = total;
+    ctx.setTransform(z.dpr, 0, 0, z.dpr, 0, 0);
+    paintOne(ctx, { c: live.c, w: live.w, p: live.p.slice(0, Math.max(2, this.shown)) }, z.w / 999, z.h / 999, z.w / 400);
+    if (this.shown < total && !this._raf) this._raf = requestAnimationFrame(function () { self._raf = 0; self.frame(); });
+  };
+  // A finished drawing on any canvas, at its own size.
+  function paintCanvas(canvas, strokes) {
+    var w = canvas.clientWidth || canvas.width || 300, dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * dpr);
+    var ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintStrokes(ctx, strokes || [], w, w);
+  }
+
+  // The first part of a drawing, 0..1, in the order it was drawn: a slide show grows each picture again.
+  function strokePart(strokes, f) {
+    if (f >= 1) return strokes;
+    var total = 0, out = [], i, n;
+    for (i = 0; i < strokes.length; i++) total += strokes[i].p.length + 6;
+    total *= Math.max(0, f);
+    for (i = 0; i < strokes.length && total > 0; i++) {
+      n = strokes[i].p.length;
+      if (total >= n) out.push(strokes[i]);
+      else out.push({ c: strokes[i].c, w: strokes[i].w, p: strokes[i].p.slice(0, Math.max(2, Math.floor(total / 2) * 2)) });
+      total -= n + 6;
+    }
+    return out;
+  }
+  root.strokePart = strokePart;
+  root.InkView = InkView;
+  root.paintCanvas = paintCanvas;
   root.DrawPad = DrawPad;
   root.paintStrokes = paintStrokes;
 })(typeof window !== 'undefined' ? window : this);
