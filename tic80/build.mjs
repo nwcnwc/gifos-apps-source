@@ -67,6 +67,15 @@ glue = glue.replace(
   'FS.staticInit();',
   'FS.staticInit();Module.FS=FS;Module.IDBFS=IDBFS;window.FS=FS;window.IDBFS=IDBFS;'
 );
+// The engine looks for a newer version of itself on its website. An app frame has
+// no web address, so opening that request throws, which stopped the engine for
+// good. Report it as a failed request instead, the way the glue treats send().
+{
+  const OPEN = 'xhr.open(requestMethod,url_,!fetchAttrSynchronous,userNameStr,passwordStr);';
+  if (glue.split(OPEN).length !== 2) throw new Error('tic80.js fetchXHR changed — re-check the failed-request patch');
+  glue = glue.replace(OPEN, 'try{' + OPEN + '}catch(e){if(onerror)onerror(fetch,xhr,e);return}');
+}
+if (!glue.includes('Module["postMainLoop"]')) throw new Error('tic80.js lost postMainLoop — boot.js types by engine frames');
 const startJs = 'window.TIC80_START=function(Module){Module=Module||{};window.Module=Module;' + glue + '\n};\n';
 if (/<\/script/i.test(startJs)) throw new Error('tic80.js contains </script — cannot inline safely');
 try { new vm.Script(startJs, { filename: 'tic80-start.js' }); }
@@ -153,6 +162,9 @@ if (!read('boot.js').includes("'--fs=/work'")) {
   throw new Error('boot.js must pass --fs=/work so studio_create uses /work (HTML IDBFS is a different folder)');
 }
 if (!read('boot.js').includes("'--skip'")) throw new Error('boot.js must pass --skip');
+if (!read('boot.js').includes('postMainLoop: typeFrame')) throw new Error('boot.js must type by engine frames');
+if (/typeLine\([^)]*&/.test(read('boot.js'))) throw new Error('the TIC-80 console takes one command to a line, not "load x & run"');
+if (/ev\.touches/.test(read('touch.js'))) throw new Error('the d-pad must follow its own finger (targetTouches)');
 if (!read('fs.js').includes("WORK = '/work'")) throw new Error('fs.js must seed /work');
 if (!startJs.includes('window.FS=FS')) throw new Error('glue wrap must export FS onto window — IDBFS/FS are function-local inside TIC80_START');
 

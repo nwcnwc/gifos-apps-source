@@ -24,6 +24,10 @@
   var META_ID = '__meta';
   var LIBRARY_ID = '__library';
   var SAVE_MS = 500;
+  // Excalidraw's dark theme draws the board inverted, so a white canvas is the dark one. #121212, the canvas every
+  // board used to start with, came out light grey, and lines drawn on it could hardly be seen.
+  var CANVAS = '#ffffff';
+  var OLD_CANVAS = '#121212';
   var db = (window.gifos && window.gifos.db) ? window.gifos.db('drawings') : null;
 
   var reactRoot = null;
@@ -87,7 +91,7 @@
     return {
       elements: [],
       appState: {
-        viewBackgroundColor: '#121212',
+        viewBackgroundColor: CANVAS,
         theme: 'dark',
         gridSize: 20,
         name: 'Board'
@@ -97,30 +101,32 @@
   }
 
   function snapshot() {
-    if (!api || !EX.serializeAsJSON) {
-      return { elements: [], appState: blankScene().appState, files: {} };
+    if (!api) {
+      // The editor for this board is still opening and has nothing to say yet: the board is what was opened,
+      // not an empty one.
+      for (var i = 0; i < records.length; i++) if (records[i].id === currentId) return records[i];
+      return blankScene();
     }
-    try {
-      var json = EX.serializeAsJSON(
-        api.getSceneElements(),
-        api.getAppState(),
-        api.getFiles(),
-        'local'
-      );
-      var data = JSON.parse(json);
-      return {
-        elements: data.elements || [],
-        appState: data.appState || {},
-        files: data.files || {}
-      };
-    } catch (e) {
-      return { elements: [], appState: blankScene().appState, files: {} };
-    }
+    var data = JSON.parse(EX.serializeAsJSON(
+      api.getSceneElements(),
+      api.getAppState(),
+      api.getFiles(),
+      'local'
+    ));
+    return {
+      elements: data.elements || [],
+      appState: data.appState || {},
+      files: data.files || {}
+    };
   }
 
   function persistNow() {
     if (!currentId) return Promise.resolve();
-    var snap = snapshot();
+    var snap;
+    try { snap = snapshot(); } catch (err) {
+      setPill('', 'Could not save: ' + ((err && err.message) || err));   // keep the last good copy
+      return Promise.resolve();
+    }
     var rec = {
       id: currentId,
       name: currentName || 'Board',
@@ -133,10 +139,9 @@
       setPill('', currentName + ' · not saved — open inside GifOS');
       return Promise.resolve();
     }
+    // The store keeps it. gifos.save() is a download with a question, never an autosave.
     return db.put(rec).then(function () {
       return db.put({ id: META_ID, currentId: currentId });
-    }).then(function () {
-      if (window.gifos && window.gifos.save) return window.gifos.save();
     }).then(function () {
       setPill('saved', rec.name + ' · saved on this device');
       var i;
@@ -166,7 +171,7 @@
     var scene = rec && Array.isArray(rec.elements) ? rec : blankScene();
     var appState = scene.appState ? Object.assign({}, scene.appState) : {};
     if (!appState.theme) appState.theme = 'dark';
-    if (!appState.viewBackgroundColor) appState.viewBackgroundColor = '#121212';
+    if (!appState.viewBackgroundColor || appState.viewBackgroundColor === OLD_CANVAS) appState.viewBackgroundColor = CANVAS;
     return {
       elements: scene.elements || [],
       appState: appState,
@@ -197,6 +202,7 @@
   function mount(rec) {
     ready = false;
     api = null;
+    clearTimeout(saveTimer);   // a save still waiting belongs to the board before this one
     if (reactRoot) {
       try { reactRoot.unmount(); } catch (e) {}
       reactRoot = null;

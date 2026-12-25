@@ -92,3 +92,52 @@ html, body {
     grid-template-columns: 44px 8px 36px 1fr 8px;
   }
 }
+
+/* Layer names are dark on their light list. */
+#layerlist, #layerlist td { color: #14141c; }
+#g-status { font-size: 12px; }
+#g-bar button:active { filter: brightness(1.4); }
+#g-bar button:focus-visible { outline: 2px solid #f9bc01; outline-offset: 1px; }
+
+/* On a touch screen: full-size tools and file buttons. The tool bar is one row that slides sideways, so picking a
+   shape never pushes the drawing down, and Undo, Clone and Delete come first in it. */
+@media (pointer: coarse) {
+  #g-bar { height: 52px; }
+  #g-bar button { min-height: 44px; min-width: 44px; padding: 0 .7rem; font-size: 13px; white-space: nowrap; }
+  #container { top: 52px; }
+  .svg_editor, .svg_editor.open {
+    --top-toolbar-min-height: 44px;
+    grid-template-rows: 44px 15px minmax(0, 1fr) 40px;
+    grid-template-columns: 48px 15px 36px minmax(0, 1fr) 28px;
+  }
+  .svg_editor.open { grid-template-columns: 48px 15px 36px minmax(0, 1fr) 220px; }
+  #tools_top { flex-wrap: nowrap; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  #tools_top::-webkit-scrollbar { display: none; }
+  #tools_top > * { flex: none; flex-wrap: nowrap; align-items: center; }
+  #history_panel { order: -2; }
+  #tools_top > div:has(#tool_delete) { order: -1; }
+  #title_panel > p { white-space: nowrap; }
+  #tools_left { width: 44px; margin: 0 auto; }
+  #tools_left > se-button, #tools_left > se-flyingbutton {
+    display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; box-sizing: border-box;
+  }
+  #tools_left > se-flyingbutton[opened] { z-index: 5; }
+  /* the Panel handle: the whole strip at the edge */
+  #sidepanels { position: relative; }
+  #sidepanel_handle { left: 0; top: 0; bottom: 0; width: 28px; display: flex; align-items: center; justify-content: center; }
+  .svg_editor.open #sidepanel_handle { width: 24px; }
+  .svg_editor.open #sidepanel_content { padding-left: 20px; }
+}
+/* A phone on its side: the file buttons share the tool bar's row, and the tools stand three across, so the
+   drawing gets the height. */
+@media (pointer: coarse) and (min-width: 640px) and (max-height: 420px) {
+  #g-bar { left: auto; width: 372px; height: 44px; border-bottom: 0; }
+  #g-status { max-width: none; min-width: 0; }
+  #container { top: 0; }
+  .svg_editor { grid-template-columns: 136px 15px 36px minmax(0, 1fr) 28px; }
+  .svg_editor.open { grid-template-columns: 136px 15px 36px minmax(0, 1fr) 220px; }
+  #tools_top { margin: 0 372px 0 -80px; }
+  /* only as wide as it looks: its empty right half lay over Undo and took the tap */
+  #main_button { justify-self: start; }
+  #tools_left { width: 132px; display: flex; flex-wrap: wrap; align-content: flex-start; }
+}

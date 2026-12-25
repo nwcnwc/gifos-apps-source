@@ -27,6 +27,10 @@
   var idleTimer = 0;
   var otpTimer = 0;
   var busy = false;
+  var askDone = null;                 // dismisses the open question, if there is one
+  var typed = false;                  // the open entry holds typing that Save entry has not taken yet
+  var unstored = false;               // the newest encrypted vault has not reached this device's store yet
+  var sealing = Promise.resolve();    // settles once the last requested encryption is over
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -59,12 +63,16 @@
     if (wantsText) { input.focus(); input.select(); } else $('ask-ok').focus();
     return new Promise(function (resolve) {
       function done(v) {
+        askDone = null;
         box.hidden = true;
+        $('ask-text').textContent = '';
+        input.value = '';
         $('ask-ok').onclick = null;
         $('ask-cancel').onclick = null;
         box.onkeydown = null;
         resolve(v);
       }
+      askDone = function () { done(wantsText ? null : false); };
       $('ask-ok').onclick = function () { done(wantsText ? (input.value.trim() || null) : true); };
       $('ask-cancel').onclick = function () { done(wantsText ? null : false); };
       box.onkeydown = function (e) {
@@ -155,31 +163,46 @@
     return m.replace(/^Error:\s*/, '');
   }
 
-  function persist() {
-    if (!kdbx) return Promise.resolve();
+  // One encryption at a time. Writing a .kdbx draws new salts and rebuilds the
+  // XML on the vault object itself, so two overlapping writes would produce a
+  // file that no password opens.
+  function seal(db) {
+    var run = sealing.then(function () { return db.save(); });
+    sealing = run.then(function () {}, function () {});
+    return run;
+  }
+  // gifos.db keeps the vault. Never gifos.save() here: that hands the person a
+  // copy of the app to download, and waits for their answer.
+  // Resolves { rec } once stored, { error } if it could not be.
+  function store(db) {
     setBar('Saving…');
-    return kdbx.save().then(function (ab) {
+    return seal(db).then(function (ab) {
       var rec = {
         id: 'current',
-        name: (kdbx.meta && kdbx.meta.name) || 'Vault',
+        name: (db.meta && db.meta.name) || 'Vault',
         b64: bytesToB64(ab),
         updated: Date.now()
       };
       stored = rec;
       if (!vaultDb) {
         setBar('Not saved — open this app inside GifOS to keep the vault.');
-        return rec;
+        return { rec: rec };
       }
+      unstored = true;
       return vaultDb.put(rec).then(function () {
-        if (window.gifos && window.gifos.save) return window.gifos.save();
-      }).then(function () {
+        if (stored === rec) unstored = false;
         setBar('Saved on this device');
         $('bar-name').textContent = rec.name;
-        return rec;
+        return { rec: rec };
       });
     }).catch(function (err) {
       setBar('Could not save: ' + errMsg(err));
+      return { error: errMsg(err) };
     });
+  }
+  function persist() {
+    if (!kdbx) return Promise.resolve();
+    return store(kdbx).then(function (r) { return r.rec; });
   }
   function scheduleSave() {
     clearTimeout(saveTimer);
@@ -278,26 +301,47 @@
     if (on) bumpIdle();
   }
 
+  // Resolves once the screen has been redrawn. A frame that is not on show is
+  // never redrawn, so a short timer ends the wait there.
+  function redrawn() {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, 100);
+      requestAnimationFrame(function () { setTimeout(resolve, 0); });
+    });
+  }
+
+  // Lock empties the page first, in this same turn. Only then is the vault
+  // encrypted and stored, so a slow, failed or unanswered save can never keep
+  // secrets on screen.
   function doLock(msg) {
     clearTimeout(saveTimer);
     clearTimeout(idleTimer);
     clearInterval(otpTimer);
-    var finish = function () {
-      kdbx = null;
-      creds = null;
-      groupId = '';
-      entryId = '';
-      $('pw-unlock').value = '';
-      $('pw-import').value = '';
-      $('detail').innerHTML = '';
-      $('list').innerHTML = '';
-      $('groups').innerHTML = '';
-      showApp(false);
-      refreshGate();
-      if (msg) setMsg('unlock-status', msg);
-    };
-    if (kdbx) persist().then(finish, finish);
-    else finish();
+    if (askDone) askDone();
+    var db = kdbx;
+    var open = db && typed && entryId ? findEntry(entryId) : null;
+    if (open) applyEntry(open);
+    typed = false;
+    kdbx = null;
+    creds = null;
+    groupId = '';
+    entryId = '';
+    ['pw-unlock', 'pw-new', 'pw-new2', 'pw-import', 'search'].forEach(function (id) { $(id).value = ''; });
+    $('detail').innerHTML = '';
+    $('list').innerHTML = '';
+    $('groups').innerHTML = '';
+    $('toast').hidden = true;
+    showApp(false);
+    refreshGate();
+    if (!db) { if (msg) setMsg('unlock-status', msg); return; }
+    var note = 'Locked. Saving the last changes…';
+    setMsg('unlock-status', note);
+    sealing = sealing.then(redrawn);
+    store(db).then(function (r) {
+      if ($('unlock-status').textContent !== note) return;   // the person has moved on
+      if (r.rec) setMsg('unlock-status', msg || '');
+      else setMsg('unlock-status', 'Locked, but the last changes are not saved yet (' + r.error + '). Unlock before closing the app to try again.', 'warn');
+    });
   }
 
   function openDb(db, c, rec) {
@@ -310,6 +354,7 @@
     showApp(true);
     render();
     setBar('Unlocked on this device');
+    if (unstored) persist();          // an earlier save did not get through
   }
 
   function refreshGate() {
@@ -377,6 +422,7 @@
 
   function renderDetail() {
     clearInterval(otpTimer);
+    typed = false;
     var host = $('detail');
     var e = entryId ? findEntry(entryId) : null;
     if (!e) {
@@ -472,6 +518,7 @@
     $('d-gen').onclick = function () {
       $('d-pass').type = 'text';
       $('d-pass').value = genPassword(parseInt($('d-glen').value, 10));
+      typed = true;
     };
     $('d-add-field').onclick = function () {
       applyEntry(entry);
@@ -525,8 +572,9 @@
 
   function exportKdbx() {
     if (!kdbx) return;
-    kdbx.save().then(function (ab) {
-      var name = ((kdbx.meta && kdbx.meta.name) || 'vault').replace(/[^\w.-]+/g, '_') + '.kdbx';
+    var db = kdbx;
+    seal(db).then(function (ab) {
+      var name = ((db.meta && db.meta.name) || 'vault').replace(/[^\w.-]+/g, '_') + '.kdbx';
       var blob = new Blob([ab], { type: 'application/octet-stream' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -549,7 +597,9 @@
     if (!pw) { setMsg('unlock-status', 'Enter the master password.', 'warn'); return; }
     setMsg('unlock-status', 'Unlocking…');
     withBusy(function () {
-      return readKey($('key-unlock')).then(function (keyAb) {
+      // A Lock a moment ago may still be encrypting: open that vault, not the one before it.
+      return Promise.all([readKey($('key-unlock')), sealing]).then(function (got) {
+        var keyAb = got[0];
         var c = makeCreds(pw, keyAb);
         return c.ready.then(function () { return kw.Kdbx.load(b64ToAb(stored.b64), c); })
           .then(function (db) { openDb(db, c, stored); $('pw-unlock').value = ''; });
@@ -670,6 +720,9 @@
       entryId = row.getAttribute('data-eid');
       renderList();
       renderDetail();
+    });
+    $('detail').addEventListener('input', function (e) {
+      if (e.target.id !== 'd-glen') typed = true;
     });
     $('detail').addEventListener('click', function (e) {
       var del = e.target.closest('[data-del-extra]');

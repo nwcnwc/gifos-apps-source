@@ -139,6 +139,15 @@ if (files['app.js'].includes('toDataURL') || files['app.js'].includes('toBlob'))
   throw new Error('do not dump images into the collection — store compact point lists');
 }
 
+// app.js may only call rules that game.js still has.
+{
+  const ctx = {};
+  vm.runInNewContext(files['game.js'], ctx);
+  for (const m of new Set([...files['app.js'].matchAll(/\bOS\.(\w+)/g)].map((x) => x[1]))) {
+    if (!(m in ctx.OS)) throw new Error('app.js uses OS.' + m + ', which game.js does not have');
+  }
+}
+
 const jargon = /gifos\.db|WASM|sandbox|connect-src|gifos\.fetch|\bJSON\b|\bpolyline\b/i;
 if (jargon.test(listing.description) || jargon.test(listing.tagline)) {
   throw new Error('listing copy is technical — keep it for humans');

@@ -20,18 +20,13 @@
     return Math.round(n * 20) / 20;
   }
 
+  // The scale alone is enough: #viewport scrolls to the drawn size by itself. Do
+  // not size the stage here (the editor is as wide as the stage, so it would grow
+  // with every step) or announce a resize (the editor's own layout has not changed).
   function apply() {
     if (!stage) return;
     stage.style.transform = scale === 1 ? '' : 'scale(' + scale + ')';
     if (label) label.textContent = Math.round(scale * 100) + '%';
-    var editor = document.getElementById('beepboxEditorContainer');
-    if (editor) {
-      var w = editor.offsetWidth || 710;
-      var h = editor.offsetHeight || 645;
-      stage.style.width = Math.ceil(w * scale) + 'px';
-      stage.style.height = Math.ceil(h * scale) + 'px';
-    }
-    try { root.dispatchEvent(new Event('resize')); } catch (e) {}
   }
 
   function setScale(n) {
@@ -75,9 +70,6 @@
 
     if (root.innerWidth <= 710) setScale(1.35);
     else apply();
-    root.addEventListener('resize', function () {
-      if (!pinching) apply();
-    });
   }
 
   root.BeepTouch = { init: init, setScale: setScale };

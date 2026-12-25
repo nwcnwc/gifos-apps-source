@@ -134,6 +134,16 @@ const nbBackups = files['vendor/nullboard.js'].indexOf('NB.storage.initBackups',
 if (nbAssign < 0 || startFn < 0 || nbBackups < 0 || nbAssign > nbBackups) {
   throw new Error('window.NB must be assigned before initBackups');
 }
+// Upstream's getVar() calls eval, which an app may not use; boot.js must replace
+// it before the board starts, and it must stay the only eval in there.
+if ((files['vendor/nullboard.js'].match(/\beval\s*\(/g) || []).length !== 1 ||
+    !/\tfunction getVar\(name\)\s*\{[^}]*\beval\(m\[1\]\)/.test(files['vendor/nullboard.js'])) {
+  throw new Error('vendor eval is no longer just the one in getVar');
+}
+const swap = files['boot.js'].indexOf('root.getVar = readVar');
+if (swap < 0 || swap > files['boot.js'].indexOf('root.startNullboard()')) {
+  throw new Error('boot.js must replace getVar before startNullboard');
+}
 if (files['boot.js'].includes('.catch(boot)')) {
   throw new Error('boot must not re-enter after a throw');
 }

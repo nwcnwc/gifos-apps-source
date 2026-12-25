@@ -221,7 +221,7 @@
   }
   function init2() {
     subscribe("item-select", (_message, publisher) => {
-      iframe.contentWindow && iframe.contentWindow.postMessage({
+      iframe && iframe.contentWindow && iframe.contentWindow.postMessage({
         action: "setContent",
         value: publisher.notes
       }, "*");
@@ -3115,7 +3115,7 @@ ${text}`);
     get position() {
       const { node: node11 } = this.dom;
       const transform = node11.getAttribute("transform");
-      return transform.match(/\d+/g).map(Number);
+      return transform.match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi).map(Number);
     }
     set position(position) {
       const { node: node11 } = this.dom;

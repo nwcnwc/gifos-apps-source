@@ -246,10 +246,11 @@
     if (!t || !t.getAttribute) return;
     drag = [[+t.getAttribute('data-r'), +t.getAttribute('data-c')]];
     painted = false;
-    try { this.setPointerCapture(ev.pointerId); } catch (err) {}
   });
   $('board').addEventListener('pointermove', function (ev) {
     if (!drag) return;
+    /* The button was let go outside the board. */
+    if (!ev.buttons) { drag = null; return; }
     var t = document.elementFromPoint(ev.clientX, ev.clientY);
     t = t && t.closest ? t.closest('.cell') : t;
     if (!t || !t.getAttribute) return;
@@ -258,6 +259,9 @@
     for (i = 0; i < drag.length; i++) if (drag[i][0] === r && drag[i][1] === c) return;
     /* A finger jiggle on one cell is a tap, not a drag. */
     if (drag.length === 1 && r === drag[0][0] && c === drag[0][1]) return;
+    /* Hold the pointer only once it is a drag: held from the press, a mouse
+       click goes to the board instead of the square and marks nothing. */
+    if (drag.length === 1) try { this.setPointerCapture(ev.pointerId); } catch (err) {}
     drag.push([r, c]);
     if (state.board[r][c] === 'Q') return;
     var squares = [[r, c]];

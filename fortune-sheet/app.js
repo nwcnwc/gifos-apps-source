@@ -113,9 +113,8 @@
       setStatus('Not saved — open this app inside GifOS to keep the workbook.');
       return Promise.resolve();
     }
+    // The store keeps it. gifos.save() is a download with a question, never an autosave.
     return db.put(payload).then(function () {
-      if (window.gifos && window.gifos.save) return window.gifos.save();
-    }).then(function () {
       setStatus('Saved on this device');
     }).catch(function (err) {
       setStatus('Could not save: ' + ((err && err.message) || err));

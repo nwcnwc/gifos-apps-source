@@ -3,7 +3,7 @@
   "appId": "cyberchef",
   "name": "CyberChef",
   "shortName": "CyberChef",
-  "version": "11.4.0",
+  "version": "11.4.0.1",
   "minBuild": 1178,
   "entry": "index.html",
   "accent": [244, 67, 54],

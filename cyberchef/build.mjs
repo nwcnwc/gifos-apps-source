@@ -107,6 +107,16 @@ for (const f of FONTS) {
 if (imageJs.includes('assets/fonts/')) throw new Error('Image.js still names assets/fonts/ after the data-URL rewrite');
 const imageGz = gzipSync(Buffer.from(imageJs));
 
+// Some results draw themselves with a small script (the Entropy chart), which
+// main.js runs with eval. An app may not use eval; an inline script is allowed.
+let mainJs = gunzipSync(readV('assets/main.js.gz')).toString('utf8');
+{
+  const needle = 'eval(scriptElements[i].innerHTML)';
+  if (mainJs.split(needle).length !== 2) throw new Error('main.js no longer runs result scripts with exactly one ' + needle);
+  mainJs = mainJs.replace(needle, () => 'window.GIFOS_CC_RUN(scriptElements[i].innerHTML)');
+}
+const mainGz = gzipSync(Buffer.from(mainJs));
+
 const mainCssRaw = gunzipSync(readV('assets/main.css.gz')).toString('utf8');
 const ttf = readV('assets/02aafe15b98928fdaa38.ttf');
 const ttfData = 'data:font/ttf;base64,' + ttf.toString('base64');
@@ -132,6 +142,17 @@ if (!html.includes('name="viewport"')) {
 html = html.replace('</head>',
   '<script src="names.js"></script><script src="boot.js"></script></head>');
 
+// CyberChef keeps its loading picture (the Bombe) in an <object>, and looks it up
+// as it starts. GifOS removes every <object> from an app, so CyberChef found
+// nothing and stopped at its error page. An <img> of the same drawing stays.
+{
+  const open = '<object id="bombe" data="data:image/svg+xml;base64,';
+  if (html.split('<object').length !== 2 || !html.includes(open)) {
+    throw new Error('index.html no longer has exactly one <object>, the Bombe');
+  }
+  html = html.replace(open, '<img id="bombe" alt="" src="data:image/svg+xml;base64,').replace('</object>', '');
+}
+
 if (!html.includes('src="boot.js"')) throw new Error('index.html rewrite dropped boot.js');
 if (!html.includes('src="names.js"')) throw new Error('index.html rewrite dropped names.js');
 if (html.includes('src="assets/main.js"')) throw new Error('index.html still loads assets/main.js — that would inline 12 MB into the srcdoc');
@@ -141,6 +162,9 @@ const bootJs = read('boot.js');
 if (/<\/script/i.test(bootJs)) throw new Error('boot.js contains </script — cannot inline safely');
 if (!bootJs.includes('gifos.assets')) throw new Error('boot.js does not call gifos.assets');
 if (!bootJs.includes('loadRequiredModules')) throw new Error('boot.js no longer wraps the ChefWorker Blob');
+if (!bootJs.includes('GIFOS_CC_LOADED=true') || !bootJs.includes('new Proxy(F')) throw new Error('boot.js no longer guards Function in the worker');
+if (!bootJs.includes('GIFOS_CC_RUN')) throw new Error('boot.js no longer runs the scripts inside a result');
+if (!bootJs.includes('min-width:1000px')) throw new Error('boot.js no longer keeps room for the panes on a small screen');
 if (!bootJs.includes('gifos.db')) throw new Error('boot.js no longer persists into gifos.db');
 
 const namesJs = 'window.GIFOS_CC_NAMES=' + JSON.stringify(MODULES) + ';';
@@ -167,7 +191,7 @@ const files = {
   'images/fork_me.png': readV('images/fork_me.png'),
   'LICENSE': readV('LICENSE').toString('utf8'),
   'NOTICE': notice,
-  '.assets/main.js.gz': readV('assets/main.js.gz'),
+  '.assets/main.js.gz': mainGz,
   '.assets/modules/Image.js.gz': imageGz,
 };
 

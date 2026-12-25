@@ -28,7 +28,7 @@ Copy username, password, URL, or the login code with the **Copy** buttons.
 
 ## Lock and idle
 
-**Lock** in the bar seals the vault. Five minutes idle locks it too. Unlock again with the master password. Closing the app locks it.
+**Lock** in the bar seals the vault. Five minutes idle locks it too. The screen clears at once, and what you had typed in the open entry is kept. Unlock again with the master password. Closing the app locks it.
 
 ## Export
 

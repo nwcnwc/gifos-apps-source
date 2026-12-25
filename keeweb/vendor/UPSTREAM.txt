@@ -4,6 +4,8 @@ run node apps/keeweb/vendor.mjs to rebuild from the pins.
 kdbxweb:        https://github.com/keeweb/kdbxweb  npm 2.1.1
                 git 9b86a035a53f1827e427a0fc081bdcccc24f4f1b
 argon2:         @noble/hashes 1.8.0 (Paul Miller, MIT) — pure JS, no WASM
+                one local change, made by vendor.mjs: nextTick() pauses with a real
+                task, so a long key derivation does not freeze the page or hold up Lock
 keeweb (UI/product this is a port of):
                 https://github.com/keeweb/keeweb  MIT, Antelle
 

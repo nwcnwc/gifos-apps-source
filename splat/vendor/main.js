@@ -193,7 +193,7 @@
       (a[5] * b07 - a[4] * b09 - a[6] * b06) / det,
       (a[0] * b09 - a[1] * b07 + a[2] * b06) / det,
       (a[13] * b01 - a[12] * b03 - a[14] * b00) / det,
-      (a[8] * b03 - a[9] * b01 - a[10] * b00) / det,
+      (a[8] * b03 - a[9] * b01 + a[10] * b00) / det,
     ];
   }
 
@@ -647,6 +647,14 @@
       }
     };
 
+    // How far ahead of the camera an orbit turns. Upstream's 4 is sized for a
+    // room-scale capture; the packed scene sits further out than that, so a
+    // short swipe would carry it off a phone's screen. Turn around its middle.
+    let packedScene = true;
+    const orbitDistance = function () {
+      return packedScene && viewMatrix[14] > 1 ? viewMatrix[14] : 4;
+    };
+
     let activeKeys = [];
     let currentCameraIndex = 0;
     window.addEventListener("keydown", function (e) {
@@ -692,7 +700,7 @@
       } else if (e.ctrlKey || e.metaKey) {
         inv = translate4(inv, 0, 0, (-10 * (e.deltaY * scale)) / innerHeight);
       } else {
-        let d = 4;
+        let d = orbitDistance();
         inv = translate4(inv, 0, 0, d);
         inv = rotate4(inv, -(e.deltaX * scale) / innerWidth, 0, 1, 0);
         inv = rotate4(inv, (e.deltaY * scale) / innerHeight, 1, 0, 0);
@@ -720,7 +728,7 @@
         let inv = invert4(viewMatrix);
         let dx = (5 * (e.clientX - startX)) / innerWidth;
         let dy = (5 * (e.clientY - startY)) / innerHeight;
-        let d = 4;
+        let d = orbitDistance();
         inv = translate4(inv, 0, 0, d);
         inv = rotate4(inv, dx, 0, 1, 0);
         inv = rotate4(inv, -dy, 1, 0, 0);
@@ -762,7 +770,7 @@
         let inv = invert4(viewMatrix);
         let dx = (4 * (e.touches[0].clientX - startX)) / innerWidth;
         let dy = (4 * (e.touches[0].clientY - startY)) / innerHeight;
-        let d = 4;
+        let d = orbitDistance();
         inv = translate4(inv, 0, 0, d);
         inv = rotate4(inv, dx, 0, 1, 0);
         inv = rotate4(inv, -dy, 1, 0, 0);
@@ -814,7 +822,7 @@
 
       let isJumping = activeKeys.indexOf("Space") >= 0;
       if (["KeyJ", "KeyK", "KeyL", "KeyI"].some(function (k) { return activeKeys.indexOf(k) >= 0; })) {
-        let d = 4;
+        let d = orbitDistance();
         inv = translate4(inv, 0, 0, d);
         inv = rotate4(inv, activeKeys.indexOf("KeyJ") >= 0 ? -0.05 : activeKeys.indexOf("KeyL") >= 0 ? 0.05 : 0, 0, 1, 0);
         inv = rotate4(inv, activeKeys.indexOf("KeyI") >= 0 ? 0.05 : activeKeys.indexOf("KeyK") >= 0 ? -0.05 : 0, 1, 0, 0);
@@ -826,16 +834,10 @@
         let cinv = invert4(defaultViewMatrix);
         const t = Math.sin((Date.now() - start) / 5000);
         // Upstream's idle move — pan 2.5 sideways, dolly 6 forward, yaw 0.6 rad —
-        // is sized for a room-scale capture. The scene packed into this app is
-        // about 5.4 units across and the default camera sits 6.8 out, so that
-        // swing carried it clean off screen for roughly a third of every
-        // 31-second cycle: the app opened on pure black as often as not, and at
-        // 1100x788 the smoke probe measured whole 6-second stretches with 16 lit
-        // pixels in the frame. Sixth of the pan, fifth of the yaw, and a
-        // constant 3.5 forward to frame the subject at this scene's size.
-        // Measured over a full cycle: lit pixels never drop below 6% of the
-        // frame at 1100x788 (was 0%), 16% at 390x760.
-        cinv = translate4(cinv, 0.6 * t, 0, 3.5 + 1.5 * (1 - Math.cos(t)));
+        // is sized for a room-scale capture and would carry the small packed
+        // scene off screen. A quarter of the pan and dolly, a fifth of the yaw,
+        // from 3.25 further back, keeps it in view all the way.
+        cinv = translate4(cinv, 0.6 * t, 0, -3.25 + 1.5 * (1 - Math.cos(t)));
         cinv = rotate4(cinv, -0.12 * t, 0, 1, 0);
         viewMatrix = invert4(cinv);
       }
@@ -890,6 +892,7 @@
       } else {
         fr.onload = function () {
           splatData = new Uint8Array(fr.result);
+          packedScene = false;
           if (isPly(splatData)) worker.postMessage({ ply: splatData.buffer });
           else worker.postMessage({
             buffer: splatData.buffer,
