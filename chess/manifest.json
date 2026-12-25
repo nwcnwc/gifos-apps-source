@@ -17,7 +17,7 @@
       "smartest"
     ]
   },
-  "minBuild": 9063,
+  "minBuild": 9070,
   "data": {
     "chess": {
       "visibility": "read-write"

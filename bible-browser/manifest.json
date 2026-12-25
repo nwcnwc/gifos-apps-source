@@ -19,7 +19,7 @@
       "text.recoveryversion.bible"
     ]
   },
-  "minBuild": 9063,
+  "minBuild": 9070,
   "data": {
     "nav": {
       "visibility": "read-write"

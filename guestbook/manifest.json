@@ -13,7 +13,7 @@
     "db": true,
     "multiplayer": true
   },
-  "minBuild": 9063,
+  "minBuild": 9070,
   "data": {
     "entries": {
       "visibility": "read-write"
