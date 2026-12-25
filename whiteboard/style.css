@@ -156,7 +156,10 @@ body { overflow: hidden; }
   }
 }
 @media (max-height: 520px) and (min-width: 641px) {
-  #wb-rail { gap: 0; padding: 3px; }
+  /* The board ends where the bar begins, so the bar never lies over the
+     engine's Undo, Redo, hand and library buttons. */
+  #root { width: calc(100% - 52px - env(safe-area-inset-right)); }
+  #wb-rail { gap: 0; padding: 3px; right: max(4px, env(safe-area-inset-right)); }
   .wb-btn { min-height: 34px; width: 36px; }
   #wb-status { width: 36px; height: 24px; }
 }
@@ -186,6 +189,10 @@ html[data-compact] .wb-menu:has(.sw) { width: 150px; }
 @media (max-height: 520px) and (min-width: 641px) {
   html[data-compact] #wb-rail { display: grid; grid-template-columns: repeat(2, var(--gifos-tap, 44px)); gap: 0; max-height: calc(100vh - 16px); }
   html[data-compact] #wb-status { grid-column: 1 / -1; width: auto; height: 24px; }
+  html[data-compact] #root { width: calc(100% - 2 * var(--gifos-tap, 44px) - 12px - env(safe-area-inset-right)); }
+  /* The menus open beside the bar, all at the same place and whole on screen. */
+  html[data-compact] .wb-wrap { position: static; }
+  html[data-compact] .wb-menu { right: calc(100% + 6px); bottom: auto; max-height: calc(100vh - 16px); overflow-y: auto; }
 }
 
 /* an older GifOS: the words that say sharing needs an update */
