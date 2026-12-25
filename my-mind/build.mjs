@@ -40,7 +40,7 @@ const pin = (rel, hex) => {
 
 const manifest = JSON.parse(read('manifest.json'));
 const listing = JSON.parse(read('listing.json'));
-pin('vendor/my-mind.js', 'cfa401495f7aeca5556c01fd229464691d7fd04781de3f62ade2db2da9787ef4');
+pin('vendor/my-mind.js', '257ab0c36e1939aefc96230ead21bb0df11ce84fac0071b67dd480f1d777fd61');
 pin('vendor/my-mind.css', 'bf6038b3dd37f9b8178827c6f483ee0e6c3891b035076992b33f0db588be4682');
 
 for (const need of ['vendor/map-css.js', 'vendor/COPYING-my-mind.txt', 'vendor/UPSTREAM.txt', 'ls-stub.js', 'mp.js']) {
