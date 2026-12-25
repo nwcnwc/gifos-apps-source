@@ -63,3 +63,10 @@ body.touch #view{width:min(100%,calc((100vh - 310px)*1.5));width:min(100%,calc((
   body.touch #hint{margin:0;line-height:1.2}
   body.touch #scores{top:12px;width:min(400px,calc(100% - 320px));max-height:calc(100% - 24px)}
 }
+/* A very short window (a phone on its side with the browser's own bars): FIRE sits beside AIM, not above the edge, and the
+   hint makes room for the left stick. */
+@media (min-aspect-ratio:3/2) and (max-height:240px){
+  body.touch #fireBtn{bottom:max(10px, env(safe-area-inset-bottom));right:calc(max(10px, env(safe-area-inset-right)) + 128px)}
+  body.touch #hint{display:none}
+  body.touch #hud{flex-direction:row;align-items:center;gap:8px}
+}
