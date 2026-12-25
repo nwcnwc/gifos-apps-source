@@ -288,12 +288,18 @@
     return sky;
   }
 
+  // endsAt 0 is a sky whose minute has not started.
+  function startClock(sky, now) {
+    sky.startedAt = now;
+    sky.endsAt = now + ROUND_MS;
+    return sky;
+  }
+
   function nextRound(sky, now, isHost) {
     if (!sky || !isHost) return sky;
     now = now || 0;
     sky.round = (sky.round || 1) + 1;
-    sky.startedAt = now;
-    sky.endsAt = now + ROUND_MS;
+    startClock(sky, now);
     sky.phase = 'run';
     sky.overAt = 0;
     sky.stars = [];
@@ -307,7 +313,7 @@
   function tickRound(sky, now, isHost) {
     if (!sky) return sky;
     now = now || 0;
-    if (sky.phase === 'run' && now >= sky.endsAt) {
+    if (sky.phase === 'run' && sky.endsAt && now >= sky.endsAt) {
       sky.phase = 'over';
       sky.overAt = now;
     }
@@ -326,6 +332,6 @@
     hitsStar: hitsStar, tryCollect: tryCollect, applyClaims: applyClaims,
     spawnRocket: spawnRocket, spawnPos: spawnPos, integrate: integrate,
     resolveBumps: resolveBumps, pruneTaken: pruneTaken,
-    nextRound: nextRound, tickRound: tickRound, liveStars: liveStars
+    startClock: startClock, nextRound: nextRound, tickRound: tickRound, liveStars: liveStars
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -620,7 +620,7 @@
   function paintHud() {
     if (!me) return;
     $('score').textContent = String(me.score | 0);
-    var left = sky ? Math.max(0, (sky.endsAt || 0) - now()) : R.ROUND_MS;
+    var left = sky && sky.endsAt ? Math.max(0, sky.endsAt - now()) : R.ROUND_MS;
     if (sky && sky.phase === 'over') left = 0;
     $('clock').textContent = fmtClock(left);
     var bestEl = $('best');
@@ -794,6 +794,11 @@
         if (root.Net) root.Net.adoptSky(sky);
         if (root.Net && root.Net.owner()) root.Net.publishSky(true);
       }
+    } else if (!sky.endsAt && root.Net && root.Net.owner()) {
+      // The minute starts now. A friend who was already flying about starts level.
+      if (root.Net.count() > 1) R.nextRound(sky, now(), true);
+      else R.startClock(sky, now());
+      root.Net.publishSky(true);
     }
     lastRound = sky.round || 1;
     if (root.Net) root.Net.setRound(lastRound);
@@ -848,6 +853,7 @@
         });
         if (root.Net.owner()) {
           if (!sky) sky = R.freshSky((Math.random() * 0xffffffff) >>> 0, now());
+          sky.endsAt = 0;   // the minute waits for Play
           root.Net.adoptSky(sky);
           root.Net.publishSky(true);
         } else {
