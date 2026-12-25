@@ -9,7 +9,7 @@
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/io-808/build.mjs
-import { io808Icon, screenshotPng } from './icon.mjs';
+import { io808Icon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -168,9 +168,8 @@ if (typeof IO.stepTrigger !== 'function' || typeof IO.Clock !== 'function') {
   throw new Error('synth.js must expose stepTrigger and Clock');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: io808Icon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'io-808', 'io-808.gif');
@@ -178,5 +177,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/io-808/io-808.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (classic IIFE, no network)');
-console.log('wrote apps/io-808/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');
