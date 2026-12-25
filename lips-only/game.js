@@ -30,6 +30,8 @@
   LO.TYPE_MS = 20000;        // the same in the round without cards: time to type
   LO.LAUGH_MS = 20000;       // the speaker reads the misreadings out and crowns one; 2 s more for each beyond three
   LO.OPEN_MS = 5000;         // the speaker and the readers open what they committed to
+  LO.WAIT_MS = 30000;        // ... and this much longer when somebody has just left: a device that got the game through
+                             // the one that left may hear nothing for up to half a minute, and nothing is lost by waiting
   LO.SHOW_MS = 6000;         // the reveal stays on screen
   LO.VOID_MS = 4000;         // "nobody scores" stays on screen
   LO.SETS_LEFT = 5;          // what players say they have played leaves at least this many sets of every level ...
@@ -168,6 +170,19 @@
   function hereIds(ctx) { return ctx.players.filter(function (p) { return p.here; }).map(function (p) { return p.id; }); }
   function dealtHere(b, ctx) { var h = hereIds(ctx); return (b.players || []).filter(function (id) { return h.indexOf(id) >= 0; }); }
   function readers(b, ctx) { return dealtHere(b, ctx).filter(function (id) { return id !== b.turn.speaker; }); }
+  // Somebody who was here is not any more: remember at which phrase (turn and phrase as one number).
+  function place(b) { return b.turn ? b.turn.no * LO.PHRASES + b.turn.k : 0; }
+  function seen(b, ctx) {
+    var now = hereIds(ctx);
+    if ((b.here || []).some(function (id) { return now.indexOf(id) < 0; })) b.left = place(b);
+    b.here = now;
+  }
+  // Commitments on the board that a device still here could open: the speaker's, or a reader's.
+  function unopened(b, ctx) {
+    var cur = b.turn.cur, here = hereIds(ctx);
+    return (!cur.rv && here.indexOf(b.turn.speaker) >= 0) || cur.picks.some(function (p) { return waited(cur, p, here); });
+  }
+  function waited(cur, p, here) { return !cur.opened[p.id] && here.indexOf(p.id) >= 0 && (cur.lost || []).indexOf(p.id) < 0; }
   function names(b, ctx) { ctx.players.forEach(function (p) { if (p.name) b.names[p.id] = p.name; }); }
   function clock(b, id, ms) { b.clock = { id: id, ms: ms }; }
   function stat(b, id) { return b.stats[id] || (b.stats[id] = { right: 0, first: 0, wrong: 0, read: 0, asked: 0, fun: 0 }); }
@@ -177,7 +192,7 @@
     var ids = hereIds(ctx).slice(0, LO.MAX);
     if (ids.length < LO.MIN) return b;
     b.gid = (b.gid | 0) + 1;
-    b.players = ids; b.scores = {}; b.held = {}; b.stats = {}; b.no = 0; b.note = null; b.turn = null; b.best = []; b.prev = null;
+    b.players = ids; b.scores = {}; b.held = {}; b.stats = {}; b.no = 0; b.note = null; b.turn = null; b.best = []; b.prev = null; b.here = ids; b.left = 0;
     b.laps = LO.lapsFor(ids.length, b.cfg);
     ids.forEach(function (id) { b.scores[id] = 0; b.held[id] = 0; stat(b, id); });
     names(b, ctx);
@@ -268,7 +283,7 @@
   function openPhrase(b, ctx) {
     var t = b.turn, lv = LO.level(t.k, b.no, LO.turnsLeft(b, hereIds(ctx))), set = null;
     if (!t.pub) t.pub = S.publicValue(t.seeds);
-    t.cur = { k: t.k, set: null, order: null, free: !lv, skip: null, picks: [], opened: {}, said: 0, rv: null, target: null, gain: null, first: null, objected: [], crown: null, of: 0, shut: false };
+    t.cur = { k: t.k, set: null, order: null, free: !lv, skip: null, picks: [], opened: {}, said: 0, rv: null, target: null, gain: null, first: null, objected: [], crown: null, of: 0, shut: false, lost: [], wait: false };
     if (lv) {
       set = pickSet(b, lv, ctx.rand); use(b, set);
       t.cur.set = set; t.cur.order = shuffle4(ctx.rand);
@@ -326,7 +341,7 @@
   function maybeScore(b, ctx) {
     var cur = b.turn.cur, here = hereIds(ctx);
     if (!cur.rv) return b;
-    if (cur.picks.every(function (p) { return cur.opened[p.id] || here.indexOf(p.id) < 0; })) return score(b, ctx);
+    if (!cur.picks.some(function (p) { return waited(cur, p, here); })) return score(b, ctx);
     return b;
   }
   function advance(b, ctx) {
@@ -363,7 +378,7 @@
     }
     if (idle || !t) return b;
     if (ev.t === '@people' || ev.t === '@away') {
-      names(b, ctx);
+      names(b, ctx); seen(b, ctx);
       var gone = !ctx.seated(t.speaker) || (ev.t === '@away' && ev.id === t.speaker);
       if (gone && LO.holders(b).length) return voidTurn(b, 'left');
       if ((b.phase === 'ready' || b.phase === 'read' || b.phase === 'mouth' || b.phase === 'last') && !readers(b, ctx).length) return voidTurn(b, 'alone');
@@ -387,6 +402,7 @@
           if (cur.shut) return toOpen(b);
           cur.shut = true; clock(b, 'shut' + LO.pkey(t), LO.GRACE_MS); return b;
         case 'open':
+          if (!cur.wait && b.left && place(b) - b.left <= 1 && unopened(b, ctx)) { cur.wait = true; clock(b, 'wait' + LO.pkey(t), LO.WAIT_MS); return b; }
           if (cur.rv) return score(b, ctx);
           return voidTurn(b, 'noreveal');
         case 'laugh': return toShow(b);
@@ -440,6 +456,11 @@
         if (!s || !(cur.free ? str(ev.v, 1, LO.TEXT_MAX) : ev.v === (ev.v | 0) && ev.v >= 0 && ev.v < LO.CARDS) || !LO.checkSeal(s.c, ev.s, ev.pk, from, ev.v)) return b;
         cur.opened[from] = { v: ev.v, s: String(ev.s) };
         return maybeScore(b, ctx);
+      case 'lost':
+        // "The answer under my name was sealed by this page before it was reloaded": nobody has to wait for its opening
+        if (ev.pk === undefined || !picked(cur, from) || cur.opened[from] || cur.lost.indexOf(from) >= 0) return b;
+        cur.lost.push(from);
+        return b.phase === 'open' ? maybeScore(b, ctx) : b;
       case 'object':
         // "The answer shown under my name is not the one I made." That answer is struck: its points go back, and
         // so does the speaker's point for it. Everyone sees who objected.

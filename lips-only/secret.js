@@ -78,9 +78,15 @@
         this.p.send({ t: 'seed', key: t.key, c: t.cid, r: this.seeded[t.key + t.cid] });
       }
       mine = pk ? this.picks[pk] : null;
+      // this page was here while people were choosing and had not answered: an answer that turns up in its name later is not its own
+      if ((b.phase === 'mouth' || b.phase === 'last') && !mine && !cur.picks.some(function (p) { return p.id === me; })) this.done['was' + pk] = 1;
       if (b.phase === 'open' && mine && !cur.opened[me] && !this.done['op' + pk] && cur.picks.some(function (p) { return p.id === me && p.c === mine.c; })) {
         this.done['op' + pk] = 1;
         this.p.send({ t: 'open', pk: pk, v: mine.v, s: mine.s });
+      }
+      // the board holds an answer of mine that this copy cannot open (the page was reloaded): nobody has to wait for it
+      if (b.phase === 'open' && !mine && !this.done['was' + pk] && !cur.opened[me] && !this.done['lo' + pk] && cur.picks.some(function (p) { return p.id === me; })) {
+        this.done['lo' + pk] = 1; this.p.send({ t: 'lost', pk: pk });
       }
       // the pick shown under my name is not the one I made
       if ((b.phase === 'show' || b.phase === 'laugh') && cur && cur.opened[me] && cur.objected.indexOf(me) < 0 && !this.done['ob' + pk] && (!mine || mine.v !== cur.opened[me].v)) {

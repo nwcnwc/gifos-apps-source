@@ -53,6 +53,7 @@ At the end: the final score, the best misreadings of the evening, and awards suc
 
 - The phrases are in English. The game's own words follow your language.
 - If the speaker leaves in the middle of a phrase, nobody scores that phrase and the next player speaks.
+- When somebody leaves, the next reveal can take up to half a minute. Nothing is lost.
 - If you reload the page, it can take a minute or longer until you are back in the game. The others play on. This is a limit of the meeting, not of the game.
 - If only two players are left, the turn is finished and the game ends with the scores so far.
 - The game avoids phrases that were already played this evening on the same devices.
