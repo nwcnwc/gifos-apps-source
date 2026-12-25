@@ -100,6 +100,12 @@ if (!existsSync(join(dir, 'screenshot.png'))) {
   throw new Error('screenshot.png missing — capture from the live window (apps/svg-edit/tools/prove.js)');
 }
 
+// app.js restyles the colour box so that all of it fits a phone; it goes by these names.
+if (!/^\s+colorBoxInWindow\(\);/m.test(files['app.js'])) throw new Error('app.js no longer fits the colour box to the window');
+for (const n of ['id="color_picker"', '<table class="jPicker"', 'class="Button"', 'jGraduate_gradPick', 'jGraduate_OkCancel', 'jGraduate_stopPicker']) {
+  if (!vendorJs.includes(n)) throw new Error('the colour box lost ' + n + ' — re-check COLOR_BOX_CSS in app.js');
+}
+
 const bytes = await gif.encode(files, { preview: svgEditIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'svg-edit', 'svg-edit.gif');
 mkdirSync(dirname(out), { recursive: true });

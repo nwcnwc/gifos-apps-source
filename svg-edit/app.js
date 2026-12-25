@@ -218,6 +218,47 @@
     });
   }
 
+  /* The colour box opens at its button and is 570px wide, so on a phone OK and
+     Cancel were off the right side. In a small window it belongs to the window,
+     and scrolls if it is taller. In a narrow one its parts also wrap, with OK and
+     Cancel under the colour map. The map keeps its size: colours are read off it.
+     The box is light, so its labels must not take the dark theme's pale text. */
+  var COLOR_BOX_CSS =
+    '#color_picker { color: #14141c; }' +
+    /* x and y share a line; on two, the second lay under the sliders */
+    'div.jGraduate_Form_Section { white-space: nowrap; padding-left: 1px; padding-right: 1px; }' +
+    'div.jGraduate_Form_Section label { padding: 0 1px; }' +
+    '@media (max-width: 900px), (max-height: 480px) {' +
+    '#color_picker { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; width: max-content;' +
+    ' max-width: 100%; max-height: 100%; box-sizing: border-box; overflow: auto; }' +
+    /* the smaller box that opens over it for one end of a gradient */
+    'div.jGraduate_stopPicker { position: fixed; left: 0 !important; right: 0; bottom: 0 !important; margin: 0 auto;' +
+    ' width: max-content; max-width: 100%; max-height: 100%; overflow: auto; } }' +
+    '@media (max-width: 620px) {' +
+    'table.jPicker { width: auto; }' +
+    'table.jPicker tbody { display: flex; flex-wrap: wrap; align-items: center; width: 320px; }' +
+    'table.jPicker tr { display: contents; }' +
+    'table.jPicker td.Preview { width: 76px; }' +
+    'table.jPicker td.Button { width: 230px; }' +
+    'table.jPicker tr.Hex td.Text { width: 150px; }' +
+    'table.jPicker td br { display: none; }' +
+    'table.jPicker .Grid { margin: 0 auto; }' +
+    '.jGraduate_gradPick { width: 330px; box-sizing: border-box; }' +
+    '.jGraduate_gradPick .jGraduate_Form, .jGraduate_gradPick .jGraduate_Points {' +
+    ' position: static; width: 300px; height: auto; margin: 4px 0 0 8px; }' +
+    '.jGraduate_gradPick .jGraduate_SpreadMethod { position: static; margin-left: 8px; }' +
+    '.jGraduate_gradPick div.jGraduate_OpacField { position: static; }' +
+    '.jGraduate_gradPick .jGraduate_OkCancel { position: static; clear: both; width: auto; text-align: center; }' +
+    'input.jGraduate_Ok, input.jGraduate_Cancel { display: inline-block; margin: 6px; } }';
+
+  function colorBoxInWindow() {
+    ['fill_color', 'stroke_color'].forEach(function (id) {
+      var css = document.createElement('style');
+      css.textContent = COLOR_BOX_CSS;
+      document.getElementById(id).shadowRoot.appendChild(css);
+    });
+  }
+
   function hookCanvas() {
     canvas = canvasApi();
     if (!canvas) return;
@@ -271,6 +312,7 @@
     return Promise.resolve(editor.init()).then(function () {
       hideHomepage();
       wholeButtonForFinger();
+      colorBoxInWindow();
       hookCanvas();
       lastSvg = currentSvg();
       ready = true;
