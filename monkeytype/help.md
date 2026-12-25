@@ -14,7 +14,7 @@ Live speed and accuracy appear after the first keys. When the clock hits zero, o
 
 - **Tab** starts a new test.
 - **Escape** opens the command line (themes, modes, race).
-- **Enter** on the result screen starts the next test.
+- **Enter** on the result screen starts the next test, once you have stopped typing for a moment.
 - On a phone, tap the words so the keyboard comes up.
 
 ## Themes

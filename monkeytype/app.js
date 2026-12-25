@@ -8,6 +8,7 @@
   var Net = window.MonkeyNet;
   var $ = function (id) { return document.getElementById(id); };
   var nowMs = function () { return Date.now ? Date.now() : 0; };
+  var SETTLE_MS = 700;
   var TAP = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   var HISTORY_N = 40;
   var STALE_RESULT_MS = 80;
@@ -47,6 +48,7 @@
     view: 'test',
     test: null,
     focused: false,
+    lastKeyAt: 0,
     typing: false,
     cmd: false,
     racing: false,
@@ -339,6 +341,7 @@
   function onFinish(s) {
     if (G.savedResult) return;
     G.savedResult = true;
+    G.lastKeyAt = nowMs();
     G.typing = false;
     document.body.classList.remove('typing');
     var rec = {
@@ -650,7 +653,11 @@
       return;
     }
     if (G.view === 'result') {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); restart(false); }
+      // Fingers run on past the end of a test. Space never leaves the result, and Enter waits until typing has stopped.
+      if (e.key === ' ') e.preventDefault();
+      if (e.key !== 'Enter') { G.lastKeyAt = nowMs(); return; }
+      e.preventDefault();
+      if (!e.repeat && nowMs() - G.lastKeyAt >= SETTLE_MS) restart(false);
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
