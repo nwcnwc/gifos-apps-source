@@ -1,0 +1,17 @@
+{
+  "gifos": "1.0",
+  "appId": "lips-only",
+  "name": "Lips Only",
+  "shortName": "Lips Only",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [196, 36, 63],
+  "capabilities": { "db": true, "multiplayer": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" }
+  },
+  "room": { "seats": 12, "min": 3, "turns": "free", "moves": [] }
+}

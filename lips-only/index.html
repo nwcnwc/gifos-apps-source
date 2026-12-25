@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lips Only</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Lips Only</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="audit" class="fine warn" role="alert" hidden></p>
+
+  <main>
+    <!-- the table before a game -->
+    <section id="lobby" hidden>
+      <div class="reel" aria-hidden="true"></div>
+      <div id="hero">
+        <svg id="heroArt" viewBox="0 0 320 132" role="img" data-i18n-label="lobby.picture">
+          <defs>
+            <radialGradient id="iris" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2c25"/><stop offset=".72" stop-color="#241a16"/><stop offset="1" stop-color="#120d0b"/></radialGradient>
+          </defs>
+          <circle cx="78" cy="66" r="60" fill="url(#iris)" stroke="#f4ead5" stroke-width="1.5"/>
+          <g class="lips" transform="translate(78 68)">
+            <g class="shape s0"><path class="lip" d="M-40 0 C-30 -12 -14 -17 -6 -12 C-3 -10 3 -10 6 -12 C14 -17 30 -12 40 0 C28 15 -28 15 -40 0 Z"/><path class="gap" d="M-33 0 C-14 4 14 4 33 0" fill="none"/></g>
+            <g class="shape s1"><path class="lip" d="M-38 -2 C-28 -18 -14 -22 -6 -17 C-3 -15 3 -15 6 -17 C14 -22 28 -18 38 -2 C28 24 -28 24 -38 -2 Z"/><path class="hole" d="M-27 -2 C-12 -8 12 -8 27 -2 C16 12 -16 12 -27 -2 Z"/><path class="teeth" d="M-22 -4 C-10 -8 10 -8 22 -4 L20 0 C8 -3 -8 -3 -20 0 Z"/></g>
+            <g class="shape s2"><path class="lip" d="M-24 -4 C-20 -22 -8 -26 -3 -22 C-1 -21 1 -21 3 -22 C8 -26 20 -22 24 -4 C20 26 -20 26 -24 -4 Z"/><ellipse class="hole" cx="0" cy="0" rx="11" ry="12"/></g>
+            <g class="shape s3"><path class="lip" d="M-42 -1 C-30 -13 -14 -18 -6 -13 C-3 -11 3 -11 6 -13 C14 -18 30 -13 42 -1 C28 18 -28 18 -42 -1 Z"/><path class="hole" d="M-32 -1 C-14 -6 14 -6 32 -1 C18 8 -18 8 -32 -1 Z"/><path class="teeth" d="M-28 -2 C-12 -6 12 -6 28 -2 L26 3 C10 0 -10 0 -26 3 Z"/></g>
+          </g>
+          <g class="hush" fill="none" stroke="#f4ead5" stroke-width="2" stroke-linecap="round"><path d="M148 52 q8 14 0 28"/><path d="M158 44 q13 22 0 44" opacity=".55"/></g>
+          <g class="minis" font-family="Georgia, serif">
+            <g transform="translate(184 6)"><rect class="mini" width="128" height="26" rx="3"/><path class="squig" d="M12 13 h22"/></g>
+            <g transform="translate(184 36)"><rect class="mini on" width="128" height="26" rx="3"/><path class="squig on" d="M12 13 h46"/><path class="tick" d="M104 13 l5 5 l9 -11"/></g>
+            <g transform="translate(184 66)"><rect class="mini" width="128" height="26" rx="3"/><path class="squig" d="M12 13 h70"/></g>
+            <g transform="translate(184 96)"><rect class="mini" width="128" height="26" rx="3"/><path class="squig" d="M12 13 h96"/></g>
+            <g class="finger" transform="translate(268 49)"><circle r="9" fill="none" stroke="#e8455f" stroke-width="2"/><circle r="3.5" fill="#e8455f"/></g>
+          </g>
+        </svg>
+        <p id="pitch" data-i18n="lobby.pitch">One player mouths a phrase without a sound. Everyone else reads their lips and taps what was said.</p>
+      </div>
+      <div id="faces"><span class="ico i-cam" aria-hidden="true"></span><p><b data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</b> <span data-i18n="faces.shy"></span></p></div>
+      <div class="reel" aria-hidden="true"></div>
+      <div id="lobbyChips"></div>
+      <div class="row" id="lapsRow"><span data-i18n="lobby.laps">Turns to speak, each</span>
+        <div class="seg" id="lapsSeg"><button type="button" data-v="1">1&times;</button><button type="button" data-v="2">2&times;</button></div></div>
+      <p id="english" hidden data-i18n="lobby.english">The phrases are in English.</p>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p id="sharerLine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <!-- one turn: a speaker and four phrases -->
+    <section id="turn" hidden>
+      <div id="stripTop"></div>
+      <div id="stage" aria-live="polite"></div>
+      <div id="cards" role="group" data-i18n-label="cards.label"></div>
+      <form id="typeBox" hidden autocomplete="off">
+        <input id="typeIn" type="text" maxlength="40" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="free.place" data-i18n-label="free.place">
+        <button class="big" id="typeBtn" type="submit" disabled data-i18n="free.send">Send</button>
+        <p class="fine" data-i18n="free.auto"></p>
+      </form>
+      <div id="under"></div>
+      <button class="ghost" id="turnSeat" type="button" hidden></button>
+      <div id="chips"></div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="winner"></div>
+      <div id="moments" hidden></div>
+      <ol id="standings"></ol>
+      <div id="awards"></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="party-kit.js"></script>
+<script src="phrases.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

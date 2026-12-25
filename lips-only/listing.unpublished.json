@@ -1,0 +1,24 @@
+{
+  "tagline": "Read my lips: one player mouths a phrase without a sound, everyone else works out what it was.",
+  "description": "A lip-reading party game for a video meeting. 3 to 12 players.\n\nOne player mouths a silly phrase without a sound. Everyone else watches the lips. The first three times you tap one of four cards, and the cards look more and more alike: was it \"Fish on the moon\" or \"Fox on the roof\"? The fourth time there are no cards. Type what you think you saw, and then everybody sees every misreading at once. The speaker crowns the funniest.\n\nYou need to see each other: give the meeting a password, then everyone turns the camera on with No blur.\n\nOn a phone the whole game fits in the narrow strip under the faces. No account, no names to type. Come late and you play from the next turn; leave and the game goes on. The person who shared the game has to stay.\n\nThe phrases are in English. The game's own words come in English, German, Spanish, Russian and Chinese.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "party",
+    "meeting",
+    "multiplayer",
+    "lip reading",
+    "guessing",
+    "family"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/lips-only",
+  "cover": "screenshot.png",
+  "screenshots": []
+}
