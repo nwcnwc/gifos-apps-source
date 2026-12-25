@@ -693,3 +693,6 @@ html[data-compact] #foot { font-size: var(--gifos-text-min, 13px); }
   #inputs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .reset-line { grid-column: 1 / -1; }
 }
+
+/* Shown while someone else is here. */
+#together { margin: 0; padding: .45rem .9rem; font-size: 13px; color: var(--ink-2); }

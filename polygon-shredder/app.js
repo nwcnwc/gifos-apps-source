@@ -8,6 +8,8 @@
   var PS = root.PolygonShredder;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var sheetOpen = false;
   var fpsDropped = false;
@@ -165,22 +167,22 @@
     }
     setSheet(false);
 
-    if (!bootMount()) return;
+    if (!bootMount()) { savedDone(); return; }
     watchFps();
     PS.play();
 
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     saveDb.get('shred').then(function (row) {
-      if (!row || (root.PSMp && root.PSMp.busy && root.PSMp.busy())) return;
+      if (!row) return;
       PS.setParams(row);
       paintSliders();
       if (row.quality && PS.quality && row.quality !== PS.quality() && (row.quality === 16 || row.quality === 32 || row.quality === 64)) {
         remount(row.quality);
       }
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
-  root.PSApp = { persist: persist, paintSliders: paintSliders, readSliders: readSliders, defaults: DEFAULTS };
+  root.PSApp = { saved: saved, persist: persist, paintSliders: paintSliders, readSliders: readSliders, defaults: DEFAULTS };
   boot();
 })(window);

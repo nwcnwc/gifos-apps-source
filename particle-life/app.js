@@ -13,6 +13,8 @@
   var PL = root.ParticleLife;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var canvas = document.getElementById('jar');
   var pulling = false;
@@ -139,10 +141,10 @@
     else window.addEventListener('resize', sizeJar);
     root.requestAnimationFrame(sizeJar);
 
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     saveDb.get('jar').then(function (row) {
-      if (!row || root.PLMp && root.PLMp.busy()) return;
+      if (!row) return;
       if (row.colors) PL.settings.numColors = row.colors;
       if (row.count) PL.settings.atoms.count = row.count;
       if (row.seed != null) PL.setSeed(row.seed);
@@ -151,10 +153,11 @@
       $('count').value = String(PL.settings.atoms.count);
       $('countN').textContent = String(PL.settings.atoms.count);
       paintSeed();
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   root.PLApp = {
+    saved: saved,
     newMix: newMix,
     resetAtoms: resetAtoms,
     paintSeed: paintSeed,

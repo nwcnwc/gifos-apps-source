@@ -14,6 +14,7 @@
   var onRemoteCursor = null;
   var lastDocSig = '';
   var lastCursorAt = 0;
+  var owner = true, open = false, waiting = null;
 
   function db(name) {
     try { return root.gifos && root.gifos.db ? root.gifos.db(name) : null; } catch (e) { return null; }
@@ -28,6 +29,9 @@
     var ready = Promise.resolve();
     if (root.gifos && root.gifos.me) {
       ready = root.gifos.me().then(function (m) { if (m) me = m; }).catch(function () {});
+    }
+    if (root.gifos && root.gifos.info) {
+      ready = ready.then(function () { return root.gifos.info(); }).then(function (i) { owner = !(i && i.owner === false); }).catch(function () {});
     }
     return ready.then(function () {
       if (docDb && docDb.subscribe) {
@@ -47,6 +51,9 @@
           if (!rec) return;
           if (rec.by && rec.by === me.id) return;
           if ((rec.at || 0) <= lastCursorAt) return;
+          // No book yet: the owner starts at their own place, not where a friend was
+          // the last time; a friend goes to the owner's place once the book is there.
+          if (!open) { if (!owner) waiting = rec; return; }
           lastCursorAt = rec.at || 0;
           if (onRemoteCursor) onRemoteCursor(rec);
         });
@@ -89,7 +96,9 @@
     saveDb.put(rec).catch(function () {});
   }
 
+  // Turning a page yourself keeps your place. Being taken along by a friend does not.
   function scheduleSave(viewer) {
+    if (applying) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { persist(viewer); }, 400);
   }
@@ -138,6 +147,13 @@
     }, 80);
   }
 
+  function opened() {
+    open = true;
+    var rec = waiting;
+    waiting = null;
+    if (rec && onRemoteCursor) { lastCursorAt = rec.at || 0; onRemoteCursor(rec); }
+  }
+
   function setApplying(on) { applying = !!on; }
   function isApplying() { return applying; }
 
@@ -150,6 +166,8 @@
     publishDoc: publishDoc,
     publishCursor: publishCursor,
     point: point,
+    opened: opened,
+    owner: function () { return owner; },
     setApplying: setApplying,
     isApplying: isApplying,
     bufOf: bufOf,
