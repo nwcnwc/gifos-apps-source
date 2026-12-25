@@ -13,6 +13,8 @@
   var MAX = 8000;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var doodle = document.getElementById('doodle');
   var current = { id: 'checker', code: '', seed: 1 };
@@ -135,15 +137,16 @@
     var first = snippets()[0];
     if (first) applyToDoodle(first.code, 1);
 
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     saveDb.get('pattern').then(function (row) {
-      if (!row || (root.CDMp && root.CDMp.busy())) return;
+      if (!row) return;
       if (row.code) applyToDoodle(row.code, row.seed || 1);
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   root.CDApp = {
+    saved: saved,
     applyToDoodle: applyToDoodle,
     persist: persist,
     current: function () { return { code: current.code, seed: current.seed, id: current.id }; },
