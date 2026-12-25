@@ -324,8 +324,9 @@
     if (on) return;
     declined = false;
     room = room || api.db('room');
-    readRoom().then(function () {
-      if (!me.id) return;
+    // The saved line first: it must be on the pad before the sheet shows it.
+    Promise.resolve(root.Pad.ready).then(readRoom).then(function () {
+      if (!me.id || on) return;
       on = true;
       document.body.classList.add('together');
       $('friend-bar').hidden = false;
@@ -341,6 +342,7 @@
   }
 
   function leave() {
+    if (root.Pad.flushSave) root.Pad.flushSave();
     on = false;
     declined = true;
     document.body.classList.remove('together');
