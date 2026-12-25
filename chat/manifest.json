@@ -18,7 +18,7 @@
     ],
     "network": []
   },
-  "minBuild": 9070,
+  "minBuild": 9072,
   "data": {
     "messages": {
       "visibility": "read-write"

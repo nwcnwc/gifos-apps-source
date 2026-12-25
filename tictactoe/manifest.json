@@ -14,7 +14,7 @@
     "multiplayer": true,
     "network": []
   },
-  "minBuild": 9070,
+  "minBuild": 9072,
   "data": {
     "game": {
       "visibility": "read-write"
