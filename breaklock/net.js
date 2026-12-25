@@ -50,11 +50,18 @@
     fire();
   }
 
+  // The move I made counts here at once, else the next event reads the row from before it and undoes the move.
+  var sent = null;
+  function sigOf(m) { return m ? m.by + '|' + m.t : ''; }
+
   function ingestMatch(list) {
     var rec = null, i;
     for (i = 0; i < (list || []).length; i++) {
       if (list[i] && list[i].id === 'match') rec = list[i];
     }
+    // my move is on its way: the row from before it is old news
+    if (sent && sigOf(rec) === sent.before) return;
+    sent = null;
     match = rec;
     note = '';
     fire();
@@ -94,7 +101,13 @@
     row.id = 'match';
     row.by = me.id;
     row.t = now();
-    api.room.move('match', row).catch(function (e) { note = (e && e.message) || ''; fire(); });
+    var mine = sent = { before: sent ? sent.before : sigOf(match), was: sent ? sent.was : match };
+    match = row;
+    api.room.move('match', row).catch(function (e) {
+      if (sent === mine) { match = mine.was; sent = null; }
+      note = (e && e.message) || '';
+      fire();
+    });
   }
 
   function othersList() {
