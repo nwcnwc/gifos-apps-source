@@ -261,6 +261,24 @@
     });
   }
 
+  // GifOS does not hand apps the clipboard directly, so copy the way a page
+  // always could: select the words in a field and copy the selection.
+  function copyByHand(text) {
+    var back = document.activeElement, ta = document.createElement('textarea'), did = false;
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    try {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(0, text.length);
+      did = document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+    if (back && back.focus) back.focus({ preventScroll: true });
+    return did;
+  }
+
   function copySvg() {
     var msg = $('copyMsg');
     function say(t) {
@@ -270,6 +288,7 @@
       setTimeout(function () { msg.hidden = true; }, 1600);
     }
     if (!lastSvg) { say('Nothing to copy yet.'); return; }
+    if (copyByHand(lastSvg)) { say('SVG copied.'); return; }
     var clip = navigator.clipboard;
     if (clip && clip.writeText) {
       clip.writeText(lastSvg).then(function () { say('SVG copied.'); }).catch(function () { say('Could not copy.'); });
