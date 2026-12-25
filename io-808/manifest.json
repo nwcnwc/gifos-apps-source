@@ -3,7 +3,7 @@
   "appId": "io-808",
   "name": "iO-808",
   "shortName": "808",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 5861,
   "description": "A silver 808 on the table. Tap the steps. Share a beat.",
   "entry": "index.html",

@@ -30,6 +30,8 @@
   var pending = [];
   var lastKit = null;
   var lastPacked = '';
+  var meeting = '';   // the owner's mark on the kit row; an older meeting's row carries another one
+  var entering = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var now = function () { return Date.now(); };
@@ -106,8 +108,9 @@
     var s = IO.Machine.shareKit();
     s.id = 'kit';
     s.host = me.id;
-    s.seq = (lastKit && lastKit.seq) || 0;
-    s.applied = (lastKit && lastKit.applied) || {};
+    s.m = meeting;
+    s.seq = 0;
+    s.applied = {};
     return s;
   }
 
@@ -126,7 +129,7 @@
 
   function publish() {
     if (!PEOPLE || !on || !room || !me.id) return;
-    if (!myN && !pending.length) return;
+    if (!pending.length) return;
     room.put(snapshot()).catch(function () {});
   }
   function schedulePublish() {
@@ -173,6 +176,7 @@
     var next = {
       id: 'kit',
       host: me.id,
+      m: kit.m,
       seq: (kit.seq || 0),
       applied: {},
       instrumentState: kit.instrumentState,
@@ -253,12 +257,14 @@
     if (!on) return;
     var people = live(lastList);
     var kit = kitOf(lastList);
-    if (!kit) {
-      // Host only seeds the kit after someone has acted (pending ops) — quiet for K3.
-      if (isHost() && pending.length) putKit(localKit());
-      render();
-      return;
+    if (isHost()) {
+      if (!meeting) {
+        if (lastKit && lastKit.m) meeting = lastKit.m;   // handed over in the middle: carry on with the kit there is
+        else { meeting = me.id + ':' + now(); putKit(localKit()); }   // one write: a friend sees the pattern at once
+      }
+      if (!kit || kit.m !== meeting) kit = lastKit;
     }
+    if (!kit) { render(); return; }
     lastKit = kit;
     if (isHost()) {
       var next = reconcile(kit, people);
@@ -309,11 +315,16 @@
       $('friend-status').textContent = NEEDS_NEWER;
       return;
     }
+    if (on || entering) return;
+    entering = true;
     room = api.db('room');
-    readRoom().then(function () {
+    // The saved pattern first: what the owner made must be on the screen before it is shared.
+    Promise.resolve(IO.Machine.ready).then(readRoom).then(function () {
+      entering = false;
       on = true;
+      meeting = '';
       pending = [];
-      myN = 0;
+      myN = now();   // above anything an earlier visit of this person has numbered
       lastPacked = '';
       lastKit = null;
       if (IO.Machine.flushSave) IO.Machine.flushSave();
@@ -322,7 +333,6 @@
       $('friend-bar').hidden = false;
       $('shareBtn').hidden = true;
       $('friend-hint').textContent = 'Press Invite (GifOS menu) to send the link. They get this pattern.';
-      // Do not pushOp/publish on enter — write only when the pattern changes (K3).
       if (!subscribed) {
         subscribed = true;
         room.subscribe(onRoom);
@@ -332,10 +342,11 @@
       if (peopleTimer) clearInterval(peopleTimer);
       peopleTimer = setInterval(readRoom, PEOPLE_MS);
       render();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
   }
 
   function leave() {
+    if (IO.Machine.flushSave) IO.Machine.flushSave();
     on = false;
     pending = [];
     IO.Machine.setSharing(false);

@@ -36,6 +36,10 @@
   var owner = false;
   var roomRead = false;
   var myN = 0;
+  var base = 0;       // strokes are numbered above anything an earlier visit of this person has sent
+  var wiped = 0;
+  var meeting = '';   // the owner's mark on the city row; an older meeting's row carries another one
+  var entering = false;
   var pending = [];
   var viewing = null;
   var lastCity = null;
@@ -99,7 +103,7 @@
     return null;
   }
 
-  function snapshot(extra) {
+  function snapshot() {
     var row = {
       id: me.id,
       mode: mode,
@@ -109,11 +113,7 @@
     if (mode === 'compare') {
       row.cells = ownCells();
     }
-    if (extra) {
-      if (extra.pending) row.pending = extra.pending;
-      if (extra.cells) row.cells = extra.cells;
-      if (extra.wipe) row.wipe = extra.wipe;
-    }
+    if (wiped) row.wipe = wiped;
     return row;
   }
 
@@ -148,6 +148,7 @@
     return {
       id: 'city',
       host: hostId,
+      m: meeting,
       mode: m,
       cells: m === 'share' ? currentCells() : zeros(),
       seq: 0,
@@ -179,6 +180,7 @@
     var c = {
       id: 'city',
       host: me.id,
+      m: C.m,
       mode: C.mode || mode || 'share',
       cells: (C.cells && C.cells.length)
         ? ((root.IsoCity && root.IsoCity.nestTo) ? root.IsoCity.nestTo(C.cells, ntiles()) : C.cells.slice())
@@ -221,7 +223,7 @@
     var last = (city.applied && city.applied[me.id]) || 0;
     var wipeLast = (city.wipeN && city.wipeN[me.id]) || 0;
     var kept = pending.filter(function (s) { return s.n > last; });
-    var dropped = kept.length !== pending.length || (wipeLast && wipeLast >= myN && pending.length);
+    var dropped = kept.length !== pending.length || (wipeLast && wipeLast >= base + myN && pending.length);
     if (dropped) {
       pending = kept;
       schedulePublish();
@@ -234,7 +236,7 @@
     if (mode === 'compare' && viewing && viewing !== me.id) return false;
     if (mode === 'share') {
       myN += 1;
-      pending.push({ n: myN, x: x, y: y, a: a, b: b });
+      pending.push({ n: base + myN, x: x, y: y, a: a, b: b });
       if (pending.length > 80) pending = pending.slice(-40);
       schedulePublish();
       return true;
@@ -294,14 +296,21 @@
     if (!on) return;
     var people = live(lastList);
     var city = cityOf(lastList);
-    if (!city) {
-      if (isHost() && pending.length) putCity(freshCity(me.id, mode));
-      render();
-      return;
+    if (isHost()) {
+      if (!meeting) {
+        if (lastCity && lastCity.m) meeting = lastCity.m;   // handed over in the middle: carry on with the city there is
+        else { meeting = me.id + ':' + now(); putCity(freshCity(me.id, mode)); }   // one write: a friend sees the city at once
+      }
+      if (!city || city.m !== meeting) city = lastCity;
     }
+    if (!city) { render(); return; }
     lastCity = city;
     if (city.mode && city.mode !== mode) {
       mode = city.mode;
+      root.IsoCity.mode = mode;
+      viewing = mode === 'compare' ? me.id : null;
+      lastPacked = '';
+      if (mode === 'compare') { if (root.IsoCity.restoreSave) root.IsoCity.restoreSave(); publish(); }
     }
     if (isHost() && mode === 'share') {
       var next = reconcile(city, people);
@@ -363,9 +372,16 @@
       $('friend-status').textContent = NEEDS_NEWER;
       return;
     }
+    if (on || entering) return;
+    entering = true;
     room = api.db('room');
-    readRoom().then(function () {
+    // The saved city first: what the owner built must be on the map before it is shared.
+    readRoom().then(function () { return root.IsoCity.ready; }).then(function () {
+      entering = false;
       on = true;
+      meeting = '';
+      base = now();
+      wiped = 0;
       mode = which || 'share';
       viewing = mode === 'compare' ? me.id : null;
       pending = [];
@@ -389,13 +405,14 @@
       } else {
         onRoom(lastList);
       }
-      // No publish/heartbeat on enter — write only when tiles are placed (K3).
+      if (mode === 'compare') publish();
       if (!peopleTimer) peopleTimer = setInterval(readRoom, PEOPLE_MS);
       render();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
   }
 
   function leave() {
+    if (root.IsoCity.flushSave) root.IsoCity.flushSave();
     on = false;
     mode = null;
     viewing = null;
@@ -423,7 +440,8 @@
     if (mode === 'share') {
       myN += 1;
       pending = [];
-      room.put(snapshot({ wipe: myN, pending: [] })).catch(function () {});
+      wiped = base + myN;
+      room.put(snapshot()).catch(function () {});
       if (root.IsoCity && root.IsoCity.emptyMap) root.IsoCity.emptyMap();
       lastPacked = packStr(zeros());
     } else if (mode === 'compare') {
@@ -437,6 +455,8 @@
 
   function view(id) {
     if (!on || mode !== 'compare') return;
+    if (root.IsoCity.flushSave) root.IsoCity.flushSave();   // before somebody else's city is on the map
+    ownCells();
     viewing = id;
     var people = live(lastList);
     if (id === me.id) {
@@ -456,6 +476,8 @@
     onPlace: onPlace,
     view: view,
     isOn: function () { return on; },
+    // In a meeting only the owner's own change is saved: it saves the map that is then on the owner's screen.
+    mayKeep: function () { return !on || (isHost() && !(viewing && viewing !== me.id)); },
     mode: function () { return mode; },
     viewing: function () { return viewing; }
   };

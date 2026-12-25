@@ -1,7 +1,7 @@
 // Boot IsoCity: private save, New city, undo, phone tool strip, room hooks.
 //
-// Solo writes the city into gifos.db('save'). Share/compare never touch that
-// row — a meeting must not overwrite the city you were in the middle of.
+// The city is saved in gifos.db('save'). In a meeting only the owner's own
+// change is saved; a friend's tile alone, or a start, never writes it.
 // An old 7×7 save nests in the middle of the 16×16 map.
 (function (root) {
   'use strict';
@@ -9,6 +9,7 @@
   var saveDb = null;
   var saved = null;
   var timer = 0;
+  var loaded = false;   // the save has been read; before that the map is not the person's city
   var undo = [];
   var stroke = null;
   try { if (root.gifos && root.gifos.db) saveDb = root.gifos.db('save'); } catch (e) {}
@@ -30,15 +31,10 @@
   }
 
   function persist() {
-    if (!saveDb || (root.IsoCity && root.IsoCity.mp)) return;
+    var mp = root.IsoCity && root.IsoCity.Mp;
+    if (!saveDb || !loaded || (mp && !mp.mayKeep())) return;
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      timer = 0;
-      if (!root.IsoCity || !root.IsoCity.pack) return;
-      var cells = root.IsoCity.pack();
-      saved = cells;
-      saveDb.put({ id: 'city', cells: cells, size: size(), at: Date.now() }).catch(function () {});
-    }, 250);
+    timer = setTimeout(root.IsoCity.flushSave, 250);
   }
 
   function applySaved(cells) {
@@ -180,6 +176,7 @@
     updateUndoBtn();
     if (root.IsoCity.Mp && root.IsoCity.Mp.isOn()) {
       root.IsoCity.Mp.wipe();
+      persist();
       updateHint();
       return;
     }
@@ -194,7 +191,7 @@
   root.IsoCity.onPlace = function (x, y, a, b) {
     if (root.IsoCity.Mp && root.IsoCity.Mp.isOn()) {
       var ok = root.IsoCity.Mp.onPlace(x, y, a, b);
-      if (ok !== false) recordUndo(x, y);
+      if (ok !== false) { recordUndo(x, y); persist(); }
       return ok;
     }
     recordUndo(x, y);
@@ -208,8 +205,9 @@
   };
 
   root.IsoCity.flushSave = function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    if (!saveDb || !root.IsoCity || !root.IsoCity.pack) return;
+    if (!timer) return;   // nothing of this person's is waiting to be saved
+    clearTimeout(timer); timer = 0;
+    if (!root.IsoCity.pack) return;
     var cells = root.IsoCity.pack();
     saved = cells;
     saveDb.put({ id: 'city', cells: cells, size: size(), at: Date.now() }).catch(function () {});
@@ -221,7 +219,10 @@
     updateHint();
   };
 
+  var mapUpNow, mapUp = new Promise(function (r) { mapUpNow = r; });
+  if (root.IsoCity.replaceMap) mapUpNow();
   root.IsoCity.onReady = function () {
+    mapUpNow();
     compactTools();
     pickDefaultTool();
     if (saved) applySaved(saved);
@@ -244,6 +245,7 @@
       (rows || []).forEach(function (r) {
         if (r && r.id === 'city' && r.cells && r.cells.length) saved = r.cells;
       });
+      loaded = true;
       if (saved && root.IsoCity.replaceMap) applySaved(saved);
       updateHint();
     }).catch(function () {});
@@ -294,9 +296,8 @@
   }
 
   root.addEventListener('pagehide', function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    persist();
+    root.IsoCity.flushSave();
   });
 
-  load();
+  root.IsoCity.ready = Promise.all([load(), mapUp]);
 })(window);

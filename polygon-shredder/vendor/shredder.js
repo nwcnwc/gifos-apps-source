@@ -94,7 +94,7 @@
     if (size !== 16 && size !== 32 && size !== 64) size = defaultSize(el);
     isMobile.any = ((el && el.clientWidth) || 400) < 500;
     isMobile.apple.device = /iPhone|iPad|iPod/i.test((root.navigator && root.navigator.userAgent) || '');
-    renderer = new THREE.WebGLRenderer({ antialias: size >= 48, canvas: null });
+    renderer = new THREE.WebGLRenderer({ antialias: size >= 48 });
     renderer.setClearColor(0x202020);
     var gl = renderer.getContext();
     if (!gl) {
@@ -393,8 +393,10 @@
         mounted = true;
         return true;
       } catch (e) {
+        // Only a check that looked at the GPU may blame the GPU.
         if (!lastError) {
-          lastError = 'This GPU cannot run the shred — it cannot simulate the cloud. A phone or computer with a stronger GPU will.';
+          lastError = 'The shred could not start: ' + ((e && e.message) || e);
+          if (root.console) console.error(e);
         }
         try { destroy(); } catch (e2) {}
         return false;

@@ -109,6 +109,8 @@ check('Back closes knobs then leaves a room',
 check('canvas is touch-action none', /touch-action:\s*none/.test(src.css) && /touchAction = 'none'/.test(src.engine));
 check('first tap aims the spawn', /aimFromEvent/.test(src.engine) && /pointerdown/.test(src.engine));
 check('float-texture probe before the sim starts', /pickFloat/.test(src.engine) && /__psFloatType/.test(src.sim));
+check('the renderer is not handed an empty canvas (three.js r73 crashes on canvas: null)',
+  !/canvas:\s*null/.test(fs.readFileSync(path.join(__dirname, 'vendor/shredder.js'), 'utf8')));
 check('GPU remount tries 64 then 32 then 16', /mount\(stage, 32\)/.test(src.app) && /mount\(stage, 16\)/.test(src.app));
 check('no spotlight.jpg fetch', !src.engine.includes('spotlight.jpg') && /spotlightTexture/.test(src.engine));
 check('no fetch/XHR/WebSocket/eval in app chrome',

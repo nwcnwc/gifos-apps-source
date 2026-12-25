@@ -1255,6 +1255,7 @@
     var saved = await state.db.put(rec);
     state.activeId = saved.id;
     state.dirty = false;
+    savePrefs();   // so the next opening knows which plan this is
     await refreshScenarios();
     paintScenarioBar();
     flash('Saved');

@@ -3,7 +3,7 @@
   "appId": "mini-photo-editor",
   "name": "Mini Photo Editor",
   "shortName": "Photo",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 947,
   "description": "Crop, rotate and filter a photo on this device. Nothing is uploaded.",
   "entry": "index.html",
