@@ -24,6 +24,7 @@
   var me = { id: null, name: 'Player' };
   var others = {};
   var raceRec = null;
+  var lastPlayers = [];
   var lastSnap = { diff: 'easy', index: 0, filled: 0, empty: 0, time: 0, won: false, hints: 0 };
   var lastPub = 0;
   var lastPubSig = '';
@@ -76,12 +77,13 @@
         roomKey = key;
         var names = peopleNames(), id;
         for (id in others) if (!names[id]) delete others[id];
-        if (onRoster) onRoster(roster());
+        ingestPlayers(lastPlayers);   // a row can be here before its person is on the list
       }
     }, function () {});
   }
 
   function ingestPlayers(list) {
+    lastPlayers = list;
     var t = now(), seen = {}, names = peopleNames(), i, p;
     for (i = 0; i < list.length; i++) {
       p = list[i];
@@ -224,6 +226,7 @@
     me: function () { return me; },
     roster: roster,
     others: otherCount,
+    owner: function () { return owner; },
     ready: function () { return ready; }
   };
 
