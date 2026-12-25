@@ -439,6 +439,13 @@ function flush() {
     vm.runInContext(fs.readFileSync(path.join(APP, 'vendor', 'map-css.js'), 'utf8'), cssBox);
     check('the map CSS comes from MYMIND_MAP_CSS, never a fetch', got === '.x{}' && fetched === 0);
     check('vendor/map-css.js provides MYMIND_MAP_CSS', typeof cssBox.MYMIND_MAP_CSS === 'string' && cssBox.MYMIND_MAP_CSS.length > 100);
+
+    // The width of the left-hand bubbles becomes the root's x. Screens with a pixel ratio such as 1.75 give a fraction.
+    const getPos = vendor.slice(vendor.indexOf('    get position() {'), vendor.indexOf('    set position(position) {'));
+    const readPos = (t) => new Function('return { dom: { node: { getAttribute: () => ' + JSON.stringify(t) + ' } }, ' + getPos.trim() + ' }.position')();
+    for (const [t, want] of [['translate(174,0)', '174,0'], ['translate(381.00006103515625,12)', '381.00006103515625,12'], ['translate(-4.5,1.9e-7)', '-4.5,1.9e-7']]) {
+      check('a bubble at ' + t + ' is read as two numbers', readPos(t).join() === want, readPos(t).join());
+    }
   }
 
   if (failures) {
