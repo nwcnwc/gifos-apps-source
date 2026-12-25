@@ -37,8 +37,16 @@
     });
     return out;
   }
+  // The room keeps its rows from one meeting to the next. Every row carries the
+  // mark of the meeting it was written in, the owner's row says which one this
+  // is, and the rest is from another day.
+  var meeting = '', entering = false;
+  function thisMeeting(players) {
+    if (!owner) players.forEach(function (p) { if (p.host && p.m) meeting = p.m; });
+    return meeting ? players.filter(function (p) { return p.m === meeting; }) : players;
+  }
   function adopted(list) {
-    var players = live(list); if (!players.length) return null;
+    var players = thisMeeting(live(list)); if (!players.length) return null;
     var maxR = 0; players.forEach(function (p) { if ((p.round || 1) > maxR) maxR = p.round || 1; });
     var cand = players.filter(function (p) { return (p.round || 1) === maxR && p.lines; });
     if (!cand.length) return null;
@@ -47,11 +55,12 @@
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { mine = cand[i]; break; }
       if (mine) return { round: maxR, lines: mine.lines, cur: mine.cur || 0, by: mine.id };
     }
-    cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    // Only the owner's own copy knows it is the owner; it says so in its row.
+    cand.sort(function (a, b) { return (b.host || 0) - (a.host || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
     return { round: maxR, lines: cand[0].lines, cur: cand[0].cur || 0, by: cand[0].id };
   }
   function snapshot() {
-    return { id: me.id, round: round, lines: root.LRCApp.getLines(), cur: 0 };
+    return { id: me.id, host: owner ? 1 : 0, m: meeting, round: round, lines: root.LRCApp.getLines(), cur: 0 };
   }
   function publish() {
     if (!PEOPLE || !on || !room || !me.id || !acted) return;
@@ -60,7 +69,7 @@
   }
   function applyWorld(ad) {
     usedRound = ad.round; usedKey = keyOf(ad.lines); round = ad.round;
-    root.LRCApp.setLines(ad.lines, ad.cur);
+    if (ad.by !== me.id) root.LRCApp.setLines(ad.lines, ad.cur, true);
     // absorb remote — do not re-publish
   }
   function renderMp() {
@@ -113,18 +122,24 @@
     api = root.gifos;
     if (!api || !api.db) { $('friend-bar').hidden = false; $('friend-status').textContent = 'Play together needs a GifOS room.'; return true; }
     if (!PEOPLE) { $('friend-bar').hidden = false; $('friend-status').textContent = NEEDS_NEWER; return true; }
-    if (on) return true;
-    room = api.db('room');
-    readRoom().then(function () {
+    if (on || entering) return true;
+    entering = true;
+    room = room || api.db('room');
+    // The owner's saved song first: until it has been read, the sheet is empty.
+    Promise.resolve(root.LRCApp && root.LRCApp.saved).then(readRoom).then(function () {
+      entering = false;
+      if (on) return;
+      if (owner && !meeting) meeting = Math.random().toString(36).slice(2, 12);
       on = true; document.body.classList.add('friend');
       $('friend-bar').hidden = false; $('shareBtn').hidden = true;
       round = 1; usedRound = 0; usedKey = ''; acted = false;
       if (!room._lrSub) { room._lrSub = true; room.subscribe(onRoom); }
       if (peopleTimer) clearInterval(peopleTimer);
       peopleTimer = setInterval(readRoom, PEOPLE_MS);
-      // No publish on enter (K3).
+      // The owner brings the sheet. A friend who comes in has nothing to say yet.
+      if (owner) { acted = true; lastPub = 0; publish(); }
       renderMp();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
     return true;
   }
   function leave() {
@@ -140,6 +155,10 @@
   if ($('leaveBtn')) $('leaveBtn').addEventListener('click', function (e) { e.preventDefault(); leave(); });
   root.LRMp = {
     busy: function () { return on; }, leave: leave,
+    onLines: function () {
+      if (!on) return;
+      round += 1; acted = true; lastPub = 0; publish();
+    },
     onStamp: function (i, t) {
       if (!on) return false;
       root.LRCApp.stampAt(i, t); round += 1; acted = true; lastPub = 0; publish(); return true;
