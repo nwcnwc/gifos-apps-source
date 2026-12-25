@@ -235,11 +235,32 @@
     window.SSNet.deal({ diff: G.diff, index: index });
   }
 
+  // The owner's own game waits beside the race: it is saved before the race puzzle comes, never during a race, and it is
+  // back on the screen when nobody is left to race. A friend who drops out for a moment finds the race as it was.
+  var solo = null, kept = null;
+  function raceKey(rec) { return rec ? String(rec.n || rec.at || 0) : ''; }
+  function stateNow() { return Object.assign({ diff: G.diff, index: G.index, seconds: G.seconds, hints: G.hints }, SS.dumpState(G.cells)); }
+  function endRace() {
+    kept = { key: appliedAt, state: stateNow() };
+    raceMode = false;
+    skipSave = false;
+    appliedAt = null;
+    if (solo) { loadPuzzle(solo.diff, solo.index, solo); }
+    solo = null;
+  }
+
   function enterRace(rec) {
     if (!rec || rec.diff == null) return;
+    if (!raceMode) { persist(true); solo = stateNow(); }   // also stops a save that waits: it would write the race puzzle
     raceMode = true;
     skipSave = true;
-    appliedAt = rec.at;
+    appliedAt = raceKey(rec);
+    if (kept && kept.key === appliedAt) {
+      loadPuzzle(kept.state.diff, kept.state.index, kept.state);
+      kept = null;
+      $('race').hidden = false;
+      return;
+    }
     loadPuzzle(rec.diff, rec.index, null);
     G.seconds = 0;
     G.hints = 0;
@@ -259,28 +280,16 @@
     return best;
   }
 
-  function isManager(list) {
-    var id = window.SSNet.me().id;
-    if (!id) return true;
-    var min = id, i;
-    for (i = 0; i < list.length; i++) if (list[i] && list[i].id && list[i].id < min) min = list[i].id;
-    return id === min;
-  }
-
   function renderRace(list) {
     list = list || [];
     var others = 0, i;
     for (i = 0; i < list.length; i++) if (!list[i].mine) others++;
     var rec = window.SSNet.race();
-    var inRoom = others > 0 || !!rec;
+    var inRoom = others > 0;   // a race row outlives the meeting; without a friend it is no race
     var hintEl = $('invite-hint');
     if (hintEl) hintEl.hidden = !window.SSNet.ready();
     if (!inRoom) {
-      if (raceMode) {
-        raceMode = false;
-        skipSave = false;
-        persist(true);
-      }
+      if (raceMode) endRace();
       $('race').hidden = true;
       return;
     }
@@ -608,16 +617,16 @@
       if (!window.SSNet) return;
       return window.SSNet.init({
         onRace: function (rec) {
-          if (!rec || rec.at === appliedAt) return;
+          if (!rec || raceKey(rec) === appliedAt || !window.SSNet.others()) return;
           enterRace(rec);
         },
         onRoster: function (list) {
           var rec = window.SSNet.race();
           var others = window.SSNet.others();
-          if (others > 0 && !rec && !autoDealt && isManager(list)) {
+          if (others > 0 && !rec && !autoDealt && window.SSNet.owner()) {
             autoDealt = true;
             dealRace();
-          } else if (rec && !raceMode) enterRace(rec);
+          } else if (others > 0 && rec && !raceMode) enterRace(rec);
           renderRace(list);
         }
       });

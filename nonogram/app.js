@@ -232,11 +232,32 @@
     window.NGNet.deal({ size: G.size, index: index });
   }
 
+  // The owner's own game waits beside the race: it is saved before the race puzzle comes, never during a race, and it is
+  // back on the screen when nobody is left to race. A friend who drops out for a moment finds the race as it was.
+  var solo = null, kept = null;
+  function raceKey(rec) { return rec ? String(rec.n || rec.at || 0) : ''; }
+  function stateNow() { return { size: G.size, index: G.index, grid: snapGrid(), seconds: G.seconds }; }
+  function endRace() {
+    kept = { key: appliedAt, state: stateNow() };
+    raceMode = false;
+    skipSave = false;
+    appliedAt = null;
+    if (solo) { G.size = solo.size; G.index = solo.index; mountGame(solo); }
+    solo = null;
+  }
+
   function enterRace(rec) {
     if (!rec || rec.size == null) return;
+    if (!raceMode) { persist(true); solo = stateNow(); }   // also stops a save that waits: it would write the race puzzle
     raceMode = true;
     skipSave = true;
-    appliedAt = rec.at;
+    appliedAt = raceKey(rec);
+    if (kept && kept.key === appliedAt) {
+      G.size = kept.state.size; G.index = kept.state.index; mountGame(kept.state);
+      kept = null;
+      $('race').hidden = false;
+      return;
+    }
     G.size = rec.size | 0;
     G.index = rec.index | 0;
     mountGame(null);
@@ -258,28 +279,16 @@
     return best;
   }
 
-  function isManager(list) {
-    var id = window.NGNet.me().id;
-    if (!id) return true;
-    var min = id, i;
-    for (i = 0; i < list.length; i++) if (list[i] && list[i].id && list[i].id < min) min = list[i].id;
-    return id === min;
-  }
-
   function renderRace(list) {
     list = list || [];
     var others = 0, i;
     for (i = 0; i < list.length; i++) if (!list[i].mine) others++;
     var rec = window.NGNet.race();
-    var inRoom = others > 0 || !!rec;
+    var inRoom = others > 0;   // a race row outlives the meeting; without a friend it is no race
     var hintEl = $('invite-hint');
     if (hintEl) hintEl.hidden = !window.NGNet.ready();
     if (!inRoom) {
-      if (raceMode) {
-        raceMode = false;
-        skipSave = false;
-        persist(true);
-      }
+      if (raceMode) endRace();
       $('race').hidden = true;
       return;
     }
@@ -414,16 +423,16 @@
       if (!window.NGNet) return;
       return window.NGNet.init({
         onRace: function (rec) {
-          if (!rec || rec.at === appliedAt) return;
+          if (!rec || raceKey(rec) === appliedAt || !window.NGNet.others()) return;
           enterRace(rec);
         },
         onRoster: function (list) {
           var rec = window.NGNet.race();
           var others = window.NGNet.others();
-          if (others > 0 && !rec && !autoDealt && isManager(list)) {
+          if (others > 0 && !rec && !autoDealt && window.NGNet.owner()) {
             autoDealt = true;
             dealRace();
-          } else if (rec && !raceMode) enterRace(rec);
+          } else if (others > 0 && rec && !raceMode) enterRace(rec);
           renderRace(list);
         }
       });

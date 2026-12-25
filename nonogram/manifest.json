@@ -3,7 +3,7 @@
   "appId": "nonogram",
   "name": "Nonogram",
   "shortName": "Picross",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 5861,
   "description": "Picross. Paint the squares from the numbers. Play alone, or race a friend on the same puzzle.",
   "entry": "index.html",
