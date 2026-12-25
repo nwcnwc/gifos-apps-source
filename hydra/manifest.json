@@ -3,7 +3,7 @@
   "appId": "hydra",
   "name": "Hydra",
   "shortName": "Hydra",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "Live-coded video synth. The patch lives in the GIF. Invite jams the same synth.",
   "entry": "index.html",
