@@ -252,38 +252,6 @@ const GLYPHS = {
   ' ': [0, 0, 0, 0, 0, 0, 0],
 };
 
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) {
-          put(cx + col * s + dx, y + row * s + dy, r, g, b);
-        }
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 // 7×7 built city, x-major like IsoCity.pack(). Never empty dirt.
 export const DEMO = [
   [5, 2], [0, 4], [5, 3], [5, 11], [4, 10], [0, 6], [4, 4],
@@ -294,60 +262,3 @@ export const DEMO = [
   [0, 7], [5, 10], [0, 3], [0, 8], [0, 3], [4, 6], [4, 1],
   [5, 9], [0, 6], [5, 7], [4, 8], [0, 6], [4, 11], [4, 0],
 ];
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-
-  for (let y = 0; y < H; y++) {
-    const c = mix([214, 232, 242], [250, 246, 238], y / H);
-    for (let x = 0; x < W; x++) put(x, y, c[0], c[1], c[2]);
-  }
-
-  // App chrome — mid-use of Share the map, not a poster.
-  for (let y = 0; y < 56; y++) for (let x = 0; x < W; x++) put(x, y, 255, 255, 255);
-  for (let x = 0; x < W; x++) put(x, 56, 236, 230, 222);
-  drawText(put, 28, 18, 'ISOCITY', 3, 176, 83, 85);
-  for (let y = 12; y < 44; y++) for (let x = 430; x < 690; x++) put(x, y, 176, 83, 85);
-  drawText(put, 446, 18, 'SHARE THE MAP', 3, 250, 246, 238);
-  function pill(x0, y0, x1, y1, fill, ink, label) {
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-      const cx = Math.min(Math.max(x, x0 + 12), x1 - 13);
-      const cy = Math.min(Math.max(y, y0 + 12), y1 - 13);
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= 12 * 12) put(x, y, fill[0], fill[1], fill[2]);
-    }
-    drawText(put, x0 + 16, y0 + 8, label, 2, ink[0], ink[1], ink[2]);
-  }
-  pill(720, 12, 830, 44, [255, 244, 242], ACCENT, 'YOU');
-  pill(846, 12, 956, 44, CHIP, INK, 'SAM');
-
-  const scale = 1.12;
-  const ox = 600, oy = 188;
-  const order = [];
-  for (let x = 0; x < 7; x++) for (let y = 0; y < 7; y++) {
-    const t = DEMO[x * 7 + y];
-    order.push({ x, y, r: t[0], c: t[1] });
-  }
-  order.sort((a, b) => (a.x + a.y) - (b.x + b.y) || a.x - b.x);
-  for (const T of order) isoBlit(rgba, W, H, T.r, T.c, T.x, T.y, ox, oy, scale);
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
