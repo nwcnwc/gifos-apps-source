@@ -145,7 +145,7 @@
     var myTurn = canAct();
     $('rollBtn').disabled = !myTurn || !!game.rolled || game.winner >= 0;
     $('die').disabled = $('rollBtn').disabled;
-    document.body.className = 'play ' + L.COLORS[game.turn];
+    document.body.className = ($('play').hidden ? '' : 'play ') + L.COLORS[game.turn];
     if (game.winner >= 0) {
       setChip('win', L.NAMES[game.winner] + ' wins');
       $('status').textContent = L.NAMES[game.winner] + ' got all four home.';
@@ -223,6 +223,7 @@
   function show(id) {
     $('home').hidden = id !== 'home';
     $('play').hidden = id !== 'play';
+    document.body.classList.toggle('play', id === 'play');
   }
   $('nSeg').onclick = function (ev) {
     var b = ev.target.closest ? ev.target.closest('button') : ev.target;

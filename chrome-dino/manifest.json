@@ -3,7 +3,7 @@
   "appId": "chrome-dino",
   "name": "Chrome Dino",
   "shortName": "Dino",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [

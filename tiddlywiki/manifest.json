@@ -3,7 +3,7 @@
   "appId": "tiddlywiki",
   "name": "TiddlyWiki",
   "shortName": "Wiki",
-  "version": "5.4.1",
+  "version": "5.4.1.1",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [216, 148, 72],

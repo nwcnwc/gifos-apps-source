@@ -3,7 +3,7 @@
   "appId": "json-editor",
   "name": "JSON Editor",
   "shortName": "JSON",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 947,
   "description": "Tree and code editor. Close it, come back — the document is still there.",
   "entry": "index.html",

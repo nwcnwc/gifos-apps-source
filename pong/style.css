@@ -22,18 +22,17 @@ html, body {
   gap: 10px;
   min-height: 44px;
   padding: 8px 12px 6px;
-  font-size: clamp(11px, 2.2vw, 15px);
+  font-size: clamp(13px, 2.2vw, 15px);
   letter-spacing: .08em;
   text-transform: uppercase;
   color: #7a9a7a;
   flex: 0 0 auto;
 }
-#leftName { margin-right: auto; }
+#leftName, #rightName { max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #rightName { margin-left: auto; text-align: right; }
-#best {
-  color: #4a6a4a;
-  font-size: .85em;
-}
+/* The record sits beside your name, clear of the sound button in the middle. */
+#best { margin-left: 8px; color: #6a8a6a; white-space: nowrap; }
+#leftName:has(+ #best:not(:empty)) { max-width: calc(50% - 130px); }
 #best:empty { display: none; }
 #soundBtn {
   position: absolute;
@@ -49,7 +48,9 @@ html, body {
   cursor: pointer;
   padding: 0;
 }
-#soundBtn.off { color: #445544; }
+#soundBtn.off { color: #6a7a6a; }
+#soundBtn:active { background: rgba(90, 220, 110, 0.22); }
+#soundBtn:focus-visible, #pads button:focus-visible { outline: 2px solid #5adc6e; outline-offset: 2px; }
 #play {
   flex: 1;
   min-height: 0;
@@ -71,8 +72,8 @@ html, body {
 }
 #hint {
   flex: 0 0 auto;
-  font-size: clamp(10px, 2vw, 13px);
-  color: #5a7a5a;
+  font-size: 13px;
+  color: #7a9a7a;
   letter-spacing: .04em;
   text-align: center;
   padding: 4px 10px 8px;
@@ -80,7 +81,7 @@ html, body {
 }
 #note {
   flex: 0 0 auto;
-  font-size: clamp(11px, 2.4vw, 14px);
+  font-size: clamp(13px, 2.4vw, 14px);
   color: #d8c070;
   text-align: center;
   padding: 4px 10px;
@@ -123,4 +124,23 @@ body.touch #pads:not([hidden]) { display: flex; }
     height: auto;
     aspect-ratio: 4 / 3;
   }
+}
+/* A finger gets a full-size sound button and hint line, and taller paddle arrows. */
+@media (pointer: coarse) {
+  #soundBtn { width: 44px; height: 44px; }
+  #bar { min-height: 56px; }
+  #hint { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 10px; }
+  #pads { height: 32vmin; max-height: 140px; }
+}
+/* Short and wide (a phone on its side): the court takes the whole height, and the names, the sound
+   button and the hint move into the empty space on either side of it. */
+@media (max-height: 420px) and (min-aspect-ratio: 2/1) {
+  #bar, #hint, #note { position: absolute; z-index: 1; }
+  #bar { top: 0; left: 0; right: 0; min-height: 0; padding: 12px; align-items: flex-start; pointer-events: none; }
+  #leftName, #leftName:has(+ #best:not(:empty)), #rightName { max-width: calc(50vw - 66.7vh - 24px); }
+  #best { position: absolute; margin: 0; left: 12px; top: 34px; }
+  #soundBtn { left: auto; right: 12px; top: 40px; transform: none; pointer-events: auto; }
+  #hint, #note { bottom: 8px; width: calc(50vw - 66.7vh - 12px); padding: 4px 12px; }
+  #hint { right: 0; justify-content: flex-end; text-align: right; }
+  #note { left: 0; bottom: 32px; text-align: left; }
 }
