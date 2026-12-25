@@ -82,7 +82,15 @@
     return d;
   };
 
+  // Fires and orbit tracks are kept as shapes, not pictures; NASA's map server
+  // draws the same square of the world as a picture.
   T.url = function (layer, time, level, row, col) {
+    if (layer.wms) {
+      var s = T.span(level), w = -180 + col * s, n = 90 - row * s;
+      return HOST + '/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=' + layer.id +
+             '&STYLES=&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:4326&BBOX=' + [w, n - s, w + s, n].join(',') +
+             '&WIDTH=' + TILE + '&HEIGHT=' + TILE + '&TIME=' + time;
+    }
     return ENDPOINT + '/' + layer.id + '/default/' + time + '/' + layer.set +
            '/' + level + '/' + row + '/' + col + '.' + layer.fmt;
   };
@@ -416,7 +424,8 @@
     if (!window.gifos || !gifos.fetch) return Promise.resolve(false);
     var latest = U.latestDay();
     var url = ENDPOINT + '/1.0.0/' + layer.id + '/default/' + layer.set + '/all/' +
-              (layer.start || '2000-01-01') + '--' + latest + '.xml';
+              (layer.start || '2000-01-01') + '--' + latest + '.xml' +
+              '?t=' + Date.now();            // never the browser's own copy: that one answers with no wire
     var p = gifos.fetch(url, { method: 'GET' }).then(function (r) {
       if (!r.ok) return true;                // it answered; it just has no list
       return r.text().then(function (xml) {

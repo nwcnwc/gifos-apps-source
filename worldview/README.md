@@ -11,7 +11,7 @@ it has already shown you is still there when you come back.
 
 ## What it does
 
-- **74 GIBS layers** in the same shape NASA groups them: corrected reflectance
+- **71 GIBS layers** in the same shape NASA groups them: corrected reflectance
   from Terra, Aqua and the three VIIRS platforms, fires and thermal anomalies,
   sea surface temperature and anomalies, aerosols, dust, night lights, snow
   cover, sea ice, precipitation, vegetation indices, land cover, population,

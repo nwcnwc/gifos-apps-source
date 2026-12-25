@@ -165,6 +165,7 @@ const layers = curated.layers.map((c) => {
   };
   if (period !== 'static') rec.start = c.start || '2000-01-01';
   if (c.end) rec.end = c.end;
+  if (c.wms) rec.wms = 1;                        // NASA serves it as shapes; ask its map server for a picture
   if (c.recent) rec.recent = c.recent;           // only the last N days are kept
   if (c.opacity) rec.opacity = c.opacity;
   if (c.featured) rec.featured = 1;
