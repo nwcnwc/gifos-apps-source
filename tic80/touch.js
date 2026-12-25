@@ -92,7 +92,8 @@
     var dpadId = 0;
     function onPad(ev) {
       ev.preventDefault();
-      var t = ev.touches && ev.touches[0];
+      // Only a finger that landed on the pad steers; another may be holding A or B.
+      var t = ev.targetTouches && ev.targetTouches[0];
       if (!t || ev.type === 'touchend' || ev.type === 'touchcancel') {
         applyPad({ u: 0, d: 0, l: 0, r: 0 });
         dpadId = 0;
