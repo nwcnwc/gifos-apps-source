@@ -1,7 +1,6 @@
 // Shared pixel board.
 //
-// Each player writes paint strokes on THEIR own row. The host (lowest present
-// id) applies legal strokes onto the board row. Nobody writes anybody else's
+// Each player writes paint strokes on THEIR own row. The app owner applies legal strokes onto the board row. Nobody writes anybody else's
 // row. Invite is OS chrome. This file never draws an Invite button.
 (function (root) {
   'use strict';
@@ -27,6 +26,10 @@
   var lastList = [];
   var myN = 0;
   var pending = [];
+  var mine = [];        // this person's own pixels in this meeting: whoever drew them brings them back if the owner's page starts anew
+  var meeting = '';     // the owner's mark on the board row. A row of an earlier meeting carries another one and does not count
+  var wipes = 0;
+  var entering = false;
   var lastBoard = null;
   var lastPacked = '';
   var lastLocal = null;
@@ -92,6 +95,8 @@
   function snapshot(extra) {
     var row = {
       id: me.id,
+      m: meeting,
+      c: mine.length,
       n: myN,
       pending: pending.slice()
     };
@@ -125,6 +130,7 @@
     var pixels = (lastLocal && lastLocal.length === CELLS) ? lastLocal.slice() : blanks();
     return {
       id: 'board',
+      m: meeting,
       host: hostId,
       pixels: pixels,
       seq: 0,
@@ -153,6 +159,7 @@
   function reconcile(B, people) {
     var c = {
       id: 'board',
+      m: B.m,
       host: me.id,
       pixels: (B.pixels && B.pixels.length === CELLS) ? B.pixels.slice() : blanks(),
       seq: B.seq || 0,
@@ -162,6 +169,7 @@
     };
     var ch = c.host !== B.host;
     people.forEach(function (p) {
+      if (p.m !== c.m) return;
       var last = c.applied[p.id] || 0;
       var wipe = p.wipe || 0;
       if (wipe && wipe > (c.wipeN[p.id] || 0)) {
@@ -189,10 +197,8 @@
   function dropSpent(board) {
     if (!board) return;
     var last = (board.applied && board.applied[me.id]) || 0;
-    var wipeLast = (board.wipeN && board.wipeN[me.id]) || 0;
     var kept = pending.filter(function (s) { return s.n > last; });
-    var dropped = kept.length !== pending.length || (wipeLast && wipeLast >= myN && pending.length);
-    if (dropped) {
+    if (kept.length !== pending.length) {
       pending = kept;
       schedulePublish();
     }
@@ -202,15 +208,18 @@
     if (!on) return;
     var prev = lastLocal || [];
     var next = pixels || [];
-    var i;
+    var i, own = [];
     for (i = 0; i < CELLS; i++) {
       var a = next[i] || 'transparent';
       var b = prev[i] || 'transparent';
       if (a === b) continue;
       if (!legalColor(a)) continue;
       myN += 1;
-      pending.push({ n: myN, i: i, c: a });
+      own.push({ n: myN, i: i, c: a });
     }
+    pending = pending.concat(own);
+    mine = mine.filter(function (s) { return !own.some(function (o) { return o.i === s.i; }); }).concat(own);
+    if (owner && root.PixelPaint.keepOwn) root.PixelPaint.keepOwn(own);
     lastLocal = next.slice();
     if (pending.length > 1200) pending = pending.slice(-1024);
     schedulePublish();
@@ -230,7 +239,7 @@
       var mine = p.id === me.id;
       html += '<li class="' + (mine ? 'me' : '') + '" data-id="' + esc(p.id) + '">' +
         '<span class="name">' + (mine ? 'You' : esc(p.name || 'Player')) + '</span>' +
-        '<span class="meta">' + (p.n || 0) + ' strokes</span></li>';
+        '<span class="meta">' + (p.c || 0) + ' strokes</span></li>';
     });
     roster.innerHTML = html || '<li>Just you so far</li>';
     var others = people.filter(function (p) { return p.id !== me.id; });
@@ -241,16 +250,29 @@
     }
   }
 
+  // The owner's page started a new board (a reload): bring back what this person drew. A shared wipe forgets it.
+  function follow(board) {
+    var w = 0, id;
+    for (id in (board.wipeN || {})) w += board.wipeN[id];
+    if (board.m !== meeting) {
+      meeting = board.m;
+      pending = mine.map(function (s) { myN += 1; return Object.assign({}, s, { n: myN }); });
+      publish();
+    } else if (w !== wipes) mine = pending.slice();
+    wipes = w;
+  }
+
   function onRoom(list) {
     lastList = list || [];
     if (!on) return;
     var people = live(lastList);
     var board = boardOf(lastList);
-    if (!board) {
-      if (isHost(people)) putBoard(freshBoard(me.id));
-      render();
-      return;
+    if (isHost(people)) {
+      if (!meeting) { meeting = me.id + ':' + now(); putBoard(freshBoard(me.id)); publish(); }
+      if (!board || board.m !== meeting) board = lastBoard;   // the row of an earlier meeting, or ours is still on its way
     }
+    if (!board) { render(); return; }
+    follow(board);
     lastBoard = board;
     if (isHost(people)) {
       var next = reconcile(board, people);
@@ -328,14 +350,20 @@
       $('friend-status').textContent = NEEDS_NEWER;
       return;
     }
-    if (on) return;
+    if (on || entering) return;
+    entering = true;
     declined = false;
     room = room || api.db('room');
-    readRoom().then(function () {
+    // The saved picture first: it must be on the screen before it is shared.
+    Promise.resolve(root.PixelPaint.ready).then(readRoom).then(function () {
+      entering = false;
       if (!me.id) return;
       on = true;
+      mine = [];
+      meeting = '';
+      wipes = 0;
       pending = [];
-      myN = 0;
+      myN = now();   // above anything an earlier visit of this person has numbered
       lastPacked = '';
       lastBoard = null;
       if (root.PixelPaint.flushSave) root.PixelPaint.flushSave();
@@ -351,10 +379,11 @@
         onRoom(lastList);
       }
       publish();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
   }
 
   function leave() {
+    if (root.PixelPaint.flushSave) root.PixelPaint.flushSave();
     on = false;
     declined = true;
     pending = [];
@@ -370,6 +399,7 @@
     if (!on) return;
     myN += 1;
     pending = [];
+    mine = [];
     lastLocal = blanks();
     lastPacked = packStr(blanks());
     room.put(snapshot({ wipe: myN, pending: [] })).catch(function () {});

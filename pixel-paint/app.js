@@ -1,7 +1,7 @@
 // Boot Pixel Paint: private save, New picture, and the room hooks.
 //
-// Solo writes the 32×32 into gifos.db('save'). Draw-together never touches
-// that row — a meeting must not overwrite the sprite you were in the middle of.
+// Solo writes the 32×32 into gifos.db('save'). In a meeting the owner's
+// own strokes go into that row too; a friend's strokes and a shared wipe never do.
 (function (root) {
   'use strict';
 
@@ -13,21 +13,28 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  function persist() {
-    if (!saveDb || (root.PixelPaint && root.PixelPaint.mp)) return;
+  // `saved` is this person's own picture. In a meeting it takes in the owner's own strokes and never a friend's.
+  function put() {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      timer = 0;
-      if (!root.PixelPaint || !root.PixelPaint.pack) return;
-      var pixels = root.PixelPaint.pack();
-      saved = pixels;
-      saveDb.put({ id: 'canvas', pixels: pixels, at: Date.now() }).catch(function () {});
-    }, 250);
+    timer = setTimeout(flush, 250);
+  }
+  function flush() {
+    if (!timer) return;   // nothing of this person's waits to be saved
+    clearTimeout(timer); timer = 0;
+    if (saveDb) saveDb.put({ id: 'canvas', pixels: saved, at: Date.now() }).catch(function () {});
+  }
+  function persist() {
+    if (!saveDb || root.PixelPaint.mp || !root.PixelPaint.pack) return;
+    saved = root.PixelPaint.pack();
+    put();
   }
 
   function applySaved(pixels) {
     if (!pixels || !root.PixelPaint || !root.PixelPaint.replace) return;
     root.PixelPaint.replace(pixels);
+    // Undo starts from the saved picture. Below the first change lay the empty grid of the start: one Undo too many wiped the sprite.
+    HISTORY_STATES.array = [root.PixelPaint.pack()];
+    HISTORY_STATES.ptr = 0;
   }
 
   root.PixelPaint = root.PixelPaint || {};
@@ -40,12 +47,12 @@
     persist();
   };
 
-  root.PixelPaint.flushSave = function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    if (!saveDb || !root.PixelPaint || !root.PixelPaint.pack) return;
-    var pixels = root.PixelPaint.pack();
-    saved = pixels;
-    saveDb.put({ id: 'canvas', pixels: pixels, at: Date.now() }).catch(function () {});
+  root.PixelPaint.flushSave = flush;
+  root.PixelPaint.keepOwn = function (changes) {
+    if (!saveDb || !changes.length) return;
+    saved = saved ? saved.slice() : root.PixelPaint.pack().map(function () { return 'transparent'; });
+    changes.forEach(function (s) { saved[s.i] = s.c; });
+    put();
   };
 
   root.PixelPaint.restoreSave = function () {
@@ -88,9 +95,8 @@
   }
 
   root.addEventListener('pagehide', function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    persist();
+    flush();
   });
 
-  load();
+  root.PixelPaint.ready = load();
 })(window);
