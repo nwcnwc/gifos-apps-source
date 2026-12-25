@@ -124,6 +124,8 @@
     return readRoom().then(function () {
       if (!me.id) return { owner: owner, others: 0 };
       live = true;
+      // The owner's game leads from the start. With everybody at 0 a friend who joined stayed on the home page.
+      if (owner) seq = Math.max(seq, 1);
       db('players').subscribe(function (list) { ingest(list || []); });
       publish();
       setInterval(readRoom, PEOPLE_MS);
