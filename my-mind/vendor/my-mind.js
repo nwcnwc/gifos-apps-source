@@ -140,7 +140,6 @@
     buildRow(t, "save-as");
     buildRow(t, "load");
     buildRow(t, "help");
-    buildRow(t, "notes");
     buildRow(t, "ui");
   }
   function buildRow(table, ...commandNames) {
@@ -186,47 +185,6 @@
   }
   function close() {
     node3.hidden = true;
-  }
-
-  // .js/ui/notes.js
-  var notes_exports = {};
-  __export(notes_exports, {
-    close: () => close2,
-    init: () => init2,
-    toggle: () => toggle2
-  });
-  var node4 = document.querySelector("#notes");
-  var iframe = node4.querySelector("iframe");
-  function toggle2() {
-    node4.hidden = !node4.hidden;
-  }
-  function close2() {
-    if (node4.hidden) {
-      return;
-    }
-    node4.hidden = true;
-  }
-  function onMessage(e) {
-    if (!e.data || !e.data.action) {
-      return;
-    }
-    switch (e.data.action) {
-      case "setContent":
-        currentItem.notes = e.data.value.trim();
-        break;
-      case "closeEditor":
-        close2();
-        break;
-    }
-  }
-  function init2() {
-    subscribe("item-select", (_message, publisher) => {
-      iframe && iframe.contentWindow && iframe.contentWindow.postMessage({
-        action: "setContent",
-        value: publisher.notes
-      }, "*");
-    });
-    window.addEventListener("message", onMessage);
   }
 
   // .js/ui/color.js
@@ -2747,7 +2705,6 @@ ${text}`);
       text_color_exports,
       help_exports,
       tip_exports,
-      notes_exports,
       io_exports
     ].forEach((ui5) => ui5.init());
     init12(port4);
@@ -2777,15 +2734,6 @@ ${text}`);
       return this.editMode === null || this.editMode == editing;
     }
   };
-  new class Notes extends Command {
-    constructor() {
-      super("notes", "Notes");
-      this.keys = [{ code: "KeyM", ctrlKey: true }];
-    }
-    execute() {
-      toggle2();
-    }
-  }();
   new class Undo extends Command {
     constructor() {
       super("undo", "Undo");
@@ -4409,7 +4357,6 @@ ${text}`);
           action(action2);
         }
       } else {
-        close2();
         close();
         hide2();
       }

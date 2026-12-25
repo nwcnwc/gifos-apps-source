@@ -414,18 +414,24 @@ function flush() {
     if (initDone) initDone();
     await flush();
     check("vendor keeps app.js's onReady and runs it after init", win.readyRan === 1);
-    // Selecting a bubble on the page GifOS really gives the app: no frame in the notes pane. The first map selects its
-    // root while it opens, so a throw here means no map is ever loaded or saved.
-    const notesCode = vendor.slice(vendor.indexOf('  // .js/ui/notes.js'), vendor.indexOf('  // .js/ui/color.js'));
+    // GifOS takes nested frames out of the page, so the editor may not lean on one. Its notes box did, and is gone: no pane,
+    // no key, no row in the Keys list. Everything the editor looks up by id has to be on the page, or it stops at the start.
     const real = page({ width: 390 });
-    const heard = {};
-    const ui = new Function('document', 'window', 'subscribe', '__export', 'currentItem', notesCode + '\nreturn { init: init2, toggle: toggle2, close: close2 };')(
-      real.doc, real.box, (msg, fn) => { heard[msg] = fn; }, () => {}, { notes: '' });
-    ui.init();
-    let threw = null;
-    try { heard['item-select']('item-select', { notes: 'x' }); } catch (e) { threw = e.message; }
-    check('the test page has no nested frame, like the real one', real.q('iframe') === null && real.q('#notes') !== null);
-    check('selecting a bubble works with the notes frame gone', !!heard['item-select'] && threw === null, threw);
+    const index = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
+    const ids = [...vendor.matchAll(/document\.querySelector\("#([\w-]+)"\)/g)].map((m) => m[1]);
+    const lost = ids.filter((id) => real.q('#' + id) === null);
+    check('every part of the page the editor looks up is there', ids.length > 5 && !lost.length, lost);
+    check('neither the page nor the editor uses a nested frame', !/<iframe/i.test(index) && !/contentWindow|"iframe"/.test(vendor));
+    const commands = [...vendor.matchAll(/super\("([\w-]+)"/g)].map((m) => m[1]);
+    const rows = [...vendor.matchAll(/buildRow\(t, ([^)]*)\)/g)].flatMap((m) => JSON.parse('[' + m[1] + ']'));
+    const unknown = rows.filter((n) => !commands.includes(n));
+    check('every row in the Keys list is a real command', rows.length > 20 && !unknown.length, unknown);
+    check('Ctrl+M and Notes are gone', !/"KeyM"/.test(vendor) && !commands.includes('notes') && !rows.includes('notes') && real.q('#notes') === null);
+    // A map made elsewhere may hold notes: reading a bubble in and writing it out must keep them.
+    const method = (head) => { const at = vendor.lastIndexOf(head, vendor.indexOf('    get notes() {')); return vendor.slice(at, vendor.indexOf('\n    }\n', at) + 6); };
+    const item = new Function('return {' + method('    toJSON() {') + ',' + method('    fromJSON(data) {') + '};')();
+    Object.assign(item, { children: [], _value: null, _status: null }).fromJSON({ text: 'Flat', notes: 'Ask about the <b>deposit</b>' });
+    check('a bubble that holds a note keeps it', item.toJSON().text === 'Flat' && item.toJSON().notes === 'Ask about the <b>deposit</b>', item.toJSON());
     const i14 = vendor.slice(vendor.indexOf('  async function init14() {'), vendor.indexOf('  // .js/keyboard.js'));
     let fetched = 0;
     const got = await new Function('window', 'fetch', 'let css = null;\n' + i14 + '\nreturn init14().then(() => css);')({ MYMIND_MAP_CSS: '.x{}' }, () => { fetched++; });
