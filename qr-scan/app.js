@@ -339,23 +339,32 @@
     });
   }
 
+  // GifOS does not hand apps the clipboard directly, so copy the way a page
+  // always could: select the words in a field and copy the selection.
+  function copyByHand(text) {
+    var back = document.activeElement, ta = document.createElement('textarea'), did = false;
+    ta.value = text;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    try {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(0, text.length);
+      did = document.execCommand('copy');
+    } catch (e) {}
+    document.body.removeChild(ta);
+    if (back && back.focus) back.focus({ preventScroll: true });
+    return did;
+  }
+
   function copyText() {
     if (!lastText) return;
     var ok = function () { say('Copied.'); };
     var fail = function () { say('Could not copy.', true); };
+    if (copyByHand(lastText)) { ok(); return; }
     if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
       root.navigator.clipboard.writeText(lastText).then(ok).catch(fail);
-      return;
-    }
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = lastText;
-      document.body.appendChild(ta);
-      ta.select();
-      var worked = document.execCommand('copy');
-      document.body.removeChild(ta);
-      if (worked) ok(); else fail();
-    } catch (e) { fail(); }
+    } else fail();
   }
 
   function boot() {
