@@ -29,7 +29,7 @@ Accent, Bass Drum, Snare, Low/Mid/Hi Tom (or Conga), Rim (or Claves), Clap (or M
 
 Playing alone, the kit stays on this device. Close it, come back, the steps and knobs are where you left them — all sixteen patterns.
 
-Press **Share a pattern**, then **Invite** in the bar above the app, and send the link. A friend who opens it gets **this** pattern: the same steps, knobs, tempo and variation. Either of you can change it; you both hear the same beat. **Keep it here** leaves the room and restores the kit you had before you shared.
+Press **Share a pattern**, then **Invite** in the bar above the app, and send the link. A friend who opens it gets **this** pattern: the same steps, knobs, tempo and variation. Either of you can change it; you both hear the same beat. **Keep it here** leaves the room. What a friend changes is not saved by itself; when you change something yourself, the kit on your screen is saved, theirs included.
 
 Invite is not a button on the 808. It lives in the bar above.
 
