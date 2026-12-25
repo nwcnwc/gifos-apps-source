@@ -93,6 +93,9 @@
 
   var tex = { wall: null, player: null, bomb: null, key: null, particle: null };
   var W = 480, H = 270;
+  // How tall a wall one step away is drawn. Tied to the width, so walls, keys and
+  // floor tiles keep their proportions on a screen of any shape (at 16:9 it is H).
+  var S = 270;
   var pixels = null, zbuf = null, imageData = null;
   var sprites = [];
   var spriteN = 0;
@@ -102,6 +105,7 @@
 
   function setSize(w, h) {
     W = w | 0; H = h | 0;
+    S = W * 9 / 16;
     imageData = new ImageData(W, H);
     pixels = imageData.data;
     zbuf = new Float32Array(W);
@@ -187,7 +191,7 @@
       sz = H - y - 1;
       ap = pz - sz;
       if (ap === 0) continue;
-      b = (bp / ap) * pz / NEAR;
+      b = (bp / ap) * (S / 2) / NEAR;
       t1x = nlx * b + me.x; t1y = nly * b + me.y;
       t2x = nrx * b + me.x; t2y = nry * b + me.y;
       for (x = 0; x < W; x++) {
@@ -205,7 +209,7 @@
   }
 
   function wallColumn(x, px, py, cx, cy, wall) {
-    var strip = H / zbuf[x];
+    var strip = S / zbuf[x];
     var tdx = px - cx, tdy = py - cy, u;
     if (Math.abs(tdx) < EPS && tdy > 0) u = tdy;
     else if (Math.abs(tdx - 1) < EPS && tdy > 0) u = 1 - tdy;
@@ -283,7 +287,7 @@
     for (var i = 0; i < vis.length; i++) {
       var s = vis[i];
       var cx = W * s.t, cy = H * 0.5;
-      var maxS = H / s.pdist, size = maxS * s.scale;
+      var maxS = S / s.pdist, size = maxS * s.scale;
       var x1 = Math.floor(cx - size * 0.5);
       var x2 = Math.floor(x1 + size - 1);
       var bx1 = Math.max(0, x1), bx2 = Math.min(W - 1, x2);

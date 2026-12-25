@@ -536,8 +536,11 @@
       this.statsCtx.fillRect(x, y, 1, 5);
       if (this.statsText) {
         this.statsText.textContent = Math.floor(seg * 100) + '%';
-        this.statsText.style.top = Math.round(y - 8) + 'px';
-        this.statsText.style.left = Math.round(x + 8) + 'px';
+        /* The graph is drawn at W x H and shown at the size of its box. */
+        var kx = (this.statsCanvas.clientWidth || W) / W;
+        var ky = (this.statsCanvas.clientHeight || H) / H;
+        this.statsText.style.top = Math.round(Math.max(0, Math.min(H * ky - 26, y * ky - 12))) + 'px';
+        this.statsText.style.left = Math.round(x * kx + 8) + 'px';
       }
     }
     if (this.onTickStats) this.onTickStats(seg, this.running);

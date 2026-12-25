@@ -2,7 +2,7 @@
   --bg: #1e1e1e;
   --side: #252526;
   --ink: #d4d4d4;
-  --muted: #858585;
+  --muted: #a3a3a3;
   --line: #2d2d2d;
   --accent: #007acc;
   --tab: #2d2d2d;
@@ -39,7 +39,7 @@ h1 {
   font-size: .95rem; margin: 0; font-weight: 700; letter-spacing: -.02em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.lead { display: none; margin: 0; color: var(--muted); font-size: .8rem; }
+.lead { display: none; margin: 0; color: var(--muted); font-size: .86rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 button, .file, select, .icon-btn {
   background: #3c3c3c; color: var(--ink);
@@ -59,10 +59,10 @@ button:active, .file:active { background: #505050; }
 }
 .side-head {
   flex: none; display: flex; justify-content: space-between; align-items: center;
-  padding: .45rem .6rem; color: var(--muted); font-size: .72rem;
+  padding: .45rem .6rem; color: var(--muted); font-size: .86rem;
   letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
 }
-.tiny { height: 28px; font-size: .75rem; padding: 0 .5rem; }
+.tiny { height: 28px; font-size: .86rem; padding: 0 .5rem; }
 .file-list { flex: 1; overflow: auto; padding: .15rem 0 .6rem; }
 .file-row {
   display: block; width: 100%; text-align: left;
@@ -95,12 +95,15 @@ button:active, .file:active { background: #505050; }
   padding: 0 .7rem;
   height: 24px;
   background: var(--bar); color: var(--bar-ink);
-  font-size: .75rem; font-weight: 600;
+  font-size: .86rem; font-weight: 600;
   white-space: nowrap; overflow: hidden;
 }
-.bar .status, .bar .meet { font-weight: 500; opacity: .95; }
+.bar span { flex: none; }
+.bar .status, .bar .meet { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bar .status { flex: 0 1 auto; }
+.bar .meet { flex: 0 1000 auto; }
 .meet b { font-weight: 800; }
-.bar .meet { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.bar .meet { margin-left: auto; }
 .menu {
   position: absolute; right: .55rem; top: 3.1rem; z-index: 8;
   background: #3c3c3c; border: 1px solid #555; border-radius: 8px;
@@ -138,7 +141,7 @@ button:active, .file:active { background: #505050; }
 .remote-cursor { border-left: 2px solid #f14c4c; margin-left: -1px; }
 .remote-label {
   background: #f14c4c; color: #fff;
-  font: 10px/1.2 system-ui, sans-serif; font-weight: 700;
+  font: 12px/1.2 system-ui, sans-serif; font-weight: 700;
   padding: 1px 4px; border-radius: 2px; white-space: nowrap;
   pointer-events: none;
 }
@@ -161,7 +164,35 @@ button:active, .file:active { background: #505050; }
   body.files-open .sidebar { transform: none; box-shadow: 8px 0 24px rgba(0,0,0,.4); }
   .tab { height: 40px; }
   button, .file, .icon-btn { height: 40px; }
-  .bar .meet { max-width: 46%; }
 }
 body.menu-open #moreMenu { display: flex; }
+.file:focus-within, button:focus-visible, select:focus-visible { outline: 2px solid #4fc1ff; outline-offset: 1px; }
+/* A finger gets the full tap height on every button, tab, file and menu row. */
+@media (pointer: coarse) {
+  button, .file, .icon-btn, .tab, .file-row, .tiny, .menu button, .menu-row, .menu-row select, .sheet .row button { height: 44px; }
+  .tiny { min-width: 44px; }
+  .side-head { padding: .2rem .6rem; }
+  .menu { top: 3.9rem; }
+  .bar, .side-head, .tiny, .lead { font-size: 13px; }
+  .sheet input { height: 44px; font-size: 16px; }
+}
+/* On a phone the toolbar is one row, edge to edge; the GifOS bar above already names the app. */
+@media (max-width: 719px) {
+  .titles { display: none; }
+  .top { gap: .35rem; padding: .4rem; }
+  .actions { flex: 1; flex-wrap: nowrap; }
+  .actions > * { flex: 1 1 auto; }
+  .top button, .top .file { padding: 0 .3rem; justify-content: center; }
+}
+/* A phone on its side: less bar, more code, and a More menu that fits under the toolbar. */
+@media (min-width: 720px) and (max-height: 520px) {
+  .top { padding-top: .2rem; padding-bottom: .2rem; }
+  .lead { display: none; }
+  .menu { top: 3.6rem; width: 31rem; }
+  body.menu-open #moreMenu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-row select { flex: 1; min-width: 0; padding: 0 .3rem; }
+  .menu-row { padding-left: .5rem; }
+  .side-head { display: none; }   /* New is in the toolbar; the list gets the room */
+  .bar { gap: .55rem; }
+}
 #moreMenu[hidden] { display: none; }

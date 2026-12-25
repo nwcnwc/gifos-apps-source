@@ -169,3 +169,43 @@ body.touch #stage { bottom: calc(12.6rem + env(safe-area-inset-bottom)); }
 @media (min-width: 720px) {
   body.touch #stage { bottom: calc(13.2rem + env(safe-area-inset-bottom)); }
 }
+
+/* The bar scrolls sideways under a finger when a room name makes it long. */
+#bar { touch-action: pan-x; }
+button:focus-visible { outline: 2px solid #e03838; outline-offset: 2px; }
+/* The Games card: Done sits in the corner, small headings are readable. */
+.lib-card header { align-items: center; justify-content: space-between; }
+.lib-card h2 { font-size: 13px; color: rgba(239, 230, 216, .66); }
+.empty { color: rgba(239, 230, 216, .66); }
+.face { font-size: 1.2rem; }
+.d-plus { background: #3a342e; }
+/* With room to spare the Games card is a whole card in the middle. */
+@media (min-width: 720px) {
+  #library { align-items: center; padding-bottom: .6rem; }
+  .lib-card { border-radius: 12px; max-height: calc(100vh - 1.2rem); }
+}
+/* A finger gets full-size buttons in the bar. */
+@media (pointer: coarse) {
+  #bar button, #lib-close { min-width: 44px; min-height: 44px; }
+  #stage { top: calc(3.45rem + env(safe-area-inset-top)); }
+  .rom, .wide { min-height: 48px; }
+}
+/* Touch screen on its side: the picture fills the height, a thumb on each side of it. */
+@media (min-width: 560px) and (max-height: 560px) and (orientation: landscape) {
+  body.touch #stage { top: calc(3.45rem + env(safe-area-inset-top)); bottom: 0; }
+  body.touch #screen {
+    height: calc(100vh - 3.45rem - 12px) !important;
+    width: calc((100vh - 3.45rem - 12px) * 1.0667) !important;
+    max-width: calc(100vw - 19rem);
+    object-fit: contain;
+    box-shadow: 0 0 0 3px #1c1814, 0 0 0 4px #3a322c;
+  }
+  body.touch #sys {
+    left: 0; right: 0; transform: none;
+    justify-content: space-between;
+    padding: 0 max(1.4rem, env(safe-area-inset-right)) 0 max(2.2rem, env(safe-area-inset-left));
+  }
+  .lib-card { width: min(44rem, 100%); padding-top: .5rem; }
+  .lib-card header { position: sticky; top: -.5rem; margin-top: -.5rem; padding: .3rem 0; background: #1c1814; z-index: 1; }
+  #lib-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: .5rem; }
+}

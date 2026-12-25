@@ -3,7 +3,7 @@
   "appId": "openjscad",
   "name": "OpenJSCAD",
   "shortName": "JSCAD",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 947,
   "description": "Write JavaScript, get a 3D solid. The script lives in this file.",
   "entry": "index.html",

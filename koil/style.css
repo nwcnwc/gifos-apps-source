@@ -28,7 +28,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #181818; c
   margin-top: 1.4rem; padding: .72rem 2.6rem; font: inherit; font-weight: 600; font-size: 1.02rem;
   border: 0; border-radius: .6rem; background: #8cc4b0; color: #14120c; cursor: pointer;
 }
-#gate-keys { margin-top: 1.5rem; font-size: .76rem; line-height: 1.9; color: #7a7a86; }
+#gate-keys { margin-top: 1.5rem; font-size: .82rem; line-height: 1.9; color: #9a9aa6; }
 #gate-keys b { color: #c4c4d0; font-weight: 600; }
 body.touch #gate-keys { display: none; }
 
@@ -38,19 +38,22 @@ body.touch #gate-keys { display: none; }
 .t-stick {
   position: absolute; left: max(1.1rem, env(safe-area-inset-left)); bottom: max(1.4rem, env(safe-area-inset-bottom));
   width: 8.6rem; height: 8.6rem; border-radius: 50%; pointer-events: auto;
-  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14);
+  background: rgba(20,20,22,.3); border: 2px solid rgba(255,255,255,.5);
 }
 .t-knob {
   position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem;
-  border-radius: 50%; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%; background: rgba(255,255,255,.45); border: 1px solid rgba(255,255,255,.7);
 }
 .t-btn {
-  pointer-events: auto; font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .08em;
-  color: #e8e8f0; background: rgba(150,40,32,.55); border: 1px solid rgba(255,120,100,.4);
+  pointer-events: auto; font: inherit; font-size: .82rem; font-weight: 700; letter-spacing: .08em;
+  color: #e8e8f0; background: rgba(150,40,32,.8); border: 1px solid rgba(255,120,100,.4);
   border-radius: .7rem; padding: 1.15rem 1.4rem; cursor: pointer;
 }
 #t-throw {
   position: absolute; right: max(.9rem, env(safe-area-inset-right));
   bottom: max(1.4rem, env(safe-area-inset-bottom));
 }
-.t-btn.on { background: rgba(255,255,255,.28); }
+.t-btn.on { background: rgba(200,70,56,.95); }
+#gate-go:hover { filter: brightness(1.07); }
+#gate-go:active { filter: brightness(.9); }
+#gate-go:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

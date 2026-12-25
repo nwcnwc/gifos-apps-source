@@ -154,10 +154,10 @@
       defs = out.defs || [];
       params = Object.assign(root.JscadEngine.defaultParams(defs), params, out.params || {});
       lastMesh = out.mesh;
+      paintParams(); // before the view: the sliders decide how much room it has
       ensureView().setMesh(out.mesh, { keepCamera: !!keepCamera && view && view.count });
       var t1 = (root.performance && performance.now) ? performance.now() : Date.now();
       setStatus(out.mesh.count.toLocaleString() + ' triangles · ' + Math.max(1, Math.round(t1 - t0)) + ' ms');
-      paintParams();
       persistSoon();
       publishSoon();
     } catch (e) {

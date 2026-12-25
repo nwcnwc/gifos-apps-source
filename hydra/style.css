@@ -218,3 +218,25 @@ body.hide-code #chips { visibility: hidden; pointer-events: none; }
   #recipe { font-size: 14px; }
   #which { max-width: 28%; }
 }
+
+/* A finger gets the full tap height on every button and patch chip. */
+@media (pointer: coarse) {
+  .actions button, #leaveBtn, #runBtn, #welcomeClose, #chips button { min-height: 44px; }
+}
+button:active { filter: brightness(0.88); }
+button:focus-visible { outline: 2px solid #39d0c5; outline-offset: 2px; }
+
+/* A short window (a phone on its side, an app in a meeting): the welcome card fits between the bars. */
+@media (max-height: 420px) {
+  #welcome {
+    width: min(560px, calc(100% - 32px));
+    max-height: calc(100% - 16px);
+    overflow: auto;
+    padding: 12px 16px;
+  }
+  .welcome-kicker { margin-bottom: 2px; }
+  #welcome h1 { font-size: 20px; margin-bottom: 6px; }
+  .welcome-copy { font-size: 14px; margin-bottom: 10px; }
+}
+/* Phone: the small caps line stays readable. */
+html[data-compact] .welcome-kicker { font-size: 13px; }

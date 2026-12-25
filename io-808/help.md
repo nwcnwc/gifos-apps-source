@@ -5,7 +5,7 @@ A silver 808 on the table. Sixteen yellow steps, twelve voices, orange knobs. No
 ## Make a beat
 
 1. Tap an instrument on the strip (Bass Drum, Snare, hats, and so on).
-2. Tap a **step** to put a hit on it; tap again to take it off. Yellow means on.
+2. Tap a **step** to put a hit on it; tap again to take it off. Orange means on.
 3. Press **Start**. The lights walk. Press again to **Stop**.
 4. Twist **Level** and the extra knobs (tone, decay, snappy, tuning) on that voice.
 

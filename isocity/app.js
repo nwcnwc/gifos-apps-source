@@ -121,7 +121,8 @@
   function compactTools() {
     var tools = $('tools');
     if (!tools) return;
-    var narrow = window.innerWidth <= 640;
+    // Small tiles on a phone, upright or on its side, so the map gets the room.
+    var narrow = window.innerWidth <= 640 || window.innerHeight <= 520;
     var sc = narrow ? 56 / 130 : 1;
     var kids = tools.children;
     for (var n = 0; n < kids.length; n++) {
@@ -279,6 +280,8 @@
 
   root.addEventListener('resize', function () {
     compactTools();
+    var sel = document.querySelector('#tools > .selected');
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     if (root.IsoCity && root.IsoCity.layoutView) root.IsoCity.layoutView();
   });
   root.IsoCity.centerMap = centerMap;

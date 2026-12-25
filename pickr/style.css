@@ -2,13 +2,13 @@
 :root {
   --c: #e8416c;
   --ink: #fff;
-  --muted: rgba(255, 255, 255, .78);
+  --muted: rgba(255, 255, 255, .9);
   --glass: rgba(12, 10, 14, .28);
   --line: rgba(255, 255, 255, .22);
 }
 body.light {
   --ink: #16141a;
-  --muted: rgba(22, 20, 26, .7);
+  --muted: rgba(22, 20, 26, .78);
   --glass: rgba(255, 255, 255, .48);
   --line: rgba(22, 20, 26, .16);
 }
@@ -190,3 +190,83 @@ body.light .recent { border-color: rgba(22, 20, 26, .28); }
   color: var(--muted);
 }
 #status.on { color: var(--ink); }
+
+#brand, .code .k { font-size: 13px; }
+.code { min-height: 44px; }
+.code:active, button.ghost:active, .recent:active { filter: brightness(.85); }
+/* The "Copied" note sits right under the lines it belongs to. */
+#codes { margin-bottom: 6px; }
+#status { margin: 0 0 6px; }
+body { display: flex; flex-direction: column; }
+main { width: 100%; }
+
+/* The picker's own fields, readable. */
+#host .pcr-app .pcr-interaction input { font-size: 13px; }
+#host .pcr-app .pcr-interaction .pcr-result { min-width: 100px; flex-basis: 100px; }
+
+/* A finger gets sliders it can hit, a taller palette, and full-size swatches
+   and buttons. The clear strip beside each slider belongs to it. */
+@media (pointer: coarse) {
+  #host .pcr-app .pcr-selection .pcr-color-palette { height: 180px; }
+  #host .pcr-app .pcr-selection .pcr-color-chooser,
+  #host .pcr-app .pcr-selection .pcr-color-opacity { margin-left: 24px; }
+  #host .pcr-app .pcr-selection .pcr-color-opacity { margin-right: 6px; }
+  #host .pcr-app .pcr-selection .pcr-slider { width: 20px; }
+  #host .pcr-app .pcr-selection .pcr-slider::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -12px;
+    bottom: 0;
+    left: -12px;
+  }
+  #host .pcr-app .pcr-selection .pcr-picker { width: 24px; height: 24px; }
+  #host .pcr-app .pcr-swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+  #host .pcr-app .pcr-swatches > button { width: 100%; height: 44px; margin: 0; }
+  #host .pcr-app .pcr-interaction input { flex: 1 1 auto; height: 44px; padding: 0 4px; margin-top: 8px; }
+  #host .pcr-app .pcr-interaction .pcr-result { flex-basis: 100%; padding: 0 10px; font-size: 16px; }
+  .recent { width: 44px; height: 44px; }
+  button.ghost { min-height: 44px; padding: 6px 14px; }
+}
+
+/* An upright phone: a little tighter, so the picker is on the first screen. */
+@media (max-width: 520px) {
+  main { padding-top: 10px; }
+  #hex { margin-top: 0; }
+  header { margin-bottom: 10px; }
+  #codes { gap: 6px; }
+}
+
+/* Room for two columns: the code lines on the left, the picker on the right. */
+@media (min-width: 700px) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 28px;
+    max-width: 960px;
+    margin: auto;
+  }
+  header, #codes, #status { grid-column: 1; }
+  header { grid-row: 1; }
+  #codes { grid-row: 2; }
+  #side { grid-column: 2; grid-row: 1 / 5; min-width: 0; }
+  #recents-wrap { min-height: 88px; }
+  #host .pcr-app .pcr-selection .pcr-color-palette { height: 212px; }
+}
+
+/* Wide but short (a phone on its side): all four lines and the palette fit. */
+@media (min-width: 700px) and (max-height: 520px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 8px; padding-bottom: 8px; column-gap: 16px; margin: 0 auto; }
+  #brand { display: none; }
+  header { margin-bottom: 6px; }
+  #hex { font-size: 1.7rem; margin: 0; }
+  #lead { font-size: 13px; }
+  #codes { gap: 5px; margin-bottom: 2px; }
+  /* No room under the lines: the note takes the free space beside the code. */
+  #status { grid-row: 1; justify-self: end; max-width: 46%; margin: 0; text-align: right; line-height: 1.2; }
+  #host .pcr-app .pcr-selection .pcr-picker { width: 20px; height: 20px; }
+  #host .pcr-app { padding: 8px 10px; }
+  #host .pcr-app .pcr-selection .pcr-color-palette { height: 96px; }
+  #host .pcr-app .pcr-swatches { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+}

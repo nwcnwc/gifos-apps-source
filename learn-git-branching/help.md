@@ -19,7 +19,7 @@ Common commands:
 
 Relative refs work: `HEAD~1`, `main^2`, `bugFix^^`. Remotes use `o/main` for origin's branches. `git fakeTeamwork` pretends a teammate committed on origin.
 
-On a **phone**, the graph is the big panel; the command box stays at the bottom. Drag the graph to pan. Shortcut chips sit above the prompt.
+On a **phone**, your graph and the goal sit side by side; the command box stays at the bottom. In a lesson with a remote, your graph and origin's share the top and the goal is under them. Drag the graph to pan. Shortcut chips sit above the prompt.
 
 ## Lessons
 

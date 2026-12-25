@@ -3,7 +3,7 @@
   "appId": "parable-of-polygons",
   "name": "Parable of the Polygons",
   "shortName": "Polygons",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minBuild": 2154,
   "entry": "index.html",
   "accent": [245, 195, 24],

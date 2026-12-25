@@ -20,12 +20,13 @@
 
   function bufSize() {
     var w = window.innerWidth, h = window.innerHeight;
-    var factor = (w * h > 900 * 500) ? 30 : 20;
-    var bw = Math.max(160, Math.floor(16 * factor));
-    var bh = Math.max(90, Math.floor(9 * factor));
-    // Keep the backbuffer from outrunning a phone.
-    if (w < 700) { bw = 320; bh = 180; }
-    return { w: bw, h: bh };
+    // The same number of dots as a 480x270 picture (320x180 on a phone, so it
+    // keeps up), in the shape of the screen: nothing is stretched. An even height keeps the horizon free of a gap.
+    var factor = (w * h > 900 * 500 && w >= 700) ? 30 : 20;
+    var dots = 16 * factor * 9 * factor;
+    var bw = Math.round(Math.sqrt(dots * w / Math.max(1, h)));
+    bw = Math.max(120, Math.min(720, bw));
+    return { w: bw, h: Math.max(60, 2 * Math.round(bw * h / Math.max(1, w) / 2)) };
   }
 
   function fitCanvas() {

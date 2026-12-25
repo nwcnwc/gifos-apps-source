@@ -10,7 +10,7 @@ A tiny isometric city — no budget, no score, no people. Pick a tile and put it
 
 ## Place a tile
 
-The strip on the side (under the map on a phone) is **72 tiles** — empty ground, roads, rails, trees, water, houses, towers. The name of the selected tile sits under the strip. The first tile is empty ground; right-click (or two-finger tap on some computers) puts empty ground back.
+The strip on the side (under the map on a phone held upright) is **72 tiles** — empty ground, roads, rails, trees, water, houses, towers. The name of the selected tile sits under the strip. The first tile is empty ground; right-click (or two-finger tap on some computers) puts empty ground back.
 
 - **Phone:** drag pans; a short tap places. Buttons sit above the city.
 - **Computer:** click to place. Click and drag to paint a stroke of the same tile.

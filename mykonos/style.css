@@ -19,9 +19,11 @@ html, body {
 }
 #view.drag { cursor: grabbing; }
 
+/* Above the thumb pads, so the sound button takes a tap; everything else in it lets touches through. */
 #hud {
   position: fixed;
   inset: 0;
+  z-index: 31;
   pointer-events: none;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -57,9 +59,9 @@ html, body {
   right: 0;
   bottom: max(12px, env(safe-area-inset-bottom));
   text-align: center;
-  font-size: 12px;
-  letter-spacing: .04em;
-  color: rgba(255, 248, 230, .85);
+  font-size: 13px;
+  letter-spacing: .02em;
+  color: rgba(255, 248, 230, .92);
   text-shadow: 0 1px 2px rgba(20, 50, 90, .55);
   pointer-events: none;
 }
@@ -85,8 +87,9 @@ body.touch #hint { bottom: max(9.4rem, calc(env(safe-area-inset-bottom) + 8.6rem
   color: #fff8e8;
   text-shadow: 0 2px 0 rgba(19, 70, 128, .35);
 }
-.tag { color: #e8f4ff; line-height: 1.5; font-size: .95rem; margin: 0 0 1.2rem; }
+.tag { color: #e8f4ff; line-height: 1.5; font-size: 1rem; margin: 0 0 1.2rem; text-wrap: balance; }
 #btnWalk {
+  min-height: 48px;
   padding: .72rem 2.6rem;
   font: inherit;
   font-weight: 650;
@@ -99,18 +102,21 @@ body.touch #hint { bottom: max(9.4rem, calc(env(safe-area-inset-bottom) + 8.6rem
 }
 .invite {
   margin: 1.3rem 0 0;
-  font-size: .82rem;
+  font-size: .86rem;
+  text-wrap: balance;
   line-height: 1.55;
   color: #d5e8f8;
 }
 .invite b { color: #fff8e8; }
 #gateKeys {
   margin-top: 1.1rem;
-  font-size: .76rem;
+  font-size: .82rem;
+  text-wrap: balance;
   line-height: 1.7;
   color: #b7d4ee;
 }
-body.touch #gateKeys { display: none; }
+/* Keeps its space: the Walk button must not move under the finger that is pressing it. */
+body.touch #gateKeys { visibility: hidden; }
 
 #touch { position: fixed; inset: 0; z-index: 30; pointer-events: none; touch-action: none; }
 #touch[hidden] { display: none; }
@@ -136,4 +142,20 @@ body.touch #gateKeys { display: none; }
   border-radius: 50%;
   background: rgba(255, 248, 230, .28);
   border: 1px solid rgba(255, 248, 230, .4);
+}
+#btnWalk:active, #soundBtn:active { transform: translateY(1px); }
+#btnWalk:focus-visible, #soundBtn:focus-visible { outline: 3px solid #ffd97a; outline-offset: 2px; }
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  #soundBtn { width: 44px; height: 44px; font-size: 18px; }
+  #names { right: 64px; }
+}
+/* A phone on its side: the hint sits in the sky, clear of the village and the stick, and the start
+   screen closes up so all of it shows. */
+@media (max-height: 520px) {
+  body.touch #hint { top: 14px; bottom: auto; left: 20%; right: 20%; }
+  #gate { padding-top: .5rem; padding-bottom: .5rem; }
+  .gate-box { width: min(36rem, 100%); }
+  .invite { margin-top: .9rem; }
+  #gateKeys { margin: .5rem 0 0; }
 }
