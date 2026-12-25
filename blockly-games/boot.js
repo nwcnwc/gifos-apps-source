@@ -8,6 +8,9 @@
   var workspace = null, gameName = 'home', level = 1, adopting = false, darkTheme = null;
   var saveTimer = 0, xmlCache = {}, solved = { puzzle: false, maze: [], turtle: [] };
   var onChangeQuiet = false;
+  // In a meeting a friend's program comes onto this screen. It is not this person's work: the save keeps the program they
+  // had there themselves (mine) for as long as the one on the screen is still exactly the friend's (theirs).
+  var mine = {}, theirs = {}, place = { game: 'home', level: 1 };
 
   function $(id) { return document.getElementById(id); }
 
@@ -117,12 +120,18 @@
   }
 
   function snapshot() {
+    var xml = {}, k;
+    for (k in xmlCache) {
+      if (theirs[k] == null || xmlCache[k] !== theirs[k]) xml[k] = xmlCache[k];
+      else if (mine[k]) xml[k] = mine[k];
+    }
+    if (gameName !== 'home' && xmlCache[gameName + ':' + level] !== theirs[gameName + ':' + level]) place = { game: gameName, level: level };
     return {
       id: 'save',
-      game: gameName,
-      level: level,
+      game: place.game,
+      level: place.level,
       solved: solved,
-      xml: xmlCache
+      xml: xml
     };
   }
 
@@ -298,6 +307,7 @@
     if (xml) xmlCache[name + ':' + level] = xml;
     $('home').hidden = true;
     $('play').hidden = false;
+    if (!fromNet) place = { game: gameName, level: level };
     setChrome();
     inject(engine());
     if (!fromNet && root.Net && root.Net.live()) root.Net.bump();
@@ -311,6 +321,7 @@
     }
     disposeWs();
     gameName = 'home';
+    if (!adopting) place = { game: 'home', level: level };
     $('play').hidden = true;
     $('home').hidden = false;
     paintHome();
@@ -403,7 +414,13 @@
         if (!p || !p.game) return;
         adopting = true;
         if (p.game === 'home') showHome();
-        else showPlay(p.game, p.level || 1, p.xml || '', true);
+        else {
+          var key = p.game + ':' + (p.level || 1);
+          if (gameName !== 'home') xmlCache[gameName + ':' + level] = xmlOf();
+          if (theirs[key] == null || xmlCache[key] !== theirs[key]) mine[key] = xmlCache[key];
+          showPlay(p.game, p.level || 1, p.xml || '', true);
+          theirs[key] = xmlCache[key] = xmlOf();
+        }
         adopting = false;
       }
     };
