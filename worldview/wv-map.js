@@ -465,8 +465,9 @@
 
   // ---- GIBS tile layers ----------------------------------------------------
   function paintTiles(L, day, minutes, st) {
-    var cov = D.coverage(L, day);
-    if (!cov.ok) { if (st) st.nocover = true; return; }
+    T.askRecord(L);
+    L = D.source(L, day);
+    if (!L) { if (st) st.nocover = true; return; }
     var level = T.levelFor(view.res / dpr, L);
     var time = T.timeOf(L, day, minutes);
     var span = T.span(level);

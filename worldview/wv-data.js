@@ -156,6 +156,10 @@
   // What the layer row says about coverage: a layer that has no data for the
   // day you are looking at should say so BEFORE you conclude the app is broken.
   D.coverage = function (l, day) {
+    var c = catalogCoverage(l, day);
+    return c.ok ? recordCoverage(l, day) : c;
+  };
+  function catalogCoverage(l, day) {
     if (l.period === 'static' || l.builtin) return { ok: true };
     var d = U.snapDay(day, l);
     if (l.start && U.dayMs(d) < U.dayMs(l.start)) {
@@ -171,6 +175,54 @@
       }
     }
     return { ok: true };
+  }
+
+  /*
+   * What NASA itself says it holds. The catalog knows when a satellite started;
+   * it cannot know when one stops, or which weeks its instrument was off. So
+   * the app asks (wv-tiles.js, T.askRecord) and keeps the answer:
+   *   D.records[id] = { asked: the newest day the answer covers, at: ms,
+   *                     ranges: [[first, last], ...] }
+   * No answer yet means no opinion.
+   */
+  D.records = {};
+  function recordCoverage(l, day) {
+    var rec = D.records[l.id];
+    var d = String(day).slice(0, 10);
+    if (!rec || l.period !== 'daily' || d > rec.asked) return { ok: true };
+    for (var i = rec.ranges.length - 1; i >= 0; i--) {
+      if (d >= rec.ranges[i][0] && d <= rec.ranges[i][1]) return { ok: true };
+    }
+    var last = rec.ranges.length ? rec.ranges[rec.ranges.length - 1][1] : '';
+    if (last && d > last) {
+      return { ok: false, why: 'the newest from this satellite is ' + U.prettyDate(last), after: true, last: last };
+    }
+    return { ok: false, why: 'NASA has none from this satellite' };
+  }
+
+  // The same picture from another satellite: same measurement, same title.
+  // Newest satellite first, because it is the one most likely to be working.
+  D.family = function (l) {
+    if (l.builtin || l.period !== 'daily') return [];
+    return D.catalog.layers.filter(function (x) {
+      return x.id !== l.id && x.m === l.m && x.title === l.title && x.group === l.group && x.period === 'daily';
+    }).sort(function (a, b) { return a.start < b.start ? 1 : a.start > b.start ? -1 : 0; });
+  };
+
+  /*
+   * Which layer to DRAW for this row on this day: the layer itself, or, when
+   * its satellite has nothing that day, the same picture from one that has.
+   * Null when nobody has it. The row stays what the person chose; the words
+   * under it say whose picture it is.
+   */
+  D.source = function (l, day) {
+    if (D.coverage(l, day).ok) return l;
+    var f = D.family(l);
+    for (var i = 0; i < f.length; i++) {
+      if (!D.records[f[i].id]) { if (D.onUnknown) D.onUnknown(f[i]); continue; }
+      if (D.coverage(f[i], day).ok) return f[i];
+    }
+    return null;
   };
 
   // ---- built-in layers ----------------------------------------------------

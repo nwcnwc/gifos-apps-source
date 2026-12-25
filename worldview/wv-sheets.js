@@ -157,7 +157,7 @@
           var b2 = U.el('button', 'cal-day', String(d2));
           b2.type = 'button';
           var future = U.dayMs(iso) > U.dayMs(latest);
-          var has = !future && (!L || (D.coverage(L, iso).ok &&
+          var has = !future && (!L || (D.source(L, iso) &&
                     (L.period === 'daily' || U.snapDay(iso, L) === iso)));
           if (future) { b2.classList.add('out'); b2.disabled = true; fut++; }
           else if (!has) { b2.classList.add('thin'); gaps++; }
@@ -189,7 +189,7 @@
         }
         if (L && gaps >= days - fut) {
           var cov = D.coverage(L, shownMonth + '-01');
-          var edge = cov.before ? L.start : (cov.after && L.end ? L.end : null);
+          var edge = cov.before ? L.start : (cov.after ? (cov.last || L.end || null) : null);
           lines.push('Nothing from ' + who + ' anywhere in this month.');
           if (edge) {
             lines.push('Its record ' + (cov.before ? 'starts ' : 'ends ') + U.prettyDate(edge, { full: true }) + '.');

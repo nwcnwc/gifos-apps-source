@@ -385,7 +385,11 @@
   function subLine(L, row) {
     if (!row.on) return L.sub || '';
     var cov = D.coverage(L, state.date);
-    if (!cov.ok) return 'Nothing on this day — ' + cov.why;
+    if (!cov.ok) {
+      var other = D.source(L, state.date);
+      return other ? 'Showing ' + other.sub + ' instead: ' + cov.why
+        : 'Nothing on this day — ' + cov.why;
+    }
     var st = M.layerStatus && M.layerStatus(L.id);
     /*
      * With no connection, a request that is still outstanding is not "loading",
@@ -1393,6 +1397,8 @@
          * bare Blue Marble. The file has to have actually drawn something
          * before it takes the credit.
          */
+        var other = cov.ok ? null : D.source(top, state.date);
+        if (other) cov = { ok: true };
         var word = !cov.ok ? 'none on this day'
           : (st && !st.drawn && T.net === 'offline' && (st.failed || st.pending)) ? 'not in this file'
           : (st && !st.drawn && st.failed) ? 'could not reach NASA'
@@ -1400,6 +1406,7 @@
           : (st && st.drawn && T.net === 'offline') ? 'from this file'
           : (T.net === 'offline' ? 'nothing yet' : 'live');
         var good = cov.ok && (word === 'live' || word === 'from this file');
+        if (other) fact('showing', other.sub, 'ins-warn');
         fact('this day', word, good ? 'ins-ok' : 'ins-warn');
         // The day on the map is not always the day in the box: a composite
         // publishes on its start day and the map draws it all week.
