@@ -111,7 +111,8 @@
   try { if (root.gifos && root.gifos.db) saveDb = root.gifos.db('patterns'); } catch (e) {}
 
   function persist() {
-    if (!saveDb || sharing) return;
+    // In a meeting only the owner's own change is saved: it saves what is then on the owner's screen.
+    if (!saveDb || (sharing && !(IO.Mp && IO.Mp.isHost()))) return;
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       saveTimer = 0;
@@ -549,8 +550,7 @@
   $('part-2').addEventListener('click', function () { setPart(IO.SECOND_PART); });
 
   root.addEventListener('pagehide', function () {
-    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-    if (saveDb && !sharing) saveDb.put(snapshot()).catch(function () {});
+    IO.Machine.flushSave();
   });
 
   if (root.gifos && root.gifos.onBack) {
@@ -571,8 +571,10 @@
     setSharing: function (on) { sharing = !!on; },
     isSharing: function () { return sharing; },
     flushSave: function () {
-      if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-      if (saveDb) { saved = snapshot(); saveDb.put(saved).catch(function () {}); }
+      if (!saveTimer) return;   // nothing of this person's is waiting to be saved
+      clearTimeout(saveTimer); saveTimer = 0;
+      saved = snapshot();
+      saveDb.put(saved).catch(function () {});
     },
     restoreSave: function () {
       if (saved) applyKit(saved);
@@ -580,5 +582,5 @@
   };
 
   render();
-  load();
+  IO.Machine.ready = load();
 })(window);

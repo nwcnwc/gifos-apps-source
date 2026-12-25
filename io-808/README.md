@@ -37,7 +37,7 @@ No `network`, no `wasm`. Audio is synthesised here.
 **Share a pattern.** Each player writes kit changes on **their own row**.
 The elected host (lowest present id) applies a legal kit onto the `kit`
 row. Guests never write `kit`. The beat you were working on stays in
-`patterns` and is restored when you leave the room.
+`patterns` and changes in a meeting only when the owner changes something.
 
 ## Building
 
