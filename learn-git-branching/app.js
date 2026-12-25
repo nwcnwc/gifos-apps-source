@@ -20,9 +20,9 @@
     solvedSet: {},
     golf: {},
     seenLesson: {},
-    racing: false,
-    goLevel: goLevel,
-    touchSave: function () { saveSoon(); }
+    kept: null,      // what this person had on their own before a race put its lesson on the screen
+    endRace: function () { if (G.kept) { var row = G.kept; G.kept = null; putBack(row); undoStack = []; logLines = []; paint(); saveSoon(); } },
+    goLevel: goLevel
   };
   root.LGBApp = G;
 
@@ -248,6 +248,8 @@
   function goLevel(id, opts) {
     opts = opts || {};
     if (!LEVELS.levels[id]) return;
+    if (opts.race) G.kept = G.kept || work();
+    else if (!(root.LGBNet && root.LGBNet.live())) G.kept = null;
     G.levelId = id;
     G.mode = 'level';
     G.solved = false;
@@ -433,19 +435,22 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(persist, 200);
   }
+  function work() {
+    return { levelId: G.levelId, mode: G.mode, tree: engine.exportTree(), commandCount: G.commandCount, solved: G.solved };
+  }
   function persist() {
     if (!saveDb) return;
+    var own = G.kept || work();
     saveDb.put({
       id: 'save',
-      levelId: G.levelId,
-      mode: G.mode,
-      tree: engine.exportTree(),
-      commandCount: G.commandCount,
-      solved: G.solved,
+      levelId: own.levelId,
+      mode: own.mode,
+      tree: own.tree,
+      commandCount: own.commandCount,
+      solved: own.solved,
       solvedSet: G.solvedSet,
       golf: G.golf,
-      seenLesson: G.seenLesson,
-      racing: !!G.racing
+      seenLesson: G.seenLesson
     }).catch(function () {});
   }
 
@@ -454,11 +459,14 @@
     G.solvedSet = row.solvedSet || {};
     G.golf = row.golf || {};
     G.seenLesson = row.seenLesson || {};
+    putBack(row);
+  }
+  function putBack(row) {
     if (row.levelId && LEVELS.levels[row.levelId]) G.levelId = row.levelId;
     G.mode = row.mode === 'sandbox' ? 'sandbox' : 'level';
+    if (G.mode === 'sandbox') G.levelId = 'sandbox';
     G.commandCount = row.commandCount || 0;
     G.solved = !!row.solved;
-    G.racing = !!row.racing;
     if (row.tree) engine.loadTree(row.tree);
     else if (G.mode === 'sandbox') engine.loadTree(null);
     else {

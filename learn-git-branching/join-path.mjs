@@ -74,7 +74,7 @@ function makeContext(opts) {
     },
     gifos: {
       db: (name) => opts.db(name),
-      me: () => Promise.resolve({ id: opts.id, name: opts.name }),
+      people: () => Promise.resolve([{ id: 'ada', name: 'Ada' }, { id: 'sam', name: 'Sam' }].map((p) => Object.assign(p, { me: p.id === opts.id, here: 'here' }))),
       info: () => Promise.resolve({ owner: !!opts.owner, appId: 'learn-git-branching' })
     },
     LGB_LEVELS: {
@@ -89,7 +89,6 @@ function makeContext(opts) {
   sandbox.globalThis = sandbox;
   sandbox.LGBApp = {
     levelId: opts.levelId || 'intro-commits',
-    racing: !!opts.racing,
     commandCount: 0,
     solved: false,
     goes,
@@ -97,7 +96,6 @@ function makeContext(opts) {
       this.levelId = id;
       goes.push({ id: id, opts: o || {} });
     },
-    touchSave() { this.savedRacing = this.racing; }
   };
   vm.createContext(sandbox);
   vm.runInContext(read('net.js'), sandbox, { filename: 'net.js' });
@@ -135,8 +133,8 @@ async function boot(ctx) {
   check('Invite remount keeps watching; join is not a 1.8s one-shot',
     net.includes('maybeAutoJoin') && net.includes('bootJoin') &&
     net.includes('info.owner') && net.includes('lead:'));
-  check('racing survives the GIF remount in the private save',
-    app.includes('racing: !!G.racing') && app.includes('G.racing = !!row.racing'));
+  check('who is here is gifos.people(), with no heartbeat of its own',
+    net.includes('api.people()') && !net.includes('HB_MS'));
 }
 
 {
@@ -199,14 +197,14 @@ async function boot(ctx) {
   const db = (name) => name === 'players' ? players : makeCol();
   const host = makeContext({
     id: 'ada', name: 'Ada', owner: true,
-    levelId: 'intro-branching', racing: true, db
+    levelId: 'intro-branching', db
   });
   const guest = makeContext({
     id: 'sam', name: 'Sam', owner: false,
-    levelId: 'intro-commits', racing: false, db
+    levelId: 'intro-commits', db
   });
   await boot(host);
-  check('host remount (racing in the GIF) auto-joins without Play a friend',
+  check('host remount with the friend here auto-joins without Play a friend',
     host.LGBNet.live() === true && host._els['friend-bar'].hidden === false);
   await boot(guest);
   check('guest who opens Invite auto-joins with no tap', guest.LGBNet.live() === true);
@@ -235,7 +233,7 @@ async function boot(ctx) {
   });
   const host = makeContext({
     id: 'ada', name: 'Ada', owner: true,
-    levelId: 'workingDir-staging', racing: true, db
+    levelId: 'workingDir-staging', db
   });
   await boot(guest);
   check('guest-first: still joins an empty room (owner false, no 1.8s wait)',
@@ -252,7 +250,7 @@ async function boot(ctx) {
   const db = (name) => name === 'players' ? players : makeCol();
   const host = makeContext({
     id: 'ada', name: 'Ada', owner: true,
-    levelId: 'intro-branching', racing: false, db
+    levelId: 'intro-branching', db
   });
   const guest = makeContext({
     id: 'sam', name: 'Sam', owner: false,
