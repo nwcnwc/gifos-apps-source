@@ -1,7 +1,7 @@
 // Boot the pad: private save, PNG download, ink, undo, and the room hooks.
 //
-// Solo writes the strokes into gifos.db('save'). Pass-the-pad never touches
-// that row — a meeting must not overwrite the signature you were in the middle of.
+// Solo writes the strokes into gifos.db('save'). In a meeting the pad
+// still holds only this person's own line, so it is saved there too.
 (function (root) {
   'use strict';
 
@@ -50,17 +50,17 @@
   }
 
   function persist() {
-    if (!saveDb || (root.Pad && root.Pad.mp)) return;
+    if (!saveDb) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () {
-      timer = 0;
       flushSave();
     }, 200);
   }
 
   function flushSave() {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    if (!saveDb || !pad || (root.Pad && root.Pad.mp)) return;
+    if (!timer) return;   // nothing waits to be saved; before the load it would save an empty pad
+    clearTimeout(timer); timer = 0;
+    if (!saveDb || !pad) return;
     saved = {
       id: 'pad',
       strokes: pad.toData() || [],
@@ -98,9 +98,8 @@
     if (pad && !pad.isEmpty()) say('');
     if (root.Pad && root.Pad.Mp && root.Pad.Mp.isOn()) {
       root.Pad.Mp.onChanged();
-      return;
     }
-    persist();
+    persist();   // the pad holds only this person's own line, in a meeting too
   }
 
   function downloadPng(dataURL, name) {
@@ -212,9 +211,8 @@
     });
   }
   root.addEventListener('pagehide', function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
     flushSave();
   });
 
-  load();
+  root.Pad.ready = load();
 })(window);
