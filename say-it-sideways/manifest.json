@@ -1,0 +1,17 @@
+{
+  "gifos": "1.0",
+  "appId": "say-it-sideways",
+  "name": "Say It Sideways",
+  "shortName": "Sideways",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [255, 122, 60],
+  "capabilities": { "db": true, "multiplayer": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" }
+  },
+  "room": { "seats": 8, "min": 3, "turns": "free", "moves": [] }
+}

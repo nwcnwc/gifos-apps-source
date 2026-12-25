@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Say It Sideways</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Say It Sideways</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label" hidden>&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
+
+  <main>
+    <!-- the table before a game: one sentence, one picture -->
+    <section id="lobby" hidden>
+      <div id="hero">
+        <h1><span>Say It</span> <em>Sideways</em></h1>
+        <svg id="heroArt" viewBox="0 0 360 132" role="img" data-i18n-label="hero.alt" aria-label="The same line in three speech bubbles: whispered, shouted and sung">
+          <!-- whispered: a small dashed bubble -->
+          <g transform="rotate(-5 62 60)">
+            <path d="M14 36 h96 a12 12 0 0 1 12 12 v22 a12 12 0 0 1 -12 12 h-58 l-14 14 l2 -14 h-26 a12 12 0 0 1 -12 -12 v-22 a12 12 0 0 1 12 -12 z" fill="none" stroke="#fff4dc" stroke-width="2.5" stroke-dasharray="5 5"/>
+            <text x="62" y="64" text-anchor="middle" font-size="10.5" fill="#fff4dc" font-style="italic" data-i18n="hero.a">the soup is ready</text>
+          </g>
+          <!-- shouted: a spiky burst -->
+          <g transform="rotate(4 182 60)">
+            <path d="M182 6 l14 18 l22 -10 l-2 24 l24 4 l-16 18 l16 18 l-24 4 l2 24 l-22 -10 l-14 18 l-14 -18 l-22 10 l2 -24 l-24 -4 l16 -18 l-16 -18 l24 -4 l-2 -24 l22 10 z" fill="#ff7a3c" stroke="#1a1238" stroke-width="3" stroke-linejoin="round"/>
+            <text x="182" y="57" text-anchor="middle" font-size="13" font-weight="900" fill="#1a1238" data-i18n="hero.b1">THE SOUP</text>
+            <text x="182" y="73" text-anchor="middle" font-size="13" font-weight="900" fill="#1a1238" data-i18n="hero.b2">IS READY!</text>
+          </g>
+          <!-- sung: a wavy bubble with notes -->
+          <g transform="rotate(-3 296 62)">
+            <path d="M244 46 q9 -13 20 -4 q9 -13 20 -4 q9 -13 20 -4 q9 -13 20 -4 q9 -13 20 -4 q13 7 4 19 q10 10 -2 18 q4 15 -13 15 h-66 l-12 14 l0 -14 h-16 q-15 0 -11 -15 q-12 -8 -2 -18 q-9 -12 4 -19 z" fill="#53e0b4" stroke="#1a1238" stroke-width="3" stroke-linejoin="round"/>
+            <text x="296" y="70" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1238" data-i18n="hero.c">the soup is ready</text>
+            <text x="256" y="30" font-size="18" fill="#ffd451">&#9834;</text>
+            <text x="330" y="26" font-size="22" fill="#ffd451">&#9835;</text>
+          </g>
+        </svg>
+        <p id="pitch" data-i18n="lobby.pitch">Everyone says the same dull line, each in a secret manner. Guess the manner from the voice.</p>
+      </div>
+      <div id="setup">
+        <div id="mic"><span class="ic" aria-hidden="true">&#127908;</span><p><b data-i18n="mic.on">Turn your meeting microphone on. This game is played by voice.</b> <span data-i18n="mic.faces">Faces help too: give the meeting a password, then everyone: camera on, No blur. Voice alone is fine.</span></p></div>
+        <div id="lobbyChips"></div>
+        <div class="row"><span id="roundsLabel" data-i18n="lobby.rounds">Rounds</span>
+          <div class="seg" id="roundSeg" role="group" aria-labelledby="roundsLabel"><button type="button" data-v="2" disabled>2</button><button type="button" data-v="4" disabled>4</button><button type="button" data-v="6" disabled>6</button></div></div>
+        <p class="note" id="bestWith" hidden></p>
+        <p class="note" id="english" hidden></p>
+        <button class="big" id="startBtn" type="button" disabled data-i18n="lobby.start">Start</button>
+        <p class="note" id="sharerLine" hidden></p>
+        <button class="link" id="seatBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- one turn -->
+    <section id="play" hidden>
+      <div id="left">
+        <div id="lineBox"><span id="lineTag" data-i18n="play.line">The line</span><blockquote id="line"></blockquote></div>
+        <div id="order" role="list" data-i18n-label="order.label"></div>
+        <div id="secret" hidden>
+          <span id="secretTag"><span aria-hidden="true">&#128065;</span> <span data-i18n="play.secret">Only you can see this</span></span>
+          <span id="like" data-i18n="play.like">Say it like&hellip;</span>
+          <b id="manner"></b>
+          <b id="micAsk"><span aria-hidden="true">&#127908;</span> <span data-i18n="mic.ask">Microphone on?</span></b>
+          <button class="big" id="goBtn" type="button" data-i18n="play.go" hidden>I am ready</button>
+          <button class="big" id="saidBtn" type="button" data-i18n="play.said" hidden>Done</button>
+          <p class="note" id="tip" data-i18n="play.tip"></p>
+        </div>
+        <p class="note" id="lateNote" data-i18n="mic.late" hidden></p>
+        <div id="encore" hidden>
+          <b id="encoreTitle" data-i18n="encore.title">Encore!</b>
+          <span id="encoreWho"></span>
+          <p id="encoreHow" data-i18n="encore.how"></p>
+          <div id="encoreList"></div>
+          <button class="big" id="encoreBtn" type="button" data-i18n="play.said">Done</button>
+        </div>
+        <div id="few" hidden>
+          <p data-i18n="few.wait">It carries on by itself when a third player sits down.</p>
+          <button class="big" id="finishBtn" type="button" data-i18n="few.finish">Finish with these scores</button>
+          <button class="big" id="fewSeat" type="button" hidden></button>
+        </div>
+      </div>
+      <div id="right">
+        <div id="board" role="group" data-i18n-label="board.label"></div>
+        <div id="best" role="group" data-i18n-label="best.label" hidden></div>
+        <div id="scores"></div>
+      </div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <h2 id="winner"></h2>
+      <ol id="standings"></ol>
+      <div id="awards"></div>
+      <div id="overBtns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="link" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the table</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
