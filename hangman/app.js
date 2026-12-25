@@ -490,14 +490,7 @@
       wins: G.wins,
       losses: G.losses
     }).catch(function () {});
-    if (!versusOn()) {
-      prefsDb.put({
-        id: 'solo',
-        answer: G.answer,
-        guessed: G.guessed.slice(),
-        gameState: G.gameState
-      }).catch(function () {});
-    }
+    if (own || !versusOn()) prefsDb.put(Object.assign({ id: 'solo' }, own || soloNow())).catch(function () {});
   }
 
   function restorePrefs(rows) {
@@ -507,7 +500,7 @@
       G.wins = by.stats.wins || 0;
       G.losses = by.stats.losses || 0;
     }
-    if (by.solo && by.solo.answer && !versusOn()) {
+    if (by.solo && by.solo.answer) {
       G.answer = String(by.solo.answer).toLowerCase();
       G.guessed = Array.isArray(by.solo.guessed) ? by.solo.guessed.slice() : [];
       syncState();
@@ -560,6 +553,20 @@
     render();
   }
 
+  // Your own word waits beside a match: saved as it was, and back on the screen when nobody is left to play against.
+  // A friend who drops out for a moment finds the round as it was.
+  var own = null, kept = null;
+  function soloNow() { return { answer: G.answer, guessed: G.guessed.slice(), gameState: G.gameState }; }
+  function show(s) { G.answer = s.answer; G.guessed = s.guessed.slice(); syncState(); }
+  function backToOwn() {
+    if (!own || versusOn()) return;
+    kept = { round: vsRound, state: soloNow() };
+    show(own);
+    own = null;
+    vsRound = 0;
+    saveSoon();
+  }
+
   function applyMatch(m) {
     if (!m || !m.word) return;
     var r = m.round || 1;
@@ -569,7 +576,10 @@
     var sameRound = r === vsRound && G.answer === word;
     vsRound = r;
     G.mode = mode;
+    if (!own) { own = soloNow(); saveSoon(); }
     if (!sameRound) resetRound(word);
+    if (kept && kept.round === r && kept.state.answer === word) show(kept.state);
+    kept = null;
     publishMe();
   }
 
@@ -636,6 +646,7 @@
       }
       if (key !== roomKey) {
         roomKey = key;
+        backToOwn();
         ingestPlayers(lastPlayerRows);
       }
     }, function () {});

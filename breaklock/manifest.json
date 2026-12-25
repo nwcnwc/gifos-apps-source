@@ -3,7 +3,7 @@
   "appId": "breaklock",
   "name": "BreakLock",
   "shortName": "BreakLock",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [17, 102, 153],

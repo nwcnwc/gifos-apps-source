@@ -2,7 +2,7 @@
 // Uses the SAME codec the GifOS desktop uses (site/js/gifos-gif.js).
 //
 // Run:  node apps/breaklock/build.mjs
-import { breaklockIcon, screenshotPng } from './icon.mjs';
+import { breaklockIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -244,10 +244,9 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'localStorage']) {
   if (help.includes(bad)) throw new Error('help.md mentions ' + bad);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 if (shot.length < 1000) throw new Error('screenshot png looks empty');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: breaklockIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'breaklock', 'breaklock.gif');
@@ -255,5 +254,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/breaklock/breaklock.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('wrote apps/breaklock/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

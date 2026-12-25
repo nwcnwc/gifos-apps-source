@@ -1,0 +1,2 @@
+// A word half found: three real guesses typed on the keyboard.
+module.exports = async (frame, page) => { await frame.locator('body').click({ position: { x: 6, y: 300 } }); for (const w of ['crane', 'moist', 'build']) { await page.keyboard.type(w, { delay: 60 }); await page.keyboard.press('Enter'); await page.waitForTimeout(700); } await page.keyboard.type('sh', { delay: 60 }); await page.waitForTimeout(1800); };

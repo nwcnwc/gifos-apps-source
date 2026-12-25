@@ -594,20 +594,7 @@
       guessesInStreak: G.guessesInStreak,
       firstTime: G.firstTime
     }).catch(function () {});
-    if (!versusOn()) {
-      prefsDb.put({
-        id: 'solo',
-        answer: G.answer,
-        gameState: G.gameState,
-        board: cloneBoard(G.board),
-        cellStatuses: G.cellStatuses.map(function (r) { return r.slice(); }),
-        currentRow: G.currentRow,
-        currentCol: G.currentCol,
-        letterStatuses: Object.assign({}, G.letterStatuses),
-        submittedInvalid: G.submittedInvalid,
-        exactGuesses: Object.assign({}, G.exactGuesses)
-      }).catch(function () {});
-    }
+    if (own || !versusOn()) prefsDb.put(Object.assign({ id: 'solo' }, own || soloNow())).catch(function () {});
   }
 
   function restorePrefs(rows) {
@@ -623,7 +610,7 @@
       G.guessesInStreak = by.stats.guessesInStreak || 0;
       if (typeof by.stats.firstTime === 'boolean') G.firstTime = by.stats.firstTime;
     }
-    if (by.solo && by.solo.answer && !versusOn()) {
+    if (by.solo && by.solo.answer) {
       G.answer = String(by.solo.answer).toUpperCase();
       G.gameState = by.solo.gameState || 'playing';
       if (Array.isArray(by.solo.board)) G.board = by.solo.board;
@@ -654,10 +641,12 @@
     playersDb.put(row).catch(function () {});
   }
 
+  var lastRows = [];
   function ingestPlayers(list) {
     var names = peopleNames();
     others = [];
-    (list || []).forEach(function (p) {
+    lastRows = list || [];
+    lastRows.forEach(function (p) {
       if (!p || !p.id || p.id === me.id) return;
       if (!names[p.id]) return;
       others.push({
@@ -678,13 +667,36 @@
     render();
   }
 
+  // Your own word waits beside a match: saved as it was, and back on the screen when nobody is left to play against.
+  // A friend who drops out for a moment finds the round as it was.
+  var own = null, kept = null;
+  function soloNow() { return {
+      answer: G.answer, gameState: G.gameState, board: cloneBoard(G.board),
+      cellStatuses: G.cellStatuses.map(function (r) { return r.slice(); }),
+      currentRow: G.currentRow, currentCol: G.currentCol,
+      letterStatuses: Object.assign({}, G.letterStatuses),
+      submittedInvalid: G.submittedInvalid, exactGuesses: Object.assign({}, G.exactGuesses)
+    }; }
+  function show(s) { Object.assign(G, s); }
+  function backToOwn() {
+    if (!own || versusOn()) return;
+    kept = { round: vsRound, state: soloNow() };
+    show(own);
+    own = null;
+    vsRound = 0;
+    saveSoon();
+  }
+
   function applyMatch(m) {
     if (!m || !m.word) return;
     var r = m.round || 1;
     var word = String(m.word).toUpperCase();
     if (r === vsRound && G.answer === word) return;
+    if (!own) { own = soloNow(); saveSoon(); }
     vsRound = r;
     resetRound(word);
+    if (kept && kept.round === r && kept.state.answer === word) show(kept.state);
+    kept = null;
     hideModal('end');
     publishMe();
   }
@@ -748,7 +760,7 @@
       if (mine) { me.id = mine.id; me.name = mine.name || 'You'; }
       if (key !== roomKey) {
         roomKey = key;
-        if (loaded) render();
+        if (loaded) { backToOwn(); ingestPlayers(lastRows); }
       }
     }, function () {});
   }

@@ -19,7 +19,7 @@
     basic: 1, rainbow: 1, stars: 1, crayon: 1, pixels: 1, stripe: 1,
     web: 1, mesh: 1, dots: 1, wave: 1, thorn: 1, erase: 1
   };
-  var MAX_PENDING = 48;
+  var MAX_PENDING = 400;
   var MAX_BOARD = 400;
   var MAX_PTS = 800;
 
@@ -32,6 +32,10 @@
   var lastList = [];
   var myN = 0;
   var pending = [];
+  var mine = [];        // this person's own strokes in this meeting: whoever drew them brings them back if the owner's page starts anew
+  var meeting = '';     // the owner's mark on the board row. A row of an earlier meeting carries another one and does not count
+  var wipes = 0;
+  var entering = false;
   var lastBoard = null;
   var lastPacked = '';
   var lastLocal = null;
@@ -65,7 +69,7 @@
     return true;
   }
   function cleanStroke(s) {
-    var out = { n: s.n | 0, k: s.k, c: s.c, w: +s.w, p: s.p.slice(), seed: (s.seed >>> 0) };
+    var out = { n: Math.floor(+s.n) || 0, k: s.k, c: s.c, w: +s.w, p: s.p.slice(), seed: (s.seed >>> 0) };
     if (s.cs && s.cs.length) out.cs = s.cs.slice();
     return out;
   }
@@ -104,6 +108,8 @@
   function snapshot(extra) {
     var row = {
       id: me.id,
+      m: meeting,
+      c: mine.length,
       n: myN,
       pending: pending.slice()
     };
@@ -138,6 +144,7 @@
     var strokes = (lastLocal && lastLocal.length) ? lastLocal.slice() : [];
     return {
       id: 'board',
+      m: meeting,
       host: hostId,
       strokes: strokes,
       seq: 0,
@@ -165,6 +172,7 @@
   function reconcile(B, people) {
     var c = {
       id: 'board',
+      m: B.m,
       host: me.id,
       strokes: (B.strokes && B.strokes.length) ? B.strokes.slice() : [],
       seq: B.seq || 0,
@@ -173,6 +181,7 @@
     };
     var ch = c.host !== B.host;
     people.forEach(function (p) {
+      if (p.m !== c.m) return;
       var last = c.applied[p.id] || 0;
       var wipe = p.wipe || 0;
       if (wipe && wipe > (c.wipeN[p.id] || 0)) {
@@ -201,10 +210,8 @@
   function dropSpent(board) {
     if (!board) return;
     var last = (board.applied && board.applied[me.id]) || 0;
-    var wipeLast = (board.wipeN && board.wipeN[me.id]) || 0;
     var kept = pending.filter(function (s) { return s.n > last; });
-    var dropped = kept.length !== pending.length || (wipeLast && wipeLast >= myN && pending.length);
-    if (dropped) {
+    if (kept.length !== pending.length) {
       pending = kept;
       schedulePublish();
     }
@@ -214,7 +221,10 @@
     if (!on) return;
     if (!legalStroke(stroke)) return;
     myN += 1;
-    pending.push(cleanStroke(Object.assign({ n: myN }, stroke)));
+    var s = cleanStroke(Object.assign({}, stroke, { n: myN }));
+    pending.push(s);
+    mine.push(s);
+    if (owner && root.PaintBoard.keepOwn) root.PaintBoard.keepOwn(stroke);
     lastLocal = (lastLocal || []).concat([stroke]);
     if (pending.length > MAX_PENDING) pending = pending.slice(-MAX_PENDING);
     schedulePublish();
@@ -234,7 +244,7 @@
       var mine = p.id === me.id;
       html += '<li class="' + (mine ? 'me' : '') + '" data-id="' + esc(p.id) + '">' +
         '<span class="name">' + (mine ? 'You' : esc(p.name || 'Player')) + '</span>' +
-        '<span class="meta">' + (p.n || 0) + ' strokes</span></li>';
+        '<span class="meta">' + (p.c || 0) + ' strokes</span></li>';
     });
     roster.innerHTML = html || '<li>Just you so far</li>';
     var others = people.filter(function (p) { return p.id !== me.id; });
@@ -245,16 +255,29 @@
     }
   }
 
+  // The owner's page started a new board (a reload): bring back what this person drew. A shared wipe forgets it.
+  function follow(board) {
+    var w = 0, id;
+    for (id in (board.wipeN || {})) w += board.wipeN[id];
+    if (board.m !== meeting) {
+      meeting = board.m;
+      pending = mine.map(function (s) { myN += 1; return Object.assign({}, s, { n: myN }); });
+      publish();
+    } else if (w !== wipes) mine = pending.slice();
+    wipes = w;
+  }
+
   function onRoom(list) {
     lastList = list || [];
     if (!on) return;
     var people = live(lastList);
     var board = boardOf(lastList);
-    if (!board) {
-      if (isHost(people)) putBoard(freshBoard(me.id));
-      render();
-      return;
+    if (isHost(people)) {
+      if (!meeting) { meeting = me.id + ':' + now(); putBoard(freshBoard(me.id)); publish(); }
+      if (!board || board.m !== meeting) board = lastBoard;   // the row of an earlier meeting, or ours is still on its way
     }
+    if (!board) { render(); return; }
+    follow(board);
     lastBoard = board;
     if (isHost(people)) {
       var next = reconcile(board, people);
@@ -332,14 +355,20 @@
       $('friend-status').textContent = NEEDS_NEWER;
       return;
     }
-    if (on) return;
+    if (on || entering) return;
+    entering = true;
     declined = false;
     room = room || api.db('room');
-    readRoom().then(function () {
+    // The saved picture first: it must be on the screen before it is shared.
+    Promise.resolve(root.PaintBoard.ready).then(readRoom).then(function () {
+      entering = false;
       if (!me.id) return;
       on = true;
+      mine = [];
+      meeting = '';
+      wipes = 0;
       pending = [];
-      myN = 0;
+      myN = now();   // above anything an earlier visit of this person has numbered
       lastPacked = '';
       lastBoard = null;
       if (root.PaintBoard.flushSave) root.PaintBoard.flushSave();
@@ -355,10 +384,11 @@
         onRoom(lastList);
       }
       publish();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
   }
 
   function leave() {
+    if (root.PaintBoard.flushSave) root.PaintBoard.flushSave();
     on = false;
     declined = true;
     pending = [];
@@ -374,6 +404,7 @@
     if (!on) return;
     myN += 1;
     pending = [];
+    mine = [];
     lastLocal = [];
     lastPacked = packStr([]);
     room.put(snapshot({ wipe: myN, pending: [] })).catch(function () {});

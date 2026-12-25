@@ -1,0 +1,8 @@
+// A sailboat, painted cell by cell with the app's own pencil and palette.
+const ART = ['BBBBBBBBBBBBBBBB', 'BBBBBBBBBBBBYYYB', 'BBBBBBBKBBBYYYYB', 'BBWWBBBKRBBBYYYB', 'BWWWWBBKRRBBBBBB', 'BBBBBBWKRRRBBBBB', 'BBBBBWWKRRRRBBBB', 'BBBBWWWKRRRRRBBB', 'BBBWWWWKRRRRRRBB', 'BBBBBBBKBBBBBBBB', 'BBSSSSSSSSSSSSBB', 'BBBSSSSSSSSSSBBB', 'NNNNSSSSSSSSNNNN', 'NNWNNNNWNNNNWNNN', 'NNNNNNNNNNNNNNNN'];
+module.exports = async (frame, page) => {
+  const chip = await frame.evaluate(() => { const L = [...document.querySelectorAll('[id^=palette-cell-]')].map((e) => [e.id, (getComputedStyle(e).backgroundColor.match(/\d+/g) || []).map(Number)]), near = (c) => L.slice().sort((a, b) => d(a[1], c) - d(b[1], c))[0][0], d = (a, c) => (a[0] - c[0]) ** 2 + (a[1] - c[1]) ** 2 + (a[2] - c[2]) ** 2; return { R: near([216, 40, 0]), W: near([252, 252, 252]), S: near([172, 124, 0]), K: near([60, 40, 20]), B: near([104, 184, 252]), Y: near([248, 184, 0]), N: near([0, 88, 248]) }; });
+  for (const k of Object.keys(chip)) { await frame.click('#' + chip[k]);
+    await frame.evaluate(({ ART, k }) => { const o = { bubbles: true, cancelable: true, button: 0, buttons: 1 }, cells = document.querySelectorAll('.canvasCell'), cv = document.getElementById('canvas-div');
+      ART.forEach((r, y) => [...r].forEach((c, x) => { if (c !== k) return; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { cv.dispatchEvent(new MouseEvent('mousedown', o)); cells[(y * 2 + dy + 1) * 32 + x * 2 + dx].dispatchEvent(new MouseEvent('mousedown', o)); cv.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); } })); }, { ART, k }); }
+};

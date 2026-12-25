@@ -32,7 +32,7 @@ You sign yours. You cannot sign theirs. Each name sits on its own row. Waiting p
 
 **Save PNG** in a meeting writes the **whole sheet** as `signature-sheet.png` — every line, labelled.
 
-**← Solo** leaves the sheet and puts your own signature back.
+**← Solo** leaves the sheet. What you signed there is your last signature, and it stays in the app.
 
 ## Tips
 

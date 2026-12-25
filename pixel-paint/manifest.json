@@ -3,7 +3,7 @@
   "appId": "pixel-paint",
   "name": "Pixel Paint",
   "shortName": "Pixel Paint",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "A tiny 32\u00d732 pixel canvas. Draw a sprite. Draw together.",
   "entry": "index.html",
