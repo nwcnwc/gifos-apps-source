@@ -266,12 +266,13 @@
     var words = $('words');
     var active = words.querySelector('.word.active');
     if (!wrap || !active) return;
+    // offsetTop is where the word sits in the window now, the scroll included.
+    // On the third line it moves up to the second; above the first, back to it.
     var line = active.offsetHeight || 1;
     var top = active.offsetTop;
     var cur = parseInt(words.style.marginTop || '0', 10) || 0;
-    var vis = top + cur;
-    if (vis >= line * 2 - 1) words.style.marginTop = (cur - line) + 'px';
-    else if (vis < 0) words.style.marginTop = '0px';
+    if (top >= line * 2 - 1) words.style.marginTop = (cur - top + line) + 'px';
+    else if (top < -1) words.style.marginTop = (cur - top) + 'px';
   }
 
   function placeCaret(snap) {
