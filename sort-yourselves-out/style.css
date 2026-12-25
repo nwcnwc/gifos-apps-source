@@ -1,0 +1,262 @@
+/* Sort Yourselves Out: a workshop wall. Deep green pegboard, a pale wooden ladder, cream luggage tags
+   hanging on its rungs, one hot orange for "yours" and "now". Narrow capitals for the measure. */
+:root {
+  --wall: #0f3d3a; --wall2: #16524d; --wood: #e9bd7c; --wood-d: #b98543; --tag: #fff3d6; --tag-d: #ecd9a8; --ink: #17302d; --soft: #5d7672;
+  --hot: #ff6b3d; --hot-d: #c2441d; --sun: #ffd166; --mint: #7fd1ae; --no: #a3261c;
+  --pk-ink: var(--ink); --pk-paper: var(--tag); --pk-line: rgba(23,48,45,.22); --pk-accent: var(--hot); --pk-on-accent: #fff;
+  --pk-good: #1b7a55; --pk-bad: #a3261c; --pk-radius: 10px;
+  --s: var(--gifos-space, 1);
+  --caps: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--wall); color: #f4efe1; font: 16px/1.3 "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  background-image: radial-gradient(rgba(0,0,0,.28) 2.2px, transparent 2.6px); background-size: 26px 26px; overflow: hidden; touch-action: manipulation; }
+html[data-compact] body { font-size: max(var(--gifos-text-min, 13px), 15px); }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#app { height: 100%; display: flex; flex-direction: column; max-width: 1040px; margin: 0 auto; padding: calc(8px * var(--s)) calc(12px * var(--s)) calc(10px * var(--s)); gap: calc(6px * var(--s)); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+main > section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--s)); }
+
+/* ---- top bar, the "what you do now" sign ---- */
+#bar { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+#ring { --pk-line: rgba(255,255,255,.2); --pk-accent: var(--sun); --pk-bad: #ff9a7a; color: #fff; }
+#barMid { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+#barTitle { font-family: var(--caps); font-size: 21px; font-weight: 800; letter-spacing: .5px; line-height: 1.02; text-transform: uppercase; color: var(--sun); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#app[data-screen="lobby"] #ring, #app[data-screen="boot"] #ring, #app[data-screen="over"] #ring { display: none; }
+#barSub { font-size: 13px; color: #bcd6d0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iconbtn, #muteBtn { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: rgba(255,255,255,.1); color: #fff; font-size: 20px; }
+#now { margin: 0; padding: 7px 12px; border-radius: 4px; background: var(--tag); color: var(--ink); font-weight: 700; font-size: 16px; line-height: 1.25; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.3); border-left: 8px solid var(--sun); border-right: 8px solid var(--sun); }
+#now:empty { display: none; }
+#now.mine { background: var(--hot); color: #fff; border-color: #fff; }
+#now.good { background: var(--mint); color: var(--ink); border-color: var(--ink); }
+#now.calm { background: rgba(255,255,255,.1); color: #f4efe1; box-shadow: none; border-color: transparent; font-weight: 600; }
+#alarm { margin: 0; padding: 6px 10px; border-radius: 4px; background: var(--no); color: #fff; font-weight: 700; font-size: 14px; text-align: center; border: 2px dashed #fff; }
+/* the same in a phone's strip: one short line at its lower edge; the strip's own text and buttons move up */
+#stripWarn { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; margin: 0; height: 18px; line-height: 18px; padding: 0 8px; background: var(--no); color: #fff; font-size: 13px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stripWarn[hidden] { display: none; } #stripWarn::before { content: "\26A0  "; }
+html.pk-strip-on body.strip-warn .pk-strip { bottom: 18px; padding-top: 2px; padding-bottom: 2px; }
+
+/* ---- buttons ---- */
+.big, .ghost { min-height: var(--gifos-tap, 44px); border-radius: 8px; border: 0; font-weight: 800; }
+.big { width: 100%; max-width: 560px; align-self: center; min-height: 52px; font-family: var(--caps); font-size: 21px; letter-spacing: .8px; text-transform: uppercase; background: var(--hot); color: #fff; box-shadow: 0 5px 0 var(--hot-d); }
+.big:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--hot-d); }
+.big:disabled { background: #5f7d78; box-shadow: 0 5px 0 #3f5955; color: #cfdedb; cursor: default; }
+.big.on { background: var(--mint); color: var(--ink); box-shadow: 0 5px 0 #3f8f72; }
+.ghost { width: 100%; background: rgba(255,255,255,.12); color: #fff; }
+.link { background: none; border: 0; color: #bcd6d0; text-decoration: underline; min-height: 44px; }
+button:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.btns { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .btns .big { flex: 1 0 100%; } .btns .ghost, .btns .link { flex: 1 1 40%; width: auto; }
+#sharerLine, #english { margin: 0; text-align: center; font-size: 14px; color: var(--sun); font-weight: 700; }
+#english { color: #bcd6d0; font-weight: 600; }
+
+/* ---- the first screen ---- */
+#lobby { overflow: auto; gap: calc(9px * var(--s)); padding-bottom: 6px; }
+#pitch { display: flex; gap: 14px; align-items: center; flex: 1; min-height: 0; }
+#art { flex: none; width: 38%; max-width: 250px; min-width: 130px; height: auto; max-height: 100%; }
+#art .rails rect { fill: var(--wood); stroke: var(--wood-d); stroke-width: 2; }
+#art .rungs rect { fill: var(--wood-d); }
+#art .tag rect { fill: var(--tag); stroke: var(--ink); stroke-width: 2.5; }
+#art .tag circle { fill: var(--wall); stroke: var(--ink); stroke-width: 2; }
+#art .tag text { font: 800 15px var(--caps); fill: var(--ink); text-anchor: middle; text-transform: uppercase; letter-spacing: .5px; }
+#art .t1 rect { fill: var(--sun); } #art .t3 rect { fill: #ffd9c9; }
+#art .end { font: 800 12px var(--caps); fill: var(--sun); text-anchor: middle; text-transform: uppercase; }
+#art .arrow { fill: none; stroke: var(--sun); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 7; }
+/* the tags start on the wrong rungs and sort themselves: mouse to the bottom, whale to the top */
+#art .t1 { transform: translateY(164px); animation: syo-t1 6s ease-in-out infinite; }
+#art .t2 { transform: translateY(98px); animation: syo-t2 6s ease-in-out infinite; }
+#art .t3 { transform: translateY(32px); animation: syo-t3 6s ease-in-out infinite; }
+@keyframes syo-t1 { 0%, 18% { transform: translateY(32px) rotate(-3deg); } 34%, 100% { transform: translateY(164px); } }
+@keyframes syo-t2 { 0%, 40% { transform: translateY(164px) rotate(2deg); } 56%, 100% { transform: translateY(98px); } }
+@keyframes syo-t3 { 0%, 18% { transform: translateY(98px) rotate(3deg); } 34%, 40% { transform: translateY(32px) translateX(0); } 100% { transform: translateY(32px); } }
+#pitchText { flex: 1; min-width: 0; }
+#pitchText h1 { margin: 0 0 8px; font-size: 20px; line-height: 1.22; font-weight: 800; color: #fff; }
+#how { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; counter-reset: how; }
+#how li { counter-increment: how; font-size: 15px; color: #dcebe7; padding-left: 30px; position: relative; }
+#how li::before { content: counter(how); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; border-radius: 4px; background: var(--tag); color: var(--ink); font: 800 14px/22px var(--caps); text-align: center; }
+#lobbyChips, #chips { --pk-paper: var(--tag); }
+
+/* ---- the ladder ---- */
+#play { flex-direction: row; gap: 12px; }
+#ladderWrap { flex: 1.5; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; padding: 0 16px; }
+#ladderWrap::before, #ladderWrap::after { content: ""; position: absolute; top: 20px; bottom: 20px; width: 12px; border-radius: 6px; background: var(--wood); border: 2px solid var(--wood-d); z-index: 2; pointer-events: none; }
+#ladderWrap::before { left: 0; } #ladderWrap::after { right: 0; }
+.endlabel { flex: none; height: 20px; font: 800 13px/20px var(--caps); letter-spacing: 1.4px; text-transform: uppercase; text-align: center; color: var(--sun); }
+/* the list reaches under both rails, so the rungs end inside it and it can never be pushed sideways */
+#ladder { flex: 1; min-height: 0; margin: 0 -16px; padding: 2px 16px; list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.rung { position: relative; flex: 1 1 0; min-height: 40px; max-height: 62px; display: flex; align-items: stretch; gap: 4px; }
+.rung.movable { min-height: 46px; }
+.rung::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 7px; margin-top: -3px; border-radius: 4px; background: var(--wood-d); z-index: 0; }
+.tag { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 2px 8px 2px 6px; border-radius: 8px; background: var(--tag); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 2px 0 rgba(0,0,0,.35); transition: transform .25s ease, background .25s; }
+.hole { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--wall); border: 2px solid var(--ink); }
+/* a tag you can drag has a grip instead of its hole */
+.grip { flex: none; width: 12px; height: 22px; background: radial-gradient(circle, var(--ink) 1.7px, transparent 2px) 0 0 / 6px 7.3px; }
+.txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.12; }
+.nm { font-size: 15px; line-height: 1.22; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint, .freeNote { font-size: 13px; line-height: 1.3; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.freeNote { display: none; }
+.who { flex: none; max-width: 38%; font-style: normal; font-size: 13px; font-weight: 700; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rung.mine .tag { border: 3px solid var(--hot); background: #fff; box-shadow: 0 3px 0 var(--hot-d); }
+.rung.mine .who { color: #fff; background: var(--hot); padding: 1px 6px; border-radius: 4px; text-transform: uppercase; font-family: var(--caps); letter-spacing: .6px; }
+.rung.free .tag { border-style: dashed; }
+.rung.movable .tag { cursor: grab; touch-action: none; }
+.mv { position: relative; z-index: 1; flex: none; display: flex; gap: 4px; }
+.mv button { width: 44px; min-height: 44px; border-radius: 8px; border: 2px solid var(--ink); background: var(--sun); color: var(--ink); font-size: 16px; font-weight: 900; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.mv button:disabled { background: #2f5a55; color: #6f918c; border-color: #24443f; box-shadow: none; cursor: default; }
+.mv button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.rung.held { z-index: 4; } .rung.held .tag { box-shadow: 0 0 0 4px var(--sun), 0 3px 0 var(--hot-d); }
+.rung.drag { z-index: 5; } .rung.drag .tag { box-shadow: 0 10px 18px rgba(0,0,0,.5); cursor: grabbing; transition: none; }
+.rung.target .tag { outline: 3px dashed var(--sun); outline-offset: 2px; }
+.pending { flex: 0 0 auto; min-height: 36px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 2px dashed rgba(255,255,255,.45); border-radius: 8px; color: #f4efe1; font-size: 14px; font-weight: 700; line-height: 1.15; padding: 2px 8px; text-align: center; position: relative; z-index: 1; background: var(--wall); }
+.pending small { font-size: 13px; font-weight: 600; color: #bcd6d0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the reveal: the true number on a dark plate; a tag that is out of order with one below it hangs crooked. Then the
+   tags slide into the true order and each says how far it had to go */
+.val { flex: none; max-width: 48%; font: 800 14px/1.25 var(--caps); letter-spacing: .3px; padding: 3px 7px; border-radius: 4px; background: var(--ink); color: var(--sun); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reveal .val { animation: syo-flip .35s ease-out; }
+.rung.shown .tag { background: var(--tag-d); }
+.rung.odd .tag { transform: rotate(-1.6deg); border-style: dashed; border-color: var(--no); }
+.rung.star .tag { background: #fff; border-color: #1b7a55; }
+.off { flex: none; font: 800 13px/1.15 var(--caps); letter-spacing: .3px; padding: 4px 8px; border-radius: 10px; white-space: nowrap; background: var(--no); color: #fff; animation: syo-pop .3s ease-out; }
+.off .short { display: none; }
+.rung.star .off { background: var(--mint); color: var(--ink); }
+.sorting .off { visibility: hidden; animation: none; }
+.sorting .rung.star .tag { background: var(--tag-d); border-color: var(--ink); }
+.wait { visibility: hidden; }
+@keyframes syo-flip { from { transform: rotateX(90deg); } to { transform: none; } }
+@keyframes syo-pop { from { transform: scale(.4); } to { transform: none; } }
+
+/* ---- beside the ladder: my secret things, the people, the one button ---- */
+#side { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 8px; justify-content: flex-end; }
+#chips { align-content: flex-start; margin-bottom: auto; overflow: hidden; }
+#hand { display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: 8px; background: rgba(0,0,0,.28); border: 2px dashed var(--sun); }
+#hand.turn { background: var(--hot); border: 2px solid #fff; }
+#hand .lab { font: 800 13px var(--caps); letter-spacing: 1px; text-transform: uppercase; color: var(--sun); }
+#hand.turn .lab, #hand.turn .note { color: #fff; }
+#hand .card { display: flex; flex-direction: column; padding: 6px 9px; border-radius: 8px; background: #fff; color: var(--ink); border: 2px solid var(--ink); line-height: 1.15; transform: rotate(-1deg); }
+#hand .card:nth-of-type(2n) { transform: rotate(1deg); }
+#hand .card b { font-size: 17px; } #hand .card small { font-size: 13px; color: var(--soft); }
+#hand .note { font-size: 13px; color: #dcebe7; font-weight: 600; }
+#result { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px; background: var(--tag); color: var(--ink); border: 2px solid var(--ink); font-size: 14px; line-height: 1.25; }
+#result p { margin: 0; } #result .sum { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+#result .pts { font: 800 34px/1 var(--caps); color: var(--hot-d); }
+#result .call { padding-top: 4px; border-top: 2px dotted rgba(23,48,45,.35); } #result .call b { font-family: var(--caps); font-size: 15px; letter-spacing: .3px; }
+#result .best b { color: #1b7a55; } #result .worst b { color: var(--no); }
+#result.perfect { background: var(--sun); }
+/* a question to throw into the talk, where there is room beside the ladder */
+#ask { display: none; }
+
+/* ---- the final score ---- */
+#over { overflow: auto; gap: calc(7px * var(--s)); }
+#rating { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 14px; text-align: center; padding: 6px 12px; border-radius: 10px; background: var(--tag); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+#rating .stars { font-size: 22px; line-height: 1.2; color: var(--hot); letter-spacing: 3px; } #rating .stars i { font-style: normal; color: #c9b98a; }
+#rating h2 { flex-basis: 100%; order: -1; margin: 0; font: 800 26px/1.1 var(--caps); text-transform: uppercase; letter-spacing: .6px; }
+#rating p { margin: 0; font-size: 15px; } #rating p b { font-size: 22px; }
+#rounds { flex: none; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+#rounds li { display: flex; align-items: center; gap: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.1); font-size: 14px; }
+#rounds .n { flex: none; width: 20px; height: 20px; border-radius: 4px; background: var(--wood); color: var(--ink); font: 800 13px/20px var(--caps); text-align: center; }
+#rounds .m { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+#rounds b { min-width: 46px; text-align: right; font: 800 18px var(--caps); color: var(--sun); } #rounds b i { font-style: normal; font-size: 13px; color: #bcd6d0; } #rounds small { font-size: 13px; color: #bcd6d0; white-space: nowrap; }
+.award { margin: 0; padding: 4px 10px; border-radius: 6px; border: 2px dashed var(--sun); font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.award b { display: block; font: 800 15px var(--caps); letter-spacing: .8px; text-transform: uppercase; color: var(--sun); }
+#awards { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 5px; }
+.menu { display: flex; flex-direction: column; gap: 8px; } .menu p { margin: 0; } .menu .small { font-size: 13px; color: var(--soft); } .menu .quiet { margin-top: 6px; background: none; border-color: var(--no); color: var(--no); }
+
+/* ---- sizes ---- */
+/* a phone held upright, and any narrow panel: the ladder on top, the rest below */
+@media (max-width: 430px) {
+  #play { flex-direction: column; gap: 6px; }
+  #ladderWrap { flex: 1; }
+  #side { flex: none; justify-content: flex-start; }
+  #chips { margin-bottom: 0; gap: 4px; } #chips > * { flex: none; max-width: 23.5%; padding: 2px 7px; font-size: 13px; }
+  #chips .pk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #chips .pk-me { max-width: 34%; }
+  /* the points: the ladder needs the room of the names */
+  #ladderWrap.score ~ #side #chips { display: none; }
+  #hand { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #hand .card { flex: 1; min-width: 40%; }
+  #hand .lab, #hand .note { flex-basis: 100%; }
+  #pitch { flex-direction: column; gap: 10px; justify-content: center; } #art { width: 60%; max-width: 250px; }
+  #pitchText h1 { font-size: 19px; }
+}
+/* a small phone: a smaller picture, so the three lines stay clear of the people below */
+@media (max-width: 430px) and (max-height: 720px) { #pitch { gap: 6px; } #art { width: 42%; min-width: 0; } #pitchText h1 { font-size: 17px; } #how { gap: 3px; } #how li { font-size: 14px; }
+  #ladder { gap: 3px; } .rung { min-height: 35px; } .rung.movable { min-height: 45px; } .hint { line-height: 1.2; } #result .sum { display: none; } #result .best { padding-top: 0; border-top: 0; } #result { padding: 5px 9px; } }
+@media (max-width: 540px) {
+  #barTitle { font-size: 18px; } #side .big { line-height: 1.05; font-size: 18px; }
+  .nm { font-size: 14px; } .who { max-width: 34%; }
+  #play { gap: 8px; } #ladderWrap { flex: 2.1; padding: 0 13px; } #ladder { margin: 0 -13px; padding: 2px 13px; } .rung::before { left: -8px; right: -8px; }
+  /* a movable tag keeps room for its name: name and hint share two lines. Only your own things (thick edge) and a leaver's
+     (dashed edge) have arrows, so the word "yours" is kept for screen readers and the name is never covered */
+  .rung.movable .txt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rung.movable .nm, .rung.movable .hint { display: inline; white-space: normal; }
+  .rung.mine.movable .who { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .rung.free.movable .who, .rung.free.movable .hint { display: none; } .rung.free.movable .freeNote { display: inline; }
+  .mv { gap: 3px; }
+  .off .long { display: none; } .off .short { display: inline; } .off { max-width: 74px; padding: 3px 7px; }
+}
+@media (max-width: 759px) and (min-height: 431px) {
+  /* revealed: the true number goes under the name, so neither is cut */
+  .rung.shown .tag { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; align-items: center; column-gap: 7px; row-gap: 0; }
+  .rung.shown .hole { grid-row: 1 / 3; }
+  .rung.shown .hint { display: none; } .rung.shown .txt { grid-column: 2; }
+  .rung.shown .val { grid-column: 2; grid-row: 2; justify-self: start; max-width: 100%; font-size: 13px; line-height: 1.2; padding: 0 6px; }
+  .rung.shown .off { grid-column: 3; grid-row: 1 / 3; white-space: normal; text-align: center; }
+}
+@media (min-width: 760px) {
+  #barTitle { font-size: 30px; } #art { max-width: 330px; width: 34%; } #now { font-size: 18px; padding: 9px 14px; }
+  .nm { font-size: 18px; } .hint, .who { font-size: 14px; } .val { font-size: 17px; }
+  #pitchText h1 { font-size: 28px; } #how li { font-size: 17px; }
+  #ladderWrap { flex: 1.7; padding: 0 22px; } #ladder { margin: 0 -22px; padding: 2px 22px; } .rung::before { left: -16px; right: -16px; }
+  #over { max-width: 720px; margin: 0 auto; width: 100%; } .off { font-size: 16px; } #result { font-size: 16px; } #result .pts { font-size: 46px; }
+}
+@media (min-width: 431px) and (min-height: 480px) {
+  #ask { display: block; order: 1; margin-bottom: auto; padding: 12px 14px; border-radius: 16px 16px 16px 3px; background: var(--mint); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  #ask[hidden] { display: none; } #ask b { display: block; font: 800 13px var(--caps); letter-spacing: 1px; text-transform: uppercase; }
+  #chips { margin-bottom: 0; order: 0; } #side { justify-content: flex-start; } #side > .big { order: 3; margin-top: auto; } #hand, #result { order: 2; }
+}
+@media (min-width: 620px) and (min-height: 480px) { #ask { font-size: 17px; } }
+@media (min-width: 760px) { #ask { font-size: 21px; } .rung.odd .tag { transform: rotate(-1deg); } }
+/* low panels: every pixel goes to the ladder */
+@media (max-height: 600px) { #now { padding: 5px 10px; font-size: 15px; } .big { min-height: 46px; font-size: 19px; } #pitchText h1 { font-size: 17px; } #how li { font-size: 14px; } }
+/* a phone on its side: low and wide. The rungs get thinner; only a movable one keeps its 44 px buttons */
+@media (max-height: 430px) {
+  #rating h2 { flex-basis: auto; font-size: 20px; } #rating { padding: 1px 10px; } #rounds { display: grid; grid-template-columns: 1fr 1fr; } .btns { flex-wrap: nowrap; } .btns .big, .btns .ghost, .btns .link { flex: 1 1 0; min-width: 0; }
+  #bar { min-height: 44px; } #barTitle { font-size: 18px; } #now { font-size: 14px; padding: 3px 10px; }
+  .endlabel { height: 15px; line-height: 15px; } #ladder { gap: 2px; }
+  .rung { min-height: 26px; } .rung.movable { min-height: 44px; } .rung:not(.movable) .hint { display: none; }
+  #hand { padding: 5px; } #hand .card b { font-size: 15px; } #result .pts { font-size: 26px; }
+  #pitch { flex-direction: row; } #art { width: 22%; } #how { display: none; }
+}
+/* The screen of a round, on everything but a low panel. A meeting can lay its own toolbar over the lowest 120 px of the
+   game, and then neither a drop nor a tap there reaches it. So whatever is touched ends above that line: the ladder and
+   the one button. Below it hangs what is only read: the people, the lower end of the scale, a warning. */
+@media (min-height: 480px) {
+  #app[data-screen="play"] { --foot: auto; display: grid; row-gap: 0; }
+  #app[data-screen="play"] main, #play, #side { display: contents; }
+  #bar { grid-area: bar; margin-bottom: 5px; } #now { grid-area: now; margin-bottom: 7px; } #ladderWrap { grid-area: lad; min-height: 0; }
+  #chips { grid-area: foot; align-self: start; margin: 0; } #app[data-screen="play"] #alarm { grid-area: foot; align-self: end; margin-bottom: 8px; z-index: 6; }
+  #hand, #result, #ask { grid-area: mid; align-self: start; min-height: 0; max-height: 100%; overflow: auto; margin: 0; }
+  #play #side > .big { grid-area: btn; margin: 7px 0 0; align-self: end; }
+}
+@media (min-height: 480px) and (min-width: 431px) {
+  #app[data-screen="play"] { column-gap: 12px; grid-template-columns: minmax(0, 1.9fr) minmax(150px, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto var(--foot);
+    grid-template-areas: "bar bar" "lad now" "lad mid" "lad btn" "foot foot"; }
+  #ladderWrap { margin-bottom: -20px; } #chips { padding-top: 26px; }
+}
+@media (min-height: 480px) and (max-width: 430px) {
+  #app[data-screen="play"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto var(--foot);
+    grid-template-areas: "bar" "now" "mid" "lad" "btn" "foot"; }
+  #hand { margin-bottom: 7px; } #result { grid-area: foot; margin-top: 10px; } #chips { padding-top: 10px; }
+}
+@media (min-height: 560px) and (min-width: 431px), (min-height: 720px) { #app[data-screen="play"] { --foot: minmax(120px, auto); padding-bottom: 0; } }
+@media (min-height: 480px) and (max-height: 620px) and (min-width: 431px) {
+  #app[data-screen="play"] { padding-top: 6px; } #app[data-screen="play"] #bar { min-height: 44px; margin-bottom: 4px; } #app[data-screen="play"] #barTitle { -webkit-line-clamp: 1; }
+  .endlabel { height: 16px; line-height: 16px; } #ladderWrap { margin-bottom: -16px; } #ladderWrap::before, #ladderWrap::after { top: 16px; bottom: 16px; }
+  #ladder { gap: 3px; padding-top: 1px; padding-bottom: 1px; } .rung.movable { min-height: 44px; }
+}
+#ladder { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  #art .t1, #art .t2, #art .t3 { animation: none; }
+  #art .t1 { transform: translateY(164px); } #art .t2 { transform: translateY(98px); } #art .t3 { transform: translateY(32px); }
+  .tag, .val, .off { transition: none; animation: none; }
+}

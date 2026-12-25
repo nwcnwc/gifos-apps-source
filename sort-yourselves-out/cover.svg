@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="'Avenir Next Condensed','Roboto Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif" font-weight="800">
+<defs><pattern id="peg" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="4" fill="#0a2a28"/></pattern></defs>
+<rect width="1200" height="720" fill="#0f3d3a"/><rect width="1200" height="720" fill="url(#peg)"/>
+<rect x="70" y="30" width="30" height="660" rx="15" fill="#e9bd7c" stroke="#b98543" stroke-width="5"/>
+<rect x="580" y="30" width="30" height="660" rx="15" fill="#e9bd7c" stroke="#b98543" stroke-width="5"/>
+<rect x="85" y="116" width="510" height="18" rx="9" fill="#b98543"/>
+<rect x="85" y="276" width="510" height="18" rx="9" fill="#b98543"/>
+<rect x="85" y="436" width="510" height="18" rx="9" fill="#b98543"/>
+<rect x="85" y="596" width="510" height="18" rx="9" fill="#b98543"/>
+<g><rect x="118" y="73" width="444" height="104" rx="18" fill="#fff3d6" stroke="#17302d" stroke-width="6"/><circle cx="152" cy="125" r="11" fill="#0f3d3a"/><text x="184" y="127" font-size="42" fill="#17302d">Blue whale</text><text x="184" y="159" font-size="25" font-weight="600" fill="#5d7672">Bob</text></g>
+<g><rect x="118" y="233" width="444" height="104" rx="18" fill="#fff3d6" stroke="#17302d" stroke-width="6"/><circle cx="152" cy="285" r="11" fill="#0f3d3a"/><text x="184" y="287" font-size="42" fill="#17302d">African elephant</text><text x="184" y="319" font-size="25" font-weight="600" fill="#5d7672">Cleo</text></g>
+<g><rect x="118" y="553" width="444" height="104" rx="18" fill="#fff3d6" stroke="#17302d" stroke-width="6"/><circle cx="152" cy="605" r="11" fill="#0f3d3a"/><text x="184" y="607" font-size="42" fill="#17302d">Hedgehog</text><text x="184" y="639" font-size="25" font-weight="600" fill="#5d7672">Dev</text></g>
+<g transform="rotate(-5 340 445)"><rect x="150" y="387" width="404" height="116" rx="18" fill="#fff" stroke="#ff6b3d" stroke-width="9"/><circle cx="188" cy="445" r="12" fill="#0f3d3a"/><text x="222" y="462" font-size="52" fill="#17302d">Walrus?</text><rect x="426" y="366" width="112" height="40" rx="8" fill="#ff6b3d" stroke="#fff" stroke-width="4"/><text x="482" y="395" font-size="25" fill="#fff" text-anchor="middle">YOURS</text></g>
+<rect x="628" y="342" width="92" height="92" rx="16" fill="#ffd166" stroke="#17302d" stroke-width="6"/><path transform="translate(674 388)" d="M-22 14L0 -18L22 14Z" fill="#17302d"/>
+<rect x="628" y="456" width="92" height="92" rx="16" fill="#ffd166" stroke="#17302d" stroke-width="6"/><path transform="translate(674 502)" d="M-22 -14L0 18L22 -14Z" fill="#17302d"/>
+<g fill="#ffd166" font-size="58"><text x="770" y="150">SORT</text><text x="770" y="214">YOURSELVES</text><text x="770" y="278">OUT</text></g>
+<path d="M810 448l10 34l34 -34z" fill="#fff3d6"/><rect x="770" y="382" width="350" height="74" rx="20" fill="#fff3d6"/><text x="945.0" y="430" font-size="32" fill="#17302d" text-anchor="middle">Under the elephant!</text>
+<path d="M1040 556l10 34l34 -34z" fill="#ff6b3d"/><rect x="870" y="490" width="260" height="74" rx="20" fill="#ff6b3d"/><text x="1000.0" y="538" font-size="32" fill="#fff" text-anchor="middle">Are you sure?</text>
+<path d="M810 664l10 34l34 -34z" fill="#7fd1ae"/><rect x="770" y="598" width="320" height="74" rx="20" fill="#7fd1ae"/><text x="930.0" y="646" font-size="32" fill="#17302d" text-anchor="middle">Trust me, higher!</text>
+</svg>

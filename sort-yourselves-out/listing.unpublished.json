@@ -1,0 +1,24 @@
+{
+  "tagline": "A team game for a meeting: everyone holds a secret thing, and together you hang them on one ladder in the right order.",
+  "description": "Open it in a meeting and everyone is at the table. No account, no room code, no names to type.\n\nThe whole table is one team. A measure appears, say \"Lightest to heaviest\", and everyone gets a secret thing: a hedgehog, a walrus, a blue whale. One after another you say yours out loud and it appears on the ladder. Then you have 45 seconds to argue it out. Is a giraffe heavier than a walrus? You can move only your own thing, so you have to talk the others into moving theirs.\n\nThen the truth comes up from the bottom, rung by rung, with the real number, and everything slides into its true place. Two points for a thing on the right rung, one for a thing just beside it, and the best call and the worst miss of the round get a mention.\n\nFive rounds with five different measures: weight, speed, age, height, length, size, and which came first. More than 160 things, each with a published source, and two things only share a round when their numbers are clearly apart. A night never shows the same thing twice while there are fresh ones.\n\nThree to eight play; more can watch. People who join late play from the next round, and someone who leaves is skipped, even the one keeping score. The person who shared the game has to stay in the meeting. Made for touch screens and for a mouse. The things are in English; the interface is in English, German, Spanish, Russian and Chinese.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "party",
+    "meeting",
+    "multiplayer",
+    "team",
+    "trivia",
+    "family"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/sort-yourselves-out",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

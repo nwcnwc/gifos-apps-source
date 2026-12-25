@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sort Yourselves Out</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Sort Yourselves Out</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label" hidden>&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
+
+  <main>
+    <!-- the first screen: one sentence, one picture -->
+    <section id="lobby" hidden>
+      <div id="pitch">
+        <svg id="art" viewBox="0 0 236 230" role="img" data-i18n-label="lobby.artLabel">
+          <g class="rails"><rect x="46" y="6" width="12" height="218" rx="6"/><rect x="162" y="6" width="12" height="218" rx="6"/></g>
+          <g class="rungs"><rect x="52" y="52" width="116" height="8" rx="4"/><rect x="52" y="118" width="116" height="8" rx="4"/><rect x="52" y="184" width="116" height="8" rx="4"/></g>
+          <!-- three tags hang on the wrong rungs and climb to the right ones -->
+          <g class="tag t3"><rect x="62" y="0" width="96" height="44" rx="9"/><circle cx="75" cy="22" r="4"/><text x="120" y="28" data-i18n="lobby.art3">Whale</text></g>
+          <g class="tag t2"><rect x="62" y="0" width="96" height="44" rx="9"/><circle cx="75" cy="22" r="4"/><text x="120" y="28" data-i18n="lobby.art2">Cat</text></g>
+          <g class="tag t1"><rect x="62" y="0" width="96" height="44" rx="9"/><circle cx="75" cy="22" r="4"/><text x="120" y="28" data-i18n="lobby.art1">Mouse</text></g>
+          <text class="end hi" x="206" y="26" data-i18n="lobby.artHigh">heavy</text>
+          <text class="end lo" x="206" y="216" data-i18n="lobby.artLow">light</text>
+          <path class="arrow" d="M206 196v-152m-7 11l7-12l7 12"/>
+        </svg>
+        <div id="pitchText">
+          <h1 data-i18n="lobby.pitch">Everyone gets a secret thing. Say yours, talk it over, and hang them all on one ladder in the right order.</h1>
+          <ol id="how">
+            <li data-i18n="lobby.how1">One team, one ladder.</li>
+            <li data-i18n="lobby.how2">You move only your own thing.</li>
+            <li data-i18n="lobby.how3">On its true rung: 2 points. One rung away: 1 point.</li>
+          </ol>
+        </div>
+      </div>
+      <div id="lobbyChips"></div>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p id="english" hidden></p>
+      <p id="sharerLine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <!-- a round: the ladder -->
+    <section id="play" hidden>
+      <div id="ladderWrap">
+        <div id="endHigh" class="endlabel"></div>
+        <ol id="ladder" data-i18n-label="ladder.label"></ol>
+        <div id="endLow" class="endlabel"></div>
+      </div>
+      <aside id="side">
+        <div id="hand" hidden></div>
+        <div id="result" hidden></div>
+        <div id="ask" hidden></div>
+        <div id="chips"></div>
+        <button class="big" id="saidBtn" type="button" data-i18n="say.done" hidden>I said it</button>
+        <button class="big" id="readyBtn" type="button" hidden></button>
+        <button class="big" id="nextBtn" type="button" hidden></button>
+      </aside>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="rating"></div>
+      <ol id="rounds"></ol>
+      <div id="awards"></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<p id="stripWarn" role="alert" hidden></p>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

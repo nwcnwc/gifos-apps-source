@@ -1,0 +1,1946 @@
+{
+ "m-bee": {
+  "value": 0.0001,
+  "unit": "kg",
+  "url": "https://www.pbs.org/wnet/nature/animal-guide-honeybee/499",
+  "title": "Animal Guide: Honeybee (PBS Nature)",
+  "says": "Worker, .0035 ounces (100 mg)",
+  "second": {
+   "url": "https://www.pbs.org/wnet/nature/animal-guide-honeybee/499",
+   "title": "Animal Guide: Honeybee (PBS Nature)",
+   "says": "worker 100 mg; a journal table gives 81 to 151 mg at emergence; a beekeeping page 80 to 100 mg"
+  }
+ },
+ "m-hummingbird": {
+  "value": 0.002,
+  "unit": "kg",
+  "url": "https://www.discoverwildlife.com/animal-facts/birds/smallest-birds-in-the-world/",
+  "title": "10 smallest birds in the world (Discover Wildlife)",
+  "says": "males average 1.95 g, females 2.6 g; other sources 1.6 g, 1.6 to 1.9 g, about 2 g",
+  "second": {
+   "url": "https://www.discoverwildlife.com/animal-facts/birds/smallest-birds-in-the-world/",
+   "title": "10 smallest birds in the world (Discover Wildlife)",
+   "says": "males average 1.95 g, females 2.6 g; other sources 1.6 g, 1.6 to 1.9 g, about 2 g"
+  }
+ },
+ "m-mouse": {
+  "value": 0.02,
+  "unit": "kg",
+  "url": "https://www.wikipedia.org/wiki/House_mice",
+  "title": "House mouse (Wikipedia)",
+  "says": "one source 40-45 g; a fact sheet lists 0.35-0.88 oz (10-25 g)",
+  "second": {
+   "url": "https://dwr.virginia.gov/wildlife/information/house-mouse/",
+   "title": "House mouse (Virginia DWR)",
+   "says": "13 to 30 g; other sheets 12-30, 15-24, 17-25 g"
+  }
+ },
+ "m-hedgehog": {
+  "value": 0.8,
+  "unit": "kg",
+  "url": "https://www.wildlifeonline.me.uk/animals/article/european-hedgehog-size-appearance",
+  "title": "European Hedgehog Size & Appearance (Wildlife Online)",
+  "says": "healthy adults roughly 500 g to 1 kg; average near 800 g in summer",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/European_hedgehog",
+   "title": "European hedgehog (Wikipedia)",
+   "says": "summer average around 800 g, commonly as low as 500 g; other sheets 600-900 g, 700-1400 g, females 400-800 g, males 800-1200 g"
+  }
+ },
+ "m-cat": {
+  "value": 4.5,
+  "unit": "kg",
+  "url": "https://www.petmd.com/cat/grooming/whats-average-healthy-cat-weight",
+  "title": "Average Cat Weight: What's Healthy and How To Tell (PetMD)",
+  "says": "8-12 pounds, most cats around 10 pounds (about 3.6 to 5.4 kg)",
+  "second": {
+   "url": "https://www.petmd.com/cat/grooming/whats-average-healthy-cat-weight",
+   "title": "Average Cat Weight (PetMD)",
+   "says": "8 to 12 lb (3.6 to 5.4 kg); 3.5 to 5.5 kg; UK guides give an average of about 4.5 kg"
+  }
+ },
+ "m-fox": {
+  "value": 6,
+  "unit": "kg",
+  "url": "https://wildlifeonline.me.uk/animals/article/red-fox-size",
+  "title": "Red Fox Size (Wildlife Online)",
+  "says": "average around 6.5kg for an adult male, 5.5kg for adult females; 3 to 7 kg for adults",
+  "second": {
+   "url": "https://wildlifeonline.me.uk/animals/article/red-fox-size",
+   "title": "Red Fox Size (Wildlife Online)",
+   "says": "British males about 6.5 kg, females 5.5 kg; most adults 3 to 7 kg; full range 2.2 to 14 kg"
+  }
+ },
+ "m-koala": {
+  "value": 8,
+  "unit": "kg",
+  "url": "https://ielc.libguides.com/sdzg/factsheets/koala/characteristics",
+  "title": "Koala fact sheet: physical characteristics (San Diego Zoo Wildlife Alliance Library)",
+  "says": "Queensland females 5 to 6kg, males 6 to 8kg; Victoria females 8.5kg, males 12kg",
+  "second": {
+   "url": "https://www.qld.gov.au/environment/plants-animals/animals/living-with/koalas/koala-information/koala-facts",
+   "title": "Koala facts (Queensland Government)",
+   "says": "Queensland females 5-6 kg, males 6-8 kg; Victoria 8.5 and 12 kg; overall 4 to 15 kg"
+  }
+ },
+ "m-penguin": {
+  "value": 31.5,
+  "unit": "kg",
+  "url": "https://www.wikipedia.com/wiki/Largest_bird",
+  "title": "List of largest birds (Wikipedia)",
+  "says": "adults average about 31.5 kg, maximum near 46 kg",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Emperor_penguin",
+   "title": "Emperor penguin (Wikipedia)",
+   "says": "22.7 to 45.4 kg; other sheets 25-45, 20-45, 19-46 kg; at the start of breeding males 38 kg, females 29.5 kg"
+  }
+ },
+ "m-capybara": {
+  "value": 50,
+  "unit": "kg",
+  "url": "https://ielc.libguides.com/sdzg/factsheets/capybaras/characteristics",
+  "title": "Capybaras fact sheet: physical characteristics (San Diego Zoo Wildlife Alliance Library)",
+  "says": "body weight of 35-65 kg",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Capybara",
+   "title": "Capybara (Wikipedia)",
+   "says": "typically 35 to 66 kg; Venezuelan average 48.9 kg; one encyclopedia gives an average of 63 kg"
+  }
+ },
+ "m-panda": {
+  "value": 105,
+  "unit": "kg",
+  "url": "https://www.wikipedia.org/wiki/Giant_panda",
+  "title": "Giant panda (Wikipedia)",
+  "says": "average of 100 to 115 kg (220 to 254 lb) for adults",
+  "second": {
+   "url": "https://wwf.panda.org/knowledge_hub/endangered_species/giant_panda/panda/size",
+   "title": "Giant panda size (WWF)",
+   "says": "males 85-125 kg, females 70-100 kg; adult average 100 to 115 kg; males up to 160 kg"
+  }
+ },
+ "m-ostrich": {
+  "value": 115,
+  "unit": "kg",
+  "url": "https://wikipedia.com/wiki/Largest_animals",
+  "title": "Largest and heaviest animals (Wikipedia)",
+  "says": "a male can weigh roughly 156 kg",
+  "second": {
+   "url": "https://nationalzoo.si.edu/node/16963",
+   "title": "Ostrich (Smithsonian National Zoo)",
+   "says": "90 to 136 kg; 93 to 130 kg; exceptional males 155 to 156.8 kg"
+  }
+ },
+ "m-gorilla": {
+  "value": 160,
+  "unit": "kg",
+  "url": "https://ielc.libguides.com/sdzg/factsheets/westernlowlandgorilla/characteristics",
+  "title": "Western Lowland Gorilla fact sheet: physical characteristics (San Diego Zoo Wildlife Alliance Library)",
+  "says": "adult males 140-200 kg (310-440 lb)",
+  "second": {
+   "url": "https://nationalzoo.si.edu/animals/western-lowland-gorilla",
+   "title": "Western lowland gorilla (Smithsonian National Zoo)",
+   "says": "wild adult males average 144 kg (42 animals), 169 kg (19 animals) or 180 kg by source; range 136 to 227 kg"
+  }
+ },
+ "m-lion": {
+  "value": 190,
+  "unit": "kg",
+  "url": "https://www.pbs.org/wnet/nature/group/mammals/lion",
+  "title": "Lion (PBS Nature)",
+  "says": "full-grown male typically about 170-230 kg (370-500 lb)",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/lions/characteristics",
+   "title": "Lions: physical characteristics (San Diego Zoo Wildlife Alliance)",
+   "says": "zoo fact sheet average 190 kg; a study average 181 kg; range 150 to 250 kg; one charity gives 120 to 190 kg"
+  }
+ },
+ "m-tortoise": {
+  "value": 250,
+  "unit": "kg",
+  "url": "https://a-z-animals.com/animals/Galapagos-Tortoise/",
+  "title": "Galapagos Tortoise (A-Z Animals)",
+  "says": "commonly 200-250 kg; males 272-317 kg; up to 417 kg (Wikipedia)",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/galapagostortoises/characteristics",
+   "title": "Galapagos tortoises: physical characteristics (San Diego Zoo Wildlife Alliance)",
+   "says": "males over 227 kg, females about 113 kg; commonly 200-250 kg; larger subspecies males 272-317 kg; up to 417 kg"
+  }
+ },
+ "m-leatherback": {
+  "value": 400,
+  "unit": "kg",
+  "url": "https://ocean.si.edu/ocean-life/reptiles/leatherback-turtle",
+  "title": "Leatherback Turtle (Smithsonian Ocean)",
+  "says": "weight between 250 and 600 kg; largest recorded 916 kg",
+  "second": {
+   "url": "https://www.nps.gov/pais/learn/nature/leatherback.htm",
+   "title": "Leatherback sea turtle (US National Park Service)",
+   "says": "adults 250 to 700 kg; other ranges 290-590, 225-900, 227-907 kg; Caribbean adult mean 384 kg; the 916 kg record is doubted"
+  }
+ },
+ "m-polar": {
+  "value": 500,
+  "unit": "kg",
+  "url": "https://ielc.libguides.com/sdzg/factsheets/polarbear/characteristics",
+  "title": "Polar Bear fact sheet: physical characteristics (San Diego Zoo Wildlife Alliance Library)",
+  "says": "typically 350-650 kg (770-1,430 lb); very large males up to 800 kg",
+  "second": {
+   "url": "https://seaworld.org/animals/facts/mammals/polar-bear/",
+   "title": "Polar bear facts (SeaWorld)",
+   "says": "adult males typically 350 to 650 kg; broad range 300 to 800 kg; Alaska gives 270 to 545 kg"
+  }
+ },
+ "m-horse": {
+  "value": 500,
+  "unit": "kg",
+  "url": "https://www.petmd.com/horse/how-much-does-a-horse-weigh",
+  "title": "How Much Does a Horse Weigh? (PetMD)",
+  "says": "average adult horse weighs around 1,100 pounds, about 500 kilograms",
+  "second": {
+   "url": "https://www.petmd.com/horse/how-much-does-a-horse-weigh",
+   "title": "How Much Does a Horse Weigh? (PetMD)",
+   "says": "typical adult about 500 kg; saddle horses average 513 kg; light riding horses 380 to 550 kg"
+  }
+ },
+ "m-walrus": {
+  "value": 1000,
+  "unit": "kg",
+  "url": "https://www.wikipedia.org/wiki/Walrus",
+  "title": "Walrus (Wikipedia)",
+  "says": "most weigh between 800 and 1,700 kg; average Atlantic males about 1,000 kg",
+  "second": {
+   "url": "https://seaworld.org/animals/all-about/walrus/characteristics/",
+   "title": "Walrus characteristics (SeaWorld)",
+   "says": "Pacific males 800 to 1,700 kg; Atlantic males average about 900 to 1,000 kg; a few reach 2,000 kg"
+  }
+ },
+ "m-giraffe": {
+  "value": 1200,
+  "unit": "kg",
+  "url": "https://www.wikipedia.org/wiki/List_of_heaviest_land_mammals",
+  "title": "List of heaviest land mammals (Wikipedia)",
+  "says": "2,600 pounds (1,180 kg); males up to 3,000 pounds (1,360 kg)",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/giraffes/characteristics",
+   "title": "Giraffes: physical characteristics (San Diego Zoo Wildlife Alliance)",
+   "says": "bulls about 1,192 kg on average, 1,090 to 1,360 kg"
+  }
+ },
+ "m-hippo": {
+  "value": 1500,
+  "unit": "kg",
+  "url": "https://www.wikipedia.org/wiki/List_of_heaviest_land_mammals",
+  "title": "List of heaviest land mammals (Wikipedia)",
+  "says": "3,300-4,000 lbs (roughly 1,500-1,800 kg); males up to 2,000 kg",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/hippopotamus/characteristics",
+   "title": "Hippopotamus: physical characteristics (San Diego Zoo Wildlife Alliance)",
+   "says": "males 1,546 kg on average, up to about 2,065 kg; 2,660 kg recorded"
+  }
+ },
+ "m-rhino": {
+  "value": 2300,
+  "unit": "kg",
+  "url": "https://ielc.libguides.com/sdzg/factsheets/whiterhino/characteristics",
+  "title": "White Rhinoceros fact sheet: physical characteristics (San Diego Zoo Wildlife Alliance Library)",
+  "says": "adult male white rhinos about 1,800-2,700 kg",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/whiterhino/characteristics",
+   "title": "White rhino: physical characteristics (San Diego Zoo Wildlife Alliance)",
+   "says": "males average about 2,300 kg; other ranges 2,000-2,400 and 1,800-2,500 kg; up to 3,600 kg reliable"
+  }
+ },
+ "m-elephant": {
+  "value": 6000,
+  "unit": "kg",
+  "url": "https://discoverwildlife.com/animal-facts/mammals/who-is-the-heaviest-mammal",
+  "title": "What is the heaviest mammal on the planet? (Discover Wildlife)",
+  "says": "average much closer to 5,000kg, up to around 7,000kg in adult males; Google listing 13,000 lbs (male, adult)",
+  "second": {
+   "url": "https://ielc.libguides.com/sdzg/factsheets/african_elephant/summary",
+   "title": "African elephants: summary (San Diego Zoo Wildlife Alliance)",
+   "says": "savanna males 6,000 kg on average; 5,200 to 6,900 kg; largest on record about 10,400 kg"
+  }
+ },
+ "m-orca": {
+  "value": 7000,
+  "unit": "kg",
+  "url": "https://animaldiversity.org/accounts/orcinus_orca/",
+  "title": "Orcinus orca (Animal Diversity Web)",
+  "says": "males usually over 6 tonnes; average male 7,200 kg; largest over 10 tonnes; one source 7 to 9 t, one up to 5.5 t",
+  "second": {
+   "url": "https://animaldiversity.org/accounts/orcinus_orca/",
+   "title": "Orcinus orca (Animal Diversity Web)",
+   "says": "males usually over 6 tonnes; average male 7,200 kg; largest over 10 tonnes; one source 7 to 9 t, one up to 5.5 t"
+  }
+ },
+ "m-whaleshark": {
+  "value": 15000,
+  "unit": "kg",
+  "url": "https://www.ifaw.org/animals/whale-sharks",
+  "title": "Whale sharks (IFAW)",
+  "says": "average around 14 tonnes (IFAW), 15 tonnes (Galapagos Conservation Trust); 21.5 t recorded; heaviest weighed 42 t",
+  "second": {
+   "url": "https://www.ifaw.org/animals/whale-sharks",
+   "title": "Whale sharks (IFAW)",
+   "says": "average around 14 tonnes (IFAW), 15 tonnes (Galapagos Conservation Trust); 21.5 t recorded; heaviest weighed 42 t"
+  }
+ },
+ "m-bluewhale": {
+  "value": 110000,
+  "unit": "kg",
+  "url": "https://wikipedia.com/wiki/Largest_animals",
+  "title": "Largest and heaviest animals (Wikipedia)",
+  "says": "average adult mass about 110 tonnes; heaviest measured 190 tonnes",
+  "second": {
+   "url": "https://nhm.ac.uk/bluewhale/ocean/record-breaker",
+   "title": "Record breaker: the blue whale (Natural History Museum)",
+   "says": "most adults 72 to 135 tonnes; 100-120 t; Guinness 100-150 t; Antarctic males 112 t, females 130 t; largest 190 to 199 t"
+  }
+ },
+ "s-snail": {
+  "value": 0.048,
+  "unit": "km/h",
+  "url": "https://www.schoolphysics.co.uk/age11-14/Mechanics/Motion/text/Animal_olympics/index.html",
+  "title": "Animal Olympics speed table (schoolphysics.co.uk)",
+  "says": "garden snail about 0.048 km/h",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Metre_per_hour",
+   "title": "Metre per hour (Wikipedia)",
+   "says": "up to 47 m per hour; 0.03 mph (0.048 km/h); but a 2013 tracking study gave a top speed of only 1 m per hour"
+  }
+ },
+ "s-sloth": {
+  "value": 0.24,
+  "unit": "km/h",
+  "url": "https://animalcorner.org/?p=24445",
+  "title": "Slowest animals (Animal Corner)",
+  "says": "0.12 - 0.24 km/h",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/70459-slowest-mammal",
+   "title": "Slowest mammal (Guinness World Records)",
+   "says": "on the ground 1.8-2.4 m a minute (0.1-0.16 km/h); in trees up to 4.6 m a minute; 0.24 km/h as a general figure"
+  }
+ },
+ "s-tortoise": {
+  "value": 0.3,
+  "unit": "km/h",
+  "url": "https://www.speedofanimals.com/animals/galapagos_tortoise",
+  "title": "Galapagos tortoise (Speed of Animals)",
+  "says": "about 0.3 km/h (0.2 mph) in general references; a lab study of five adults measured 0.16 m/s (0.58 km/h)",
+  "second": {
+   "url": "https://www.speedofanimals.com/animals/galapagos_tortoise",
+   "title": "Galapagos tortoise (Speed of Animals)",
+   "says": "about 0.3 km/h (0.2 mph) in general references; a lab study of five adults measured 0.16 m/s (0.58 km/h)"
+  }
+ },
+ "s-walk": {
+  "value": 5,
+  "unit": "km/h",
+  "url": "https://en.wikipedia.org/wiki/Walking",
+  "title": "Walking (Wikipedia)",
+  "says": "typical pace at crosswalks about 5.0 km/h; brisk walk about 6.5 km/h",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Walking",
+   "title": "Walking (Wikipedia)",
+   "says": "about 5.0 km/h at crossings; 4.5 to 5.4 km/h by age; brisk about 6.5 km/h"
+  }
+ },
+ "s-elephant": {
+  "value": 25,
+  "unit": "km/h",
+  "url": "https://discoverwildlife.com/animal-facts/mammals/who-is-the-fastest-mammal",
+  "title": "What is the fastest mammal? (Discover Wildlife)",
+  "says": "closer to 24kph than the often quoted 40kph",
+  "second": {
+   "url": "https://www.discoverwildlife.com/animal-facts/mammals/can-we-outrun-an-elephant",
+   "title": "Can a person outrun an elephant? (Discover Wildlife)",
+   "says": "most likely a top speed of about 25 km/h; 40 km/h is often quoted but no definitive study"
+  }
+ },
+ "s-sprinter": {
+  "value": 44.7,
+  "unit": "km/h",
+  "url": "https://www.wikipedia.org/wiki/Footspeed",
+  "title": "Footspeed (Wikipedia)",
+  "says": "2009 world record sprint peaked at about 44.72 km/h (27.78 mph)",
+  "second": {
+   "url": "https://livescience.com/59822-fastest-animals.html",
+   "title": "The world's fastest animals (Live Science)",
+   "says": "44.7 km/h; other sources 44.2 km/h"
+  }
+ },
+ "s-kangaroo": {
+  "value": 56,
+  "unit": "km/h",
+  "url": "https://discoverwildlife.com/animal-facts/mammals/who-is-the-fastest-mammal",
+  "title": "What is the fastest mammal? (Discover Wildlife)",
+  "says": "top speed 56kph; another source up to about 70 km/h over short distances",
+  "second": {
+   "url": "https://www.guinnessworldrecords.es/world-records/70443-fastest-kangaroo",
+   "title": "Fastest kangaroo (Guinness World Records)",
+   "says": "56 km/h recorded for a large male red kangaroo; around 60 km/h; up to 70 km/h in bursts"
+  }
+ },
+ "s-ostrich": {
+  "value": 70,
+  "unit": "km/h",
+  "url": "https://www.schoolphysics.co.uk/age11-14/Mechanics/Motion/text/Animal_olympics/index.html",
+  "title": "Animal Olympics speed table (schoolphysics.co.uk)",
+  "says": "ostrich 59.2 km/h",
+  "second": {
+   "url": "https://nationalzoo.si.edu/node/16963",
+   "title": "Ostrich (Smithsonian National Zoo)",
+   "says": "sprints at 70 km/h; 55 km/h in one source"
+  }
+ },
+ "s-greyhound": {
+  "value": 70,
+  "unit": "km/h",
+  "url": "https://www.schoolphysics.co.uk/age11-14/Mechanics/Motion/text/Animal_olympics/index.html",
+  "title": "Animal Olympics speed table (schoolphysics.co.uk)",
+  "says": "greyhound 62.4 km/h",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Greyhound",
+   "title": "Greyhound (Wikipedia)",
+   "says": "peak at least 69 km/h; just under 72 and 72.4 km/h recorded"
+  }
+ },
+ "s-horse": {
+  "value": 70.76,
+  "unit": "km/h",
+  "url": "https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-race-horse",
+  "title": "Fastest speed for a race horse (Guinness World Records)",
+  "says": "Winning Brew, 70.76 km/h (43.97 mph) over two furlongs, 2008; 55 mph (88 km/h) quarter-horse claims are not timed records",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-race-horse",
+   "title": "Fastest speed for a race horse (Guinness World Records)",
+   "says": "Winning Brew, 70.76 km/h (43.97 mph) over two furlongs, 2008; 55 mph (88 km/h) quarter-horse claims are not timed records"
+  }
+ },
+ "s-cheetah": {
+  "value": 100,
+  "unit": "km/h",
+  "url": "https://www.livescience.com/59822-fastest-animals.html",
+  "title": "The world's fastest animals (Live Science)",
+  "says": "Live Science 112 km/h; Wikipedia 109.4-120.7 km/h",
+  "second": {
+   "url": "https://kids.nationalgeographic.com/nature/article/animal-records",
+   "title": "Animal Records (National Geographic Kids)",
+   "says": "fastest recorded 98 km/h"
+  }
+ },
+ "s-train": {
+  "value": 320,
+  "unit": "km/h",
+  "url": "https://en.wikipedia.com/wiki/Shinkansen",
+  "title": "Shinkansen (Wikipedia)",
+  "says": "Tohoku Shinkansen Hayabusa fastest current service, roughly 320 km/h (200 mph)",
+  "second": {
+   "url": "https://railwaygazette.com/passenger/jr-east-introduces-320-km/h-running/37860.article",
+   "title": "JR East introduces 320 km/h running (Railway Gazette)",
+   "says": "regular 320 km/h running between Utsunomiya and Morioka since March 2013; 300 km/h from 2011; 400+ km/h only in tests"
+  }
+ },
+ "s-falcon": {
+  "value": 389,
+  "unit": "km/h",
+  "url": "https://www.wikipedia.org/wiki/Fastest_animal",
+  "title": "Fastest animals (Wikipedia)",
+  "says": "top speed of 389 km/h (242 mph) in a dive; Live Science 354 km/h",
+  "second": {
+   "url": "https://www.sciencefocus.com/nature/fastest-animals",
+   "title": "The 12 fastest animals in the world (BBC Science Focus)",
+   "says": "389 km/h highest recorded dive; 354 km/h also quoted"
+  }
+ },
+ "s-jet": {
+  "value": 900,
+  "unit": "km/h",
+  "url": "https://flyawaysimulation.com/ask/answers/commercial-airliner-cruise-speed/",
+  "title": "Commercial airliner cruise speed (Fly Away Simulation)",
+  "says": "roughly 450-500 knots true airspeed (830-930 km/h); Boeing 787 903 km/h",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Cruise_(aeronautics)",
+   "title": "Cruise (aeronautics) (Wikipedia)",
+   "says": "A320 and 737 cruise at Mach 0.78 (830 km/h); 787 and A350 at Mach 0.85 (900 km/h); 737 family 790 to 845 km/h"
+  }
+ },
+ "s-sound": {
+  "value": 1235,
+  "unit": "km/h",
+  "url": "https://aerocorner.com/blog/how-fast-is-mach-1/",
+  "title": "How fast is Mach 1? (Aero Corner)",
+  "says": "at 20 C, 343 meters per second, about 1,230 km/h",
+  "second": {
+   "url": "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+   "title": "17.2 Speed of Sound (OpenStax)",
+   "says": "343 m/s = 1,235 km/h at 20 C"
+  }
+ },
+ "s-iss": {
+  "value": 27600,
+  "unit": "km/h",
+  "url": "https://www.omnicalculator.com/physics/mach-number",
+  "title": "Mach Number Calculator (Omni Calculator)",
+  "says": "The ISS orbits Earth with a constant speed of 7.66 km/s (x 3,600 = 27,576 km/h)",
+  "second": {
+   "url": "https://www.esa.int/kids/en/learn/Life_in_Space/Space_Stations/The_International_Space_Station",
+   "title": "The International Space Station (ESA Kids)",
+   "says": "about 28,000 km/h; 27,700 and 28,800 also quoted"
+  }
+ },
+ "s-earth": {
+  "value": 107200,
+  "unit": "km/h",
+  "url": "https://en.wikipedia.org/wiki/Earth%27s_orbit",
+  "title": "Earth's orbit (Wikipedia)",
+  "says": "107,200 km/h (66,616 mph), or 29.78 km/s",
+  "second": {
+   "url": "https://space.com/33527-how-fast-is-earth-moving.html",
+   "title": "How fast is Earth moving? (Space.com)",
+   "says": "about 107,000 km/h (29.78 km/s); 107,208; 107,200; one site rounds to 110,000"
+  }
+ },
+ "y-press": {
+  "value": 1450,
+  "unit": "year",
+  "url": "https://www.edu.gov.mb.ca/k12/cur/socstud/foundation_gr8/blms/8-5-4a.pdf",
+  "title": "Inventions sheet, Grade 8 Social Studies (Manitoba Education)",
+  "says": "Gutenberg movable-type press c. 1450",
+  "second": {
+   "url": "https://www.history.com/topics/middle-ages/printing-press",
+   "title": "Printing press (History.com)",
+   "says": "Gutenberg press dated 1448 in two sources; working and printing by 1450"
+  }
+ },
+ "y-telescope": {
+  "value": 1608,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-vUniqueTechHistory.text",
+  "title": "Technology history timeline (University of Washington course file)",
+  "says": "Jan Lippershey prototype in 1608; Galileo 1609 refinements",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Hans_Lipperhey",
+   "title": "Hans Lipperhey (Wikipedia)",
+   "says": "patent application to the Dutch States General, 2 October 1608; rival claimants the same year"
+  }
+ },
+ "y-pendulum": {
+  "value": 1657,
+  "unit": "year",
+  "url": "https://eupedia.com/europe/list_of_inventions_by_country.shtml",
+  "title": "List of inventions by country (Eupedia)",
+  "says": "pendulum clock 1657 (Huygens)",
+  "second": {
+   "url": "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-clock",
+   "title": "Huygens patents first pendulum clock (APS News)",
+   "says": "prototype finished by the end of 1656; patented 16 June 1657"
+  }
+ },
+ "y-piano": {
+  "value": 1700,
+  "unit": "year",
+  "url": "https://explainthatstuff.com/timeline.html",
+  "title": "Science and technology timeline (Explain That Stuff)",
+  "says": "Bartolomeo Cristofori credited with inventing it in the 1700s",
+  "second": {
+   "url": "https://www.metmuseum.org/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731",
+   "title": "The pianofortes of Bartolomeo Cristofori (Metropolitan Museum)",
+   "says": "first made by Cristofori in 1700; the 1700 Medici inventory is the first clear record; a 1698 claim is doubted"
+  }
+ },
+ "y-thermometer": {
+  "value": 1714,
+  "unit": "year",
+  "url": "https://www.enchantedlearning.com/inventors/1700.shtml",
+  "title": "Inventors and inventions of the 1700s (Enchanted Learning)",
+  "says": "Fahrenheit mercury thermometer usually dated to 1714",
+  "second": {
+   "url": "https://www.aps.org/apsnews/2022/05/fahrenheit-birth-precision-thermometry",
+   "title": "Fahrenheit and precision thermometry (APS News)",
+   "says": "1714, a pair of mercury thermometers that agreed; experiments began 1713"
+  }
+ },
+ "y-lightning": {
+  "value": 1752,
+  "unit": "year",
+  "url": "https://www.enchantedlearning.com/inventors/1700.shtml",
+  "title": "Inventors and inventions of the 1700s (Enchanted Learning)",
+  "says": "conceived in 1749 or 1750; kite experiment 1752",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Lightning_rod",
+   "title": "Lightning rod (Wikipedia)",
+   "says": "invented by Franklin in 1752 and fitted to Philadelphia buildings that year; Guinness says 1749"
+  }
+ },
+ "y-jigsaw": {
+  "value": 1766,
+  "unit": "year",
+  "url": "https://www.museumofplay.org/?p=2186",
+  "title": "Jigsaw puzzle (The Strong National Museum of Play)",
+  "says": "Around 1760, mapmaker John Spilsbury pasted a map to a board and cut around the borders",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/688261-first-jigsaw-puzzle",
+   "title": "First jigsaw puzzle (Guinness World Records)",
+   "says": "1766 for the first puzzle; maker trading by 1763; cut maps used in teaching from 1759"
+  }
+ },
+ "y-balloon": {
+  "value": 1783,
+  "unit": "year",
+  "url": "https://explainthatstuff.com/timeline.html",
+  "title": "Science and technology timeline (Explain That Stuff)",
+  "says": "Montgolfier brothers, first practical version in 1783",
+  "second": {
+   "url": "https://www.space.com/16595-montgolfiers-first-balloon-flight.html",
+   "title": "The first hot-air balloon flight (Space.com)",
+   "says": "unmanned public flight 4 June 1783; animals 19 September 1783; first people 21 November 1783"
+  }
+ },
+ "y-pencil": {
+  "value": 1795,
+  "unit": "year",
+  "url": "https://www.enchantedlearning.com/inventors/1700.shtml",
+  "title": "Inventors and inventions of the 1700s (Enchanted Learning)",
+  "says": "1795 Nicholas Conte Modern pencil",
+  "second": {
+   "url": "https://www.inpi.fr/l-heure-de-la-rentree-decouvrez-l-histoire-du-crayon-conte",
+   "title": "History of the Conte pencil (INPI, French patent office)",
+   "says": "Conte filed his patent on 7 January 1795; one source says Hardtmuth used a similar method in 1790"
+  }
+ },
+ "y-battery": {
+  "value": 1800,
+  "unit": "year",
+  "url": "https://enchantedlearning.com/inventors/1800.shtml",
+  "title": "Inventors and inventions of the 1800s (Enchanted Learning)",
+  "says": "invented by Alessandro Volta in 1800 (voltaic pile)",
+  "second": {
+   "url": "https://www.aps.org/apsnews/2006/03/this-month-in-physics-history",
+   "title": "Volta describes the electric battery (APS News)",
+   "says": "pile built in 1799, announced in a letter dated 20 March 1800"
+  }
+ },
+ "y-locomotive": {
+  "value": 1804,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-vUniqueTechHistory.text",
+  "title": "Technology history timeline (University of Washington course file)",
+  "says": "Richard Trevithick locomotive run in 1804; others give 1824 or 1829",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/454107-first-steam-locomotive-to-run-on-rails",
+   "title": "First steam locomotive to run on rails (Guinness World Records)",
+   "says": "Trevithick, Penydarren, 21 February 1804; an 1802 Coalbrookdale engine is not known to have run"
+  }
+ },
+ "y-tincan": {
+  "value": 1810,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "1810 - Peter Durand invents the tin can",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Peter_Durand",
+   "title": "Peter Durand (Wikipedia)",
+   "says": "British patent No. 3372 granted 25 August 1810; some sources say 1811; first factory cans 1813"
+  }
+ },
+ "y-stethoscope": {
+  "value": 1816,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Rene Laennec stethoscope: one table gives 1816, another 1819",
+  "second": {
+   "url": "https://www.pbs.org/newshour/health/a-curious-inspiration-for-the-first-stethoscope",
+   "title": "A curious inspiration for the first stethoscope (PBS NewsHour)",
+   "says": "Laennec, 1816, at the Necker hospital; wooden versions 1816 to 1819"
+  }
+ },
+ "y-bicycle": {
+  "value": 1817,
+  "unit": "year",
+  "url": "https://enchantedlearning.com/inventors/1800.shtml",
+  "title": "Inventors and inventions of the 1800s (Enchanted Learning)",
+  "says": "Karl von Drais draisine dated 1817 or 1818; one table 1816",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Karl_Drais",
+   "title": "Karl Drais (Wikipedia)",
+   "says": "running machine invented 1817, first ride 12 June 1817; patent January 1818"
+  }
+ },
+ "y-kaleidoscope": {
+  "value": 1817,
+  "unit": "year",
+  "url": "https://en.wikipedia.org/wiki/Kaleidoscope",
+  "title": "Kaleidoscope (Wikipedia)",
+  "says": "patent granted 10 July 1817; Whipple Museum says invented by Brewster in 1816",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Kaleidoscope",
+   "title": "Kaleidoscope (Wikipedia)",
+   "says": "patent granted 10 July 1817; Whipple Museum says invented by Brewster in 1816"
+  }
+ },
+ "y-photo": {
+  "value": 1826,
+  "unit": "year",
+  "url": "https://www.hrc.utexas.edu/niepce-heliograph/",
+  "title": "The Niepce Heliograph (Harry Ransom Center)",
+  "says": "View from the Window at Le Gras, dated c. 1826-27; the Ransom Center lists 1827; oldest surviving camera photograph",
+  "second": {
+   "url": "https://www.hrc.utexas.edu/niepce-heliograph/",
+   "title": "The Niepce Heliograph (Harry Ransom Center)",
+   "says": "View from the Window at Le Gras, dated c. 1826-27; the Ransom Center lists 1827; oldest surviving camera photograph"
+  }
+ },
+ "y-sewing": {
+  "value": 1830,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Thimonnier machine dated 1830; Elias Howe patent 1846",
+  "second": {
+   "url": "https://www.bl.uk/stories/blogs/posts/sewing-machines-who-really-invented-them",
+   "title": "Sewing machines: who really invented them? (British Library)",
+   "says": "Thimonnier, French patent 1830 (one source 1829), first practical machine; a 1790 design was probably never built; Howe 1846"
+  }
+ },
+ "y-stamp": {
+  "value": 1840,
+  "unit": "year",
+  "url": "https://historyofinformation.com/detail.php?entryid=1552",
+  "title": "The Penny Black (History of Information)",
+  "says": "introduced on 6 May 1840",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Penny_Black",
+   "title": "Penny Black (Wikipedia)",
+   "says": "issued 1 May 1840, valid from 6 May 1840"
+  }
+ },
+ "y-safetypin": {
+  "value": 1849,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "1849 - Walter Hunt invents the safety pin",
+  "second": {
+   "url": "https://lemelson.mit.edu/resources/walter-hunt",
+   "title": "Walter Hunt (Lemelson-MIT)",
+   "says": "patent 10 April 1849"
+  }
+ },
+ "y-lift": {
+  "value": 1852,
+  "unit": "year",
+  "url": "https://enchantedlearning.com/inventors/1800.shtml",
+  "title": "Inventors and inventions of the 1800s (Enchanted Learning)",
+  "says": "Elisha Otis safety device usually dated 1852; other sources 1854, 1857",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/72451-first-safety-elevator-lift",
+   "title": "First safety elevator (Guinness World Records)",
+   "says": "safety hoist 1852; Guinness gives 1853; public demonstration 1854; first passenger lift 23 March 1857"
+  }
+ },
+ "y-underground": {
+  "value": 1863,
+  "unit": "year",
+  "url": "https://timeout.com/london/things-to-do/londons-top-ten-inventions",
+  "title": "London's top ten inventions (Time Out)",
+  "says": "The Metropolitan line debuted in 1863, Paddington to Farringdon Street",
+  "second": {
+   "url": "https://ltmuseum.co.uk/visit/museum-guide/worlds-first-underground",
+   "title": "The world's first Underground (London Transport Museum)",
+   "says": "Metropolitan Railway opened to the public on 10 January 1863"
+  }
+ },
+ "y-typewriter": {
+  "value": 1868,
+  "unit": "year",
+  "url": "https://lemelson.mit.edu/resources/christopher-sholes",
+  "title": "Christopher Sholes (Lemelson-MIT)",
+  "says": "patent US 79,265 granted 23 June 1868; Remington contract March 1873; first sold 1874",
+  "second": {
+   "url": "https://lemelson.mit.edu/resources/christopher-sholes",
+   "title": "Christopher Sholes (Lemelson-MIT)",
+   "says": "patent US 79,265 granted 23 June 1868; Remington contract March 1873; first sold 1874"
+  }
+ },
+ "y-telephone": {
+  "value": 1876,
+  "unit": "year",
+  "url": "https://eb.com/story/history-of-technology-timeline",
+  "title": "History of technology timeline (Encyclopaedia Britannica)",
+  "says": "first telephone call on March 10, 1876",
+  "second": {
+   "url": "https://www.history.com/this-day-in-history/march-10/speech-transmitted-by-telephone",
+   "title": "Speech transmitted by telephone (History.com)",
+   "says": "10 March 1876, Bell to Watson, three days after the patent"
+  }
+ },
+ "y-phonograph": {
+  "value": 1877,
+  "unit": "year",
+  "url": "https://teacher.depaul.edu/Content/Invention Timeline.pdf",
+  "title": "Invention Timeline (DePaul University)",
+  "says": "phonograph, Thomas Edison, 1877",
+  "second": {
+   "url": "https://terramedia.co.uk/Chronomedia/years/1875-1879.htm",
+   "title": "Chronomedia 1875-1879 (Terra Media)",
+   "says": "drawings 29 November 1877; first recording 6 December 1877 (one timeline only in the results)"
+  }
+ },
+ "y-bulb": {
+  "value": 1879,
+  "unit": "year",
+  "url": "https://eb.com/story/history-of-technology-timeline",
+  "title": "History of technology timeline (Encyclopaedia Britannica)",
+  "says": "Swan practical bulb 1878; Edison carbon-filament bulb 1879",
+  "second": {
+   "url": "https://www.energy.gov/articles/history-light-bulb",
+   "title": "The history of the light bulb (US Department of Energy)",
+   "says": "Edison carbon-filament patent 1 November 1879, shown 31 December 1879; Swan patent 1878"
+  }
+ },
+ "y-zip": {
+  "value": 1893,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Whitcomb Judson early version 1891; Sundback modern design 1917",
+  "second": {
+   "url": "https://lemelson.mit.edu/resources/whitcomb-judson",
+   "title": "Whitcomb Judson (Lemelson-MIT)",
+   "says": "patent 29 August 1893; modern design 1913 to 1917"
+  }
+ },
+ "y-escalator": {
+  "value": 1896,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Jesse Reno escalator: 1891 invention, 1892 patent, installed 1896",
+  "second": {
+   "url": "https://www.invent.org/inductees/jesse-wilford-reno",
+   "title": "Jesse Wilford Reno (National Inventors Hall of Fame)",
+   "says": "patent 15 March 1892; first working one ran in 1896"
+  }
+ },
+ "y-olympics": {
+  "value": 1896,
+  "unit": "year",
+  "url": "https://www.topendsports.com/world/timeline/firsts.htm",
+  "title": "Timeline of Sporting Firsts (Topend Sports)",
+  "says": "Modern Olympic Games: 1896, Athens",
+  "second": {
+   "url": "https://olympics.com/ioc/news/athens-1896-the-revival-of-the-olympic-games",
+   "title": "Athens 1896: the revival of the Olympic Games (IOC)",
+   "says": "first modern Games, Athens 1896, 241 athletes from 14 countries"
+  }
+ },
+ "y-teddy": {
+  "value": 1902,
+  "unit": "year",
+  "url": "https://www.enchantedlearning.com/inventors/fun.shtml",
+  "title": "Fun inventions (Enchanted Learning)",
+  "says": "teddy bear name dates to 1902",
+  "second": {
+   "url": "https://www.nps.gov/thrb/learn/historyculture/storyofteddybear.htm",
+   "title": "The story of the teddy bear (US National Park Service)",
+   "says": "Michtom made his bear after a November 1902 cartoon; Steiff designed one in 1902 and showed it in 1903"
+  }
+ },
+ "y-plane": {
+  "value": 1903,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Wright brothers flight dated 1903",
+  "second": {
+   "url": "https://www.airandspace.si.edu/stories/editorial/wright-brothers-made-history-kitty-hawk",
+   "title": "Wright brothers made history at Kitty Hawk (Smithsonian)",
+   "says": "17 December 1903, 10:35 a.m., twelve seconds, 36 m"
+  }
+ },
+ "y-tour": {
+  "value": 1903,
+  "unit": "year",
+  "url": "https://www.topendsports.com/world/timeline/firsts.htm",
+  "title": "Timeline of Sporting Firsts (Topend Sports)",
+  "says": "First Tour de France: 1903",
+  "second": {
+   "url": "https://www.history.com/articles/the-birth-of-the-tour-de-france",
+   "title": "The birth of the Tour de France (History.com)",
+   "says": "race began in 1903, won by Garin"
+  }
+ },
+ "y-crossword": {
+  "value": 1913,
+  "unit": "year",
+  "url": "https://www.enchantedlearning.com/inventors/fun.shtml",
+  "title": "Fun inventions (Enchanted Learning)",
+  "says": "Arthur Wynne, first puzzle published December 21, 1913",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/first-crossword-puzzle",
+   "title": "First crossword puzzle (Guinness World Records)",
+   "says": "New York World, 21 December 1913"
+  }
+ },
+ "y-tv": {
+  "value": 1926,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "John Logie Baird mechanical television 1925; Farnsworth electronic 1927",
+  "second": {
+   "url": "https://www.history.com/this-day-in-history/january-26/baird-demonstrates-tv",
+   "title": "Baird demonstrates TV (History)",
+   "says": "first public demonstration of true television 26 January 1926; silhouettes shown March 1925"
+  }
+ },
+ "y-worldcup": {
+  "value": 1930,
+  "unit": "year",
+  "url": "https://www.topendsports.com/world/timeline/firsts.htm",
+  "title": "Timeline of Sporting Firsts (Topend Sports)",
+  "says": "First FIFA World Cup: 1930, held in Uruguay",
+  "second": {
+   "url": "https://www.topendsports.com/world/timeline/firsts.htm",
+   "title": "Timeline of sporting firsts (Topend Sports)",
+   "says": "inaugural World Cup hosted and won by Uruguay, 1930"
+  }
+ },
+ "y-ballpoint": {
+  "value": 1938,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Ladislao Biro pen dated 1938",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/first-ballpoint-pen",
+   "title": "First ballpoint pen (Guinness World Records)",
+   "says": "practical pen patented 1938; an 1888 patent for marking leather was never sold"
+  }
+ },
+ "y-microwave": {
+  "value": 1945,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "Percy Spencer invention dated 1945",
+  "second": {
+   "url": "https://www.aps.org/apsnews/2015/10/first-patent-for-microwave",
+   "title": "First patent for the microwave (APS News)",
+   "says": "patent filed 8 October 1945; first oven on sale 1946 or 1947 by source"
+  }
+ },
+ "y-transistor": {
+  "value": 1947,
+  "unit": "year",
+  "url": "https://courses.cs.washington.edu/courses/cse143/02au/projects/p2/testfiles/checked/checked-InterestingInventionsJS.text",
+  "title": "Interesting inventions timeline (University of Washington course file)",
+  "says": "transistor dated 1947, Bardeen, Brattain and Shockley",
+  "second": {
+   "url": "https://www.aps.org/apsnews/2000/11/this-month-in-physics-history",
+   "title": "Invention of the first transistor (APS News)",
+   "says": "first working transistor December 1947 (16th or 23rd by source), Bell Labs"
+  }
+ },
+ "y-satellite": {
+  "value": 1957,
+  "unit": "year",
+  "url": "https://www.timetoast.com/timelines/technological-advances-since-the-launch-of-sputnik",
+  "title": "Technological advances since the launch of Sputnik (Timetoast)",
+  "says": "Sputnik 1 launched on October 4, 1957",
+  "second": {
+   "url": "https://www.pbs.org/transistor/timeline/timeline4.html",
+   "title": "Transistorized! timeline (PBS)",
+   "says": "first satellite launched 4 October 1957"
+  }
+ },
+ "y-laser": {
+  "value": 1960,
+  "unit": "year",
+  "url": "https://explainthatstuff.com/timeline.html",
+  "title": "Science and technology timeline (Explain That Stuff)",
+  "says": "World's first laser created by Theodore Maiman in 1960",
+  "second": {
+   "url": "https://hrl.com/about/laser",
+   "title": "The first laser (HRL Laboratories)",
+   "says": "first operated 16 May 1960 by Maiman; announced 7 July 1960"
+  }
+ },
+ "y-calculator": {
+  "value": 1971,
+  "unit": "year",
+  "url": "https://ipoi.gov.ie/en/student-teacher-zone/inventions-a-z",
+  "title": "Inventions A-Z (Intellectual Property Office of Ireland)",
+  "says": "first pocket calculator in 1971 (Busicom); others 1970 (Sharp), 1967 (handheld prototype)",
+  "second": {
+   "url": "https://www.computerhistory.org/revolution/calculators/1/63",
+   "title": "From Desktops to Handhelds (Computer History Museum)",
+   "says": "battery handhelds 1970; first truly pocket-size February 1971"
+  }
+ },
+ "y-email": {
+  "value": 1971,
+  "unit": "year",
+  "url": "https://en.wikipedia.org/wiki/History_of_email",
+  "title": "History of email (Wikipedia)",
+  "says": "first network email sent by Tomlinson in 1971; a single-computer mail program existed at MIT in 1965",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/History_of_email",
+   "title": "History of email (Wikipedia)",
+   "says": "first network email sent by Tomlinson in 1971; a single-computer mail program existed at MIT in 1965"
+  }
+ },
+ "y-arcade": {
+  "value": 1972,
+  "unit": "year",
+  "url": "https://www.computerhistory.org/timeline/networking-the-web/",
+  "title": "Timeline of Computer History: networking and the web (Computer History Museum)",
+  "says": "Atari released Pong, the first commercial video game, 1972",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/news/2015/8/60/1972-first-commercially-successful-arcade-computer-game-392971",
+   "title": "1972: first commercially successful arcade computer game (Guinness World Records)",
+   "says": "released 29 November 1972; first commercially successful video game, not the first video game"
+  }
+ },
+ "y-mobile": {
+  "value": 1973,
+  "unit": "year",
+  "url": "https://www.telcomhistory.org/timeline.html",
+  "title": "Telecommunications timeline (Telecommunications History Group)",
+  "says": "first mobile phone call made by Martin Cooper, April 3, 1973",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/news/2015/8/60/1973-first-mobile-phone-call-392969",
+   "title": "1973: First Mobile Phone Call (Guinness World Records)",
+   "says": "3 April 1973"
+  }
+ },
+ "y-cd": {
+  "value": 1982,
+  "unit": "year",
+  "url": "https://ipoi.gov.ie/en/student-teacher-zone/inventions-a-z",
+  "title": "Inventions A-Z (Intellectual Property Office of Ireland)",
+  "says": "Philips and Sony, 1982; first prototype 1979",
+  "second": {
+   "url": "https://www.history.co.uk/this-day-in-history/01-october/the-first-cd-goes-on-sale",
+   "title": "The First CD Goes on Sale (History)",
+   "says": "1 October 1982"
+  }
+ },
+ "y-web": {
+  "value": 1989,
+  "unit": "year",
+  "url": "https://www.computerhistory.org/timeline/networking-the-web/",
+  "title": "Timeline of Computer History: networking and the web (Computer History Museum)",
+  "says": "World Wide Web born in 1989; another source 1990",
+  "second": {
+   "url": "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/",
+   "title": "A short history of the Web (CERN)",
+   "says": "proposal March 1989; first server and browser by end of 1990; public August 1991"
+  }
+ },
+ "h-giraffe": {
+  "value": 5,
+  "unit": "m",
+  "url": "https://www.guinnessworldrecords.com/world-records/542207-tallest-living-animal",
+  "title": "Tallest living animal (Guinness World Records)",
+  "says": "adult males typically 4.6 to 5.5 m; other sources 4.3-5.7 m and 4.6-6.0 m; tallest measured 5.5 m or a little more",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/542207-tallest-living-animal",
+   "title": "Tallest living animal (Guinness World Records)",
+   "says": "adult males typically 4.6 to 5.5 m; other sources 4.3-5.7 m and 4.6-6.0 m; tallest measured 5.5 m or a little more"
+  }
+ },
+ "h-sphinx": {
+  "value": 20,
+  "unit": "m",
+  "url": "https://www.touropia.com/largest-statues-in-the-world/",
+  "title": "Largest statues in the world (Touropia)",
+  "says": "20 meter high",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/118993-largest-monolithic-sculpture",
+   "title": "Largest monolithic sculpture (Guinness World Records)",
+   "says": "20.22 m"
+  }
+ },
+ "h-niagara": {
+  "value": 57,
+  "unit": "m",
+  "url": "https://www.niagaraparks.com/visit-niagara-parks/plan-your-visit/niagara-falls-geology-facts/",
+  "title": "Niagara Falls geology facts and figures (Niagara Parks)",
+  "says": "Horseshoe Falls 57 m from the top to the river; other sources 54 m and 48 m; American Falls 21 to 34 m to the rocks",
+  "second": {
+   "url": "https://www.niagaraparks.com/visit-niagara-parks/plan-your-visit/niagara-falls-geology-facts/",
+   "title": "Niagara Falls geology facts and figures (Niagara Parks)",
+   "says": "Horseshoe Falls 57 m from the top to the river; other sources 54 m and 48 m; American Falls 21 to 34 m to the rocks"
+  }
+ },
+ "h-pisa": {
+  "value": 56,
+  "unit": "m",
+  "url": "https://www.cbsnews.com/pictures/worlds-tallest-buildings-monuments-and-other-structures",
+  "title": "World's tallest buildings, monuments and other structures (CBS News)",
+  "says": "Height: 183 feet (about 56 m)",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa",
+   "title": "Leaning Tower of Pisa (Wikipedia)",
+   "says": "55.86 m on the low side, 56.67 m on the high side; 58.36 m from the foundation"
+  }
+ },
+ "h-taj": {
+  "value": 73,
+  "unit": "m",
+  "url": "https://en.wikipedia.org/wiki/Taj_Mahal",
+  "title": "Taj Mahal (Wikipedia)",
+  "says": "height 73 m; the finial reaches 73 m above ground; the dome itself about 35 m",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Taj_Mahal",
+   "title": "Taj Mahal (Wikipedia)",
+   "says": "height 73 m; the finial reaches 73 m above ground; the dome itself about 35 m"
+  }
+ },
+ "h-liberty": {
+  "value": 93,
+  "unit": "m",
+  "url": "https://www.nps.gov/stli/historyculture/statue-statistics.htm",
+  "title": "Statue Statistics (US National Park Service)",
+  "says": "from the ground to the tip of the torch, 93 meters; statue alone 46 meters",
+  "second": {
+   "url": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm",
+   "title": "Statue statistics (US National Park Service)",
+   "says": "ground to tip of torch 305 ft 1 in (92.99 m)"
+  }
+ },
+ "h-bigben": {
+  "value": 96,
+  "unit": "m",
+  "url": "https://www.wikipedia.org/wiki/Big_Ben",
+  "title": "Big Ben (Wikipedia)",
+  "says": "Elizabeth Tower stands at over 96 metres tall",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Big_Ben",
+   "title": "Big Ben (Wikipedia)",
+   "says": "96 m on the Parliament facts page; 96.3 m on its virtual tour; 316 ft (96 m)"
+  }
+ },
+ "h-victoria": {
+  "value": 108,
+  "unit": "m",
+  "url": "https://www.thenationalnews.com/travel/destinations/2022/06/16/10-of-the-worlds-most-impressive-waterfalls",
+  "title": "10 of the world's most impressive waterfalls (The National)",
+  "says": "height 108 metres and width 708 metres",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Victoria_Falls",
+   "title": "Victoria Falls (Wikipedia)",
+   "says": "maximum drop 108 m (355 ft); one guide says 105 m"
+  }
+ },
+ "h-hyperion": {
+  "value": 116,
+  "unit": "m",
+  "url": "https://www.guinnessworldrecords.com/world-records/tallest-tree-living",
+  "title": "Tallest tree living (Guinness World Records)",
+  "says": "116.07 metres, measured in 2019",
+  "second": {
+   "url": "https://www.smithsonianmag.com/science-nature/the-science-behind-the-oldest-trees-on-earth-180981372/",
+   "title": "The Science Behind the Oldest Trees on Earth (Smithsonian)",
+   "says": "380 feet (about 116 m)"
+  }
+ },
+ "h-londoneye": {
+  "value": 135,
+  "unit": "m",
+  "url": "https://www.londoneye.com/about-us/history/",
+  "title": "History (London Eye)",
+  "says": "rises 135 metres above the River Thames",
+  "second": {
+   "url": "https://www.foxnews.com/travel/vertigo-inducing-buildings-around-the-world",
+   "title": "Vertigo-inducing buildings around the world",
+   "says": "443 feet (about 135 m)"
+  }
+ },
+ "h-pyramid": {
+  "value": 139,
+  "unit": "m",
+  "url": "https://guinnessworldrecords.com/news/2022/10/the-tallest-structures-on-earth-pyramids-to-burj-khalifa-722926",
+  "title": "The tallest structures on Earth: Pyramids to Burj Khalifa (Guinness World Records)",
+  "says": "146.5 metres when built; 139 m after its top was removed; now around 450 feet",
+  "second": {
+   "url": "https://www.skyscrapercenter.com/building/wd/19078",
+   "title": "Great Pyramid of Giza (Skyscraper Center)",
+   "says": "138.5 m today (138.8 also quoted); about 146.6 m when built"
+  }
+ },
+ "h-unity": {
+  "value": 182,
+  "unit": "m",
+  "url": "https://en.wikipedia.com/wiki/Tallest_statue",
+  "title": "List of tallest statues (Wikipedia)",
+  "says": "Statue of Unity 182 m (597 ft), on a 58 m base",
+  "second": {
+   "url": "https://www.skyscrapercenter.com/building/statue-of-unity/21638",
+   "title": "Statue of Unity (Skyscraper Center)",
+   "says": "182 m statue; about 240 m with base"
+  }
+ },
+ "h-eiffel": {
+  "value": 330,
+  "unit": "m",
+  "url": "https://www.wikipedia.com/wiki/Tall_building",
+  "title": "List of tallest buildings and structures (Wikipedia)",
+  "says": "330 m (1,080 ft) including its antennae; other sources 324 m, 300 m",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/news/2022/10/the-tallest-structures-on-earth-pyramids-to-burj-khalifa-722926",
+   "title": "The tallest structures on Earth (Guinness World Records)",
+   "says": "330 m with antenna; 324 and 300 m also quoted"
+  }
+ },
+ "h-cn": {
+  "value": 553,
+  "unit": "m",
+  "url": "https://www.wikipedia.com/wiki/Tall_building",
+  "title": "List of tallest buildings and structures (Wikipedia)",
+  "says": "CN Tower in Toronto stands 553.3 metres tall",
+  "second": {
+   "url": "https://www.burjkhalifa.ae/?p=801",
+   "title": "Great Towers of the World (Burj Khalifa)",
+   "says": "553.3 m"
+  }
+ },
+ "h-skytree": {
+  "value": 634,
+  "unit": "m",
+  "url": "https://www.wikipedia.com/wiki/Tall_building",
+  "title": "List of tallest buildings and structures (Wikipedia)",
+  "says": "Tokyo Skytree 634 m, tallest tower in the world",
+  "second": {
+   "url": "https://www.burjkhalifa.ae/?p=801",
+   "title": "Great Towers of the World (Burj Khalifa)",
+   "says": "634 m"
+  }
+ },
+ "h-burj": {
+  "value": 828,
+  "unit": "m",
+  "url": "https://guinnessworldrecords.com/news/2022/10/the-tallest-structures-on-earth-pyramids-to-burj-khalifa-722926",
+  "title": "The tallest structures on Earth: Pyramids to Burj Khalifa (Guinness World Records)",
+  "says": "2,716 feet tall (828 meters)",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/news/2022/10/the-tallest-structures-on-earth-pyramids-to-burj-khalifa-722926",
+   "title": "The tallest structures on Earth (Guinness World Records)",
+   "says": "828 m; other lists 829.8 and 830 m"
+  }
+ },
+ "h-angel": {
+  "value": 979,
+  "unit": "m",
+  "url": "https://www.guinnessworldrecords.com/world-records/highest-waterfall-",
+  "title": "Tallest waterfall (Guinness World Records)",
+  "says": "979 m in total, longest single drop 807 m; Guinness notes debate over counting the whole 979 m",
+  "second": {
+   "url": "https://www.guinnessworldrecords.com/world-records/highest-waterfall-",
+   "title": "Tallest waterfall (Guinness World Records)",
+   "says": "979 m in total, longest single drop 807 m; Guinness notes debate over counting the whole 979 m"
+  }
+ },
+ "h-fuji": {
+  "value": 3776,
+  "unit": "m",
+  "url": "https://en.wikipedia.com/wiki/Fujisan",
+  "title": "Mount Fuji (Wikipedia)",
+  "says": "tallest mountain in Japan, at 3,776 metres (12,388 ft)",
+  "second": {
+   "url": "https://encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/highest-mountains",
+   "title": "Highest mountains (Encyclopedia.com)",
+   "says": "3,776 m"
+  }
+ },
+ "h-montblanc": {
+  "value": 4808,
+  "unit": "m",
+  "url": "https://www.wikipedia.org/wiki/Mt._Blanc",
+  "title": "Mont Blanc (Wikipedia)",
+  "says": "Wikipedia 4,805.59 m; 2021 measurement 4,807.81 m; another source 4,808 m",
+  "second": {
+   "url": "https://encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/highest-mountains",
+   "title": "Highest mountains (Encyclopedia.com)",
+   "says": "4,807 to 4,810 m"
+  }
+ },
+ "h-kilimanjaro": {
+  "value": 5895,
+  "unit": "m",
+  "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+  "title": "7 (or 8) Summits: the world's highest mountains by continent (Encyclopaedia Britannica)",
+  "says": "summit at 5,895 meters (19,341 ft)",
+  "second": {
+   "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+   "title": "7 (or 8) Summits (Britannica)",
+   "says": "5,895 m"
+  }
+ },
+ "h-aconcagua": {
+  "value": 6961,
+  "unit": "m",
+  "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+  "title": "7 (or 8) Summits: the world's highest mountains by continent (Encyclopaedia Britannica)",
+  "says": "summit elevation of 6,960.8 meters (22,837 ft)",
+  "second": {
+   "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+   "title": "7 (or 8) Summits (Britannica)",
+   "says": "6,960 to 6,962 m"
+  }
+ },
+ "h-everest": {
+  "value": 8849,
+  "unit": "m",
+  "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+  "title": "7 (or 8) Summits: the world's highest mountains by continent (Encyclopaedia Britannica)",
+  "says": "8,849 metres (29,032 ft); others give 8,848 m",
+  "second": {
+   "url": "https://eb.com/story/7-or-8-summits-the-worlds-highest-mountains-by-continent",
+   "title": "7 (or 8) Summits (Britannica)",
+   "says": "8,848.86 m; 8,850 m also quoted"
+  }
+ },
+ "l-marathon": {
+  "value": 42.195,
+  "unit": "km",
+  "url": "https://www.worldathletics.org/disciplines/road/marathon",
+  "title": "Marathon (World Athletics)",
+  "says": "standardised at 26 miles 385 yards (42.195km) in 1921",
+  "second": {
+   "url": "https://www.wikiwand.com/en/articles/Marathon",
+   "title": "Marathon (Wikipedia)",
+   "says": "42.195 km (26 miles 385 yards), fixed in 1921"
+  }
+ },
+ "l-chunnel": {
+  "value": 50.5,
+  "unit": "km",
+  "url": "https://EN.wikipedia.com/wiki/List_of_tunnels_by_country",
+  "title": "List of tunnels by country (Wikipedia)",
+  "says": "Channel Tunnel about 50.5 km total, 37.9 km under the sea",
+  "second": {
+   "url": "https://www.pbs.org/wgbh/buildingbig/wonder/structure/channel.html",
+   "title": "Channel Tunnel (PBS Building Big)",
+   "says": "31.35 miles / 50,460 m"
+  }
+ },
+ "l-panama": {
+  "value": 82,
+  "unit": "km",
+  "url": "https://Wikipedia.com/wiki/Panama_Canal",
+  "title": "Panama Canal (Wikipedia)",
+  "says": "about 82 km, deep water to deep water; shoreline to shoreline about 65 km",
+  "second": {
+   "url": "https://www.ice.org.uk/news-views-insights/inside-infrastructure/the-wonders-of-the-engineering-world",
+   "title": "The wonders of the engineering world (ICE)",
+   "says": "82 km; 77 km also quoted"
+  }
+ },
+ "l-suez": {
+  "value": 193,
+  "unit": "km",
+  "url": "https://WWW.wikipedia.org/wiki/Suez_Canal",
+  "title": "Suez Canal (Wikipedia)",
+  "says": "about 193.3 km including access channels; main waterway about 162 km",
+  "second": {
+   "url": "https://guinnessworldrecords.com/world-records/69075-longest-big-ship-canal",
+   "title": "Longest big ship canal (Guinness World Records)",
+   "says": "193.3 km with access channels; canal itself 162.25 km"
+  }
+ },
+ "l-thames": {
+  "value": 346,
+  "unit": "km",
+  "url": "https://wikipedia.com/wiki/European_river",
+  "title": "List of rivers of Europe (Wikipedia)",
+  "says": "longest river fully in England, around 346 kilometres",
+  "second": {
+   "url": "https://www.gre.ac.uk/gmc/research/projects/runningriverthames/timeline/thames",
+   "title": "Running River Thames (University of Greenwich)",
+   "says": "about 215 miles (346 km) in most sources; one data page lists 334 km"
+  }
+ },
+ "l-rhine": {
+  "value": 1230,
+  "unit": "km",
+  "url": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/major-rivers-by-length-in-km",
+  "title": "Major rivers (by length in km) (CIA World Factbook, 2022 archive)",
+  "says": "Rhine about 1,230 km; CIA listing 1,233 km",
+  "second": {
+   "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/major-rivers-by-length-in-km",
+   "title": "Major rivers by length in km (World Factbook)",
+   "says": "1,233 km; another table 1,230"
+  }
+ },
+ "l-murray": {
+  "value": 2508,
+  "unit": "km",
+  "url": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/major-rivers-by-length-in-km",
+  "title": "Major rivers (by length in km) (CIA World Factbook, 2022 archive)",
+  "says": "River Murray - 2,508 km",
+  "second": {
+   "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/major-rivers-by-length-in-km",
+   "title": "Major rivers by length in km (World Factbook)",
+   "says": "2,508 km"
+  }
+ },
+ "l-danube": {
+  "value": 2850,
+  "unit": "km",
+  "url": "https://wikipedia.com/wiki/European_river",
+  "title": "List of rivers of Europe (Wikipedia)",
+  "says": "Danube about 2,850 km, Europe's second-longest river",
+  "second": {
+   "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/major-rivers-by-length-in-km",
+   "title": "Major rivers by length in km (World Factbook)",
+   "says": "2,850 km"
+  }
+ },
+ "l-volga": {
+  "value": 3530,
+  "unit": "km",
+  "url": "https://wikipedia.com/wiki/European_river",
+  "title": "List of rivers of Europe (Wikipedia)",
+  "says": "3,531 km; another source lists 3,692 km",
+  "second": {
+   "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/major-rivers-by-length-in-km",
+   "title": "Major rivers by length in km (World Factbook)",
+   "says": "3,530 km"
+  }
+ },
+ "l-mississippi": {
+  "value": 3766,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Longest_river",
+  "title": "List of river systems by length (Wikipedia)",
+  "says": "Mississippi | 3766 km",
+  "second": {
+   "url": "https://www.nps.gov/miss/riverfacts.htm",
+   "title": "Mississippi River facts (US National Park Service)",
+   "says": "2,350 miles (Park Service), 2,300 and 2,340 (USGS), 2,320 (EPA): 3,700 to 3,780 km; an older page quotes 2,552 miles"
+  }
+ },
+ "l-mekong": {
+  "value": 4350,
+  "unit": "km",
+  "url": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/major-rivers-by-length-in-km",
+  "title": "Major rivers (by length in km) (CIA World Factbook, 2022 archive)",
+  "says": "CIA Factbook 4,350 km; another source 4,909 km",
+  "second": {
+   "url": "https://www.cia.gov/the-world-factbook/about/archives/2023/field/major-rivers-by-length-in-km",
+   "title": "Major rivers by length in km (World Factbook)",
+   "says": "4,350 km"
+  }
+ },
+ "l-congo": {
+  "value": 4700,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Longest_river",
+  "title": "List of river systems by length (Wikipedia)",
+  "says": "Congo about 4,700 km",
+  "second": {
+   "url": "https://www.sciencefocus.com/planet-earth/longest-river-in-the-world",
+   "title": "Top 10 longest rivers in the world (BBC Science Focus)",
+   "says": "4,700 km"
+  }
+ },
+ "l-yangtze": {
+  "value": 6300,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Longest_river",
+  "title": "List of river systems by length (Wikipedia)",
+  "says": "about 6,300 km; one source 6,380 kilometers",
+  "second": {
+   "url": "https://www.sciencefocus.com/planet-earth/longest-river-in-the-world",
+   "title": "Top 10 longest rivers in the world (BBC Science Focus)",
+   "says": "some 6,300 km"
+  }
+ },
+ "l-amazon": {
+  "value": 6400,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Longest_river",
+  "title": "List of river systems by length (Wikipedia)",
+  "says": "about 6,400 km; a disputed claim of 6,800 km",
+  "second": {
+   "url": "https://www.sciencefocus.com/planet-earth/longest-river-in-the-world",
+   "title": "Top 10 longest rivers in the world (BBC Science Focus)",
+   "says": "at least 6,400 km; 6,437 and 6,800 also claimed"
+  }
+ },
+ "l-nile": {
+  "value": 6650,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Longest_river",
+  "title": "List of river systems by length (Wikipedia)",
+  "says": "most common figure about 6,650 km; one source 6,695km",
+  "second": {
+   "url": "https://www.sciencefocus.com/planet-earth/longest-river-in-the-world",
+   "title": "Top 10 longest rivers in the world (BBC Science Focus)",
+   "says": "about 6,650 km; one source 6,695"
+  }
+ },
+ "l-transsib": {
+  "value": 9289,
+  "unit": "km",
+  "url": "https://structurae.net/en/structures/trans-siberian-railway",
+  "title": "Trans-Siberian Railway (Structurae)",
+  "says": "Moscow-Vladivostok track length of 9,289 kilometers",
+  "second": {
+   "url": "https://www.ice.org.uk/news-views-insights/inside-infrastructure/the-wonders-of-the-engineering-world",
+   "title": "The wonders of the engineering world (ICE)",
+   "says": "9,288.2 km"
+  }
+ },
+ "l-greatwall": {
+  "value": 21196,
+  "unit": "km",
+  "url": "https://www.wikipedia.org/wiki/Great_Wall",
+  "title": "Great Wall of China (Wikipedia)",
+  "says": "21,196.18 km in total (2012 survey); Ming-era wall about 8,850 km",
+  "second": {
+   "url": "https://www.ice.org.uk/news-views-insights/inside-infrastructure/the-wonders-of-the-engineering-world",
+   "title": "The wonders of the engineering world (ICE)",
+   "says": "21,196 km (2012 survey); about 8,850 km for the main wall"
+  }
+ },
+ "l-equator": {
+  "value": 40075,
+  "unit": "km",
+  "url": "https://en.wikipedia.com/wiki/Circumference_of_Earth",
+  "title": "Earth's circumference (Wikipedia)",
+  "says": "40,075.017 km at the equator",
+  "second": {
+   "url": "https://scaleofuniverse.com/universe/marathon",
+   "title": "Scale of the Universe",
+   "says": "around Earth at the equator, 40,075 km (24,901 miles)"
+  }
+ },
+ "l-moon": {
+  "value": 384400,
+  "unit": "km",
+  "url": "https://science.nasa.gov/moon/facts/",
+  "title": "Moon Facts (NASA Science)",
+  "says": "an average of 238,855 miles (384,400 kilometers)",
+  "second": {
+   "url": "https://www.space.com/18145-how-far-is-the-moon.html",
+   "title": "How far is the Moon? (Space.com)",
+   "says": "average 384,400 km; closest 356,400 to 363,300 km; farthest 405,500 to 406,700 km"
+  }
+ },
+ "w-ceres": {
+  "value": 940,
+  "unit": "km",
+  "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/galileanfact_table.html",
+  "title": "Galilean satellite fact sheet (NASA NSSDC)",
+  "says": "950 km; another table 934 km",
+  "second": {
+   "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/galileanfact_table.html",
+   "title": "Galilean satellite fact sheet (NASA NSSDC)",
+   "says": "950 km; another table 934 km"
+  }
+ },
+ "w-pluto": {
+  "value": 2377,
+  "unit": "km",
+  "url": "https://science.nasa.gov/dwarf-planets/pluto/facts",
+  "title": "Pluto Facts (NASA Science)",
+  "says": "equatorial diameter of about 2,377 km (1,477 miles); New Horizons about 2,370 km",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "2,377 (one table 2,300) km"
+  }
+ },
+ "w-europa": {
+  "value": 3122,
+  "unit": "km",
+  "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+  "title": "Especially interesting moons compared (UNLV)",
+  "says": "3,122 km",
+  "second": {
+   "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+   "title": "Especially interesting moons compared (UNLV)",
+   "says": "3,122 km"
+  }
+ },
+ "w-moon": {
+  "value": 3475,
+  "unit": "km",
+  "url": "https://starchild.gsfc.nasa.gov/docs/StarChild/solar_system_level2/moon_facts.html",
+  "title": "Facts about the Moon (NASA StarChild)",
+  "says": "mean diameter of the Moon is 2,159 miles (3,476 km)",
+  "second": {
+   "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+   "title": "Planetary Physical Parameters (JPL)",
+   "says": "3,475 km"
+  }
+ },
+ "w-mercury": {
+  "value": 4879,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Mercury 4,879 km",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "4,880 km"
+  }
+ },
+ "w-titan": {
+  "value": 5150,
+  "unit": "km",
+  "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+  "title": "Especially interesting moons compared (UNLV)",
+  "says": "5,150 km; 5,149 and 5,152 also quoted",
+  "second": {
+   "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+   "title": "Especially interesting moons compared (UNLV)",
+   "says": "5,150 km; 5,149 and 5,152 also quoted"
+  }
+ },
+ "w-ganymede": {
+  "value": 5268,
+  "unit": "km",
+  "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+  "title": "Especially interesting moons compared (UNLV)",
+  "says": "5,268 km; NASA sheet 5,262 km",
+  "second": {
+   "url": "https://www.physics.unlv.edu/~jeffery/astro/solar_system/moons_interesting.html",
+   "title": "Especially interesting moons compared (UNLV)",
+   "says": "5,268 km; NASA sheet 5,262 km"
+  }
+ },
+ "w-mars": {
+  "value": 6792,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Mars 6,792 km; another lists 6787",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "6,792 km"
+  }
+ },
+ "w-venus": {
+  "value": 12104,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Venus Diameter (km) 12104",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "12,104 km"
+  }
+ },
+ "w-earth": {
+  "value": 12756,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Earth Diameter (km) 12756",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "12,756.2 km"
+  }
+ },
+ "w-neptune": {
+  "value": 49528,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Neptune Diameter (km) 49528",
+  "second": {
+   "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+   "title": "Planetary Physical Parameters (JPL)",
+   "says": "49,528 (one table 48,528; mean 49,244) km"
+  }
+ },
+ "w-uranus": {
+  "value": 51118,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Uranus Diameter (km) 51118",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "51,118 km"
+  }
+ },
+ "w-saturn": {
+  "value": 120536,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Saturn 120,536 km",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "120,536 km"
+  }
+ },
+ "w-jupiter": {
+  "value": 142984,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Jupiter 142,984 km; another 142,800",
+  "second": {
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+   "title": "Planet sizes and locations (NASA)",
+   "says": "142,984 km"
+  }
+ },
+ "w-sun": {
+  "value": 1391400,
+  "unit": "km",
+  "url": "https://www.universetoday.com/articles/planets-fact-sheet",
+  "title": "Planets Fact Sheet (Universe Today)",
+  "says": "Sun 1,391,400",
+  "second": {
+   "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+   "title": "Planetary Physical Parameters (JPL)",
+   "says": "1,391,400 km"
+  }
+ },
+ "a-mayfly": {
+  "value": 0.00273973,
+  "unit": "years",
+  "url": "https://blog.animalogic.ca/blog/24-creatures-that-have-lifespans-worth-talking-about",
+  "title": "24 creatures that have lifespans worth talking about (Animalogic)",
+  "says": "The common mayfly often lasts a mere 24 hours",
+  "second": {
+   "url": "https://www.livescience.com/animals/which-animal-has-the-shortest-life-span",
+   "title": "Which animal has the shortest life span? (Live Science)",
+   "says": "one or two days; minutes in some species"
+  }
+ },
+ "a-housefly": {
+  "value": 0.0547945,
+  "unit": "years",
+  "url": "https://edis.ifas.ufl.edu/publication/IN205/pdf",
+  "title": "House fly (University of Florida IFAS)",
+  "says": "adults usually live 15 to 25 days but may live up to two months",
+  "second": {
+   "url": "https://edis.ifas.ufl.edu/publication/IN205/pdf",
+   "title": "House fly (University of Florida IFAS)",
+   "says": "adults usually live 15 to 25 days; other sources 15-30, 10-20, around 30 days"
+  }
+ },
+ "a-bee": {
+  "value": 0.109589,
+  "unit": "years",
+  "url": "https://www.ifaw.org/international/journal/animals-shortest-lifespans",
+  "title": "Animals with the shortest lifespans (IFAW)",
+  "says": "In the summer, worker bees may only live for about 40 days",
+  "second": {
+   "url": "https://en.wikipedia.org/wiki/Worker_bee",
+   "title": "Worker bee (Wikipedia)",
+   "says": "about 6 weeks in summer (Delaware); 5-7 weeks; 5-6 weeks; 3-6 weeks (Agroscope); 2-6 weeks (Wikipedia)"
+  }
+ },
+ "a-mouse": {
+  "value": 1.5,
+  "unit": "years",
+  "url": "https://www.msdvetmanual.com/multimedia/table/biological-data-of-pet-rodents",
+  "title": "Biological data of pet rodents (MSD Veterinary Manual)",
+  "says": "1 to 2 years typical; some known to reach 4",
+  "second": {
+   "url": "https://www.msdvetmanual.com/multimedia/table/biological-data-of-pet-rodents",
+   "title": "Biological data of pet rodents (MSD Veterinary Manual)",
+   "says": "1 to 2 years typical; some known to reach 4"
+  }
+ },
+ "a-hamster": {
+  "value": 2,
+  "unit": "years",
+  "url": "https://www.rvc.ac.uk/vetcompass/news/largest-study-reveals-most-common-disorders-and-lifespan-of-pet-hamsters-in-the-uk",
+  "title": "Lifespan of pet hamsters in the UK (Royal Veterinary College)",
+  "says": "UK study average 1.75 years; 1-2 years (MSD manual); 1-3; 1.5-3; 2-3 for Syrian hamsters",
+  "second": {
+   "url": "https://www.rvc.ac.uk/vetcompass/news/largest-study-reveals-most-common-disorders-and-lifespan-of-pet-hamsters-in-the-uk",
+   "title": "Lifespan of pet hamsters in the UK (Royal Veterinary College)",
+   "says": "UK study average 1.75 years; 1-2 years (MSD manual); 1-3; 1.5-3; 2-3 for Syrian hamsters"
+  }
+ },
+ "a-guineapig": {
+  "value": 5,
+  "unit": "years",
+  "url": "https://cuteness.com/blog/content/average-lifespans-of-popular-pets",
+  "title": "Average Life Spans Of Popular Pets (Cuteness)",
+  "says": "four to seven years on average; another average near 5 years",
+  "second": {
+   "url": "https://www.msdvetmanual.com/multimedia/table/biological-data-of-pet-rodents",
+   "title": "Biological data of pet rodents (MSD Veterinary Manual)",
+   "says": "4 to 8 years; other sources 5-7 and 5-8"
+  }
+ },
+ "a-rabbit": {
+  "value": 9,
+  "unit": "years",
+  "url": "https://www.pdsa.org.uk/what-we-do/blog/how-long-do-pets-live",
+  "title": "How long do pets live? (PDSA)",
+  "says": "healthy rabbits can live about 7-10 years; PetSmart 8 to 12",
+  "second": {
+   "url": "https://www.petmd.com/rabbit/care/evr_rb_how-long-do-rabbits-live",
+   "title": "How Long Do Rabbits Live? (PetMD)",
+   "says": "7 to 10 years (PetMD); 8 to 12 (Blue Cross); large breeds about 5 to 8"
+  }
+ },
+ "a-dog": {
+  "value": 11,
+  "unit": "years",
+  "url": "https://www.pdsa.org.uk/what-we-do/blog/how-long-do-pets-live",
+  "title": "How long do pets live? (PDSA)",
+  "says": "UK VetCompass study found an average of 11.2 years; seven to 14 years",
+  "second": {
+   "url": "https://www.rvc.ac.uk/vetcompass/news/new-rvc-research-helps-owners-better-understand-the-remaining-life-expectancy-of-dogs",
+   "title": "Life expectancy of UK dogs (Royal Veterinary College)",
+   "says": "life expectancy at birth 11.2 years from 30,563 UK dogs; another analysis median 12.0; one charity says about 14"
+  }
+ },
+ "a-cat": {
+  "value": 15,
+  "unit": "years",
+  "url": "https://www.pdsa.org.uk/what-we-do/blog/how-long-do-pets-live",
+  "title": "How long do pets live? (PDSA)",
+  "says": "typical range of 12-18 years",
+  "second": {
+   "url": "https://pdsa.org.uk/what-we-do/blog/how-long-do-pets-live",
+   "title": "How long do pets live? (PDSA)",
+   "says": "on average around 14 years; indoor cats 10 to 20 years"
+  }
+ },
+ "a-horse": {
+  "value": 27,
+  "unit": "years",
+  "url": "https://en.wikipedia.org/wiki/Horse",
+  "title": "Horse (Wikipedia)",
+  "says": "average lifespan of between 25 and 30 years",
+  "second": {
+   "url": "https://www.webmd.com/pets/how-long-do-horses-live",
+   "title": "How Long Do Horses Live? (WebMD)",
+   "says": "25 to 30 years for domestic horses; Thoroughbreds 25-35; wild horses 15-20"
+  }
+ },
+ "a-koi": {
+  "value": 30,
+  "unit": "years",
+  "url": "https://www.chewy.com/education/fish/general/how-long-do-koi-fish-live",
+  "title": "How Long Do Koi Fish Live? (Chewy)",
+  "says": "average lifespan of koi fish is 25-35 years with proper care",
+  "second": {
+   "url": "https://www.nationalzoo.si.edu/animals/japanese-koi",
+   "title": "Japanese koi (Smithsonian National Zoo)",
+   "says": "25 to 35 years with care; 15 and 40 also quoted"
+  }
+ },
+ "a-macaw": {
+  "value": 45,
+  "unit": "years",
+  "url": "https://cn.mandai.com/en/bird-paradise/animals-and-zones/crimson-wetlands/scarlet-macaw.html",
+  "title": "Scarlet macaw (Mandai Bird Paradise)",
+  "says": "40 to 50 years in the wild, up to 75 years under human care",
+  "second": {
+   "url": "https://animaldiversity.org/accounts/Ara_macao/",
+   "title": "Ara macao (Animal Diversity Web)",
+   "says": "40 to 50 years wild, up to 75 in human care; one source about 30"
+  }
+ },
+ "a-elephant": {
+  "value": 65,
+  "unit": "years",
+  "url": "https://ifaw.org/journal/animals-longest-lifespans",
+  "title": "Animals with the longest lifespans (IFAW)",
+  "says": "60-70 years; approximately 70 years; maximum about 74",
+  "second": {
+   "url": "https://www.nationalgeographic.com/animals/mammals/facts/elephants",
+   "title": "African elephant (National Geographic)",
+   "says": "up to 70 years; typically 60 or 70; wild females in one study median 56 years; maximum about 74"
+  }
+ },
+ "a-tortoise": {
+  "value": 100,
+  "unit": "years",
+  "url": "https://ifaw.org/journal/animals-longest-lifespans",
+  "title": "Animals with the longest lifespans (IFAW)",
+  "says": "average lifespan of 100 plus years; another 150 years",
+  "second": {
+   "url": "https://www.nationalgeographic.com/animals/reptiles/facts/galapagos-tortoise",
+   "title": "Galapagos tortoise (National Geographic)",
+   "says": "over 100 years; oldest about 175 to 177"
+  }
+ },
+ "a-bowhead": {
+  "value": 211,
+  "unit": "years",
+  "url": "https://ifaw.org/journal/animals-longest-lifespans",
+  "title": "Animals with the longest lifespans (IFAW)",
+  "says": "live for approximately 200 years; one whale estimated at about 211",
+  "second": {
+   "url": "https://www.sciencenews.org/article/study-ranks-greenland-shark-longest-lived-vertebrate",
+   "title": "Study ranks Greenland shark as longest-lived vertebrate (Science News)",
+   "says": "can live for around 211 years"
+  }
+ },
+ "a-shark": {
+  "value": 392,
+  "unit": "years",
+  "url": "https://ifaw.org/journal/animals-longest-lifespans",
+  "title": "Animals with the longest lifespans (IFAW)",
+  "says": "2016 radiocarbon study: average adult longevity of 272 years, maximum 392 (+-120)",
+  "second": {
+   "url": "https://www.sciencenews.org/article/study-ranks-greenland-shark-longest-lived-vertebrate",
+   "title": "Study ranks Greenland shark as longest-lived vertebrate (Science News)",
+   "says": "oldest was 392 years, between 272 and 512"
+  }
+ },
+ "a-clam": {
+  "value": 507,
+  "unit": "years",
+  "url": "https://www.wikipedia.org/wiki/Oldest_organisms",
+  "title": "List of longest-living organisms (Wikipedia)",
+  "says": "counting the bands in a sectioned shell, one clam found to be 507 years old",
+  "second": {
+   "url": "https://hekint.org/2024/05/02/ming-the-clam-methodical-measurement-of-the-maturity-of-the-methuselah-of-mollusks/",
+   "title": "Ming the clam (Hektoen International)",
+   "says": "507 years"
+  }
+ },
+ "a-sequoia": {
+  "value": 3266,
+  "unit": "years",
+  "url": "https://en.wikipedia.org/wiki/Sequoiadendron_giganteum",
+  "title": "Sequoiadendron giganteum (Wikipedia)",
+  "says": "oldest known giant sequoia reached 3,266 years",
+  "second": {
+   "url": "https://www.smithsonianmag.com/science-nature/the-science-behind-the-oldest-trees-on-earth-180981372/",
+   "title": "The Science Behind the Oldest Trees on Earth (Smithsonian)",
+   "says": "3,266 years, a cut tree"
+  }
+ },
+ "a-bristlecone": {
+  "value": 4855,
+  "unit": "years",
+  "url": "https://www.livescience.com/32850-worlds-oldest-living-organism.html",
+  "title": "What's the Oldest Living Organism? (Live Science)",
+  "says": "Methuselah is 4,855 years old, the oldest single-living tree",
+  "second": {
+   "url": "https://www.smithsonianmag.com/science-nature/the-science-behind-the-oldest-trees-on-earth-180981372/",
+   "title": "The Science Behind the Oldest Trees on Earth (Smithsonian)",
+   "says": "about 4,850 to 4,855 years"
+  }
+ }
+}
