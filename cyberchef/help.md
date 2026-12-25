@@ -6,6 +6,8 @@ This copy is unofficial. GCHQ did not endorse it.
 
 ## The four panes
 
+On a phone the panes keep their full size: slide the page sideways to go from one to the next. Start on Recipe, Input or Output; a slide that starts on an operation picks that operation up. Two quick taps add an operation, and Search is the quickest way to find one.
+
 - **Operations** (left) — the catalogue. Search by name. Double-click or drag into the recipe.
 - **Recipe** — the steps, in order. Drag to reorder. Double-click a step to remove it. Each step has its own arguments (the “ingredients”).
 - **Input** — type, paste, or drop a file. New tabs hold extra inputs.
@@ -27,9 +29,9 @@ Hover a control and press `F1` for the original in-app help on that control.
 
 **Encrypt / decrypt.** AES, DES, Blowfish, RC4, XOR — under **Ciphers** / **Crypto**. You supply the key in the step. Nothing leaves this device.
 
-**Compress.** Gzip, zlib, Bzip2. **From Hexdump** then **Gunzip** is a frequent pair.
+**Compress.** Gzip, zlib, LZMA. **From Hexdump** then **Gunzip** is a frequent pair.
 
-**Pick data apart.** Regex, JSON, JWT, protobuf, X.509 certificates, timestamps, User-Agent strings.
+**Pick data apart.** Regex, JSON, JWT, raw protobuf, X.509 certificates, timestamps, User-Agent strings.
 
 Save a recipe with the disk icon (a name on this device, or a Chef / JSON blob you can paste later). Load it from the folder icon.
 
@@ -49,7 +51,12 @@ A few operations need the network or an extra language pack, and this copy has n
 - **Show on map**
 - **OCR** (reading text in a picture)
 
-They fail and say so. Image rendering, hashes, ciphers, and the rest still run here.
+A few more need to write and run their own code while they work, which an app in GifOS may not do:
+
+- **CSS selector**, **Template**, **YARA Rules**, **Avro to JSON**, **Bzip2 Compress**
+- **Protobuf Encode**, and **Protobuf Decode** with a schema (without one it works)
+
+They fail and say so. **Render PDF** shows an empty result, because an app cannot hold a second page inside it. Image rendering, hashes, ciphers, and the rest still run here.
 
 **Download CyberChef** in the banner is the original site’s zip link; it will not fetch from here.
 
