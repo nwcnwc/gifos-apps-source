@@ -114,3 +114,8 @@ body { max-height: none; box-sizing: border-box; }
   }
   .has-lesson .meet { display: none; }
 }
+
+/* The phone's own keyboard is up: the lesson and the quiet line step aside, so the grid keeps its rows. */
+@media (pointer: coarse) and (max-width: 599px) and (max-height: 480px) {
+  .lesson, .meet { display: none; }
+}
