@@ -153,6 +153,8 @@ reload. For a minute after it wakes it takes the board as it finds it.
 
 ## Limits of the meeting
 
+- **On a phone, a warning about cheating shows only when the game is open in full.** The small strip under the
+  faces does not show it.
 - **When the person who shared the game leaves the meeting or reloads the page, the game ends for everyone.** Somebody has to share it again.
 - **A guest who reloads can take a minute or longer until they are back** in their seat and their first tap is heard. They watch until then;
   no score is lost.

@@ -129,6 +129,8 @@ Some things need no scorekeeper, and some no change to the game at all:
 
 ## Known gaps
 
+- **On a phone, a warning about cheating shows only when the game is open in full.** The small strip under the
+  faces does not show it.
 - **In a meeting the game closes for everyone when the person who shared it leaves the meeting or reloads the page.**
   That is a limit of the meeting too. The first screen says so to the sharer. Anyone, the sharer included, can stop playing with "Watch instead" and stay;
   if that person kept score, the next player takes over at once.

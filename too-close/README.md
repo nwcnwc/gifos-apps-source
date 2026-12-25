@@ -146,6 +146,8 @@ Play with people you trust: the device that keeps the score has to be believed f
 
 ## Limits of the meeting
 
+- **On a phone, a warning about cheating shows only when the game is open in full.** The small strip under the
+  faces does not show it.
 - **The game ends when the person who shared it leaves the meeting or reloads.** Their device also holds the master copy
   of the shared rows. A modified one can drop or delay them: a crop that does not arrive, a guess that does not reach the owner.
 - **A guest who reloads can take a minute or longer until they are back in the game.** The reload loses that device's
