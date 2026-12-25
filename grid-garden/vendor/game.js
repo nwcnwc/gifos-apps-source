@@ -35,6 +35,10 @@
     level: 0,
     answers: {},
     solved: [],
+    // GifOS: a friend's CSS for a bed, by level name. While the box still holds exactly that, it is on the screen but not
+    // this gardener's answer, and it goes neither into answers nor into the save.
+    theirs: {},
+    place: null,          // the level this gardener went to; a friend may show another one
     changed: false,
     advancing: false,
     skipPersist: false,
@@ -113,7 +117,7 @@
         }
       });
 
-      var checkSoon = game.debounce(function () { game.check(); }, 200);
+      var checkSoon = game.debounce(function () { game.check(); game.place = game.level; game.persist(); }, 200);
       on($('code'), 'input', function () {
         game.changed = true;
         remClass($('next'), 'animated');
@@ -239,6 +243,8 @@
       if (this.level === 0) addClass(qs('.arrow.left')[0], 'disabled');
       if (this.level === levels.length - 1) addClass(qs('.arrow.right')[0], 'disabled');
 
+      if (opts.remote) game.theirs[level.name] = opts.code || '';
+      else game.place = game.level;
       var answer = opts.code != null ? opts.code : (game.answers[level.name] || '');
       $('code').value = answer;
       try { $('code').focus(); } catch (e) {}
@@ -369,10 +375,11 @@
           height: Math.floor(parseFloat(cs.height))
         });
         var val = el.getAttribute('data-color');
-        if (!(key in treatments) || treatments[key] !== val) correct = false;
+        // GifOS: before the window has a size every bed measures 0 by 0, and everything would look solved.
+        if (!r.width || !(key in treatments) || treatments[key] !== val) correct = false;
       });
       if (correct && qs('.plant').length) {
-        if (game.solved.indexOf(level.name) === -1) game.solved.push(level.name);
+        if (!game.isTheirs(level) && game.solved.indexOf(level.name) === -1) game.solved.push(level.name);
         var marker = document.querySelector('[data-level="' + game.level + '"]');
         if (marker) addClass(marker, 'solved');
         remClass($('next'), 'disabled');
@@ -388,8 +395,10 @@
     saveAnswer: function () {
       var level = levels[this.level];
       if (!level) return;
-      game.answers[level.name] = $('code').value;
+      if (!game.isTheirs(level)) game.answers[level.name] = $('code').value;
     },
+
+    isTheirs: function (level) { return game.theirs[level.name] === $('code').value; },
 
     tryagain: function () {
       addClass($('editor'), 'animated');
@@ -420,7 +429,7 @@
       if (game.skipPersist) return;
       if (typeof game.onPersist === 'function') {
         game.onPersist({
-          level: game.level,
+          level: game.place == null ? game.level : game.place,
           answers: game.answers,
           solved: game.solved.slice()
         });
@@ -430,6 +439,7 @@
     setCode: function (code, opts) {
       opts = opts || {};
       if ($('code').value === code) return;
+      if (opts.remote) game.theirs[levels[game.level].name] = code;
       game.skipPersist = !!opts.remote;
       $('code').value = code;
       game.check();
