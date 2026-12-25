@@ -7,6 +7,8 @@
 
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var renderTimer = 0;
   var seq = 0;
@@ -195,15 +197,16 @@
       });
     }
     draw();
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     saveDb.get('doc').then(function (row) {
-      if (!row || (root.MMMp && root.MMMp.busy && root.MMMp.busy())) return;
+      if (!row) return;
       if (row.text) { $('src').value = row.text; draw(); }
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   root.MMApp = {
+    saved: saved,
     draw: draw,
     persist: persist,
     sample: SAMPLE,
