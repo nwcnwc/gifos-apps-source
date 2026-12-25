@@ -39,6 +39,7 @@ html, body {
 #panel-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 #panel-head strong { font-size: 15px; }
 #hint { color: var(--muted); font-size: 12px; }
+#together { font-size: 13px; }
 #sketch-wrap {
   flex: 1 1 auto; min-height: 180px; background: #0a0d13;
   border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
