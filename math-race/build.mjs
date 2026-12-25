@@ -4,7 +4,7 @@
 // Node 18: CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/math-race/build.mjs
-import { mathRaceIcon, screenshotPng } from './icon.mjs';
+import { mathRaceIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -194,13 +194,7 @@ if (!files['COPYING-math-race.txt'].includes('Iván Loire') && !files['COPYING-m
 
 // Never clobber a real Playwright cover with the procedural fallback.
 const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath)) {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  if (shot.length < 1000) throw new Error('screenshot png looks empty');
-  writeFileSync(shotPath, shot);
-  console.log('wrote apps/math-race/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
-} else {
+{   // taken from the running app, see screenshot.json
   const keep = readFileSync(shotPath);
   if (keep[0] !== 0x89 || keep[1] !== 0x50) throw new Error('screenshot.png is not a PNG');
   if (keep.length < 1000) throw new Error('screenshot.png looks empty');
