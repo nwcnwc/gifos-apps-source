@@ -310,7 +310,7 @@ async function playPage() {
   {
     const db = memDb(); let back = null;
     const P = bootPage({ gifos: { db: () => db, onBack: (f) => { back = f; } } });
-    check('index.html loads shim, then three, then the game, then app.js', P.scripts.join(',') === 'shim.js,vendor/three.min.js,vendor/game.js,app.js', P.scripts);
+    check('index.html loads shim, then the sounds, then three, then the game, then app.js', P.scripts.join(',') === 'shim.js,sounds.js,vendor/three.min.js,vendor/game.js,app.js', P.scripts);
     check('the page boots: the game exposes startGame / setTool / STATE', typeof P.win.startGame === 'function' && typeof P.win.setTool === 'function' && !!P.STATE());
     await flushP(); P.runTimers();
     check('Continue Game is hidden until a save exists', P.byId('load-btn').style.display === 'none');
@@ -454,6 +454,22 @@ function cssResolve() {
     check('the build guard passes the shipped page', !!guard && runGuard(real) === 'ok', runGuard(real));
     const cdn = real.replace('</head>', '<!-- --><link rel="stylesheet" href="//cdn.tailwindcss.com/x.css"></head>');
     check('build.mjs refuses a CDN in packed HTML', !!guard && runGuard(cdn) !== 'ok', runGuard(cdn));
+  }
+
+  // Every sound the game makes comes out of the GIF, and one that is stopped before it arrived stays quiet.
+  {
+    const asked = [], log = [];
+    const win = { Promise, RegExp, Blob: function (p) { this.p = p; }, URL: { createObjectURL: (b) => 'blob:' + b.p[0] },
+      gifos: { assets: (p) => { asked.push(p); return Promise.resolve(p); } },
+      Audio: function () { this.src = ''; this.play = () => { log.push(this.src); return Promise.resolve(); }; this.pause = () => {}; } };
+    win.window = win; vm.createContext(win); vm.runInContext(read('sounds.js'), win);
+    const names = [...new Set([...read('vendor/game.js').matchAll(/new Audio\("([^"]+)"\)/g)].map((m) => m[1]))];
+    const build = read('build.mjs');
+    check('the GIF holds every sound the game asks for', names.length >= 4 && names.every((n) => build.includes("'." + n + "'")), names);
+    for (const n of names) await new win.Audio(n).play();
+    check('each one plays from the GIF', log.length === names.length && log.every((s) => s.startsWith('blob:sounds/')), log);
+    log.length = 0; const a = new win.Audio('assets/sounds/not-asked-before.mp3'); const p = a.play(); a.pause(); await p;
+    check('music switched off before it arrived does not start', log.length === 0, log);
   }
 
   if (failures) {
