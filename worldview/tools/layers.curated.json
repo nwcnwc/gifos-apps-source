@@ -83,25 +83,23 @@
     { "id": "BlueMarble_ShadedRelief", "title": "Blue Marble, Shaded Relief", "sub": "NASA Visible Earth", "m": "blue-marble", "period": "static", "set": "500m" },
     { "id": "BlueMarble_NextGeneration", "title": "Blue Marble, Next Generation", "sub": "NASA Visible Earth — a month at a time", "m": "blue-marble", "period": "monthly", "start": "2004-01-01", "end": "2004-12-01", "set": "500m" },
 
-    { "id": "MODIS_Terra_SurfaceReflectance_Bands143", "title": "Surface Reflectance (Bands 1-4-3)", "sub": "Terra / MODIS", "m": "surface-reflectance", "start": "2000-02-24", "set": "250m" },
-    { "id": "MODIS_Terra_SurfaceReflectance_Bands721", "title": "Surface Reflectance (Bands 7-2-1)", "sub": "Terra / MODIS", "m": "surface-reflectance", "start": "2000-02-24", "set": "250m" },
-    { "id": "MODIS_Aqua_SurfaceReflectance_Bands143", "title": "Surface Reflectance (Bands 1-4-3)", "sub": "Aqua / MODIS", "m": "surface-reflectance", "start": "2002-07-04", "set": "250m" },
+    { "id": "MODIS_Terra_SurfaceReflectance_Bands143", "title": "Surface Reflectance (Bands 1-4-3)", "sub": "Terra / MODIS", "m": "surface-reflectance", "start": "2000-02-24", "set": "500m" },
+    { "id": "MODIS_Terra_SurfaceReflectance_Bands721", "title": "Surface Reflectance (Bands 7-2-1)", "sub": "Terra / MODIS", "m": "surface-reflectance", "start": "2000-02-24", "set": "500m" },
+    { "id": "MODIS_Aqua_SurfaceReflectance_Bands143", "title": "Surface Reflectance (Bands 1-4-3)", "sub": "Aqua / MODIS", "m": "surface-reflectance", "start": "2002-07-04", "set": "500m" },
     { "id": "Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual", "title": "Landsat WELD True Color (annual)", "sub": "Landsat 7 / ETM+ — one image per year, 30 m", "m": "surface-reflectance", "period": "yearly", "start": "1999-01-01", "end": "2011-01-01", "set": "31.25m" },
-    { "id": "HLS_False_Color_Landsat", "title": "False Colour (Landsat, 30 m)", "sub": "HLS — Harmonized Landsat Sentinel-2", "m": "surface-reflectance", "start": "2013-04-11", "set": "31.25m" },
-    { "id": "HLS_False_Color_Sentinel", "title": "False Colour (Sentinel-2, 30 m)", "sub": "HLS — Harmonized Landsat Sentinel-2", "m": "surface-reflectance", "start": "2015-11-28", "set": "31.25m" },
 
     { "id": "GOES-East_ABI_GeoColor", "title": "GeoColor", "sub": "GOES-East / ABI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "1km", "recent": 30 },
     { "id": "GOES-West_ABI_GeoColor", "title": "GeoColor", "sub": "GOES-West / ABI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "1km", "recent": 30 },
     { "id": "Himawari_AHI_Band3_Red_Visible_1km", "title": "Red Visible (Band 3)", "sub": "Himawari / AHI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "1km", "recent": 30 },
     { "id": "GOES-East_ABI_Band13_Clean_Infrared", "title": "Clean Infrared (Band 13)", "sub": "GOES-East / ABI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "2km", "recent": 30 },
-    { "id": "GOES-East_ABI_FireTemp", "title": "Fire Temperature", "sub": "GOES-East / ABI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "2km", "recent": 30 },
+    { "id": "GOES-East_ABI_FireTemp", "title": "Fire Temperature", "sub": "GOES-East / ABI — every 10 minutes", "m": "geostationary", "period": "10min", "start": "2019-01-01", "set": "1km", "recent": 30 },
 
-    { "id": "MODIS_Terra_Thermal_Anomalies_Day", "title": "Fires and Thermal Anomalies (day)", "sub": "Terra / MODIS", "m": "fires", "start": "2000-11-01", "set": "1km", "featured": 1 },
-    { "id": "MODIS_Terra_Thermal_Anomalies_Night", "title": "Fires and Thermal Anomalies (night)", "sub": "Terra / MODIS", "m": "fires", "start": "2000-11-01", "set": "1km" },
-    { "id": "MODIS_Aqua_Thermal_Anomalies_Day", "title": "Fires and Thermal Anomalies (day)", "sub": "Aqua / MODIS", "m": "fires", "start": "2002-07-04", "set": "1km" },
-    { "id": "VIIRS_SNPP_Thermal_Anomalies_375m_Day", "title": "Fires and Thermal Anomalies, 375 m (day)", "sub": "Suomi NPP / VIIRS", "m": "fires", "start": "2015-11-24", "set": "250m", "featured": 1 },
-    { "id": "VIIRS_SNPP_Thermal_Anomalies_375m_Night", "title": "Fires and Thermal Anomalies, 375 m (night)", "sub": "Suomi NPP / VIIRS", "m": "fires", "start": "2015-11-24", "set": "250m" },
-    { "id": "VIIRS_NOAA20_Thermal_Anomalies_375m_Day", "title": "Fires and Thermal Anomalies, 375 m (day)", "sub": "NOAA-20 / VIIRS", "m": "fires", "start": "2018-01-05", "set": "250m" },
+    { "id": "MODIS_Terra_Thermal_Anomalies_Day", "title": "Fires and Thermal Anomalies (day)", "sub": "Terra / MODIS", "m": "fires", "start": "2000-11-01", "set": "1km", "featured": 1, "wms": 1 },
+    { "id": "MODIS_Terra_Thermal_Anomalies_Night", "title": "Fires and Thermal Anomalies (night)", "sub": "Terra / MODIS", "m": "fires", "start": "2000-11-01", "set": "1km", "wms": 1 },
+    { "id": "MODIS_Aqua_Thermal_Anomalies_Day", "title": "Fires and Thermal Anomalies (day)", "sub": "Aqua / MODIS", "m": "fires", "start": "2002-07-04", "set": "1km", "wms": 1 },
+    { "id": "VIIRS_SNPP_Thermal_Anomalies_375m_Day", "title": "Fires and Thermal Anomalies, 375 m (day)", "sub": "Suomi NPP / VIIRS", "m": "fires", "start": "2015-11-24", "set": "250m", "featured": 1, "wms": 1 },
+    { "id": "VIIRS_SNPP_Thermal_Anomalies_375m_Night", "title": "Fires and Thermal Anomalies, 375 m (night)", "sub": "Suomi NPP / VIIRS", "m": "fires", "start": "2015-11-24", "set": "250m", "wms": 1 },
+    { "id": "VIIRS_NOAA20_Thermal_Anomalies_375m_Day", "title": "Fires and Thermal Anomalies, 375 m (day)", "sub": "NOAA-20 / VIIRS", "m": "fires", "start": "2018-01-05", "set": "250m", "wms": 1 },
 
     { "id": "MODIS_Combined_Value_Added_AOD", "title": "Aerosol Optical Depth (combined)", "sub": "Terra + Aqua / MODIS", "m": "aerosol", "start": "2000-02-24", "set": "2km", "opacity": 0.8 },
     { "id": "MODIS_Terra_Aerosol", "title": "Aerosol Optical Depth", "sub": "Terra / MODIS", "m": "aerosol", "start": "2000-02-24", "set": "2km", "opacity": 0.8 },
@@ -109,7 +107,7 @@
 
     { "id": "AIRS_L2_Dust_Score_Day", "title": "Dust Score (day)", "sub": "Aqua / AIRS", "m": "dust", "start": "2013-01-01", "set": "2km", "opacity": 0.8 },
     { "id": "AIRS_L2_Dust_Score_Night", "title": "Dust Score (night)", "sub": "Aqua / AIRS", "m": "dust", "start": "2013-01-01", "set": "2km", "opacity": 0.8 },
-    { "id": "GOES-East_ABI_Dust", "title": "Dust RGB", "sub": "GOES-East / ABI — every 10 minutes", "m": "dust", "period": "10min", "start": "2019-01-01", "set": "2km", "recent": 30 },
+    { "id": "GOES-East_ABI_Dust", "title": "Dust RGB", "sub": "GOES-East / ABI — every 10 minutes", "m": "dust", "period": "10min", "start": "2019-01-01", "set": "1km", "recent": 30 },
 
     { "id": "OPERA_L3_Dynamic_Surface_Water_Extent-HLS", "title": "Dynamic Surface Water Extent (30 m)", "sub": "OPERA / HLS", "m": "surface-water", "start": "2023-04-10", "set": "31.25m" },
     { "id": "OPERA_L3_DIST-ALERT-HLS_Color_Index", "title": "Vegetation Disturbance Alert (30 m)", "sub": "OPERA / HLS", "m": "vegetation-disturbance", "start": "2022-01-01", "set": "31.25m" },
@@ -132,7 +130,6 @@
 
     { "id": "MODIS_Terra_NDVI_8Day", "title": "Vegetation Index, NDVI (8-day)", "sub": "Terra / MODIS", "m": "vegetation", "period": "8day", "start": "2000-02-18", "set": "250m", "opacity": 0.85 },
     { "id": "MODIS_Terra_L3_NDVI_Monthly", "title": "Vegetation Index, NDVI (monthly)", "sub": "Terra / MODIS", "m": "vegetation", "period": "monthly", "start": "2000-02-01", "set": "1km", "opacity": 0.85 },
-    { "id": "HLS_NDVI_Landsat", "title": "Vegetation Index, NDVI (30 m)", "sub": "HLS / Landsat", "m": "vegetation", "start": "2013-04-11", "set": "31.25m", "opacity": 0.85 },
 
     { "id": "MODIS_Terra_NDSI_Snow_Cover", "title": "Snow Cover (NDSI)", "sub": "Terra / MODIS", "m": "snow", "start": "2000-02-24", "set": "500m", "opacity": 0.85 },
     { "id": "MODIS_Aqua_NDSI_Snow_Cover", "title": "Snow Cover (NDSI)", "sub": "Aqua / MODIS", "m": "snow", "start": "2002-07-04", "set": "500m", "opacity": 0.85 },
@@ -152,12 +149,12 @@
     { "id": "AMSRU2_Sea_Ice_Concentration_12km", "title": "Sea Ice Concentration (12 km)", "sub": "GCOM-W1 / AMSR2", "m": "sea-ice", "start": "2012-07-02", "set": "2km", "opacity": 0.9 },
     { "id": "GHRSST_L4_MUR25_Sea_Ice_Concentration", "title": "Sea Ice Concentration (25 km)", "sub": "MUR25", "m": "sea-ice", "start": "2002-09-01", "set": "2km", "opacity": 0.9 },
 
-    { "id": "Coastlines_15m", "title": "Coastlines", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "250m", "ref": 1 },
-    { "id": "Reference_Features_15m", "title": "Borders and Roads", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "250m", "ref": 1 },
-    { "id": "Reference_Labels_15m", "title": "Place Labels", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "250m", "ref": 1 },
+    { "id": "Coastlines_15m", "title": "Coastlines", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "15.625m", "ref": 1 },
+    { "id": "Reference_Features_15m", "title": "Borders and Roads", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "15.625m", "ref": 1 },
+    { "id": "Reference_Labels_15m", "title": "Place Labels", "sub": "OpenStreetMap / Natural Earth, 15 m", "m": "reference", "period": "static", "set": "15.625m", "ref": 1 },
 
-    { "id": "OrbitTracks_Aqua_Ascending", "title": "Orbital Track, Aqua (ascending)", "sub": "Aqua — with crossing times", "m": "orbits", "start": "2002-07-04", "set": "2km", "ref": 1 },
-    { "id": "OrbitTracks_Terra_Descending", "title": "Orbital Track, Terra (descending)", "sub": "Terra — with crossing times", "m": "orbits", "start": "2000-02-24", "set": "2km", "ref": 1 },
-    { "id": "OrbitTracks_Suomi_NPP_Ascending", "title": "Orbital Track, Suomi NPP (ascending)", "sub": "Suomi NPP — with crossing times", "m": "orbits", "start": "2015-11-24", "set": "2km", "ref": 1 }
+    { "id": "OrbitTracks_Aqua_Ascending", "title": "Orbital Track, Aqua (ascending)", "sub": "Aqua — with crossing times", "m": "orbits", "start": "2002-07-04", "set": "2km", "ref": 1, "wms": 1 },
+    { "id": "OrbitTracks_Terra_Descending", "title": "Orbital Track, Terra (descending)", "sub": "Terra — with crossing times", "m": "orbits", "start": "2000-02-24", "set": "2km", "ref": 1, "wms": 1 },
+    { "id": "OrbitTracks_Suomi_NPP_Ascending", "title": "Orbital Track, Suomi NPP (ascending)", "sub": "Suomi NPP — with crossing times", "m": "orbits", "start": "2015-11-24", "set": "2km", "ref": 1, "wms": 1 }
   ]
 }

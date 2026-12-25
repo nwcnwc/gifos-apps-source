@@ -20,8 +20,8 @@ async function run(stopped, wire) {
     asked.push(url);
     if (!wire.on) throw new Error('Failed to fetch');
     const id = url.replace('/1.0.0/', '/').split('/best/')[1].split('/')[0], last = stopped[id];
-    if (/\.xml$/.test(url)) {
-      const end = last === undefined ? url.slice(-14, -4) : last;
+    if (/\.xml\?/.test(url)) {
+      const end = last === undefined ? url.split('--')[1].slice(0, 10) : last;
       return { ok: true, status: 200, text: async () => '<Domain>' + (end ? '2000-02-24/' + end + '/P1D' : '') + '</Domain>' };
     }
     const day = url.split('/default/')[1].slice(0, 10);

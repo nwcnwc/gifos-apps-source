@@ -605,7 +605,7 @@
 
   /*
    * WITH THE CONNECTION OFF, MOST OF THIS LIST IS A PROMISE THE FILE CANNOT
-   * KEEP. Offline you could tick any of 74 layers and every one of them drew
+   * KEEP. Offline you could tick any of 71 layers and every one of them drew
    * nothing, with no warning until the empty map. The file knows exactly which
    * layers it is holding bytes for, so say it: a banner at the top, an "in this
    * file" tag on the ones that will draw, and the rest visibly not available

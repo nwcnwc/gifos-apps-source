@@ -24,7 +24,7 @@ listed — the top row is the thing you see first.
   its legend.
 - **Drag the dotted handle** to reorder. An overlay under an opaque base layer
   is invisible — that is usually what has happened when a layer "does nothing".
-- **Add layers** opens the catalogue: 74 layers, grouped the way NASA groups
+- **Add layers** opens the catalogue: 71 layers, grouped the way NASA groups
   them, with a search box. Try `fire`, `ice`, `aerosol`, `night`,
   `temperature`, `chlorophyll`.
 - Five layers live inside this app and need no connection at all: **Blue
