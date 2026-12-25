@@ -34,7 +34,7 @@ button, .file {
   min-height: 42px;
 }
 button:hover, .file:hover { border-color: var(--accent); }
-.file { display: inline-block; position: relative; overflow: hidden; }
+.file { display: inline-flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
 .file input {
   position: absolute; inset: 0; opacity: 0; cursor: pointer;
 }
@@ -93,7 +93,7 @@ table.pvtTable tbody tr td {
   border: 1px dashed var(--line);
   min-height: 42px;
 }
-.pvtHorizList li span.pvtAttr, .pvtVertList li span.pvtAttr {
+.pvtAxisContainer li span.pvtAttr {
   background: #243044;
   border-color: var(--line);
   color: var(--ink);
@@ -114,7 +114,9 @@ select, .pvtFilterBox, .pvtAggregator, .pvtRenderer {
 }
 @media (max-width: 700px), (pointer: coarse) {
   .assign.has-fields { display: block; }
-  .pvtUnused { display: none !important; }
+  /* Unused fields are in the menus above; the filters live in this cell, so only its chips go. */
+  .pvtUnused > li { display: none !important; }
+  .pvtUi .pvtUnused { padding: 0; border: 0; background: none; height: 0; min-height: 0; }
   .pvtHorizList li span.pvtAttr, .pvtVertList li span.pvtAttr {
     padding: 8px 12px;
     font-size: 15px;
@@ -124,4 +126,76 @@ select, .pvtFilterBox, .pvtAggregator, .pvtRenderer {
 @media (max-width: 640px) {
   .wrap { padding: .75rem .7rem 2rem; }
   h1 { font-size: 1.35rem; }
+}
+
+/* The grid's own words and menus match the rest of the app. */
+table.pvtTable thead tr th, table.pvtTable tbody tr th { font-size: 12px; }
+.pvtTriangle, .pvtAxisContainer li span.pvtAttr .pvtTriangle { color: #a9b3c4; }
+.pvtRenderer, .pvtAggregator {
+  border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-size: 14px; padding: .3rem .4rem; min-height: 34px; margin: 2px 0;
+}
+.pvtUi { position: relative; } /* so a filter opens beside the field it belongs to */
+.pvtFilterBox { border-radius: 10px; text-align: center; }
+.pvtFilterBox .count { color: var(--muted); }
+.pvtFilterBox button { margin: 0 .2rem; }
+.pvtFilterBox p { white-space: normal; }
+.pvtCheckContainer { border-color: var(--line); }
+.pvtFilterBox input[type='text'] { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .55rem; }
+button:active, .file:active { filter: brightness(1.25); }
+button:focus-visible, select:focus-visible, textarea:focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 700px), (pointer: coarse) {
+  /* Summarise and View sit with the field menus here, so the grid does not repeat them. */
+  .pvtUi .pvtRenderer, .pvtUi .pvtAggregator { display: none; }
+  .assign-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .assign-opts select { width: 100%; min-width: 0; }
+  /* A filter opens in the middle of the screen, whole, wherever the page is scrolled. */
+  .pvtFilterBox {
+    position: fixed; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%);
+    width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55);
+  }
+}
+/* A finger gets the full tap height, and a phone does not zoom in on a text field. */
+@media (pointer: coarse) {
+  button, .file, .assign-row select, .assign-opts select, .pvtFilterBox button { min-height: 44px; }
+  .assign-row select, .assign-opts select, .paste-wrap textarea, .pvtFilterBox input[type='text'] { font-size: 16px; }
+  .paste-wrap summary { min-height: 44px; line-height: 44px; padding: 0; }
+  .pvtRowOrder, .pvtColOrder { width: 44px; height: 44px; line-height: 44px; margin: 0; text-align: center; font-size: 18px; }
+  .pvtAxisContainer li span.pvtAttr { display: inline-block; padding: 0 0 0 12px; line-height: 42px; }
+  .pvtTriangle { display: inline-block; min-width: 42px; text-align: center; }
+  .pvtHorizList li { display: inline-block; }
+  .pvtAxisContainer li { padding: 3px; }
+  .pvtCheckContainer p { margin: 0; }
+  .pvtCheckContainer label { display: block; min-height: 44px; line-height: 44px; }
+}
+@media (max-width: 640px) {
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom: .3rem; }
+  .status { grid-column: 1 / -1; }
+}
+html[data-compact] .lead { margin-bottom: .6rem; }
+html[data-compact] .paste-wrap { margin-bottom: .3rem; }
+html[data-compact] .assign { padding: .55rem .7rem; }
+html[data-compact] .assign-lead { margin-bottom: .3rem; }
+html[data-compact] .assign-row { padding: .12rem 0; }
+
+/* A phone on its side: menus on the left, the table always in view on the right. */
+@media (min-width: 641px) and (max-height: 520px) and (pointer: coarse) {
+  .wrap { display: grid; grid-template-columns: 290px minmax(0, 1fr); column-gap: 1rem; align-content: start; padding: .6rem .8rem 1rem; }
+  .wrap > * { grid-column: 1; }
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .toolbar button, .toolbar .file { padding-left: .4rem; padding-right: .4rem; }
+  .status { grid-column: 1 / -1; }
+  /* A message shows at the top; the field menus come before the pasted text. */
+  header, .err, .hint { order: -1; }
+  .paste-wrap { order: 1; }
+  .pvtFilterBox { width: 460px; }
+  .pvtFilterBox h4, .pvtFilterBox p { margin: 6px; }
+  .pvtFilterBox .pvtCheckContainer { max-height: 88px; }
+  .wrap > .output {
+    grid-column: 2; grid-row: 1 / span 7;
+    position: sticky; top: .6rem; align-self: start;
+    max-height: calc(100vh - 1.2rem); padding-bottom: 0;
+  }
 }

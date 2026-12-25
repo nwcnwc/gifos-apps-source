@@ -303,6 +303,7 @@
     else $('src').value = JSON.stringify(JsonCrack.SAMPLE, null, 2);
     applying = false;
     parseAndDraw();
+    if (root.JsonCrackMp) root.JsonCrackMp.start();
   }
 
   if (saveDb && saveDb.get) {

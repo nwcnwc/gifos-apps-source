@@ -700,6 +700,52 @@ function loadApp(opts) {
       !!room && A.$('src').value === '{"shared": 1}' && A.$('graph-inner').querySelectorAll('g.node').length === 1);
   }
 
+  // ---- the meeting starts with the saved document, never with an empty one ----
+  {
+    const gif = fakeGifos({ save: { last: { id: 'last', text: '{"mine": true}' } } });
+    const slow = gif.db;
+    gif.db = (name) => { const d = slow(name); return name === 'save' ? Object.assign({}, d, { get: (id) => wait(60).then(() => d.get(id)) }) : d; };
+    loadApp({ gifos: gif });
+    await wait(300);
+    const shown = gif.writes.filter((w) => w.name === 'room').map((w) => w.rec.text);
+    check('a saved document that loads slowly is what the room gets, and an empty text never is',
+      shown.length > 0 && shown.every((t) => t === '{"mine": true}'), shown);
+  }
+  {
+    const gif = fakeGifos();
+    const slow = gif.db;
+    gif.db = (name) => { const d = slow(name); return name === 'save' ? Object.assign({}, d, { get: (id) => wait(60).then(() => d.get(id)) }) : Object.assign({}, d, { subscribe: (f) => { gif.subs[name] = f; setTimeout(() => f([{ id: 'a-host', text: '{"shared": 1}' }, { id: 'b-me', text: '' }]), 5); } }); };
+    const A = loadApp({ gifos: gif });
+    await wait(300);
+    check('a guest whose own copy loads slowly still ends on the host\'s document', A.$('src').value === '{"shared": 1}', A.$('src').value.slice(0, 40));
+  }
+  {
+    // the person who opened the app is z-owner; this copy is a guest whose id sorts first
+    const gif = fakeGifos();
+    gif.people = () => Promise.resolve([{ id: 'a-me', name: 'Me', me: true, here: 'here' }, { id: 'z-owner', name: 'Ada', me: false, here: 'here' }]);
+    const A = loadApp({ gifos: gif });
+    await wait(50);
+    gif.subs.room([{ id: 'a-me', text: A.$('src').value }, { id: 'z-owner', text: '{"shared": 1}', host: 1 }]);
+    check('a guest follows the person who opened the app, whoever\'s id sorts first',
+      A.$('src').value === '{"shared": 1}' && /Showing Ada/.test(A.$('meet').textContent), [A.$('src').value.slice(0, 30), A.$('meet').textContent]);
+    const own = fakeGifos();
+    own.people = gif.people; own.info = () => Promise.resolve({ owner: true });
+    loadApp({ gifos: own });
+    await wait(50);
+    const rows = own.writes.filter((w) => w.name === 'room');
+    check('the person who opened the app says so in their own row', rows.length > 0 && rows[rows.length - 1].rec.host === 1, rows.map((w) => w.rec.host));
+  }
+  {
+    const gif = fakeGifos();
+    const A = loadApp({ gifos: gif });
+    await wait(200);
+    A.sandbox.JsonCrackApp.setText('{"n": 1}');
+    A.sandbox.JsonCrackApp.setText('{"n": 2}');
+    await wait(200);
+    const room = gif.writes.filter((w) => w.name === 'room');
+    check('two changes in one moment: the room ends on the second', room.length > 0 && room[room.length - 1].rec.text === '{"n": 2}', room.map((w) => w.rec.text.slice(0, 20)));
+  }
+
   // ---- shell -------------------------------------------------------------------
   const html = read('index.html');
   // TEXT-CHECK: Invite is OS chrome. There is no invite API an app could call,

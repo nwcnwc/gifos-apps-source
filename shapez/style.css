@@ -34,7 +34,7 @@ html, body {
   background: rgba(213, 217, 226, 0.95);
   border-radius: 10px;
 }
-#lvl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+#lvl { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
 #goal-name { font-weight: 650; font-size: 14px; margin: 2px 0 4px; }
 #goal-count { font-variant-numeric: tabular-nums; font-size: 13px; opacity: .9; }
 #bar {
@@ -61,7 +61,7 @@ html, body {
   font: 650 12px/1 ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
 }
-#zoom-lab { padding: 6px 4px; min-width: 3.2em; text-align: center; }
+#zoom-lab { padding: 6px 4px; min-width: 3.2em; text-align: center; cursor: default; }
 #btn-reset { color: #ffb4b4; }
 
 #tools {
@@ -83,13 +83,13 @@ html, body {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .tool canvas { width: 40px; height: 40px; }
-.tool span { font-size: 9px; letter-spacing: .02em; opacity: .85; }
+.tool span { font-size: 12px; opacity: .9; }
 .tool.on { border-color: #66a7ff; box-shadow: 0 0 0 2px rgba(102,167,255,.45); }
 .tool.locked { opacity: .38; cursor: not-allowed; }
 
 #hint, #toast {
   position: fixed; left: 50%; transform: translateX(-50%);
-  z-index: 7; max-width: min(520px, calc(100% - 24px));
+  z-index: 7; width: max-content; max-width: min(520px, calc(100% - 24px));
   background: rgba(18, 22, 30, 0.9);
   color: #eef4ff;
   border: 1px solid rgba(255,255,255,0.14);
@@ -112,17 +112,55 @@ html, body {
 
 #keys {
   position: fixed; left: 10px; bottom: 88px; z-index: 4;
-  font-size: 11px; color: rgba(20,28,40,.55);
+  font-size: 12px; color: rgba(20,28,40,.8);
   pointer-events: none;
 }
 @media (max-width: 720px) {
   #keys { display: none; }
   #goal-shape { width: 48px; height: 48px; }
   #bar { width: 110px; }
-  .tool { width: 56px; }
-  .tool canvas { width: 34px; height: 34px; }
 }
 
 @media (hover: none) {
   #keys { display: none; }
+}
+
+/* The row of machines starts at its first one when it is wider than the window. */
+#tools::before, #tools::after { content: ""; margin: auto; }
+#tools { justify-content: flex-start; }
+
+button:active { filter: brightness(1.25); }
+button:focus-visible { outline: 2px solid #66a7ff; outline-offset: 2px; }
+
+/* A finger gets full-size buttons. */
+@media (pointer: coarse) {
+  #chrome-btns button, #zoom-lab { min-height: 44px; min-width: 44px; font-size: 14px; }
+  #zoom-lab { display: flex; align-items: center; justify-content: center; }
+}
+
+/* A phone upright: all eight machines in two rows, none off the edge. */
+@media (max-width: 560px) {
+  #goal-card { min-width: 0; flex: 0 1 210px; }
+  #chrome-btns { flex: 0 0 156px; }
+  #tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #tools::before, #tools::after { content: none; }
+  .tool { width: auto; min-height: 52px; padding: 3px 4px 4px; gap: 0; }
+  .tool canvas { width: 32px; height: 32px; }
+  #hint { bottom: 140px; }
+  #toast { top: 160px; }
+  #roster { top: 160px; }
+}
+
+/* A phone on its side: the hint sits under the goal, clear of the hub. */
+@media (min-width: 561px) and (max-height: 480px) {
+  #goal-card { min-width: 0; padding: 5px 10px 5px 5px; }
+  #goal-shape { width: 48px; height: 48px; }
+  #lvl { display: none; }
+  #bar { width: 120px; margin-top: 4px; }
+  #tools { padding: 4px 8px max(4px, env(safe-area-inset-bottom)); }
+  .tool { padding: 2px 4px 3px; gap: 0; }
+  .tool canvas { width: 30px; height: 30px; }
+  #hint { left: 8px; top: 76px; bottom: auto; transform: none; max-width: 200px; padding: 8px 10px; text-align: left; }
+  #toast { top: 60px; }
+  #roster { top: 60px; }
 }

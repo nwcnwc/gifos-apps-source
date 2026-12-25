@@ -130,3 +130,38 @@ html, body {
 .t-btn.on { background: rgba(255,255,255,.28); }
 .t-go { min-height: 5.6rem; font-size: 1.05rem; background: rgba(255, 92, 64, .55); border-color: rgba(255,214,80,.55); }
 .t-go.on { background: rgba(255, 92, 64, .9); color: #1a0804; }
+
+/* ---- fit -------------------------------------------------------------- */
+/* Each reading stays on one line, and the note under them has a dark plate to read against the sky. */
+#hud { font-size: 13px; flex-wrap: wrap; }
+#hud .hud { white-space: nowrap; }
+#room-note { font-size: 13px; color: #f4e8dc; background: rgba(12,8,16,.5); border-radius: .35rem; padding: .1rem .45rem; }
+#race-start { top: max(4.6rem, calc(env(safe-area-inset-top) + 4.1rem)); font-size: 13px; }
+#race-start:hover { filter: brightness(1.08); }
+#race-start:active { filter: brightness(.88); }
+#race-start:focus-visible { outline: 2px solid #ffd65a; outline-offset: 2px; }
+#race-board { font-size: 13px; }
+.board-title, .board-empty { font-size: 12px; }
+.hint { font-size: .875rem; }
+
+/* A finger gets the full tap height. */
+@media (pointer: coarse) {
+  #race-start { min-height: 44px; padding: .4rem .9rem; }
+  .t-btn { min-height: 44px; font-size: 13px; }
+  .t-go { min-height: 5.6rem; font-size: 1.05rem; }
+}
+@media (max-width: 480px) {
+  #hud { gap: .3rem; }
+  #hud .hud { padding: .28rem .4rem; }
+}
+
+/* A phone held upright: the pads sit under the road, not on the car, and the view is stretched far less. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .touch #racer { bottom: calc(11.4rem + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+  .touch #canvas { position: absolute; top: 0; left: -14%; width: 128%; max-width: none; }
+}
+
+/* A phone on its side: the finish board stays clear of BRAKE. */
+@media (max-height: 480px) {
+  .touch #race-board { right: 7.2rem; }
+}

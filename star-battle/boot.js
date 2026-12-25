@@ -176,26 +176,31 @@
     document.body.classList.toggle('portrait', portrait);
     var playing = sceneName === 'play';
     document.body.classList.toggle('in-play', playing);
-    document.body.classList.toggle('gate-on', portrait && sceneName === 'start');
-    document.body.classList.toggle('end-on', portrait && (sceneName === 'over' || sceneName === 'rank'));
-    if (gateEl) gateEl.hidden = !(portrait && sceneName === 'start');
-    if (endEl) endEl.hidden = !(portrait && (sceneName === 'over' || sceneName === 'rank'));
+    // On a small touch screen the drawn-to-scale screens are too small to read:
+    // the start card stands in for the first one, and the last two fill the window.
+    var small = portrait ||
+      (document.body.classList.contains('touch') && Math.min(vw / gw, vh / gh) < 0.8);
+    var fill = small && (sceneName === 'rank' || (sceneName === 'over' && !portrait));
+    var gate = small && sceneName === 'start';
+    var end = portrait && sceneName === 'over';
+    document.body.classList.toggle('gate-on', gate);
+    document.body.classList.toggle('end-on', end);
+    document.body.classList.toggle('fill', fill);
+    if (gateEl) gateEl.hidden = !gate;
+    if (endEl) endEl.hidden = !end;
     if (phud) phud.hidden = !(portrait && playing);
     var rotate = portrait && playing;
     var s = rotate
       ? Math.min(vh / gw, vw / gh)
       : Math.min(vw / gw, vh / gh);
     if (!isFinite(s) || s <= 0) s = 1;
-    app.style.transform = rotate
+    app.style.transform = fill ? 'none' : rotate
       ? 'rotate(-90deg) scale(' + s + ')'
       : 'scale(' + s + ')';
   }
 
   function onScene(name) {
     sceneName = name || 'start';
-    if (gateEl) gateEl.hidden = !(portrait && sceneName === 'start');
-    if (endEl) endEl.hidden = !(portrait && (sceneName === 'over' || sceneName === 'rank'));
-    if (phud) phud.hidden = !(portrait && sceneName === 'play');
     fit();
     if (sceneName === 'over') fillEnd();
   }

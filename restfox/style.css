@@ -54,8 +54,8 @@ html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text);
 .item:hover { background: #35353588; }
 .item.on { background: var(--bg3); }
 .item .nm { overflow: hidden; text-overflow: ellipsis; }
-.twist { width: 1rem; color: var(--muted); font-size: 10px; flex-shrink: 0; }
-.method-tag { font-weight: 700; font-size: 10px; width: 3.2rem; flex-shrink: 0; }
+.twist { width: 1rem; color: var(--muted); font-size: 12px; flex-shrink: 0; }
+.method-tag { font-weight: 700; font-size: 12px; width: 3.9rem; flex-shrink: 0; }
 .m-GET, .m-HEAD, .m-OPTIONS { color: var(--get); }
 .m-POST { color: var(--post); }
 .m-PUT { color: var(--put); }
@@ -142,11 +142,78 @@ button.row-del svg { display: block; pointer-events: none; }
   background: var(--send); color: #fff; border: 0; border-radius: 20px;
   padding: .45rem .8rem; font: inherit; font-weight: 700; cursor: pointer;
 }
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-width: 1000px) and (max-height: 520px) {
   #sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 4; width: min(82vw, 280px);
     transform: translateX(-105%); transition: transform .15s ease;
   }
-  #app.nav #sidebar { transform: none; }
+  #app.nav #sidebar { transform: none; box-shadow: 0 0 0 100vmax #0008; }
   #btn-sidebar { display: block !important; }
+}
+
+.side-head #btn-menu { margin-left: auto; }
+.btn:active:not(:disabled) { filter: brightness(.85); }
+.btn:focus-visible, .tab:focus-visible, .fab:focus-visible, button.row-del:focus-visible {
+  outline: 2px solid var(--get); outline-offset: 1px;
+}
+
+/* A finger gets the full tap height, and typing does not zoom the page. */
+@media (pointer: coarse) {
+  html, body { font-size: 14px; }
+  .btn, .fab { min-width: 44px; min-height: 44px; }
+  .tab { min-height: 44px; padding: 0 .8rem; }
+  .method, .url, .req-name, .filter, input[type=text], input[type=search], input[type=password], select {
+    min-height: 44px; font-size: 16px;
+  }
+  textarea, textarea.body { font-size: 16px; }
+  .item { min-height: 44px; }
+  .method-tag, .twist, .hint { font-size: 13px; }
+  .resp-body { font-size: 13px; }
+  .proxy { min-height: 44px; }
+  .proxy input { width: 20px; height: 20px; }
+  .kv input[type=checkbox] { width: 20px; height: 20px; margin: 12px; display: block; }
+  button.row-del { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
+}
+
+/* On a phone the list button sits at the top beside the method, never over the answer. */
+@media (max-width: 720px), (max-width: 1000px) and (max-height: 520px) {
+  .fab { left: .5rem; top: .5rem; bottom: auto; border-radius: 3px; padding: 0; width: 44px; height: 44px; font-size: 18px; }
+  .reqbar { padding-left: calc(.5rem + 44px + .4rem); min-height: calc(44px + 1rem); }
+}
+
+/* An upright phone: the address and the name each get a whole line. */
+@media (max-width: 520px) {
+  .reqbar { flex-wrap: wrap; }
+  .reqbar .method { flex: 1; }
+  .reqbar .url { order: 1; flex: 1 0 calc(100% + 44px + .4rem); margin-left: calc(-44px - .4rem); }
+  .metabar { flex-wrap: wrap; }
+  .metabar .req-name { flex: 1 0 100%; }
+  .metabar #env { flex: 1; min-width: 0; }
+}
+
+/* A phone on its side, or a meeting: the request on the left, the answer on the right. */
+@media (min-width: 521px) and (max-width: 1000px) and (max-height: 520px) {
+  .reqbar, .metabar { padding-top: .25rem; padding-bottom: .25rem; }
+  .fab { top: .25rem; }
+  .reqbar { min-height: 0; }
+  #editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  .reqbar, .metabar { grid-column: 1 / -1; }
+  .pane { max-height: none; min-height: 0; }
+  .resp { grid-column: 2; grid-row: 3 / 5; border-top: 0; border-left: 1px solid var(--line); }
+  .resp-meta { padding-top: .25rem; padding-bottom: .25rem; }
+  #sidebar {
+    width: min(82vw, 420px); max-width: none;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .side-head { border-bottom: 0; padding-right: 0; }
+  .side-head, .side-foot { padding-top: .25rem; padding-bottom: .25rem; }
+  .filter { margin: .25rem .55rem; }
+  .tree, .side-foot { grid-column: 1 / -1; }
+  .modal { max-height: calc(100vh - 1rem); padding: .6rem .8rem; }
+  .modal textarea { min-height: 4rem; }
+  .modal .hint { margin-bottom: .4rem; }
 }

@@ -54,6 +54,19 @@
     }
   }
 
+  // The engine keeps the size it started with. When the window changes after
+  // that (a phone turned, a bar appearing), the whole picture is scaled to fit,
+  // so Start, the crane and the ground stay on screen.
+  function fit() {
+    if (!game) return;
+    var k = Math.min(window.innerWidth / gameWidth, window.innerHeight / gameHeight);
+    var canvas = $('canvas'), wrap = $('wrap');
+    canvas.style.width = Math.round(gameWidth * k) + 'px';
+    canvas.style.height = Math.round(gameHeight * k) + 'px';
+    wrap.style.width = canvas.style.width;
+    wrap.style.height = window.innerHeight + 'px';
+  }
+
   function saveBest() {
     if (!prefsDb) return;
     try { prefsDb.put({ id: 'best', n: best }).catch(function () {}); } catch (e) {}
@@ -207,6 +220,8 @@
       }
     });
     root.Tower.game = game;
+    fit();
+    window.addEventListener('resize', fit);
     game.load(function () {
       game.init();
       hideLoading();

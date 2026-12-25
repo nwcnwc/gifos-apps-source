@@ -217,3 +217,53 @@ b, .bold { font-weight: 700; }
 
 /* reduced motion: the logo simply stands still */
 @media (prefers-reduced-motion: reduce) { .logo { transition: none; } }
+
+/* The same screen under a finger: every row, hint and button is a full tap
+   target, and the fields are large enough that a phone does not zoom in. */
+.sites { text-wrap: balance; }
+.logo:focus-visible, .frame-btn:focus-visible, .hint:focus-visible, .again:focus-visible,
+.choices a:focus-visible, .small a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.frame-btn:active, .done .again:active { opacity: 0.8; }
+.choices li:active { background: color-mix(in srgb, var(--gray) 20%, transparent); }
+@media (hover: hover) { .choices li:hover { font-weight: 700; } }
+@media (pointer: coarse) {
+  .frame-input .frame { min-height: 46px; padding-top: 0; padding-bottom: 0; }
+  .frame input { height: 44px; font-size: 16px; }
+  .choices li { line-height: 44px; }
+  .hints .hint { min-height: 44px; }
+  .done .again { min-height: 46px; line-height: 32px; }
+  .done .small { margin-top: 0; }
+  .done .small a { display: inline-block; padding: 11px 0; }
+}
+@media (max-width: 640px) {
+  .sites { margin-bottom: 28px; font-size: 14px; }
+  .pick { gap: 20px; }
+  .pick .meta { padding-top: 0; }
+  .pick .meta .by { margin-top: 0.4em; }
+  .done .again { padding-left: 12px; padding-right: 12px; }
+  .hints { margin-top: 1.5em; }
+}
+
+/* A phone on its side: the name beside its two lines, and the link box, the
+   note and the hints right under it on one screen. */
+@media (min-width: 641px) and (max-height: 460px) {
+  #screen {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    column-gap: 24px;
+    padding: 12px 16px 6px;
+  }
+  .logo { grid-row: 1 / span 2; margin: 0; font-size: 16px; }
+  .tagline, .sites { margin: 0; text-align: left; }
+  #stage { grid-column: 1 / -1; width: calc(100vw - 32px); max-width: 78ch; margin: 20px auto 0; min-height: 0; }
+  .hints { grid-column: 1 / -1; margin-top: 4px; }
+  .note { margin-top: 6px; }
+  .settings { flex-direction: row; gap: 14px; max-width: none; }
+  .settings .frame-input { margin-top: 10px; flex: 1 1 0; min-width: 0; }
+  .panel { width: 40ch; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; }
+  .choices li { min-width: 0; }
+  .choices li:last-child { grid-column: 1 / -1; }
+}

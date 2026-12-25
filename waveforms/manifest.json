@@ -3,7 +3,7 @@
   "appId": "waveforms",
   "name": "Waveforms",
   "shortName": "Waves",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 947,
   "description": "Hear sine, square, and saw. An explorable that fits a phone. Nothing is uploaded.",
   "entry": "index.html",
