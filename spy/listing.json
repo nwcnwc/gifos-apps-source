@@ -1,0 +1,24 @@
+{
+  "tagline": "Everyone knows the secret place except the spy. Ask questions and catch them.",
+  "description": "Everyone learns a secret place and a role, except one spy who knows neither. Ask each other questions about the place: too vague looks suspicious, too specific helps the spy. A timer runs, and you can accuse someone by majority vote. The spy can instead name the place.\n\nOn one phone, add at least three names and pass the phone. On their own phones, tap Invite in the bar above the app and choose Deal to every phone. Scores are kept for the room.\n\nEvery Home Screen has Catch the Spy in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "spy",
+    "party game",
+    "hidden roles",
+    "bluffing",
+    "phones"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/spy",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

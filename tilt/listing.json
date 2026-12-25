@@ -1,0 +1,23 @@
+{
+  "tagline": "Put the phone on your forehead and guess the word from your friends' clues.",
+  "description": "Pick a deck such as Animals, Act It Out, Jobs, Foods, Around the House, or Legends and Heroes. Type the guesser's name, hand them the phone, and start the countdown. Friends shout or act out clues. Tilt down when you get it, tilt up to pass, or tap the top or bottom of the screen. You have 60 seconds, then pass the phone on.\n\nAllow motion access if the phone asks. It is built for one phone, and Invite does not deal words to other devices.\n\nEvery Home Screen has Tilt in its IRL Games › Single Phone folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "charades",
+    "party game",
+    "one phone",
+    "guessing",
+    "motion"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/tilt",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

@@ -1,0 +1,24 @@
+{
+  "tagline": "How in-sync is the room? One person gives a clue, everyone turns the dial to the target.",
+  "description": "Each round one psychic secretly sees a target on a spectrum and gives one clue that sits right there. Everyone else argues and turns the dial, then taps Lock it in. Closer scores more, up to 4 points, over seven rounds with the psychic rotating.\n\nOn one phone, add at least two names and pass the phone. On their own phones, tap Invite in the bar above the app and start on every phone with 3 or more players; the psychic sees the target on their own phone.\n\nEvery Home Screen has The Dial in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "party game",
+    "clues",
+    "spectrum",
+    "psychic",
+    "phones"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/dial",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

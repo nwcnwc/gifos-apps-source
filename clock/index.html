@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box} html,body{height:100%;margin:0}
+  body{background:#0a0a0f;color:#e0e0f0;font:16px ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+  #t{font-size:min(26vw,170px);font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  #t small{font-size:.28em;font-weight:600;letter-spacing:0;margin-left:.2em;color:#8888aa}
+  #d{font-size:min(6.4vw,34px);font-weight:650}
+  #y{color:#8888aa;font-size:15px}
+</style>
+<div id="t"></div><div id="d"></div><div id="y"></div>
+<script>
+  function clockParts(now){
+    var L=(window.gifos&&gifos.locale)?gifos.locale():{tag:undefined}, d=new Date(now), tag=L.tag||undefined, per='', time='';
+    try{
+      var ps=new Intl.DateTimeFormat(tag,{hour:'numeric',minute:'2-digit'}).formatToParts(d);
+      for(var i=0;i<ps.length;i++){ if(ps[i].type==='dayPeriod') per=ps[i].value; else time+=ps[i].value; }
+      time=time.replace(/^\s+|\s+$/g,'');
+    }catch(e){ time=d.getHours()+':'+('0'+d.getMinutes()).slice(-2); }
+    function f(o){ try{ return new Intl.DateTimeFormat(tag,o).format(d); }catch(e){ return ''; } }
+    return {time:time, per:per, weekday:f({weekday:'long'}), wshort:f({weekday:'short'}), date:f({month:'long',day:'numeric'}), dshort:f({month:'short',day:'numeric'}), full:f({weekday:'long',month:'long',day:'numeric',year:'numeric'})};
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function draw(){
+    var p=clockParts(Date.now());
+    document.getElementById('t').innerHTML=esc(p.time)+(p.per?'<small>'+esc(p.per)+'</small>':'');
+    document.getElementById('d').textContent=p.weekday+', '+p.date;
+    document.getElementById('y').textContent=String(new Date().getFullYear());
+    var n=new Date(); setTimeout(draw, 60000-(n.getSeconds()*1000+n.getMilliseconds()));   // to the next minute boundary: never a per-second tick
+  }
+  draw();
+  if(window.gifos&&gifos.onLocaleChange) gifos.onLocaleChange(function(){ var p=clockParts(Date.now()); document.getElementById('d').textContent=p.weekday+', '+p.date; });
+</script>

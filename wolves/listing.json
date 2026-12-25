@@ -1,0 +1,24 @@
+{
+  "tagline": "A one-night werewolf game with no moderator: secret roles, night actions, then a vote.",
+  "description": "Needs 4 or more players, each on their own phone. Each phone is dealt a secret role such as Werewolf, Seer, Robber, Troublemaker, Insomniac, Villager or Hunter. In silence, each player does their one night action, then Dawn starts a five-minute talk. Everyone votes, with votes hidden until all are in. The village wins if a wolf is voted out.\n\nTap Invite in the bar above the app, then Deal the roles. Hold to peek at your role.\n\nEvery Home Screen has One Night Wolves in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "werewolf",
+    "party game",
+    "hidden roles",
+    "voting",
+    "phones"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/wolves",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

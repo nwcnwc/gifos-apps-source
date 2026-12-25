@@ -1,0 +1,23 @@
+{
+  "tagline": "Drop discs and get four in a row before your opponent does.",
+  "description": "Tap a column to drop a disc into the lowest empty slot on a seven-wide, six-high grid. First to four in a row, across, down or diagonal, wins. Keys 1 to 7 also pick a column. Alone, you play both colours. New game keeps the series score.\n\nTo play together, tap Invite in the bar above the app. The first two people take Red and Yellow, and everyone else watches and waits in line. A player who reloads gets their seat back.\n\nEvery Home Screen has Connect Four in its Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "connect four",
+    "two player",
+    "board game",
+    "classic",
+    "turns"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/connect4",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

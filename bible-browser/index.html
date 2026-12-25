@@ -1,0 +1,421 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--fs:18px}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px system-ui;display:flex;flex-direction:column;height:100vh;height:100dvh;transition:background .2s,color .2s}
+  body[data-read="night"]{--rbg:#15120d;--rtext:#eae2d2;--rmuted:#a79e8b;--rlink:#d9b458;--rchrome:#1c1811;--rborder:#352d22;--rrule:#3a3226}
+  body[data-read="day"]{--rbg:#f6efdf;--rtext:#2c2620;--rmuted:#7a7060;--rlink:#8a571a;--rchrome:#efe6cf;--rborder:#ddd0b2;--rrule:#e2d6b8}
+  body[data-read="bw"]{--rbg:#fff;--rtext:#000;--rmuted:#555;--rlink:#000;--rchrome:#f2f2f2;--rborder:#ccc;--rrule:#ddd}
+  body{background:var(--rbg);color:var(--rtext)}
+  header{background:var(--rchrome);border-bottom:1px solid var(--rborder);padding:10px 14px;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  header .ttl{font-weight:800;color:var(--rlink);font-size:15px;white-space:nowrap;letter-spacing:.01em}
+  header .loc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rmuted);font-size:12px;text-align:right}
+  nav{display:flex;gap:6px;align-items:center;background:var(--rchrome);border-bottom:1px solid var(--rborder);padding:8px 12px;flex:0 0 auto;flex-wrap:wrap}
+  nav button{padding:7px 11px;border-radius:9px;border:1px solid var(--rborder);background:var(--rbg);color:var(--rtext);cursor:pointer;font-size:14px;line-height:1}
+  nav button:disabled{opacity:.4;cursor:default}
+  nav .sp{flex:1}
+  nav .grp{display:flex;gap:4px;align-items:center}
+  nav button.home{background:var(--rlink);color:var(--rbg);border-color:var(--rlink);font-weight:700}
+  nav button.follow{font-weight:700}
+  nav button.follow.on{background:var(--rlink);color:var(--rbg);border-color:var(--rlink)}
+  nav button.chip{font-size:15px;min-width:34px;text-align:center}
+  main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--rbg)}
+  .doc{max-width:680px;margin:0 auto;padding:22px 20px 64px;line-height:1.75;font-size:var(--fs);font-family:Georgia,'Times New Roman',serif;color:var(--rtext);overflow-wrap:anywhere}
+  .doc img,.doc table{max-width:100%}
+  /* Phones: narrow (portrait) OR short (landscape). Slim the two header rows and
+     buttons so the actual scripture gets the screen, not the chrome. */
+  @media (max-width:480px),(max-height:520px){
+    header{padding:6px 12px}
+    header .ttl{font-size:13px}
+    nav{padding:5px 10px;gap:5px}
+    nav button{padding:5px 9px;font-size:13px}
+    nav button.chip{min-width:30px}
+    .doc{padding:14px 16px 44px;line-height:1.6}
+  }
+  .doc h1,.doc h2,.doc h3{font-family:system-ui;color:var(--rlink);line-height:1.25}
+  .doc a{color:var(--rlink);text-decoration:none}
+  .doc a[data-nav]{border-bottom:1px dotted currentColor;cursor:pointer}
+  .doc a.ext{color:var(--rmuted);cursor:default;border:0}
+  .doc hr{border:0;border-top:1px solid var(--rrule);margin:1.2em 0}
+  .doc table{width:100%;border-collapse:collapse}
+  .doc td,.doc th{padding:2px 6px;vertical-align:top}
+  .doc sup{color:var(--rlink);font-weight:700;font-size:.7em;padding-right:.15em}
+  .status{padding:34px 20px;text-align:center;color:var(--rmuted);max-width:520px;margin:0 auto;line-height:1.6}
+  .status.err{color:#d9694a}
+  .status button{margin-top:14px;padding:8px 14px;border-radius:9px;border:1px solid var(--rborder);background:var(--rbg);color:var(--rtext);cursor:pointer;font:inherit}
+  .banner{background:var(--rchrome);border:1px solid var(--rborder);color:var(--rmuted);font:12.5px system-ui;padding:9px 12px;margin:0 0 16px;border-radius:9px;line-height:1.45}
+  #jumper{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--rchrome);border-bottom:1px solid var(--rborder);padding:8px 12px;flex:0 0 auto}
+  #jumper.on{display:flex}
+  #jumper select,#jumper input{padding:6px 8px;border-radius:8px;border:1px solid var(--rborder);background:var(--rbg);color:var(--rtext);font:inherit}
+  #jumper input{width:4.4em}
+  #jumper label{color:var(--rmuted);font-size:13px}
+  nav button.jump.on{background:var(--rlink);color:var(--rbg);border-color:var(--rlink)}
+  .foot{color:var(--rmuted);font-size:.72rem;text-align:center;padding:28px 20px 0;line-height:1.5;opacity:.85}
+</style>
+<header><span class="ttl" data-i18n="title">Bible Browser</span><span class="loc" id="loc"></span></header>
+<nav>
+  <button id="back" title="Back" data-i18n-title="nav.back">&lsaquo;</button>
+  <button id="fwd" title="Forward" data-i18n-title="nav.forward">&rsaquo;</button>
+  <button id="reload" title="Reload" data-i18n-title="nav.reload">&#8635;</button>
+  <button class="home" id="home" data-i18n="nav.home">Home</button>
+  <button id="prevch" title="Previous chapter" data-i18n-title="nav.prev" disabled>&laquo;</button>
+  <button id="nextch" title="Next chapter" data-i18n-title="nav.next" disabled>&raquo;</button>
+  <button id="jump" class="jump" title="Jump to a book or chapter" data-i18n-title="nav.jump.title" data-i18n="nav.jump">Go</button>
+  <button class="follow" id="follow" style="display:none" title="Follow the meeting" data-i18n-title="follow.title" data-i18n="follow.off">Follow</button>
+  <span class="sp"></span>
+  <span class="grp">
+    <button id="smaller" class="chip" title="Smaller text" data-i18n-title="nav.smaller">A&minus;</button>
+    <button id="bigger" class="chip" title="Bigger text" data-i18n-title="nav.bigger">A&plus;</button>
+    <button id="theme" class="chip" title="Paper / night / black &amp; white" data-i18n-title="nav.theme">&#9728;</button>
+  </span>
+</nav>
+<div id="jumper">
+  <select id="jbook"></select>
+  <label><span data-i18n="jumper.ch">ch.</span> <input id="jch" type="number" min="1" value="1"></label>
+  <button id="jgo" data-i18n="jumper.open">Open</button>
+</div>
+<main id="main"><div class="status" data-i18n="status.first">Fetching the Recovery Version through the GifOS CORS proxy&hellip;</div></main>
+<script>var T=function(k,p){return window.gifos&&gifos.i18n?gifos.i18n.t(k,p):k;};
+function rich(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/&lt;([/]?)(b|code|small)&gt;/g,'<$1$2>');}
+function applyI18n(){
+  if(!(window.gifos&&gifos.i18n))return;
+  try{var l=gifos.locale&&gifos.locale();if(l&&(l.ui||l.language))document.documentElement.setAttribute('lang',l.ui||l.language);}catch(e){}
+  var each=function(a,f){Array.prototype.forEach.call(document.querySelectorAll('['+a+']'),f);};
+  each('data-i18n',function(e){e.textContent=T(e.getAttribute('data-i18n'));});
+  each('data-i18n-html',function(e){e.innerHTML=rich(T(e.getAttribute('data-i18n-html')));});
+  each('data-i18n-ph',function(e){e.setAttribute('placeholder',T(e.getAttribute('data-i18n-ph')));});
+  each('data-i18n-title',function(e){e.setAttribute('title',T(e.getAttribute('data-i18n-title')));});
+  each('data-i18n-aria',function(e){e.setAttribute('aria-label',T(e.getAttribute('data-i18n-aria')));});
+}
+function i18nStart(boot,again){
+  var go=function(){applyI18n();boot();};
+  if(window.gifos&&gifos.i18n&&gifos.i18n.load)gifos.i18n.load().then(go,go);else go();
+  if(window.gifos&&gifos.onLocaleChange)gifos.onLocaleChange(function(){applyI18n();if(again)again();});
+}</script>
+<script>
+  var HOST='text.recoveryversion.bible', HOME='https://text.recoveryversion.bible/';
+  var main=document.getElementById('main'), locEl=document.getElementById('loc');
+  var backB=document.getElementById('back'), fwdB=document.getElementById('fwd');
+  var followB=document.getElementById('follow');
+  // Three stores, three visibilities (declared in the manifest):
+  //   nav      — the shared reading position (read-write, and leadable so the
+  //              host can switch to "only I lead").
+  //   who is here comes from the room (gifos.people()); nothing is written for presence.
+  //   prefs    — MY theme, font size and last page (private: each reader keeps
+  //              their own copy; it never leaves their tab).
+  var hasDb=!!(window.gifos&&gifos.db);
+  var navDb=hasDb?gifos.db('nav'):null, prefsDb=hasDb?gifos.db('prefs'):null;
+  // Recently-read pages, PRIVATE: so a chapter you already opened can be re-read
+  // on a plane. Never shared — a meeting still fetches (or pools) the live page.
+  var pagesDb=hasDb?gifos.db('pages'):null;
+  var hist=[], hi=-1, curUrl=HOME, fromCache=false;
+  var prefs={ theme:'day', fs:18 };
+  var me={ id:'', name:'' };
+  // Follow-along (meetings): the group's current page lives in a single 'nav'
+  // record in the SHARED (read-write) nav store — whoever turns a page while
+  // following writes it and the others jump there. Follow is ON by default but
+  // per-person and in-memory, so anyone can switch it off to peek elsewhere
+  // without moving the group (or being moved). Reading prefs and last page live
+  // in the PRIVATE prefs store, so they stay personal and never sync.
+  var follow=true, shared=false, lastNav=null, othersHere=0, room=[], owner=false;
+  // An older GifOS has no gifos.people: one plain line, reading works, nothing is written (not even private rows).
+  var PEOPLE=!!(window.gifos&&gifos.people), PEOPLE_MS=2000;
+  var EN_NEWER='Bible Browser needs a newer GifOS to read together. Reload the page to update.';
+  function newerLine(){ var t=T('needsNewer'); return t==='needsNewer'?EN_NEWER:t; }
+  // Scroll is remembered per person AND shared with followers — as a FRACTION of
+  // the page (0..1) so it lines up even when readers use different text sizes.
+  var pendingFrac=null, applyingScroll=false, scrollSaveT=null, scrollPushT=null, lastFrac=-1;
+  function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+  function scrollFrac(){ var m=main.scrollHeight-main.clientHeight; return m>0?(main.scrollTop/m):0; }
+  function applyFrac(f){ var m=main.scrollHeight-main.clientHeight; main.scrollTop=Math.max(0,Math.min(m,(f||0)*m)); }
+  function saveLast(){ if(prefsDb&&PEOPLE) prefsDb.put({id:'last', url:curUrl, scroll:scrollFrac()}); }  // my last page + where I was on it (private)
+  function applyPrefs(){ document.body.setAttribute('data-read', prefs.theme); document.documentElement.style.setProperty('--fs', prefs.fs+'px');
+    document.getElementById('theme').innerHTML = prefs.theme==='night' ? '&#9790;' : prefs.theme==='bw' ? '&#9681;' : '&#9728;'; }
+  function myName(){ return me.name||'Someone'; }
+  function savePrefs(){ if(prefsDb&&PEOPLE) prefsDb.put({id:'prefs', theme:prefs.theme, fs:prefs.fs}); }  // my own, never shared
+  // The room's people (a local read: no network, no write): who is here drives whether Follow shows, and the
+  // person's id is the room's id. Read at boot and on a calm timer.
+  function readRoom(){
+    if(!PEOPLE) return Promise.resolve();
+    return Promise.all([gifos.people(), gifos.info?gifos.info():Promise.resolve({})]).then(function(r){
+      var l=(r[0]||[]).map(function(p){ return { id:p.id, name:p.name||'', me:!!p.me }; });
+      var mr=l.filter(function(x){ return x.me; })[0];
+      var n=l.filter(function(x){ return !x.me; }).length, o=!!(r[1]&&r[1].owner);
+      room=l; if(mr) me={ id:mr.id, name:mr.name };
+      owner=o;
+      if(n!==othersHere){ othersHere=n; recompute(); }
+    }, function(){});
+  }
+  // Publish where I am so followers come along. Only called when I'm following.
+  // The put is REFUSED when the host is leading (nav went read-only) — then I
+  // just browse on my own; the reader drives everyone.
+  function pushNav(url, frac){ if(navDb&&me.id) Promise.resolve(navDb.put({id:'nav', url:url, scroll:(frac==null?scrollFrac():frac), by:me.id, byName:myName(), ts:Date.now()})).catch(function(){ /* led room: the reader drives; I browse alone */ }); }
+  function updateFollowUi(){ if(!followB) return;
+    followB.style.display = shared ? '' : 'none';
+    followB.classList.toggle('on', follow);
+    followB.textContent = T(follow ? 'follow.on' : 'follow.off');
+    followB.title = T(follow ? 'follow.on.title' : 'follow.off.title'); }
+  // Shared-state (and whether the Follow toggle even shows) depends on BOTH
+  // who's present and whether someone else is driving nav — recomputed on any
+  // change to either collection.
+  function recompute(){
+    var navByOther = !!(lastNav && lastNav.by && lastNav.by!==me.id && lastNav.url);
+    shared = othersHere>0 || navByOther;
+    updateFollowUi();
+    return navByOther; }
+  // Nav collection changed: where is the group reading, and do I follow there?
+  function handleSync(rows){ if(!Array.isArray(rows)) return; var navRec=null;
+    for(var i=0;i<rows.length;i++){ var r=rows[i]; if(r&&r.id==='nav'){ navRec=r; break; } }
+    lastNav=navRec;
+    var navByOther=recompute();
+    if(follow && navByOther){
+      if(navRec.url!==curUrl) go(navRec.url, true, true, navRec.scroll);
+      else if(typeof navRec.scroll==='number' && Math.abs(navRec.scroll-scrollFrac())>0.008){
+        applyingScroll=true; applyFrac(navRec.scroll); lastFrac=navRec.scroll;
+        setTimeout(function(){ applyingScroll=false; }, 90);
+      }
+    } }
+  // msg is HTML, or a function returning it (kept, so a locale change can re-word it)
+  var statusFn=null, statusErr=false;
+  function setStatus(msg,err){ statusFn=typeof msg==='function'?msg:null; statusErr=!!err;
+    main.innerHTML='<div class="status'+(err?' err':'')+'">'+(statusFn?statusFn():msg)+(err?'<p><button type="button" id="retry">'+rich(T('retry'))+'</button></p>':'')+'</div>'; }
+  function buttons(){ backB.disabled=hi<=0; fwdB.disabled=hi>=hist.length-1; updateChapBtns(); }
+  function shortLoc(u){ try{ var x=new URL(u); return (x.pathname+x.search)||'/'; }catch(e){ return u; } }
+  function resolve(href, base){ try{ return new URL(href, base).toString(); }catch(e){ return null; } }
+  // The Recovery Version's chapter files are NN_Book_N.htm. Chapter counts are
+  // the Protestant/RV ones — used only to drive Go / prev / next, never to
+  // invent text. A miss just disables the buttons.
+  var BOOKS=[{id:'01_Genesis',n:'Genesis',c:50},{id:'02_Exodus',n:'Exodus',c:40},{id:'03_Leviticus',n:'Leviticus',c:27},{id:'04_Numbers',n:'Numbers',c:36},{id:'05_Deuteronomy',n:'Deuteronomy',c:34},{id:'06_Joshua',n:'Joshua',c:24},{id:'07_Judges',n:'Judges',c:21},{id:'08_Ruth',n:'Ruth',c:4},{id:'09_1Samuel',n:'1 Samuel',c:31},{id:'10_2Samuel',n:'2 Samuel',c:24},{id:'11_1Kings',n:'1 Kings',c:22},{id:'12_2Kings',n:'2 Kings',c:25},{id:'13_1Chronicles',n:'1 Chronicles',c:29},{id:'14_2Chronicles',n:'2 Chronicles',c:36},{id:'15_Ezra',n:'Ezra',c:10},{id:'16_Nehemiah',n:'Nehemiah',c:13},{id:'17_Esther',n:'Esther',c:10},{id:'18_Job',n:'Job',c:42},{id:'19_Psalms',n:'Psalms',c:150},{id:'20_Proverbs',n:'Proverbs',c:31},{id:'21_Ecclesiastes',n:'Ecclesiastes',c:12},{id:'22_SongofSongs',n:'Song of Songs',c:8},{id:'23_Isaiah',n:'Isaiah',c:66},{id:'24_Jeremiah',n:'Jeremiah',c:52},{id:'25_Lamentations',n:'Lamentations',c:5},{id:'26_Ezekiel',n:'Ezekiel',c:48},{id:'27_Daniel',n:'Daniel',c:12},{id:'28_Hosea',n:'Hosea',c:14},{id:'29_Joel',n:'Joel',c:3},{id:'30_Amos',n:'Amos',c:9},{id:'31_Obadiah',n:'Obadiah',c:1},{id:'32_Jonah',n:'Jonah',c:4},{id:'33_Micah',n:'Micah',c:7},{id:'34_Nahum',n:'Nahum',c:3},{id:'35_Habakkuk',n:'Habakkuk',c:3},{id:'36_Zephaniah',n:'Zephaniah',c:3},{id:'37_Haggai',n:'Haggai',c:2},{id:'38_Zechariah',n:'Zechariah',c:14},{id:'39_Malachi',n:'Malachi',c:4},{id:'40_Matthew',n:'Matthew',c:28},{id:'41_Mark',n:'Mark',c:16},{id:'42_Luke',n:'Luke',c:24},{id:'43_John',n:'John',c:21},{id:'44_Acts',n:'Acts',c:28},{id:'45_Romans',n:'Romans',c:16},{id:'46_1Corinthians',n:'1 Corinthians',c:16},{id:'47_2Corinthians',n:'2 Corinthians',c:13},{id:'48_Galatians',n:'Galatians',c:6},{id:'49_Ephesians',n:'Ephesians',c:6},{id:'50_Philippians',n:'Philippians',c:4},{id:'51_Colossians',n:'Colossians',c:4},{id:'52_1Thessalonians',n:'1 Thessalonians',c:5},{id:'53_2Thessalonians',n:'2 Thessalonians',c:3},{id:'54_1Timothy',n:'1 Timothy',c:6},{id:'55_2Timothy',n:'2 Timothy',c:4},{id:'56_Titus',n:'Titus',c:3},{id:'57_Philemon',n:'Philemon',c:1},{id:'58_Hebrews',n:'Hebrews',c:13},{id:'59_James',n:'James',c:5},{id:'60_1Peter',n:'1 Peter',c:5},{id:'61_2Peter',n:'2 Peter',c:3},{id:'62_1John',n:'1 John',c:5},{id:'63_2John',n:'2 John',c:1},{id:'64_3John',n:'3 John',c:1},{id:'65_Jude',n:'Jude',c:1},{id:'66_Revelation',n:'Revelation',c:22}];
+  function parseChap(u){
+    try{ var p=new URL(u).pathname; var m=p.match(/\/(\d{2}_[A-Za-z0-9]+)_(\d+)\.htm$/); if(!m) return null;
+      for(var i=0;i<BOOKS.length;i++) if(BOOKS[i].id===m[1]) return {book:BOOKS[i], ch:+m[2], i:i};
+      return null; }catch(e){ return null; }
+  }
+  function chapUrl(book, ch){ return HOME+book.id+'_'+ch+'.htm'; }
+  function niceLoc(u){ var p=parseChap(u); return p?(p.book.n+' '+p.ch):shortLoc(u); }
+  function updateChapBtns(){
+    var prev=document.getElementById('prevch'), next=document.getElementById('nextch');
+    if(!prev||!next) return;
+    var p=parseChap(curUrl);
+    prev.disabled=!(p&&(p.i>0||p.ch>1));
+    next.disabled=!(p&&(p.ch<p.book.c||p.i<BOOKS.length-1));
+  }
+  function neighbor(dir){
+    var p=parseChap(curUrl); if(!p) return null;
+    var ch=p.ch+dir, b=p.book, i=p.i;
+    if(ch<1){ if(i<=0) return null; b=BOOKS[i-1]; ch=b.c; }
+    else if(ch>b.c){ if(i>=BOOKS.length-1) return null; b=BOOKS[i+1]; ch=1; }
+    return chapUrl(b,ch);
+  }
+  function explainErr(e){
+    var msg=String((e&&e.message)||e||'');
+    if(msg==='NO_GIFOS'||!window.gifos||!gifos.fetch) return rich(T('err.noGifos'));
+    if(typeof navigator!=='undefined'&&navigator.onLine===false) return rich(T('err.offline'));
+    if(/Network denied/i.test(msg)) return rich(T('err.denied',{host:HOST}));
+    if(/HTTP 404/.test(msg)) return rich(T('err.notFound'));
+    if(/HTTP 429/.test(msg)) return rich(T('err.slow'));
+    if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(msg)) return rich(T('err.network'));
+    return rich(T('err.generic'))+'<br><br><small>'+esc(msg)+'</small>';
+  }
+  // Base for resolving a page's relative links: honour <base href> if present,
+  // else the page's own URL. (Old static Bible sites often set <base>, and
+  // getting this wrong is what sends chapter links to the wrong file.)
+  function baseFor(doc, url){ var b=doc.querySelector('base[href]'); if(b){ var r=resolve(b.getAttribute('href'), url); if(r) return r; } return url; }
+  // Fetch + parse one page through the CORS proxy. Returns { doc, url, cached }
+  // where url is where the request actually LANDED: the proxy follows redirects
+  // server-side (e.g. "nt-outlines" -> "nt-outlines/") and reports the final URL
+  // in a header, so a page's relative links resolve against the right directory.
+  // Older proxies omit it — then we fall back to the requested URL.
+  // A failed live fetch falls back to a PRIVATE copy of a page this device has
+  // already opened (so re-reading a chapter works offline). cached:true when so.
+  function cachePut(url, html){
+    if(!pagesDb||!PEOPLE||!url||html==null) return;
+    pagesDb.put({id:url, html:html, t:Date.now()}).then(function(){ return pagesDb.getAll(); })
+      .then(function(rows){ if(!rows||rows.length<=40) return;
+        rows.sort(function(a,b){ return (a.t||0)-(b.t||0); });
+        for(var i=0;i<rows.length-40;i++) try{ pagesDb.delete(rows[i].id); }catch(e){} })
+      .catch(function(){}); }
+  function cacheGet(url){
+    if(!pagesDb||!url) return Promise.resolve(null);
+    return pagesDb.get(url).then(function(r){ return (r&&typeof r.html==='string')?r:null; }).catch(function(){ return null; });
+  }
+  function fetchDoc(url){ var finalUrl=url;
+    return gifos.fetch(url,{proxy:true}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status+' for '+shortLoc(url));
+      var fin=r.headers&&r.headers['x-gifos-final-url']; if(fin){ var a=resolve(fin, url); if(a) finalUrl=a; }
+      return r.text(); })
+    .then(function(t){ cachePut(finalUrl, t); if(finalUrl!==url) cachePut(url, t);
+      return { doc:new DOMParser().parseFromString(t,'text/html'), url:finalUrl, cached:false }; })
+    .catch(function(e){
+      return cacheGet(url).then(function(hit){
+        if(!hit && finalUrl!==url) return cacheGet(finalUrl);
+        return hit;
+      }).then(function(hit){
+        if(!hit) throw e;
+        return { doc:new DOMParser().parseFromString(hit.html,'text/html'), url:hit.id, cached:true };
+      });
+    }); }
+  // Rewrite every <a href> in a doc to an ABSOLUTE url against its base, so that
+  // once frames are merged the hrefs still point at the right place.
+  function absolutizeAnchors(doc, base){
+    Array.prototype.forEach.call(doc.querySelectorAll('a[href]'), function(a){
+      var h=a.getAttribute('href'); if(h && h.charAt(0)==='#') return;
+      var abs=resolve(h, base); if(abs) a.setAttribute('href', abs); else a.removeAttribute('href');
+    });
+  }
+  // Load a page and INLINE any same-site <frame>/<iframe> content one level deep
+  // (these text sites keep the scripture in a content frame). Returns a body-ish
+  // element with everything merged and links already absolute.
+  function loadPage(url){
+    return fetchDoc(url).then(function(res){
+      var doc=res.doc, actual=res.url;
+      var base=baseFor(doc, actual); absolutizeAnchors(doc, base);
+      var frames=Array.prototype.slice.call(doc.querySelectorAll('frame[src],iframe[src]'));
+      var same=frames.filter(function(fr){ var s=resolve(fr.getAttribute('src'), base); try{ return s && new URL(s).hostname===HOST; }catch(e){ return false; } });
+      if(!same.length) return { root: doc.body || doc.documentElement, url: actual, cached:!!res.cached };
+      return Promise.all(same.map(function(fr){
+        var src=resolve(fr.getAttribute('src'), base);
+        return fetchDoc(src).then(function(fres){
+          var fdoc=fres.doc; var fbase=baseFor(fdoc, fres.url); absolutizeAnchors(fdoc, fbase);
+          var holder=document.createElement('div'); holder.innerHTML=(fdoc.body?fdoc.body.innerHTML:'');
+          if(fr.parentNode) fr.parentNode.replaceChild(holder, fr); else (doc.body||doc.documentElement).appendChild(holder);
+        }).catch(function(){ if(fr.parentNode) fr.parentNode.removeChild(fr); });
+      })).then(function(){ return { root: doc.body || doc.documentElement, url: actual, cached:!!res.cached }; });
+    });
+  }
+  // Clean the merged DOM: drop unsafe/non-content nodes, strip handlers, turn
+  // same-site absolute links into in-app navigation, neutralise the rest.
+  function sanitize(root){
+    Array.prototype.forEach.call(root.querySelectorAll('script,style,link,meta,noscript,base,object,embed,frame,iframe,frameset,svg,header,nav,footer'), function(n){ n.remove(); });
+    Array.prototype.forEach.call(root.querySelectorAll('*'), function(el){
+      for(var i=el.attributes.length-1;i>=0;i--){ if(el.attributes[i].name.slice(0,2).toLowerCase()==='on') el.removeAttribute(el.attributes[i].name); }
+      var tag=el.tagName;
+      if(tag==='IMG'){ var alt=el.getAttribute('alt')||''; if(el.parentNode) el.parentNode.replaceChild(document.createTextNode(alt), el); return; }
+      if(tag==='A'){
+        var href=el.getAttribute('href')||''; el.removeAttribute('target'); el.removeAttribute('rel');
+        if(href && href.charAt(0)==='#'){ if(href.length>1) el.setAttribute('data-anchor', href.slice(1)); el.setAttribute('href','#'); return; }
+        var host=''; try{ host=new URL(href).hostname; }catch(e){}
+        if(href && host===HOST){ el.setAttribute('data-nav', href); el.setAttribute('href','#'); }
+        else { el.removeAttribute('href'); el.className=(el.className+' ext').trim(); el.title=T('ext.title'); el.setAttribute('data-i18n-title','ext.title'); }
+      }
+    });
+    return root.innerHTML;
+  }
+  function render(root){
+    var html=sanitize(root);
+    statusFn=null;
+    var banner=fromCache?'<div class="banner" data-i18n="banner.cached">'+rich(T('banner.cached'))+'</div>':'';
+    main.innerHTML='<div class="doc">'+banner+html+'<p class="foot" data-i18n="foot">'+rich(T('foot'))+'</p></div>';
+    // Land where the reader (or the meeting) last was on this page, not the top.
+    // Re-apply on the next frame: right after innerHTML the new layout isn't
+    // flushed yet, so a bare scrollTop set clamps against the old (short) height.
+    var f=pendingFrac!=null?pendingFrac:0; pendingFrac=null;
+    applyingScroll=true; applyFrac(f);
+    requestAnimationFrame(function(){ applyFrac(f); setTimeout(function(){ applyingScroll=false; }, 60); });
+    locEl.textContent=niceLoc(curUrl);
+    updateChapBtns();
+    var p=parseChap(curUrl);
+    if(p){ document.getElementById('jbook').value=p.book.id; document.getElementById('jch').value=p.ch; document.getElementById('jch').max=p.book.c; }
+  }
+  function go(url, push, fromSync, frac){
+    curUrl=url; fromCache=false;
+    if(push){ hist=hist.slice(0,hi+1); hist.push(url); hi=hist.length-1; }
+    buttons(); locEl.textContent=niceLoc(url);
+    var offline=typeof navigator!=='undefined'&&navigator.onLine===false;
+    setStatus(function(){ return rich(T(offline?'status.offline':'status.fetching',{loc:niceLoc(url)})); });
+    if(!window.gifos||!gifos.fetch){ setStatus(function(){ return rich(T('err.noGifos')); }, true); return; }
+    var want=url, target=(frac==null?0:frac);
+    loadPage(url).then(function(res){ if(curUrl!==want) return; curUrl=res.url||url;
+        fromCache=!!res.cached; pendingFrac=target; render(res.root); lastFrac=target; saveLast();
+        if(!fromSync && follow && !fromCache) pushNav(curUrl, target); })  // my own live move drives the group; a cached fallback does not
+      .catch(function(e){ if(curUrl!==want) return; setStatus(function(){ return explainErr(e); }, true); });
+  }
+  main.addEventListener('click', function(e){
+    if(e.target&&e.target.id==='retry'){ e.preventDefault(); go(curUrl, false); return; }
+    var a=e.target.closest&&e.target.closest('a'); if(!a||!main.contains(a)) return;
+    // This app runs in a srcdoc iframe, whose base URL is the HOST page (run.html).
+    // Letting ANY in-doc link follow its href navigates the whole frame to
+    // run.html — a blank app. So intercept every anchor: same-site links navigate
+    // in-app, in-page (#verse) links scroll, everything else is inert.
+    var nav=a.getAttribute('data-nav');
+    if(nav){ e.preventDefault(); go(nav, true); return; }
+    var anc=a.getAttribute('data-anchor');
+    if(anc){ e.preventDefault(); var t=null; try{ t=main.querySelector('[id="'+anc.replace(/["\]]/g,'')+'"]'); }catch(_){ } if(t) t.scrollIntoView({block:'start'}); return; }
+    if(a.hasAttribute('href')) e.preventDefault();
+  });
+  // Remember where I am on the page, and — while following in a meeting — carry
+  // the group along with my scroll too. Debounced, and muted whenever we're the
+  // ones moving the scrollbar (applyingScroll) so followers don't echo forever.
+  main.addEventListener('scroll', function(){
+    if(applyingScroll) return;
+    clearTimeout(scrollSaveT); scrollSaveT=setTimeout(saveLast, 500);
+    if(follow && shared){ clearTimeout(scrollPushT); scrollPushT=setTimeout(function(){
+      var f=scrollFrac(); if(Math.abs(f-lastFrac)<0.01) return; lastFrac=f; pushNav(curUrl, f); }, 300); }
+  }, {passive:true});
+  backB.onclick=function(){ if(hi>0){ hi--; go(hist[hi], false); buttons(); } };
+  fwdB.onclick=function(){ if(hi<hist.length-1){ hi++; go(hist[hi], false); buttons(); } };
+  document.getElementById('reload').onclick=function(){ go(curUrl, false); };
+  document.getElementById('home').onclick=function(){ go(HOME, true); };
+  document.getElementById('prevch').onclick=function(){ var u=neighbor(-1); if(u) go(u, true); };
+  document.getElementById('nextch').onclick=function(){ var u=neighbor(1); if(u) go(u, true); };
+  (function fillJump(){
+    var sel=document.getElementById('jbook');
+    for(var i=0;i<BOOKS.length;i++){ var o=document.createElement('option'); o.value=BOOKS[i].id; o.textContent=BOOKS[i].n; sel.appendChild(o); }
+    sel.onchange=function(){ var id=sel.value; for(var i=0;i<BOOKS.length;i++) if(BOOKS[i].id===id){ document.getElementById('jch').max=BOOKS[i].c; if(+document.getElementById('jch').value>BOOKS[i].c) document.getElementById('jch').value=1; } };
+  })();
+  document.getElementById('jump').onclick=function(){
+    var box=document.getElementById('jumper'); var on=box.classList.toggle('on');
+    this.classList.toggle('on', on);
+    var p=parseChap(curUrl);
+    if(p){ document.getElementById('jbook').value=p.book.id; document.getElementById('jch').value=p.ch; document.getElementById('jch').max=p.book.c; }
+  };
+  document.getElementById('jgo').onclick=function(){
+    var id=document.getElementById('jbook').value, ch=+document.getElementById('jch').value||1, b=null;
+    for(var i=0;i<BOOKS.length;i++) if(BOOKS[i].id===id) b=BOOKS[i];
+    if(!b) return;
+    document.getElementById('jumper').classList.remove('on');
+    document.getElementById('jump').classList.remove('on');
+    go(chapUrl(b, Math.max(1, Math.min(b.c, ch))), true);
+  };
+  document.getElementById('bigger').onclick=function(){ prefs.fs=Math.min(30, prefs.fs+2); applyPrefs(); savePrefs(); };
+  document.getElementById('smaller').onclick=function(){ prefs.fs=Math.max(14, prefs.fs-2); applyPrefs(); savePrefs(); };
+  document.getElementById('theme').onclick=function(){ prefs.theme=prefs.theme==='day'?'night':prefs.theme==='night'?'bw':'day'; applyPrefs(); savePrefs(); };
+  if(followB) followB.onclick=function(){ follow=!follow;
+    // Turning follow ON is a JOIN, never a broadcast: pull ME to wherever the
+    // group is now — jump to another person's page, or match their scroll on the
+    // same page. If there's no one else's spot to join (e.g. I was the last to
+    // move), just start following quietly; the next person to turn a page leads.
+    // We must NOT publish my own position here, or switching follow back on would
+    // yank everyone to me instead of me catching up to them.
+    if(follow && lastNav && lastNav.url && lastNav.by!==me.id && lastNav.url!==curUrl) go(lastNav.url, true, true, lastNav.scroll);
+    else if(follow && lastNav && lastNav.url===curUrl && lastNav.by!==me.id && typeof lastNav.scroll==='number'){
+      applyingScroll=true; applyFrac(lastNav.scroll); lastFrac=lastNav.scroll; setTimeout(function(){ applyingScroll=false; }, 90); }
+    updateFollowUi(); };
+  if(window.gifos&&gifos.onBack) gifos.onBack(function(){ if(hi>0){ hi--; go(hist[hi], false); buttons(); } });
+  function firstPage(){ if(!prefsDb) return Promise.resolve({url:HOME});
+    return prefsDb.get('last')
+      .then(function(r){ var u=r&&r.url; return (u&&u.indexOf('https://'+HOST)===0)?{url:u, scroll:r.scroll}:{url:HOME}; }); }
+  // Learn who I am, restore MY (private) prefs, then either JOIN whoever's
+  // already reading or open my own last page — and from then on stay converged
+  // via subscribe() on the two shared collections (nav + presence).
+  function bibleBoot(){
+    if(!PEOPLE){ var nw=document.createElement('div'); nw.id='newer'; nw.style.cssText='padding:8px 12px;font-weight:600'; nw.textContent=newerLine(); document.body.insertBefore(nw, document.body.firstChild); }
+  readRoom()
+    .then(function(){ return prefsDb?prefsDb.get('prefs'):null; })
+    .then(function(p){ if(p){ if(p.theme) prefs.theme=p.theme; if(typeof p.fs==='number') prefs.fs=p.fs; } applyPrefs(); })
+    .then(function(){ return navDb?navDb.getAll():[]; })
+    .then(function(navRows){
+      var navRec=null; (navRows||[]).forEach(function(r){ if(r&&r.id==='nav') navRec=r; });
+      lastNav=navRec;
+      if(PEOPLE) setInterval(readRoom, PEOPLE_MS);
+      if(navDb&&navDb.subscribe) navDb.subscribe(handleSync);
+      recompute();
+      if(follow && navRec && navRec.by && navRec.by!==me.id && navRec.url){ go(navRec.url, true, true, navRec.scroll); return; }
+      return firstPage().then(function(o){ go(o.url, true, false, o.scroll); }); })
+    .catch(function(){ applyPrefs(); go(HOME, true); });
+  }
+  // A locale change re-words the chrome (applyI18n), the Follow button and whatever status is on screen.
+  // Read-only view for the checks: the shared reading position, who this copy counts, and whether it is the app's owner.
+  window.__bible={ state:function(){ return { nav: lastNav&&lastNav.url?{ url:lastNav.url, by:lastNav.by }:null }; },
+    people:function(){ return room.map(function(p){ return p.id; }); }, amHost:function(){ return PEOPLE&&owner; } };
+  i18nStart(bibleBoot, function(){ updateFollowUi(); if(statusFn) setStatus(statusFn, statusErr); });
+</script>

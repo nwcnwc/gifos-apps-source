@@ -1,0 +1,24 @@
+{
+  "tagline": "Type what most people will type, and match the herd to score.",
+  "description": "Needs 3 or more players, each on their own phone. A question appears and everyone secretly types an answer. The biggest unique group scores a point each. A lone odd answer gets the Pink Cow, and you cannot win while you hold it. First to 8 points wins.\n\nTap Invite in the bar above the app, wait until friends appear as chips, then start. Tap a stale chip to drop someone who left.\n\nEvery Home Screen has Same Brain in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "party game",
+    "matching",
+    "herd",
+    "phones",
+    "group"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/samebrain",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

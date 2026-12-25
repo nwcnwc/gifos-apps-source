@@ -1,0 +1,255 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box} html,body{height:100%}
+  body{font:15px system-ui;margin:0;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);display:flex;flex-direction:column}
+  header{background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:14px 18px;font-weight:700;color:var(--accent,#5cdcb4);display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  header .who{color:var(--muted,#8888aa);font-size:12px;font-weight:500}
+  .empty{color:var(--muted,#8888aa);text-align:center;padding:48px 18px;line-height:1.5;max-width:28em;margin:auto}
+  .empty b{color:var(--accent,#5cdcb4)}
+  #log{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+  .m{max-width:80%;padding:8px 12px;border-radius:12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f)}
+  .m.mine{align-self:flex-end;background:color-mix(in srgb,var(--accent,#5cdcb4) 18%,var(--surface,#173a30));border-color:var(--accent,#2a5a48)}
+  .m b{color:var(--accent,#5cdcb4);font-size:12px;display:block;margin-bottom:2px}
+  .m small{color:var(--muted,#667);font-size:10px;margin-left:6px;font-weight:400}
+  .m .st{font-size:10px;color:var(--muted,#889);margin-left:5px;font-weight:400}
+  .m .st.ok{color:var(--accent,#5cdcb4)}
+  .m .st.fail{color:#ffb86c;cursor:pointer}
+  .m img{display:block;max-width:100%;border-radius:8px;margin-top:4px}
+  .m a.file{display:inline-flex;gap:6px;align-items:center;color:var(--accent,#5cdcb4);margin-top:4px;text-decoration:none;border:1px solid var(--accent,#2a5a48);border-radius:8px;padding:6px 10px}
+  .m .fsz{color:var(--muted,#889);font-size:11px;font-weight:400}
+  form{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--border,#2a2a3f)}
+  input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--border,#2a2a3f);border-radius:8px;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);font:inherit}
+  button{padding:10px 16px;border:0;border-radius:8px;background:var(--accent,#5cdcb4);color:var(--onaccent,#04231b);font-weight:700;cursor:pointer}
+  #att{background:var(--surface,#1c1c2b);padding:10px 12px}
+  #ai{background:var(--surface,#1c1c2b);padding:10px 12px}
+  #ai:disabled{opacity:.6;cursor:default}
+  .quick{display:flex;gap:4px;padding:0 18px 8px}
+  .quick button{background:var(--surface,#1c1c2b);font-size:18px;padding:6px 10px}
+</style>
+<header><span data-i18n="title">Chat</span><span class="who" id="who">just you — Invite</span></header>
+<div id="log"></div>
+<div class="quick" id="quick"></div>
+<form id="f"><button type="button" id="att" title="Attach a photo or file" data-i18n-title="att.title">📎</button><input type="file" id="fi" hidden><input id="t" placeholder="Message…" data-i18n-ph="placeholder" autocomplete="off"><button type="button" id="ai" title="Draft a reply with YOUR AI — it fills the box for you to review and edit; it never sends" data-i18n-title="ai.title">✨</button><button data-i18n="send">Send</button></form>
+<script>
+  const T = (k, p) => (window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k);
+  // Static markup keeps its English literal (shown until the catalog arrives, or on an older GifOS) and is
+  // tagged data-i18n / -ph / -title / -aria; applyI18n fills those from the catalog.
+  function applyI18n(){
+    if(!(window.gifos&&gifos.i18n)) return;
+    [['','textContent'],['-ph','placeholder'],['-title','title'],['-aria','aria-label']].forEach(function(a){
+      document.querySelectorAll('[data-i18n'+a[0]+']').forEach(function(e){
+        const v=T(e.getAttribute('data-i18n'+a[0]));
+        if(a[1]==='textContent') e.textContent=v; else e.setAttribute(a[1],v);
+      });
+    });
+  }
+  const db=gifos.db('messages'), fdb=gifos.db('files'), log=document.getElementById('log');
+  // Attachments ride gifos.db. The runtime fragments oversized messages, but
+  // subscribers re-download a whole collection on every change — so file
+  // bytes are base64-chunked (CS chars ≈ 64KB raw each) into the separate
+  // 'files' collection, fetched lazily by id and never in the hot getAll
+  // fan-out, and capped at MAX bytes (the relay-fallback path is bandwidth-
+  // throttled by design). Images are shrunk to fit automatically.
+  const MAX=256*1024, CS=87000, MAXCHUNKS=16;
+  // Who is here comes from the room (gifos.people()); an older GifOS has none: one plain line, read-only, nothing written.
+  const PEOPLE=!!(window.gifos&&gifos.people), PEOPLE_MS=2000;
+  const EN_NEWER='Chat needs a newer GifOS to talk together. Reload the page to update.';
+  const newerLine=function(){ const t=T('needsNewer'); return t==='needsNewer'?EN_NEWER:t; };
+  let me={id:'local',name:'You'}, last=[], others=0, room=[], owner=false;
+  function setWho(){
+    var el=document.getElementById('who'); if(!el) return;
+    el.textContent = !PEOPLE ? newerLine() : others>0 ? T('who.here',{n:others+1}) : T('who.alone');
+  }
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const L10N=window.gifos&&gifos.i18n&&gifos.i18n.fmt; // the system locale (GifOS Settings)
+  function hhmm(t){ if(!t) return ''; const d=new Date(t); return L10N?L10N.clockTime(d):('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function fmt(n){ n=+n||0; if(L10N) return n>=1e6?L10N.size(n/1e6,'MB',1):n>=1024?L10N.size(Math.round(n/1024),'KB',0):L10N.size(n,'B',0); return n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B'; }
+  function b64(bytes){ let s=''; for(let i=0;i<bytes.length;i+=8192) s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192)); return btoa(s); }
+  const atts={}; // att id -> data URL | 'loading' | 'gone'
+  function fetchAtt(m){
+    atts[m.att]='loading';
+    (async function(){
+      try{
+        const n=m.n|0; if(n<1||n>MAXCHUNKS) throw 0;
+        const parts=[];
+        for(let i=0;i<n;i++){ const c=await fdb.get(m.att+':'+i); if(!c||typeof c.data!=='string') throw 0; parts.push(c.data); }
+        // Records arrive from other players: whitelist-sanitize everything
+        // that gets interpolated into markup (mime + base64 payload).
+        const mime=String(m.mime||'application/octet-stream').replace(/[^a-zA-Z0-9/.+-]/g,'');
+        atts[m.att]='data:'+mime+';base64,'+parts.join('').replace(/[^A-Za-z0-9+/=]/g,'');
+      }catch(e){ atts[m.att]='gone'; }
+      paint();
+    })();
+  }
+  function body(m){
+    if(m.kind!=='file') return esc(m.text);
+    const a=atts[m.att];
+    if(!a||a==='loading') return '<span class="fsz">'+T('file.loading',{name:esc(m.name),size:fmt(m.size)})+'</span>';
+    if(a==='gone') return '<span class="fsz">'+T('file.gone',{name:esc(m.name)})+'</span>';
+    if(String(m.mime).indexOf('image/')===0) return '<img src="'+a+'" alt="'+esc(m.name)+'">';
+    return '<a class="file" download="'+esc(m.name)+'" href="'+a+'">📄 '+esc(m.name)+' <span class="fsz">'+fmt(m.size)+'</span></a>';
+  }
+  // Optimistic sends with delivery receipts: your message appears the moment
+  // you hit Send (🕓 = on its way), flips to ✓ when the HOST's browser has
+  // stored it, and ⚠️ lets you tap to resend if the host stays unreachable.
+  // Without this, a backgrounded host makes your own message invisible to you.
+  let pend=[]; // own messages not yet confirmed in the shared db
+  function mark(m){
+    if(m.uid!==me.id||m.kind==='file') return '';
+    if(m.state==='sending') return '<span class="st" title="'+esc(T('st.sending'))+'">🕓</span>';
+    if(m.state==='failed') return '<span class="st fail" title="'+esc(T('st.failedTitle'))+'">'+esc(T('st.failed'))+'</span>';
+    return '<span class="st ok" title="'+esc(T('st.ok'))+'">✓</span>';
+  }
+  function paint(){
+    // The shared db shows my own write the moment I make it, so "it is in the list" proves nothing about the
+    // host: a message stays in pend (its clock, then its retry mark) until db.settled says the host holds it.
+    pend=pend.filter(function(p){ return p.state!=='sent'; });
+    const held={}; pend.forEach(function(p){ held[p.id]=1; });
+    const items=last.filter(function(m){ return !held[m.id]; }).concat(pend).sort(function(a,b){return (a.t||0)-(b.t||0);});
+    if(!items.length){
+      log.innerHTML='<div class="empty">'+T(others>0 ? 'empty.friends' : 'empty.alone')+'</div>';
+      return;
+    }
+    log.innerHTML=items.map(function(m){ return '<div class="m'+(m.uid===me.id?' mine':'')+'"'+(m.state==='failed'?' data-retry="'+esc(m.id)+'"':'')+'><b>'+esc(m.by||T('anon'))+' <small>'+hhmm(m.t)+'</small>'+mark(m)+'</b>'+body(m)+'</div>'; }).join('');
+    log.scrollTop=log.scrollHeight;
+    items.forEach(function(m){ if(m.kind==='file'&&m.att&&!atts[m.att]) fetchAtt(m); });
+  }
+  function sendText(text){
+    if(!PEOPLE) return;
+    const rec={ id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36), by:me.name, uid:me.id, text:text, t:Date.now() };
+    const p=Object.assign({state:'sending'},rec);
+    pend.push(p); paint();
+    deliver(p,rec);
+  }
+  // put() resolves at the optimistic apply; settled() resolves when the host's own state holds the record.
+  function deliver(p,rec){
+    db.put(rec).then(function(){ return typeof db.settled==='function' ? db.settled(rec.id) : true; })
+      .then(function(ok){ p.state=ok===false?'failed':'sent'; paint(); },function(){ p.state='failed'; paint(); });
+  }
+  log.addEventListener('click',function(ev){
+    const el=ev.target.closest?ev.target.closest('.m[data-retry]'):null; if(!el) return;
+    const p=pend.find(function(x){ return x.id===el.getAttribute('data-retry')&&x.state==='failed'; }); if(!p) return;
+    p.state='sending'; paint();
+    deliver(p,{id:p.id,by:p.by,uid:p.uid,text:p.text,t:p.t});
+  });
+  ['👍','❤️','😂','🎉','😮','🔥'].forEach(function(e){
+    const b=document.createElement('button'); b.type='button'; b.textContent=e;
+    b.onclick=function(){ sendText(e); };
+    document.getElementById('quick').appendChild(b);
+  });
+  document.getElementById('f').onsubmit=function(e){ e.preventDefault();
+    const t=document.getElementById('t'); if(!t.value.trim()) return;
+    sendText(t.value.trim()); t.value='';
+  };
+  // ---- AI draft: write a reply with MY OWN AI, but never send it ----
+  // A deliberate demo of GifOS's per-person key model: this runs entirely in
+  // THIS browser and uses the AI model + key I set up in Settings — not the
+  // host's, not anyone else's. Everyone in a shared chat drafts with their own.
+  // It only FILLS the box; I review, edit, and press Send myself.
+  const aiBtn=document.getElementById('ai');
+  if(aiBtn){
+    if(!(window.gifos&&gifos.ai)) aiBtn.style.display='none';
+    else aiBtn.onclick=async function(){
+      const t=document.getElementById('t'); const PH=t.getAttribute('placeholder');
+      aiBtn.disabled=true; const glyph=aiBtn.textContent; aiBtn.textContent='…';
+      try{
+        // Recent conversation as chat turns: others are 'user' (named so the
+        // model can follow a group thread), my own past lines are 'assistant'.
+        const convo=(last||[]).filter(function(m){return m.kind!=='file'&&m.text;}).slice(-16)
+          .map(function(m){ return m.uid===me.id
+            ? {role:'assistant',content:String(m.text)}
+            : {role:'user',content:(m.by?m.by+': ':'')+String(m.text)}; });
+        const messages=[{role:'system',content:'You are helping '+(me.name||'me')+' write their next message in a casual chat. Read the conversation and draft a short, natural reply in their voice — usually one or two sentences. If someone asked something, answer it. No greetings unless they fit, no quotation marks, no preamble or explanation: output ONLY the message text.'}].concat(convo);
+        if(!convo.length) messages.push({role:'user',content:'(The chat is empty. Write a friendly one-line opener to get it started.)'});
+        // Prefer a cheap/fast model for a throwaway draft; fall back to whatever I configured.
+        let model='cheapest';
+        try{ const mm=await gifos.ai.models(); const av=(mm&&mm.available)||[];
+          model = av.indexOf('cheapest')>=0?'cheapest':(av.indexOf('smartest')>=0?'smartest':'cheapest'); }catch(_){ }
+        t.value=''; t.setAttribute('placeholder',T('ai.drafting'));
+        const r=await gifos.ai.chat({model:model,messages:messages,maxTokens:160,temperature:0.7,hint:T('ai.hint'),
+          onDelta:function(piece){ if(piece) t.value+=piece; }});
+        const text=String((r&&r.text)||t.value||'').trim().replace(/^["']+|["']+$/g,'').trim();
+        t.setAttribute('placeholder',PH);
+        if(text){ t.value=text; t.focus(); try{ t.setSelectionRange(t.value.length,t.value.length); }catch(_){ } }
+        else { t.value=''; t.setAttribute('placeholder',T('ai.empty')); setTimeout(function(){ t.setAttribute('placeholder',PH); },4000); }
+      }catch(err){
+        // A missing model pops the runtime's own Settings prompt (NOT_CONFIGURED);
+        // anything else we surface briefly in the placeholder, then restore it.
+        const msg=String(err&&err.message||err);
+        if(!/NOT_CONFIGURED/.test(msg)){
+          // A user opt-out (Abilities panel) comes back as a plain sentence — show it
+          // as-is; anything else gets the generic prefix.
+          const friendly=/turned .*off|Abilities panel/i.test(msg)?msg:T('ai.failed',{msg:msg.slice(0,60)});
+          t.setAttribute('placeholder',friendly.slice(0,90)); setTimeout(function(){ t.setAttribute('placeholder',PH); },5000);
+        }
+      }finally{ aiBtn.disabled=false; aiBtn.textContent=glyph; }
+    };
+  }
+  // The room's people: a local read (no network, no write). Read at boot, on each data change and on a calm timer.
+  function readRoom(){
+    if(!PEOPLE) return;
+    Promise.all([gifos.people(), gifos.info?gifos.info():Promise.resolve({})]).then(function(r){
+      const l=(r[0]||[]).map(function(p){ return { id:p.id, name:p.name||'', me:!!p.me }; });
+      const mr=l.filter(function(x){ return x.me; })[0];
+      const n=l.filter(function(x){ return !x.me; }).length, o=!!(r[1]&&r[1].owner);
+      const nm=mr?(mr.name||'You'):me.name, id=mr?mr.id:me.id;
+      const same=n===others&&o===owner&&nm===me.name&&id===me.id;
+      room=l; if(same) return;
+      others=n; owner=o; me={id:id,name:nm}; setWho(); if(!last.length&&!pend.length) paint();
+    },function(){});
+  }
+  // ---- attachments ----
+  const fi=document.getElementById('fi'), attBtn=document.getElementById('att');
+  attBtn.onclick=function(){ fi.click(); };
+  fi.onchange=function(){ if(fi.files&&fi.files[0]) sendFile(fi.files[0]); };
+  function shrink(file){ return new Promise(function(res,rej){
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      const attempt=function(scale,q){
+        const c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.width*scale)); c.height=Math.max(1,Math.round(img.height*scale));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        c.toBlob(function(b){
+          if(b&&b.size<=MAX) return res(b);
+          if(q>0.55) return attempt(scale,q-0.15);
+          if(scale>0.12) return attempt(scale*0.6,0.8);
+          rej(new Error('too big'));
+        },'image/jpeg',q);
+      };
+      attempt(Math.min(1,1280/Math.max(img.width,img.height)),0.85);
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('unreadable')); };
+    img.src=url;
+  }); }
+  async function sendFile(f){
+    if(!PEOPLE) return;
+    attBtn.disabled=true; attBtn.textContent='⏳';
+    try{
+      let blob=f, mime=f.type||'application/octet-stream', name=f.name||'file';
+      if(mime.indexOf('image/')===0 && f.size>MAX){
+        try{ blob=await shrink(f); mime='image/jpeg'; const dot=name.lastIndexOf('.'); name=(dot>0?name.slice(0,dot):name)+'.jpg'; }
+        catch(e){ alert(T('att.shrinkFail',{max:fmt(MAX)})); return; }
+      }
+      if(blob.size>MAX){ alert(T('att.tooBig',{max:fmt(MAX)})); return; }
+      const B=b64(new Uint8Array(await blob.arrayBuffer()));
+      const n=Math.max(1,Math.ceil(B.length/CS));
+      const att='a'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+      for(let i=0;i<n;i++) await fdb.put({ id:att+':'+i, data:B.slice(i*CS,(i+1)*CS) });
+      await db.put({ by:me.name, uid:me.id, kind:'file', att:att, n:n, name:name, mime:mime, size:blob.size, t:Date.now() });
+    } finally { attBtn.disabled=false; attBtn.textContent='📎'; fi.value=''; }
+  }
+  // Nothing that calls T runs before the catalog has loaded (a key must never be painted).
+  function boot(){
+    applyI18n(); setWho();
+    if(!PEOPLE){ document.getElementById('t').disabled=true; }
+    readRoom();
+    db.subscribe(function(items){ last=items; paint(); readRoom(); });
+    if(PEOPLE) setInterval(readRoom, PEOPLE_MS);
+    if(window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); setWho(); paint(); });
+  }
+  if(window.gifos && gifos.i18n && gifos.i18n.load) gifos.i18n.load().then(boot, boot); else boot();
+  // Read-only view for the checks: the shared messages, who this copy counts, and whether it is the app's owner.
+  window.__chat={ state:function(){ return { messages:last.map(function(m){ return { id:m.id, by:m.by, text:m.text, kind:m.kind||'' }; }) }; },
+    people:function(){ return room.map(function(p){ return p.id; }); }, amHost:function(){ return PEOPLE&&owner; } };
+</script>

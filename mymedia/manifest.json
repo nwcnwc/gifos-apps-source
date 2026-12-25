@@ -1,0 +1,27 @@
+{
+  "gifos": "1.0",
+  "appId": "mymedia",
+  "name": "My Media",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    255,
+    120,
+    80
+  ],
+  "capabilities": {
+    "db": true,
+    "microphone": true,
+    "camera": true
+  },
+  "data": {
+    "media": {
+      "visibility": "private"
+    },
+    "blobs": {
+      "visibility": "private"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9063
+}

@@ -1,0 +1,24 @@
+{
+  "gifos": "1.0",
+  "appId": "notes",
+  "name": "Notes",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    123,
+    92,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "data": {
+    "notes": {
+      "visibility": "read-write"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9063
+}

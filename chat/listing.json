@@ -1,0 +1,23 @@
+{
+  "tagline": "A live room for text, photos and files.",
+  "description": "Type and tap Send, or tap a quick emoji. The paperclip attaches a photo or file; attachments are limited to 256 KB. The sparkle button drafts a reply with your own AI into the box for you to edit, and never sends it. It needs a model set up in Settings.\n\nYour own lines show whether they have arrived, and you can tap to resend one that did not. Tap Invite in the bar above the app and send the link, and friends share one thread.\n\nEvery Home Screen has Chat in its Social folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Social"
+  ],
+  "tags": [
+    "chat",
+    "messages",
+    "photos",
+    "files",
+    "room"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/chat",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

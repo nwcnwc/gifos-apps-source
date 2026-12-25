@@ -1,0 +1,334 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);
+    display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;padding:0 0 env(safe-area-inset-bottom)}
+  header{width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:10px 14px;color:var(--accent,#ffb43c)}
+  .brand{font-weight:800;display:flex;align-items:center;gap:8px}
+  .logo{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#ef453b);
+    box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 -2px 6px rgba(0,0,0,.35);flex:none}
+  .chip{font-size:11px;font-weight:700;color:var(--muted,#8888aa);background:var(--bg,#0a0a0f);
+    border:1px solid var(--border,#2a2a3f);border-radius:999px;padding:4px 10px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{width:100%;max-width:480px;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 12px 14px}
+  .seats{display:flex;gap:8px;width:100%}
+  .seat{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;min-height:48px;
+    border-radius:12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);color:var(--muted,#8888aa);font-weight:700;font-size:13px}
+  .seat .disc{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset -2px -3px 5px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.4)}
+  .seat.r .disc{background:radial-gradient(circle at 35% 30%,#ff8a7a,#ef453b)}
+  .seat.y .disc{background:radial-gradient(circle at 35% 30%,#ffe27a,#e6b800)}
+  .seat .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .seat .you{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent,#ffb43c)}
+  .seat.r.on{color:var(--text,#e0e0f0);border-color:#ef453b;box-shadow:0 0 0 2px #ff8a7a inset}
+  .seat.y.on{color:var(--text,#e0e0f0);border-color:#e6b800;box-shadow:0 0 0 2px #ffe27a inset}
+  .seat.win{border-color:#6dce7a;color:#6dce7a}
+  .status{min-height:22px;font-weight:700;text-align:center}
+  .status.good{color:#6dce7a}.status.warn{color:#ff7a6b}
+  .hint{font-size:12.5px;color:var(--muted,#8888aa);text-align:center;min-height:16px;padding:0 4px}
+  .score{display:flex;gap:18px;align-items:baseline;justify-content:center;font-variant-numeric:tabular-nums}
+  .score b{font-size:22px;font-weight:800}
+  .score span{font-size:12px;font-weight:600;color:var(--muted,#8888aa);margin-left:5px}
+  .frame{width:min(96vw,calc((100dvh - 250px)*7/7.6),440px);min-width:280px;flex:none;display:flex;flex-direction:column}
+  .rail{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:2px 10px 6px;min-height:40px;align-items:end}
+  .peek{width:78%;aspect-ratio:1;max-height:44px;margin:0 auto;border-radius:50%;opacity:0;transform:translateY(6px);transition:opacity .12s,transform .12s;
+    box-shadow:inset -2px -3px 5px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.4)}
+  .peek.on{opacity:.95;transform:none}
+  .peek.r{background:radial-gradient(circle at 35% 30%,#ff8a7a,#ef453b)}
+  .peek.y{background:radial-gradient(circle at 35% 30%,#ffe27a,#e6b800)}
+  .cols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:#1a4fa3;padding:10px;border-radius:16px;
+    box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);touch-action:manipulation}
+  .col{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;border:0;padding:0;background:transparent;cursor:pointer;min-width:0;min-height:0;border-radius:10px}
+  .col.locked{cursor:default}
+  .col:not(.locked):hover,.col:not(.locked):focus-visible{background:rgba(255,255,255,.08)}
+  .col:not(.locked):active{background:rgba(0,0,0,.12)}
+  .cell{width:100%;aspect-ratio:1;border-radius:50%;background:#070b12;box-shadow:inset 0 3px 6px rgba(0,0,0,.55)}
+  .cell.r,.cell.y{box-shadow:inset -2px -3px 6px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.35)}
+  .cell.r{background:radial-gradient(circle at 35% 30%,#ff8a7a,#ef453b)}
+  .cell.y{background:radial-gradient(circle at 35% 30%,#ffe27a,#e6b800)}
+  .cell.win{box-shadow:0 0 0 3px #ffd23c,0 0 14px rgba(255,210,60,.75),inset -2px -3px 6px rgba(0,0,0,.4)}
+  .cell.last:not(.win){box-shadow:0 0 0 2px rgba(255,255,255,.55),inset -2px -3px 6px rgba(0,0,0,.4)}
+  .cell.fall{animation:fall .42s cubic-bezier(.15,.75,.25,1.12) both}
+  @keyframes fall{from{transform:translateY(var(--from,-280px))}to{transform:none}}
+  .controls{display:flex;gap:8px;width:100%}
+  button.act{flex:1;min-height:44px;padding:10px 14px;border:0;border-radius:11px;cursor:pointer;
+    background:var(--accent,#ffb43c);color:var(--onaccent,#0a0a0f);font:inherit;font-weight:800}
+  button.act.ghost{background:var(--surface,#14141f);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f)}
+  button.act:disabled{opacity:.45;cursor:default}
+  button.act:active{transform:translateY(1px)}
+  .ask{width:100%;color:var(--muted,#8888aa);text-align:center;padding:0 4px;min-height:1px}
+  .ask .row{display:flex;gap:8px;margin-top:8px}
+  @media (max-width:420px){
+    header{padding:8px 12px}
+    main{padding:8px 8px 12px;gap:6px}
+    .frame{width:min(96vw,calc((100dvh - 232px)*7/7.6),440px)}
+    .cols{padding:8px;gap:5px;border-radius:14px}
+    .col{gap:5px}
+    .rail{padding:0 8px;gap:5px}
+  }
+</style>
+<header>
+  <div class="brand" data-i18n-tail="title"><span class="logo" aria-hidden="true"></span> Connect Four</div>
+  <div class="chip" id="chip" data-i18n="chip.alone">Alone</div>
+</header>
+<main>
+  <div class="seats" aria-live="polite">
+    <div class="seat r" id="seatR"><i class="disc" aria-hidden="true"></i><span class="nm" id="nameR" data-i18n="color.red">Red</span><span class="you" id="youR" hidden data-i18n="you">You</span></div>
+    <div class="seat y" id="seatY"><i class="disc" aria-hidden="true"></i><span class="nm" id="nameY" data-i18n="color.yellow">Yellow</span><span class="you" id="youY" hidden data-i18n="you">You</span></div>
+  </div>
+  <div class="status" id="status" data-i18n="loading">Loading…</div>
+  <div class="hint" id="hint"></div>
+  <div class="score"><div><b id="sr">0</b><span data-i18n="score.red">red</span></div><div><b id="sd">0</b><span data-i18n="score.draws">draws</span></div><div><b id="sy">0</b><span data-i18n="score.yellow">yellow</span></div></div>
+  <div class="frame" id="frame">
+    <div class="rail" id="rail" aria-hidden="true"></div>
+    <div class="cols" id="cols" role="grid" aria-label="Connect Four board" data-i18n-aria="board.aria"></div>
+  </div>
+  <div class="controls"><button class="act" id="new" type="button" data-i18n="new">New game</button></div>
+  <div class="ask" id="ask"></div>
+</main>
+<script>
+  // EN: English for words an older GifOS's text files may lack (this app reaches a 0.9.26 page in a mixed room, whose
+  // catalog returns the bare key). A key the catalog knows is never replaced.
+  const EN = { needsNewer: 'Connect Four needs a newer GifOS to play together. Reload the page to update.' };
+  const T = (k, p) => { const v = window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k; return v === k && Object.prototype.hasOwnProperty.call(EN, k) ? EN[k] : v; };
+  // Static markup keeps its English literal (shown until the catalog arrives, or on an older GifOS) and is
+  // tagged data-i18n / -ph / -title / -aria; applyI18n fills those from the catalog.
+  function applyI18n(){
+    if(!(window.gifos&&gifos.i18n)) return;
+    document.querySelectorAll('[data-i18n-tail]').forEach(function(e){ const n=e.lastChild; if(n&&n.nodeType===3) n.nodeValue=' '+T(e.getAttribute('data-i18n-tail')); });
+    [['','textContent'],['-ph','placeholder'],['-title','title'],['-aria','aria-label']].forEach(function(a){
+      document.querySelectorAll('[data-i18n'+a[0]+']').forEach(function(e){
+        const v=T(e.getAttribute('data-i18n'+a[0]));
+        if(a[1]==='textContent') e.textContent=v; else e.setAttribute(a[1],v);
+      });
+    });
+  }
+  // Who plays, who watches, whose turn it is, who gets a seat back, who takes a seat when a player leaves: the
+  // room decides all of it (gifos.room, manifest "room"). This app draws the board and makes moves.
+  const db = gifos.db('game'), W=7, H=6, SEATS=['R','Y'];
+  const ROOM = !!(window.gifos && gifos.room && gifos.room.subscribe);
+  const fresh = function(){ return { id:'board', cells:new Array(W*H).fill(null), winner:null, line:null, score:{R:0,Y:0,D:0} }; };
+  let cur = fresh(), rs = null, ask = null, askLocal = false, hover = -1, note = '', joined = false;
+  const ADB = ROOM ? gifos.db('ask') : null;
+  const colsEl = document.getElementById('cols');
+  const railEl = document.getElementById('rail');
+  const statusEl = document.getElementById('status');
+  const hintEl = document.getElementById('hint');
+  const chipEl = document.getElementById('chip');
+  const cellEls = [];
+  const peekEls = [];
+  // ---- the room's word (plain functions: the checks run them) ----
+  function c4Seat(s, mark){ const x=s&&s.seats&&s.seats.find(function(q){ return q.seat===mark; }); return x||{ seat:mark, id:null, name:'', here:'open' }; }
+  function c4Turn(s){ return (s&&s.turn)||'R'; }
+  function c4Alone(s){ return !!s && !s.live; }
+  // ---- end of the room's word ----
+  function opp(){ return !!rs && rs.live; }
+  function myMark(){ return rs && rs.me ? rs.me.seat : null; }
+  function canPlay(){ if(!ROOM || !rs || cur.winner) return false; if(c4Alone(rs)) return !!myMark() && c4Seat(rs, c4Turn(rs)).here!=='away'; return !!rs.myTurn; }
+  function colorName(s){ return s==='R'?T('color.red'):s==='Y'?T('color.yellow'):s; }
+  function label(s){ const x=c4Seat(rs,s); return x.id&&x.name?x.name:colorName(s); }
+  function boardEmpty(){ return cur.cells.every(function(v){ return !v; }); }
+  function colFull(c){ return !!cur.cells[c]; }
+  function win(cells){
+    const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const c=cells[y*W+x]; if(!c) continue;
+      for(let di=0;di<dirs.length;di++){
+        const d=dirs[di], run=[y*W+x];
+        for(let k=1;k<4;k++){ const nx=x+d[0]*k, ny=y+d[1]*k; if(nx<0||nx>=W||ny<0||ny>=H||cells[ny*W+nx]!==c) break; run.push(ny*W+nx); }
+        if(run.length>=4) return {mark:c,cells:run};
+      }
+    }
+    return cells.every(Boolean)?{mark:'draw',cells:[]}:null;
+  }
+  function ensure(){
+    if (colsEl.children.length===W) return;
+    colsEl.innerHTML=''; railEl.innerHTML=''; cellEls.length=0; peekEls.length=0;
+    for(let c=0;c<W;c++){
+      const peek=document.createElement('div'); peek.className='peek'; railEl.appendChild(peek); peekEls.push(peek);
+      const col=document.createElement('button'); col.type='button'; col.className='col';
+      col.setAttribute('aria-label',T('col.aria',{n:c+1}));
+      col.addEventListener('click', function(){ drop(c); });
+      col.addEventListener('pointerenter', function(){ setHover(c); });
+      col.addEventListener('pointerleave', function(){ if(hover===c) setHover(-1); });
+      for(let r=0;r<H;r++){
+        const d=document.createElement('div'); d.className='cell';
+        col.appendChild(d); cellEls[r*W+c]=d;
+      }
+      colsEl.appendChild(col);
+    }
+  }
+  function setHover(c){ hover=c; paintPeek(); }
+  function paintPeek(){
+    const playable=canPlay(), t=c4Turn(rs);
+    for(let c=0;c<W;c++){
+      const p=peekEls[c]; if(!p) continue;
+      const show = playable && hover===c && !colFull(c);
+      p.className='peek'+(show?' on '+t.toLowerCase():'');
+    }
+  }
+  function setSeat(el, youEl, nameEl, mark, on, isWin){
+    const x = c4Seat(rs, mark);
+    nameEl.textContent = x.id ? label(mark) + (x.here==='away' ? ' …' : '') : (opp() ? T('seat.open') : colorName(mark));
+    youEl.hidden = myMark()!==mark;
+    el.classList.toggle('on', !!on);
+    el.classList.toggle('win', !!isWin);
+    el.classList.toggle('away', x.here==='away');
+  }
+  function render(){
+    ensure();
+    const playable=canPlay(), live=opp(), mm=myMark(), t=c4Turn(rs);
+    for(let i=0;i<W*H;i++){
+      const d=cellEls[i]; const v=cur.cells[i];
+      const isWin = cur.line && cur.line.indexOf(i)>=0;
+      const last = cur.last===i && !isWin;
+      const animate = !!(v && cur.last===i);
+      const row=(i/W)|0;
+      const cls='cell'+(v?' '+v.toLowerCase():'')+(isWin?' win':'')+(last?' last':'')+(animate?' fall':'');
+      if (d.className !== cls) d.className = cls;
+      if (animate) d.style.setProperty('--from', (-(row+1)*58)+'px');
+      else d.style.removeProperty('--from');
+    }
+    for(let c=0;c<W;c++){
+      const col=colsEl.children[c];
+      const locked = !!(cur.winner || !playable || colFull(c));
+      col.classList.toggle('locked', locked);
+      col.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    }
+    paintPeek();
+    setSeat(document.getElementById('seatR'), document.getElementById('youR'), document.getElementById('nameR'), 'R', !cur.winner && t==='R', cur.winner==='R');
+    setSeat(document.getElementById('seatY'), document.getElementById('youY'), document.getElementById('nameY'), 'Y', !cur.winner && t==='Y', cur.winner==='Y');
+    const sc=Object.assign({R:0,Y:0,D:0}, cur.score);
+    document.getElementById('sr').textContent=String(sc.R);
+    document.getElementById('sy').textContent=String(sc.Y);
+    document.getElementById('sd').textContent=String(sc.D);
+    statusEl.className='status';
+    hintEl.textContent='';
+    if (!ROOM){
+      statusEl.textContent=T('needsNewer');
+      statusEl.className='status warn';
+      chipEl.textContent='';
+      renderConsent();
+      return;
+    }
+    const tx=c4Seat(rs,t);
+    if (cur.winner==='draw'){
+      statusEl.textContent=T('draw');
+      hintEl.textContent=T('draw.hint');
+    } else if (cur.winner){
+      const you = mm===cur.winner;
+      const wx=c4Seat(rs,cur.winner);
+      statusEl.textContent=(you?T('win.you'):wx.id&&wx.name?T('win.other',{name:wx.name}):T('win.color',{color:cur.winner}));
+      statusEl.className='status '+(you?'good':(mm?'warn':''));
+    } else if (playable){
+      statusEl.textContent=live?T('status.yourMove'):T('status.yourMoveColor',{color:t});
+    } else if (tx.here==='away'){
+      statusEl.textContent=T('status.away',{name:tx.name||colorName(t)});
+    } else if (!tx.id){
+      statusEl.textContent=T('status.open',{color:t});
+    } else {
+      statusEl.textContent=tx.name?T('status.waiting',{name:tx.name}):T('status.waitingColor',{color:t});
+    }
+    const role=rs&&rs.me?rs.me.role:'watcher';
+    if (note) hintEl.textContent=note;
+    else if (!cur.winner && !live) hintEl.textContent=T('hint.alone');
+    else if (role==='waiting') hintEl.textContent=T('hint.line');
+    else if (role==='asking') hintEl.textContent=T('hint.asking');
+    else if (role==='watcher') hintEl.textContent=T('hint.watch');
+    else if (!cur.winner && mm) hintEl.textContent=T('hint.you',{color:mm});
+    const other = rs ? rs.seats.find(function(x){ return x.id && x.id!==rs.me.id; }) : null;
+    chipEl.textContent = live ? (other&&other.name ? T('chip.vs',{name:other.name}) : T('chip.vsFriend')) : T('chip.alone');
+    renderConsent();
+  }
+  function say(e){ note = e && e.message ? e.message : ''; render(); setTimeout(function(){ note=''; render(); }, 2500); }
+  function drop(col){
+    if(!canPlay()) return;
+    let row=-1; for(let y=H-1;y>=0;y--){ if(!cur.cells[y*W+col]){ row=y; break; } }
+    if(row<0) return;
+    const seat=c4Turn(rs);
+    const nxt=Object.assign({}, cur);
+    nxt.cells=cur.cells.slice(); nxt.cells[row*W+col]=seat;
+    nxt.last=row*W+col;
+    const w=win(nxt.cells);
+    nxt.winner=w?w.mark:null; nxt.line=w?w.cells:null;
+    if(nxt.winner){ const sc=Object.assign({R:0,Y:0,D:0},cur.score); sc[nxt.winner==='draw'?'D':nxt.winner]++; nxt.score=sc; }
+    cur=nxt; hover=-1; render();
+    gifos.room.move('game', nxt).catch(say);
+  }
+  function startNew(){
+    askLocal=false;
+    const nxt=fresh();
+    nxt.score=Object.assign({R:0,Y:0,D:0},cur.score);
+    if (ask && ADB) ADB.delete('rematch').catch(function(){});
+    return gifos.room.newRound('game', nxt).catch(say);
+  }
+  function clearAsk(){ return ADB ? ADB.delete('rematch').catch(function(){}) : Promise.resolve(); }
+  function cancelLocal(){ askLocal=false; render(); }
+  function askButtons(askEl,text,onYes,onNo){
+    const span=document.createElement('div'); span.textContent=text;
+    const row=document.createElement('div'); row.className='row';
+    const yes=document.createElement('button'); yes.className='act'; yes.textContent=T('ask.yes'); yes.onclick=onYes;
+    const no=document.createElement('button'); no.className='act ghost'; no.textContent=T('ask.no'); no.onclick=onNo;
+    row.appendChild(yes); row.appendChild(no);
+    askEl.appendChild(span); askEl.appendChild(row);
+  }
+  function renderConsent(){
+    const askEl=document.getElementById('ask'), btn=document.getElementById('new');
+    askEl.textContent='';
+    const mm=myMark();
+    if(!ROOM || !mm){ btn.style.display='none'; return; }
+    const req=ask && ask.round===(rs&&rs.round) ? ask : null;
+    if(req && req.by!==rs.me.id){
+      btn.style.display='none';
+      askButtons(askEl,req.name?T('ask.rematch',{name:req.name}):T('ask.rematchAnon'),startNew,clearAsk);
+    } else if(req){
+      btn.textContent=T('ask.cancel'); btn.style.display=''; btn.className='act ghost';
+      askEl.textContent=T('ask.waiting');
+    } else if(askLocal){
+      btn.style.display='none';
+      askButtons(askEl,T('ask.confirm'),startNew,cancelLocal);
+    } else {
+      btn.textContent=T('new'); btn.style.display=''; btn.className='act';
+    }
+  }
+  document.getElementById('new').onclick=function(){
+    if(!ROOM || !myMark()) return;
+    if(ask && ask.round===rs.round && ask.by===rs.me.id) return clearAsk();
+    if(cur.winner || boardEmpty()) return startNew();
+    // A game in progress against someone here: they agree first. Alone: just confirm.
+    if(opp()) return ADB.put({ id:'rematch', by:rs.me.id, name:rs.me.name, round:rs.round }).catch(say);
+    askLocal=true; render();
+  };
+  document.addEventListener('keydown', function(e){
+    const k=e.key;
+    if(k>='1' && k<='7') drop(parseInt(k,10)-1);
+  });
+  function onItems(items){
+    const b=items.find(function(x){return x.id==='board';});
+    if(b){
+      cur=b;
+      if(!cur.cells || cur.cells.length!==W*H) cur.cells=fresh().cells;
+      cur.score=Object.assign({R:0,Y:0,D:0},cur.score||{});
+    }
+    render();
+  }
+  // Read-only, so the checks and a tester can compare copies: the board and what this copy's room says.
+  window.__connect4 = { state: function(){ return { cells: cur.cells.join(''), winner: cur.winner, score: cur.score, room: rs ? { me: rs.me, seats: rs.seats, turn: rs.turn, round: rs.round, live: rs.live, kind: rs.kind } : null, status: statusEl.textContent, room_api: ROOM }; } };
+  // Nothing that calls T runs before the catalog has loaded (a key must never be painted).
+  function boot(){
+    applyI18n();
+    db.subscribe(onItems);
+    if (ROOM){
+      gifos.room.subscribe(function(s){
+        rs=s; render();
+        // Opening the game is asking to play: once. The room seats, lines up or asks the host.
+        if (!joined && s.me && s.me.role==='watcher'){ joined=true; gifos.room.join().catch(function(){}); }
+      });
+      ADB.subscribe(function(items){ ask=items.find(function(x){ return x.id==='rematch'; })||null; render(); });
+    }
+    render();
+    if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); render(); });
+  }
+  if (window.gifos && gifos.i18n && gifos.i18n.load) gifos.i18n.load().then(boot, boot); else boot();
+</script>

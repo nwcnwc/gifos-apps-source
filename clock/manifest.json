@@ -1,0 +1,30 @@
+{
+  "gifos": "1.0",
+  "appId": "clock",
+  "name": "Clock",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    91,
+    91,
+    240
+  ],
+  "capabilities": {
+    "multiplayer": false
+  },
+  "widgets": [
+    {
+      "id": "now",
+      "name": "Clock",
+      "entry": "widget/index.html",
+      "sizes": [
+        "wide",
+        "medium",
+        "small"
+      ],
+      "bare": true
+    }
+  ],
+  "theme": "full",
+  "minBuild": 9063
+}

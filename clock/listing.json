@@ -1,0 +1,23 @@
+{
+  "tagline": "The time, the day and the date, plus a clock widget for your Home Screen.",
+  "description": "Clock shows the time, the day and the date in your language and your 12 or 24 hour style, which you set in Settings under Language and region.\n\nIt also gives the Home Screen its clock widget, with big digits in the look you chose. Open Edit widgets on the Home Screen to move it, resize it or swap it for another widget.\n\nEvery Home Screen has Clock in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Utilities"
+  ],
+  "tags": [
+    "clock",
+    "time",
+    "date",
+    "widget",
+    "home screen"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/clock",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

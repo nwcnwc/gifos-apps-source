@@ -1,0 +1,31 @@
+{
+  "gifos": "1.0",
+  "appId": "appstore",
+  "name": "App Store",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    123,
+    92,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "system": "store",
+  "widgets": [
+    {
+      "id": "apps",
+      "name": "Apps",
+      "sizes": [
+        "medium",
+        "wide",
+        "small"
+      ]
+    }
+  ],
+  "theme": "full",
+  "minBuild": 9063
+}

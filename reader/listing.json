@@ -1,0 +1,24 @@
+{
+  "tagline": "Paste or type text and hear it read aloud, sentence by sentence.",
+  "description": "Put text in the box and tap Read aloud. Pause holds the current sentence and Stop cuts it off. The sentence being spoken is highlighted, and long passages start on the first sentence and carry on in chunks.\n\nIt uses the text-to-speech voice you set up in GifOS, and walks you through setting one up if you have none yet. Your text and voice choice are remembered, stay on this device, and are not read to anyone else when you Invite.\n\nEvery Home Screen has Reader in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Utilities",
+    "Learning"
+  ],
+  "tags": [
+    "text to speech",
+    "reading",
+    "voice",
+    "listen",
+    "accessibility"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/reader",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

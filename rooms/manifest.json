@@ -1,0 +1,41 @@
+{
+  "gifos": "1.0",
+  "appId": "rooms",
+  "name": "Rooms",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    60,
+    200,
+    160
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "system": "rooms",
+  "widgets": [
+    {
+      "id": "people",
+      "name": "People",
+      "sizes": [
+        "medium",
+        "wide",
+        "small",
+        "large"
+      ]
+    },
+    {
+      "id": "missed",
+      "name": "Missed calls",
+      "sizes": [
+        "small",
+        "medium",
+        "wide"
+      ]
+    }
+  ],
+  "theme": "full",
+  "minBuild": 9063
+}

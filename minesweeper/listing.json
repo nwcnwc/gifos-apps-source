@@ -1,0 +1,23 @@
+{
+  "tagline": "Clear the board without hitting a mine, on your own or as a team.",
+  "description": "Numbers show how many mines touch a square. Tap to open a square, long-press to flag it, or turn on Flag mode for phones. The first tap is always safe. Choose Easy, Medium, Hard or Expert, and a best time for each is kept.\n\nIt is cooperative, not versus. Tap Invite in the bar above the app and you share one board: their opens and flags show up on yours, and each flag remembers who planted it.\n\nEvery Home Screen has Minesweeper in its Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "minesweeper",
+    "puzzle",
+    "co-op",
+    "logic",
+    "classic"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/minesweeper",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

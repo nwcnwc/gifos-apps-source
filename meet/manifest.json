@@ -1,0 +1,43 @@
+{
+  "gifos": "1.0",
+  "appId": "meet",
+  "name": "Meeting",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    92,
+    160,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": [],
+    "header": "auto-hide"
+  },
+  "system": "meet",
+  "widgets": [
+    {
+      "id": "join",
+      "name": "Join a meeting",
+      "sizes": [
+        "medium",
+        "large",
+        "wide",
+        "small"
+      ]
+    },
+    {
+      "id": "recent",
+      "name": "Recent rooms",
+      "sizes": [
+        "medium",
+        "wide",
+        "small",
+        "large"
+      ]
+    }
+  ],
+  "theme": "full",
+  "minBuild": 9063
+}

@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}
+  body{font:15px system-ui;margin:0;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);display:flex;flex-direction:column;min-height:100vh}
+  header{background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:14px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  header .ttl{font-weight:700;color:var(--accent,#ff5caa)}
+  header .who{color:var(--muted,#8888aa);font-size:12px;font-weight:500}
+  .hint{color:var(--muted,#8888aa);font-size:12px;padding:8px 18px;line-height:1.45}
+  .hint b{color:var(--accent,#ff5caa)}
+  form{display:flex;gap:8px;padding:8px 18px 14px}
+  input{flex:1;min-width:0;padding:9px 12px;border:1px solid var(--border,#2a2a3f);border-radius:8px;font:inherit;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0)}
+  button{padding:9px 14px;border:0;border-radius:8px;background:var(--accent,#ff5caa);color:var(--onaccent,#fff);cursor:pointer;font:inherit;font-weight:700}
+  .stamps{display:flex;gap:6px;padding:0 18px 10px;flex-wrap:wrap}
+  .stamps button{background:var(--surface,#1c1c2b);border:1px solid var(--border,#2a2a3f);font-size:17px;padding:5px 9px;border-radius:8px;cursor:pointer;color:inherit;font-weight:400}
+  ul{list-style:none;margin:0;padding:0 18px 18px;flex:1}
+  li{padding:10px 12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);border-radius:8px;margin-bottom:8px}
+  li b{color:var(--accent,#ff5caa)}
+  li .when{color:var(--muted,#8888aa);font-size:11px;font-weight:400;margin-left:6px}
+  .empty{color:var(--muted,#8888aa);padding:28px 12px;text-align:center;line-height:1.5}
+  .empty b{color:var(--accent,#ff5caa)}
+</style>
+<header><span class="ttl" data-i18n="title">Guestbook</span><span class="who" id="who">just you — Invite</span></header>
+<div class="hint" id="hint">Press <b>Invite</b> in the top bar and share the link — everyone signs with their screen name.</div>
+<form id="f">
+  <input id="msg" placeholder="Say something…" data-i18n-ph="msg.placeholder" autocomplete="off">
+  <button data-i18n="sign">Sign</button>
+</form>
+<div class="stamps" id="stamps"></div>
+<ul id="list"></ul>
+<script>
+  const T = (k, p) => (window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k);
+  // Static markup keeps its English literal (shown until the catalog arrives, or on an older GifOS) and is
+  // tagged data-i18n / -ph / -title / -aria; applyI18n fills those from the catalog.
+  function applyI18n(){
+    if(!(window.gifos&&gifos.i18n)) return;
+    [['','textContent'],['-ph','placeholder'],['-title','title'],['-aria','aria-label']].forEach(function(a){
+      document.querySelectorAll('[data-i18n'+a[0]+']').forEach(function(e){
+        const v=T(e.getAttribute('data-i18n'+a[0]));
+        if(a[1]==='textContent') e.textContent=v; else e.setAttribute(a[1],v);
+      });
+    });
+  }
+  const db = gifos.db('entries'), list = document.getElementById('list');
+  // Who is here comes from the room (gifos.people()); an older GifOS has none: one plain line, read-only, nothing written.
+  const PEOPLE = !!(window.gifos && gifos.people), PEOPLE_MS = 2000;
+  const EN_NEWER = 'Guestbook needs a newer GifOS to sign together. Reload the page to update.';
+  const newerLine = () => { const t = T('needsNewer'); return t === 'needsNewer' ? EN_NEWER : t; };
+  ['💜','✨','⭐','🌈','✍️','🐸'].forEach(function(s){
+    const b=document.createElement('button'); b.type='button'; b.textContent=s;
+    b.onclick=function(){ const m=document.getElementById('msg'); m.value+=s; m.focus(); };
+    document.getElementById('stamps').appendChild(b);
+  });
+  let me = { id:'local', name: 'You' }, others=0, room=[], owner=false;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function setWho(){
+    document.getElementById('who').textContent = others>0 ? T('who.here',{n:others+1}) : T('who.alone');
+    var h=document.getElementById('hint');
+    h.innerHTML = PEOPLE ? T(others>0 ? 'hint.friends' : 'hint.alone',{name:esc(me.name)}) : esc(newerLine());
+  }
+  function ago(t){ if(!t) return ''; var d=Date.now()-t; if(d<45000) return T('ago.now'); if(d<3600000) return T('ago.m',{n:Math.max(1,Math.floor(d/60000))}); if(d<86400000) return T('ago.h',{n:Math.floor(d/3600000)}); var dt=new Date(t); var F=window.gifos&&gifos.i18n&&gifos.i18n.fmt; return F?F.date(dt,{month:'numeric',day:'numeric'}):(dt.getMonth()+1)+'/'+dt.getDate(); }
+  let lastItems=[];
+  function render(items){
+    items=items||[]; lastItems=items;
+    list.innerHTML = items.length
+      ? items.slice().reverse().map(function(e){ return '<li><b>'+esc(e.by||T('anon'))+'</b><span class="when">'+esc(ago(e.t))+'</span><div>'+esc(e.msg)+'</div></li>'; }).join('')
+      : '<div class="empty">'+T('empty')+'</div>';
+  }
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    if (PEOPLE && msg.value.trim()) { await db.put({ by: me.name, uid: me.id, msg: msg.value.trim(), t: Date.now() }); msg.value=''; }
+  };
+  // The room's people: a local read (no network, no write). Read at boot, on each data change and on a calm timer.
+  function readRoom(){
+    if(!PEOPLE) return;
+    Promise.all([gifos.people(), gifos.info ? gifos.info() : Promise.resolve({})]).then(function(r){
+      const l = (r[0]||[]).map(function(p){ return { id:p.id, name:p.name||'', me:!!p.me }; });
+      const mr = l.filter(function(x){ return x.me; })[0];
+      const n = l.filter(function(x){ return !x.me; }).length, o = !!(r[1] && r[1].owner);
+      const nm = mr ? (mr.name || 'You') : me.name, id = mr ? mr.id : me.id;
+      if (n === others && o === owner && nm === me.name && id === me.id && l.length === room.length) { room = l; return; }
+      room = l; others = n; owner = o; me = { id: id, name: nm }; setWho();
+    }, function(){});
+  }
+  // Nothing that calls T runs before the catalog has loaded (a key must never be painted).
+  function boot(){
+    applyI18n();
+    if (!PEOPLE) { const f = document.getElementById('msg'); if (f) f.disabled = true; }
+    setWho();
+    readRoom();
+    db.subscribe(function(items){ render(items); readRoom(); });
+    if (PEOPLE) setInterval(readRoom, PEOPLE_MS);
+    if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); setWho(); render(lastItems); });
+  }
+  if (window.gifos && gifos.i18n && gifos.i18n.load) gifos.i18n.load().then(boot, boot); else boot();
+  // Read-only view for the checks: the shared entries, who this copy counts, and whether it is the app's owner.
+  window.__guestbook = { state: function(){ return { entries: lastItems.map(function(e){ return { id: e.id, by: e.by, msg: e.msg }; }) }; },
+    people: function(){ return room.map(function(p){ return p.id; }); }, amHost: function(){ return PEOPLE && owner; } };
+</script>

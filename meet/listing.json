@@ -1,0 +1,24 @@
+{
+  "tagline": "Video, audio, chat and shared apps with the people you invite.",
+  "description": "Tap the icon and the built-in Meeting page opens. Start a room, or join one with a link, and share the link with anyone.\n\nTalk with camera and microphone, write in the chat, share your screen, and run an app together inside the call. Calls are end-to-end encrypted.\n\nA meeting needs the camera and microphone, so GifOS opens its own signed page instead of running this app in its sandbox.\n\nEvery Home Screen has Meeting. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Social",
+    "Productivity"
+  ],
+  "tags": [
+    "meeting",
+    "video",
+    "call",
+    "chat",
+    "screen share"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/meet",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

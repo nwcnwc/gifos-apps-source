@@ -1,0 +1,24 @@
+{
+  "gifos": "1.0",
+  "appId": "speechcoach",
+  "name": "Speech Coach",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    123,
+    92,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "microphone": true,
+    "network": []
+  },
+  "data": {
+    "takes": {
+      "visibility": "private"
+    }
+  },
+  "theme": "full",
+  "minBuild": 9063
+}

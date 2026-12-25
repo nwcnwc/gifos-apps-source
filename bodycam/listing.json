@@ -1,0 +1,24 @@
+{
+  "tagline": "Turn this device into a bodycam or a vehicle recorder.",
+  "description": "Bodycam mode records into a short buffer all the time. When anyone in the meeting starts recording, this device keeps the 5 minutes before and records until it is stopped. Everyone in the meeting sees when a device records.\n\nKeep the microphone of a whole shift for as many days as you pick, and note where a recording started if you turn Location on. Rooms that do not allow recording are never recorded.\n\nEverything is kept on this device only.\n\nEvery Home Screen has Bodycam. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Utilities",
+    "Media"
+  ],
+  "tags": [
+    "bodycam",
+    "recorder",
+    "camera",
+    "vehicle",
+    "recording"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/bodycam",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

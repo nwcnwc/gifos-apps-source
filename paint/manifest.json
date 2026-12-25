@@ -1,0 +1,24 @@
+{
+  "gifos": "1.0",
+  "appId": "paint",
+  "name": "Paint",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    255,
+    92,
+    170
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "data": {
+    "canvas": {
+      "visibility": "read-write"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9063
+}

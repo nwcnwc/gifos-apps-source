@@ -1,0 +1,30 @@
+{
+  "gifos": "1.0",
+  "appId": "askai",
+  "name": "Ask AI",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    123,
+    92,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "ai": [
+      "cheapest",
+      "smartest"
+    ],
+    "network": []
+  },
+  "data": {
+    "chat": {
+      "visibility": "private"
+    },
+    "prefs": {
+      "visibility": "private"
+    }
+  },
+  "theme": "full",
+  "minBuild": 9063
+}
