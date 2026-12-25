@@ -15,7 +15,7 @@
     "network": [],
     "stage": true
   },
-  "minBuild": 9072,
+  "minBuild": 9131,
   "data": {
     "turns": {
       "visibility": "read-write"
