@@ -10,7 +10,10 @@
   var MAX = 80000;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
+  var saveNow = null;
   var current = '';
   var currentId = 'example';
   var sysOn = false;
@@ -37,15 +40,12 @@
   function persist() {
     if (!saveDb) return;
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () {
+    var row = { id: 'world', data: current, worldId: currentId, title: titleOf(current) };
+    saveNow = function () {
       saveTimer = 0;
-      saveDb.put({
-        id: 'world',
-        data: current,
-        worldId: currentId,
-        title: titleOf(current)
-      }).catch(function () {});
-    }, 250);
+      saveDb.put(row).catch(function () {});
+    };
+    saveTimer = setTimeout(saveNow, 250);
   }
 
   function paintWhich() {
@@ -65,12 +65,13 @@
     }
   }
 
-  function playWorld(data) {
+  // `theirs`: a friend's world in a meeting. It is played, never saved over your own.
+  function playWorld(data, theirs) {
     data = String(data || '').slice(0, MAX).replace(/\r\n/g, '\n');
     if (!data.trim()) return;
     current = data;
     paintWhich();
-    persist();
+    if (!theirs) persist();
     if (editing) return;
     try {
       if (typeof bitsy !== 'undefined' && bitsy._active) bitsy._exit();
@@ -107,7 +108,7 @@
     $('pad').hidden = false;
     $('editBtn').hidden = false;
     $('playBtn').hidden = true;
-    playWorld(current);
+    playWorld(current, true);
   }
 
   function showEdit() {
@@ -206,20 +207,21 @@
 
     if (!api || !api.db) {
       playWorld(current);
+      savedDone();
       return;
     }
     saveDb = api.db('save');
     saveDb.get('world').then(function (row) {
-      if (root.BitsyMp && root.BitsyMp.busy()) return;
       if (row && row.data) {
         current = row.data;
         currentId = row.worldId || 'yours';
       }
       playWorld(current);
-    }).catch(function () { playWorld(current); });
+    }).catch(function () { playWorld(current, true); }).then(savedDone);
   }
 
   root.BitsyApp = {
+    saved: saved,
     playWorld: playWorld,
     persist: persist,
     current: function () { return current; },
@@ -238,8 +240,7 @@
   }
 
   root.addEventListener('pagehide', function () {
-    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-    persist();
+    if (saveTimer) { clearTimeout(saveTimer); saveNow(); }
   });
 
   boot();
