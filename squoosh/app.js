@@ -26,10 +26,13 @@
     tEncode: 0
   };
 
+  // Said beside the settings while a picture is open, and under the drop box before that.
   function setStatus(m, kind) {
+    var intro = $('introStatus'), open = $('intro').hidden;
+    intro.textContent = open ? '' : m || '';
+    intro.className = 'status intro-status' + (kind ? ' ' + kind : '');
     var el = $('status');
-    if (!el) return;
-    el.textContent = m || '';
+    el.textContent = open ? m || '' : '';
     el.className = 'status' + (kind ? ' ' + kind : '');
   }
 
@@ -319,15 +322,18 @@
     });
   }
 
+  var openGen = 0;
   function openFile(file) {
     if (!file) return;
-    S.file = file;
-    S.name = file.name || 'image';
-    S.origBytes = file.size;
-    S.out = null;
-    S.preview = null;
+    var gen = ++openGen;
     setStatus('Reading…', 'busy');
     decodeBlob(file).then(function (data) {
+      if (gen !== openGen) return;
+      S.file = file;
+      S.name = file.name || 'image';
+      S.origBytes = file.size;
+      S.out = null;
+      S.preview = null;
       S.decoded = data;
       S.rw = data.width; S.rh = data.height;
       $('rw').value = S.rw; $('rh').value = S.rh;
@@ -339,7 +345,9 @@
       showStats();
       paintCanvases();
       queueEncode();
-    }).catch(function (e) { setStatus(String(e && e.message || e), 'err'); });
+    }).catch(function () {
+      if (gen === openGen) setStatus('That file is not a picture this browser can open. Try a JPEG or a PNG.', 'err');
+    });
   }
 
   function download() {
@@ -373,7 +381,7 @@
     document.addEventListener('drop', function (e) {
       e.preventDefault();
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|avif|gif|bmp|svg)$/i.test(f.name))) openFile(f);
+      if (f && !drop.contains(e.target)) openFile(f);
     });
   }
 
