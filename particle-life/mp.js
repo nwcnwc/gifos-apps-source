@@ -58,6 +58,22 @@
     return m;
   }
 
+  // A meeting starts with the owner's saved work. Until that has been read the
+  // screen shows only the sample, so enter() waits for it.
+  var entering = false;
+  function ready() { return Promise.resolve(root.PLApp && root.PLApp.saved); }
+
+  /*
+   * The room keeps its rows from one meeting to the next. Every row carries the
+   * mark of the meeting it was written in, the owner's row says which one this
+   * is, and the rest is from another day.
+   */
+  var meeting = '';
+  function thisMeeting(players) {
+    if (!owner) players.forEach(function (p) { if (p.host && p.m) meeting = p.m; });
+    return meeting ? players.filter(function (p) { return p.m === meeting; }) : players;
+  }
+
   function live(list) {
     var names = peopleNames(), out = [];
     (list || []).forEach(function (p) {
@@ -69,7 +85,7 @@
   }
 
   function adopted(list) {
-    var players = live(list);
+    var players = thisMeeting(live(list));
     if (!players.length) return null;
     var maxR = 0;
     players.forEach(function (p) { if ((p.round || 1) > maxR) maxR = p.round || 1; });
@@ -79,6 +95,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -95,6 +113,8 @@
   function snapshot() {
     var row = {
       id: me.id,
+      host: owner ? 1 : 0,
+      m: meeting,
       seed: mySeed,
       round: round,
       colors: PL.settings.numColors,
@@ -254,12 +274,16 @@
       if (s2) s2.textContent = NEEDS_NEWER;
       return true;
     }
-    if (on) return true;
+    if (on || entering) return true;
+    entering = true;
     declined = false;
     room = room || api.db('room');
-    readRoom().then(function () {
-      if (!me.id) return;
+    ready().then(readRoom).then(function () {
+      entering = false;
+      if (!me.id || on || declined) return;
       on = true;
+      // The owner starts a meeting afresh, with what is on their screen now.
+      if (owner && !meeting) meeting = Math.random().toString(36).slice(2, 12);
       document.body.classList.add('friend');
       $('friend-bar').hidden = false;
       $('shareBtn').hidden = true;
@@ -287,7 +311,7 @@
         by: me.id
       });
       else publish();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
     return true;
   }
 
@@ -322,6 +346,7 @@
       count: PL.settings.atoms.count,
       by: me.id
     });
+    if (root.PLApp) root.PLApp.persist();
     return true;
   }
 
@@ -337,6 +362,7 @@
       count: PL.settings.atoms.count,
       by: me.id
     });
+    if (root.PLApp) root.PLApp.persist();
     return true;
   }
 
