@@ -399,10 +399,10 @@
     if (!solo) return;
     var p = pads.solo.pending();
     if (!p || !p.pts || p.pts.length < 2) return;
-    var intent = { kind: 'stroke', seq: solo.seq, pts: p.pts, c: p.c, w: p.w };
-    var next = OS.applyIntent(solo, 'local', intent);
-    if (!next) return;
-    solo = next;
+    var s = OS.legalStroke(p);
+    if (!s) return;
+    solo.strokes = solo.strokes.concat([{ n: solo.strokes.length, by: 'local', pts: s.pts, c: s.c, w: s.w }]);
+    solo.seq = (solo.seq || 0) + 1;
     pads.solo.clearPending();
     pads.solo.play('arrive');
     soloSave();
