@@ -287,6 +287,7 @@
   }
 
   function leave() {
+    if (on && root.CCGame) { on = false; root.CCGame.endRace(); }   // back to their own board
     on = false;
     declined = true;
     roundOver = false;
