@@ -1,0 +1,22 @@
+{
+  "tagline": "Type in Earthling, read it back in Zorblaxian.",
+  "description": "Every letter has its own alien glyph, always the same one, so friends can decode your message with the key at the bottom of the app.\n\nTap Transmit to draw the message and Save to keep it in the list. Saved transmissions stay in the app on this device.\n\nAlien Translator comes with the computer at orrery.gifos.app, in its Studio folder. Install it here to have it on yours.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Creativity"
+  ],
+  "tags": [
+    "alien",
+    "cipher",
+    "glyphs",
+    "space"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/aliens",
+  "cover": "screenshot.png",
+  "screenshots": []
+}
