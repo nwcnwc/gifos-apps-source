@@ -11,7 +11,7 @@ If the file is locked, a password box appears. The password is used only to open
 ## Move around
 
 - **Computer:** the arrows, Page Up / Page Down, and Home / End turn pages. `+` and `−` zoom. `0` fits the page to the window. `F` opens Find.
-- **Phone:** swipe left or right to turn pages. Pinch to zoom. The buttons at the top do the same jobs with a thumb.
+- **Phone:** swipe left or right to turn pages. Pinch to zoom. When the page is wider than the screen, drag it with a finger to see the rest; at its edge, a swipe turns the page. The buttons at the top do the same jobs with a thumb.
 
 **Fit width** makes the page as wide as the window. **Fit page** shows the whole page.
 

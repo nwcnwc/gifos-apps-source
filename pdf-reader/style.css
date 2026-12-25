@@ -210,3 +210,39 @@ body.loaded .empty { display: none !important; }
   #zoom-label { min-width: 4.2em; }
   #stage { touch-action: pan-y; }
 }
+
+.chip:active, .btn:active { filter: brightness(0.85); }
+.chip:focus-visible, .btn:focus-visible, #page:focus-visible, #find:focus-visible, #pw:focus-visible,
+#file-input:focus-visible + .chip {
+  outline: 2px solid #ff7a75;
+  outline-offset: 2px;
+}
+#find:focus-visible { outline-offset: 0; }
+
+/* A finger gets the full tap size on every control, and fields big enough
+   that the phone does not zoom in when one is tapped. */
+@media (pointer: coarse) {
+  .chip, .btn, button.chip { min-height: 44px; min-width: 44px; }
+  #prev, #next, #zoom-out, #zoom-in { font-size: 18px; }
+  #page, #find, .sheet input[type=password] { min-height: 44px; font-size: 16px; }
+  .pager { font-size: 14px; }
+}
+
+/* An upright phone: two even rows. Open, the pages and Find on the first;
+   zoom and Point on the second. */
+@media (max-width: 640px) {
+  #prev { margin-left: auto; }
+  #find-toggle { order: 1; margin-left: auto; }
+  .gap { order: 2; flex: 0 0 100%; height: 0; margin-bottom: -4px; }
+  #zoom-out, #zoom-label, #zoom-in { order: 3; }
+  #point-toggle { order: 4; margin-left: auto; }
+  #findbar { padding: 6px 8px; }
+}
+
+/* A short window (a phone on its side): the bars give way to the page. */
+@media (max-height: 520px) {
+  #bar, #findbar { padding: 4px 10px; min-height: 0; }
+  .meet { display: none; }
+  .status { padding: 3px 12px; }
+  #page-wrap { margin: 8px auto; }
+}
