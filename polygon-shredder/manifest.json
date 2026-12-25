@@ -3,7 +3,7 @@
   "appId": "polygon-shredder",
   "name": "Polygon Shredder",
   "shortName": "Shredder",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 5861,
   "description": "A cloud of cubes that shreds into confetti. Drag to orbit.",
   "entry": "index.html",
