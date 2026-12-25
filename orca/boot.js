@@ -164,7 +164,9 @@
 
   /* Orca sizes its grid to the whole window. Size it to the room the lesson,
      the status line and the pad leave, so no row and neither of Orca's two
-     status rows is ever under them. */
+     status rows is ever under them. The grid always keeps the cell the cursor
+     is on: a phone's keyboard makes the window short, and the cursor must stay
+     where the person put it. */
   function fitGrid() {
     var full = client.resize;
     client.resize = function () {
@@ -174,11 +176,9 @@
       var right = pad.width && pad.left > 0 ? pad.left - 8 : root.innerWidth - edge;
       var bottom = dock.getBoundingClientRect().top;
       var bounds = client.orca.bounds();
-      var w = Math.max(Math.floor((right - edge) / client.tile.w), bounds.w + 1);
-      var h = Math.max(Math.floor((bottom - edge) / client.tile.h) - 2, bounds.h + 1);
+      var w = Math.max(Math.floor((right - edge) / client.tile.w), bounds.w + 1, client.cursor.x + 1);
+      var h = Math.max(Math.floor((bottom - edge) / client.tile.h) - 2, bounds.h + 1, client.cursor.y + 1);
       if (w !== client.orca.w || h !== client.orca.h) client.crop(w, h);
-      if (client.cursor.x >= w) client.cursor.moveTo(w - 1, client.cursor.y);
-      if (client.cursor.y >= h) client.cursor.moveTo(client.cursor.x, h - 1);
       var el = client.el;
       var pxw = client.tile.ws * w;
       var pxh = client.tile.hs * (h + 2);
