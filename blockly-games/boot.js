@@ -10,6 +10,7 @@
   var onChangeQuiet = false;
   // In a meeting a friend's program comes onto this screen. It is not this person's work: the save keeps the program they
   // had there themselves (mine) for as long as the one on the screen is still exactly the friend's (theirs).
+  var seen = null;   // the blocks as last sent or received
   var mine = {}, theirs = {}, place = { game: 'home', level: 1 };
 
   function $(id) { return document.getElementById(id); }
@@ -278,7 +279,10 @@
       if (onChangeQuiet) return;
       if (ev && ev.isUiEvent) return;
       scheduleSave();
-      if (!adopting && root.Net && root.Net.live()) root.Net.bump();
+      // Blockly tells of a change a moment later, also of blocks that just came from a friend. Sending those back
+      // made seven writes of one change, and a late echo could put older blocks back over newer ones.
+      var now = xmlOf();
+      if (now !== seen) { seen = now; if (!adopting && root.Net && root.Net.live()) root.Net.bump(); }
       var cap = workspace.remainingCapacity && workspace.remainingCapacity();
       var el = $('capacity');
       if (el) {
@@ -326,7 +330,8 @@
     $('home').hidden = false;
     paintHome();
     scheduleSave();
-    if (root.Net && root.Net.live()) root.Net.bump();
+    // Only our own way home is news. Answering a friend's sent the two copies home for ever.
+    if (!adopting && root.Net && root.Net.live()) root.Net.bump();
   }
 
   function resultOf(res) {
@@ -419,7 +424,7 @@
           if (gameName !== 'home') xmlCache[gameName + ':' + level] = xmlOf();
           if (theirs[key] == null || xmlCache[key] !== theirs[key]) mine[key] = xmlCache[key];
           showPlay(p.game, p.level || 1, p.xml || '', true);
-          theirs[key] = xmlCache[key] = xmlOf();
+          seen = theirs[key] = xmlCache[key] = xmlOf();
         }
         adopting = false;
       }

@@ -601,7 +601,7 @@
       else if (key !== mp.roomKey) {
         mp.roomKey = key;
         if (mp.on) mpRefresh();
-        else if (peopleCount() > 1) mpEnter(false);
+        else if (!mp.declined && peopleCount() > 1) mpEnter(false);
       }
     }, function () {});
   }
@@ -613,7 +613,7 @@
       return;
     }
     readRoom().then(function () {
-      mp.on = true; mp.row = null;
+      mp.on = true; mp.declined = false; mp.row = null;
       solo = null;
       mp.duration = setup.duration;
       mp.difficulty = setup.difficulty;
@@ -632,8 +632,10 @@
   }
   function mpLeave() {
     mp.on = false;
+    // Whoever left the race keeps watching the room: when the owner goes, GifOS may hand the race to this very copy, and
+    // without a host the others' game stands still.
+    mp.declined = true;
     stopTick();
-    if (mp.peopleTimer) clearInterval(mp.peopleTimer); mp.peopleTimer = 0;
   mp.matchSeen = false;
     mp.match = null;
     clearTimeout(mp._freshTimer);
