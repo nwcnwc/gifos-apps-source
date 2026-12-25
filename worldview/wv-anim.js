@@ -70,7 +70,8 @@
       if (!row.on) continue;
       var L = D.layer(row.id);
       if (!L || L.builtin) continue;
-      if (!D.coverage(L, day).ok) continue;
+      L = D.source(L, day);
+      if (!L) continue;
       var level = Math.min(T.levelFor(M.effRes(), L) + (bump || 0), L.z == null ? 8 : L.z);
       var time = T.timeOf(L, day, state.minutes);
       var span = T.span(level);
