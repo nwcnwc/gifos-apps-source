@@ -130,5 +130,6 @@ button:focus-visible, .file:focus-within, #lyrics:focus { outline: 2px solid #39
   #shell { grid-template-columns: minmax(0, 1fr) 400px; gap: 2px 12px; }
   #tools { flex-wrap: nowrap; gap: 4px; }
   #tools button, #tools .file { font-size: 13px; padding: 6px 4px; white-space: nowrap; }
-  #dock #stampBtn, #dock button { min-height: 48px; }
+  #dock button { min-height: 44px; }
+  #dock #stampBtn { min-height: 52px; }
 }
