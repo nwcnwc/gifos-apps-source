@@ -117,7 +117,8 @@ reads as a book from Contents.
 
 ## Search
 
-The magnifier looks in everything at once. Under the box, tick or
+The magnifier looks in everything at once. As you type, it suggests
+words, places, writers and works; tap one to go there. Under the box, tick or
 untick where to look — Bible, the commentary you are reading, the other
 commentaries, Dictionaries, Topics, Places, Hebrew & Greek, My notes —
 and the ticks stack. When the Bible is ticked you can narrow it to the
