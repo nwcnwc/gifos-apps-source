@@ -1,0 +1,18 @@
+{
+  "gifos": "1.0",
+  "appId": "missing-word",
+  "name": "The Missing Word",
+  "shortName": "Missing Word",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [226, 35, 26],
+  "capabilities": { "db": true, "multiplayer": true, "stage": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" },
+    "stage": { "visibility": "read-write" }
+  },
+  "room": { "seats": 12, "min": 3, "turns": "free", "moves": [] }
+}

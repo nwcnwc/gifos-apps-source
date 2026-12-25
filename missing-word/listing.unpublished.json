@@ -1,0 +1,24 @@
+{
+  "tagline": "Explain a sandwich without saying bread. Then without slice. Then without eat.",
+  "description": "\"You take two flat... wheat... things.\" That is a grown person making a sandwich without the word \"bread\". With 30 seconds left, \"slice\" goes missing too. With 15 left, \"eat\".\n\nOne player talks for 45 seconds. Everyone else in the meeting waits for the slip and hits the big red Caught! button. The speaker admits it, or the others vote. Every catch takes 2 points from the talker and gives you 2, and the last 15 seconds pay double.\n\nNo account, no room code, no names to type. 199 family-friendly topics in English; the game's own words also come in German, Spanish, Russian and Chinese. On a phone everything fits in the meeting's app strip, so you can watch the faces. 3 to 12 players. The person who shared the game has to stay in the meeting.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "party",
+    "meeting",
+    "multiplayer",
+    "talking",
+    "word game",
+    "family"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/missing-word",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

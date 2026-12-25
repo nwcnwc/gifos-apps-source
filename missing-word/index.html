@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Missing Word</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle"><span>The Missing</span> <span class="blk">Word</span></b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
+
+  <main>
+    <!-- the table before a game -->
+    <section id="lobby" hidden>
+      <div id="hero">
+        <svg id="heroArt" viewBox="0 0 340 150" role="img" data-i18n-label="lobby.picture">
+          <!-- the speaker -->
+          <g class="talker">
+            <path d="M8 150 C8 118 30 108 54 108 C78 108 100 118 100 150 Z" fill="#111"/>
+            <circle cx="54" cy="72" r="38" fill="#fff" stroke="#111" stroke-width="5"/>
+            <path d="M18 62 C20 26 88 22 91 60 C76 58 66 50 60 44 C52 54 34 62 18 62 Z" fill="#111"/>
+            <circle cx="46" cy="72" r="4" fill="#111"/><circle cx="72" cy="72" r="4" fill="#111"/>
+            <ellipse class="mouth" cx="62" cy="91" rx="10" ry="8" fill="#e2231a" stroke="#111" stroke-width="3"/>
+          </g>
+          <!-- what they say: lines of talk, and one word blacked out -->
+          <path d="M116 14 H242 V104 H140 L112 118 L116 92 Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
+          <g stroke="#111" stroke-width="6" stroke-linecap="round"><path d="M132 36 H176"/><path d="M190 36 H226"/><path d="M132 84 H160"/><path d="M174 84 H214"/></g>
+          <g class="gap"><rect x="130" y="48" width="98" height="24" fill="#111" transform="rotate(-2 179 60)"/><path d="M168 60 h22" stroke="#ffd91a" stroke-width="5" stroke-linecap="round"/><path d="M148 60 h6 M204 60 h6" stroke="#ffd91a" stroke-width="5" stroke-linecap="round"/></g>
+          <!-- the listener's button -->
+          <g class="buzz"><ellipse cx="296" cy="124" rx="38" ry="14" fill="#111"/><path class="cap" d="M262 116 C262 84 330 84 330 116 C330 130 262 130 262 116 Z" fill="#e2231a" stroke="#111" stroke-width="5"/>
+            <g class="rays" stroke="#111" stroke-width="5" stroke-linecap="round"><path d="M296 74 V58"/><path d="M270 80 L260 66"/><path d="M322 80 L332 66"/></g></g>
+        </svg>
+        <p id="pitch" data-i18n="lobby.pitch">Talk without saying the missing word. More words go missing while you talk. Everyone else hits CAUGHT.</p>
+      </div>
+      <div id="lobbyChips"></div>
+      <div class="row" id="lapsRow"><span data-i18n="lobby.laps">Turns to speak, each</span>
+        <div class="seg" id="lapsSeg"><button type="button" data-v="1">1&times;</button><button type="button" data-v="2">2&times;</button></div></div>
+      <p id="lap2" class="fine" hidden data-i18n="lobby.lap2">The second time, the last word to go is &ldquo;and&rdquo;.</p>
+      <p id="english" class="fine" hidden data-i18n="lobby.english">The topics are in English.</p>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p id="sharerLine" class="fine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <!-- one turn: a topic, the missing word, and the button -->
+    <section id="turn" hidden>
+      <div id="poster"></div>
+      <div id="strikes"></div>
+      <div id="act"></div>
+      <div id="chips"></div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="winner"></div>
+      <ol id="standings"></ol>
+      <div id="awards"></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="party-kit.js"></script>
+<script src="topics.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

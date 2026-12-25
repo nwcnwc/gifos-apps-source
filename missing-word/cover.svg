@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="'Arial Black', 'Helvetica Neue', 'Liberation Sans', Arial, sans-serif" font-weight="900">
+  <rect width="1200" height="720" fill="#ffd91a"/>
+  <!-- the speaker -->
+  <g transform="translate(40 250) scale(3.1)">
+    <path d="M8 152 C8 118 30 108 54 108 C78 108 100 118 100 152 Z" fill="#111"/>
+    <circle cx="54" cy="72" r="38" fill="#fff" stroke="#111" stroke-width="5"/>
+    <path d="M18 62 C20 26 88 22 91 60 C76 58 66 50 60 44 C52 54 34 62 18 62 Z" fill="#111"/>
+    <circle cx="46" cy="72" r="4" fill="#111"/><circle cx="72" cy="72" r="4" fill="#111"/>
+    <ellipse cx="62" cy="92" rx="10" ry="9" fill="#e2231a" stroke="#111" stroke-width="3"/>
+  </g>
+  <!-- the bubble -->
+  <path d="M382 72 H1152 V404 H470 L356 474 L386 404 Z" fill="#111"/>
+  <path d="M370 60 H1140 V392 H458 L344 462 L374 392 Z" fill="#fff" stroke="#111" stroke-width="12" stroke-linejoin="round"/>
+  <text x="412" y="156" font-size="58" letter-spacing="-2" fill="#111">Make a sandwich</text>
+  <text x="412" y="218" font-size="30" font-weight="700" font-family="'Helvetica Neue', 'Liberation Sans', Arial, sans-serif" fill="#111">without saying</text>
+  <!-- three words, one after the other -->
+  <g transform="rotate(-2.5 540 300)"><rect x="406" y="250" width="262" height="100" fill="#111"/><text x="537" y="327" text-anchor="middle" font-size="74" letter-spacing="-2" fill="#fff">bread</text></g>
+  <g transform="rotate(2 790 300)"><rect x="692" y="250" width="222" height="100" fill="#111"/><text x="803" y="327" text-anchor="middle" font-size="74" letter-spacing="-2" fill="#ffd91a">slice</text></g>
+  <rect x="940" y="254" width="168" height="92" fill="none" stroke="#111" stroke-width="8" stroke-dasharray="20 14"/><text x="1024" y="319" text-anchor="middle" font-size="52" fill="#111">0:15</text>
+  <!-- strikes -->
+  <g stroke="#111" stroke-width="8" fill="none"><rect x="948" y="104" width="46" height="46" fill="#e2231a"/><rect x="1006" y="104" width="46" height="46" fill="#e2231a"/><rect x="1064" y="104" width="46" height="46"/></g>
+  <g stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M960 116 l22 22 M982 116 l-22 22 M1018 116 l22 22 M1040 116 l-22 22"/></g>
+  <!-- the button -->
+  <ellipse cx="900" cy="636" rx="250" ry="58" fill="#111"/>
+  <path d="M672 600 C672 462 1128 462 1128 600 C1128 664 672 664 672 600 Z" fill="#9e120b" stroke="#111" stroke-width="12"/>
+  <path d="M672 574 C672 440 1128 440 1128 574 C1128 640 672 640 672 574 Z" fill="#e2231a" stroke="#111" stroke-width="12"/>
+  <text x="900" y="578" text-anchor="middle" font-size="74" letter-spacing="-2" fill="#fff">CAUGHT!</text>
+  <text x="372" y="662" font-size="46" letter-spacing="-2" fill="#111"><tspan x="372" y="606">The Missing</tspan></text>
+  <g transform="rotate(-2.5 460 660)"><rect x="372" y="622" width="190" height="68" fill="#111"/><text x="467" y="676" text-anchor="middle" font-size="56" letter-spacing="-2" fill="#ffd91a">Word</text></g>
+</svg>
