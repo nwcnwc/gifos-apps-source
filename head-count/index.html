@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Head Count</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle" data-i18n="app.name">Head Count</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
+
+  <main>
+    <!-- the first screen: one sentence, one picture -->
+    <section id="lobby" hidden>
+      <div id="pitch">
+        <svg id="hero" viewBox="0 0 320 150" role="img" data-i18n-label="hero.label">
+          <g class="chalk">
+            <g class="h yes" transform="translate(8 46)"><path class="arm" d="M43 40 50 12"/><circle class="hand" cx="51" cy="9" r="4"/><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><path class="mark" d="M19 20l5 5 9-11"/></g>
+            <g class="h no" transform="translate(68 46)"><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><path class="mark" d="M20 14l12 12M32 14 20 26"/></g>
+            <g class="h yes" transform="translate(128 46)"><path class="arm" d="M43 40 50 12"/><circle class="hand" cx="51" cy="9" r="4"/><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><path class="mark" d="M19 20l5 5 9-11"/></g>
+            <g class="h yes" transform="translate(188 46)"><path class="arm" d="M43 40 50 12"/><circle class="hand" cx="51" cy="9" r="4"/><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><path class="mark" d="M19 20l5 5 9-11"/></g>
+            <g class="h no" transform="translate(248 46)"><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><path class="mark" d="M20 14l12 12M32 14 20 26"/></g>
+            <g class="tallyHero" transform="translate(118 4)"><path d="M6 4 5 34M18 3l1 31M31 5 30 33"/><text x="46" y="31">= 3</text></g>
+            <path class="ground" d="M2 118c60-5 250-6 316 0"/>
+          </g>
+        </svg>
+        <h1 id="pitchLine" data-i18n="lobby.pitch">Everyone answers Yes or No in secret. Guess how many said Yes.</h1>
+        <ol id="steps">
+          <li><b>1</b><span data-i18n="lobby.step1">A statement appears. Tap Yes or No about yourself.</span></li>
+          <li><b>2</b><span data-i18n="lobby.step2">Read the faces. Guess the number of Yes.</span></li>
+          <li><b>3</b><span data-i18n="lobby.step3">The most surprising Yes tells the story.</span></li>
+        </ol>
+      </div>
+      <div id="table">
+        <h2 id="tableTitle" data-i18n="lobby.table">At the table</h2>
+        <div id="lobbyHeads" class="heads"></div>
+        <div id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b> <span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span> <span class="shy" data-i18n="faces.shy">Rather not show your face? Turn the camera away: you can still answer and guess.</span></div>
+        <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+        <p class="note" id="bestLine" hidden></p>
+        <p class="note" id="englishLine" hidden></p>
+        <p class="note" id="sharerLine" hidden></p>
+        <p class="note" id="ownLine" hidden></p>
+        <div class="links"><button class="link" id="ownBtn" type="button" data-i18n="own.open">Add your own statement</button><button class="link" id="seatBtn" type="button"></button></div>
+      </div>
+    </section>
+
+    <!-- one round -->
+    <section id="play" hidden>
+      <div id="mainCol">
+        <div id="stmtBox"><blockquote id="stmt"></blockquote><p id="stmtBy"></p></div>
+        <div id="act"></div>
+      </div>
+      <aside id="side"><div id="heads" class="heads"></div></aside>
+    </section>
+
+    <!-- next to nobody answered -->
+    <section id="void" hidden>
+      <svg id="voidPic" viewBox="0 0 120 60" aria-hidden="true"><g class="chalk"><path d="M14 52 44 10M52 52 82 10M90 52 112 20" stroke-dasharray="5 7"/><path class="rub" d="M6 34c30-16 70 16 108-6"/></g></svg>
+      <h2 data-i18n="void.title">This round does not count</h2>
+      <p id="voidBody"></p>
+      <button class="big" id="goBtn" type="button" data-i18n="void.go">Go on</button>
+    </section>
+
+    <!-- fewer than three -->
+    <section id="short" hidden>
+      <svg id="shortPic" viewBox="0 0 200 80" aria-hidden="true">
+        <g class="chalk">
+          <g class="h" transform="translate(20 8)"><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/></g>
+          <g class="h" transform="translate(74 8)"><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/></g>
+          <g class="h empty" transform="translate(128 8)"><circle cx="26" cy="20" r="13"/><path d="M4 62c1-17 9-23 22-23s21 6 22 23"/><text x="20" y="27">?</text></g>
+        </g>
+      </svg>
+      <h2 data-i18n="short.title">Two players left</h2>
+      <p data-i18n="short.body">Head Count needs three. The round starts again as soon as a third player sits down.</p>
+      <div id="shortHeads" class="heads"></div>
+      <button class="ghost" id="endShort" type="button" data-i18n="short.end">End the game and show the score</button>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="awards"></div>
+      <ol id="standings"></ol>
+      <ul id="moments"></ul>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<!-- the whole game in a strip: a phone in a meeting shows the app 137 px high, under the videos -->
+<div id="mini">
+  <p id="miniTop" role="status"><b></b><i id="miniSec"></i></p>
+  <p id="miniWarn" role="alert" hidden></p>
+  <p id="miniSay"></p>
+  <div id="miniAct"></div>
+</div>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
