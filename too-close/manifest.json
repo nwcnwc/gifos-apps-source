@@ -1,0 +1,19 @@
+{
+  "gifos": "1.0",
+  "appId": "too-close",
+  "name": "Too Close",
+  "shortName": "Too Close",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [255, 210, 63],
+  "capabilities": { "db": true, "multiplayer": true, "camera": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" },
+    "live": { "visibility": "read-write" },
+    "crop": { "visibility": "read-write" }
+  },
+  "room": { "seats": 12, "min": 3, "turns": "free", "moves": [] }
+}

@@ -1,0 +1,24 @@
+{
+  "tagline": "Photograph one thing at home. Everyone guesses it from a close-up that slowly zooms out.",
+  "description": "Whose sock is that? Each player photographs one ordinary thing at home. Then every picture is shown far too close and widens in five steps over 45 seconds. Type what you think it is: the sooner you have it, the more it scores. The owner scores when a picture is fair but tricky.\n\nAt the end, a wall of everybody's pictures: whose it was, who got it first, and the best wrong guess. Tap one to watch it zoom out again.\n\nOpen it in a meeting and everyone is at the table. No account, no room code, no deck to prepare. Three or more players; people who join late play from the next picture. No camera? Choose a picture file or use one of 26 built-in drawings.\n\nGood to know: typing slips, capitals and plurals do not matter, and the owner can count a near miss for half the points. During a turn the others receive only the small crop on show; the whole picture follows when the turn is over. The name of a picture is locked in before anyone sees it. The person who shared the game has to stay in the meeting. The interface is in English, German, Spanish, Russian and Chinese; ideas and built-in drawings are named in English.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "photo",
+    "guessing",
+    "party",
+    "meeting",
+    "multiplayer",
+    "camera"
+  ],
+  "license": "All rights reserved",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/too-close",
+  "cover": "screenshot.png",
+  "screenshots": []
+}
