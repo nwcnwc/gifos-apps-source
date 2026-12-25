@@ -48,6 +48,8 @@
       for (i = 0; i < players.length; i++) if (players[i].id === me.id) { a = players[i]; break; }
     }
     if (a) return a;
+    // only the owner's own copy knows it is the owner; it says so in its row
+    for (i = 0; i < players.length; i++) if (players[i].host && players[i].id !== me.id) return players[i];
     var h = players[0];
     for (i = 1; i < players.length; i++) if (players[i].id < h.id) h = players[i];
     return h;
@@ -55,7 +57,7 @@
 
   function snapshot() {
     var text = root.JsonCrackApp ? root.JsonCrackApp.getText() : '';
-    return { id: me.id, text: text };
+    return { id: me.id, text: text, host: owner ? 1 : 0 };
   }
 
   function publish() {
