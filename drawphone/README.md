@@ -133,6 +133,8 @@ as if nothing had happened. "Watch instead" is no lost seat: it takes effect at 
 
 ## Known gaps
 
+- **On a phone, a warning about cheating shows only when the game is open in full.** The small strip under the
+  faces does not show it.
 - The clue is in one language for the whole table: that of the person who pressed Start. Others see which language it is.
   A guess still counts in all five.
 - With an own list of fewer than 40 words the clue is usually left out, because too few words share a shape. In a long game

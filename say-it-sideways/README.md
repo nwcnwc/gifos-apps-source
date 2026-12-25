@@ -158,6 +158,8 @@ show a line when the scorekeeper changes. Two modified devices that hand the sco
 
 ## Limits
 
+- **On a phone, a warning about cheating shows only when the game is open in full.** The small strip under the
+  faces does not show it.
 - The game cannot hear whether a microphone is on, or see whether a face is blurred. It asks, and that is all.
 - A guest who reloads the page can take a minute or longer until they are back at the table. That is a limit of the meeting.
 - The game ends for everyone when the person who shared it leaves the meeting or reloads the page. That is a limit of the meeting too.
