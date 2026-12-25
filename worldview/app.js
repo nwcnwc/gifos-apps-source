@@ -35,7 +35,9 @@
   // things only this version has: the Blue Marble underneath so the map is
   // never empty, and labels you can search offline.
   function defaultState() {
-    var day = U.latestDay();
+    // The newest day NASA has all of. Today is half black until the satellite
+    // has been all the way round; the Today button goes there.
+    var day = U.addDays(U.latestDay(), -1);
     return {
       date: day,
       minutes: 720,
