@@ -1,0 +1,19 @@
+{
+  "gifos": "1.0",
+  "appId": "noise-department",
+  "name": "Noise Department",
+  "shortName": "Noises",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [200, 50, 31],
+  "capabilities": { "db": true, "multiplayer": true, "microphone": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" },
+    "clip": { "visibility": "read-write" },
+    "beat": { "visibility": "read-write" }
+  },
+  "room": { "seats": 12, "min": 3, "turns": "free", "moves": [] }
+}

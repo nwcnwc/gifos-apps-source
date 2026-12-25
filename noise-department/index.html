@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Noise Department</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Noise Department</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="alarm" role="alert" hidden></p>
+
+  <main>
+    <!-- the first screen: one sentence, one picture in three steps -->
+    <section id="lobby" hidden>
+      <div class="form" id="hero">
+        <ol id="how">
+          <li><svg viewBox="0 0 100 78" aria-hidden="true"><g class="ln"><path class="pp" d="M22 6h50l10 10v56H22z"/><path d="M72 6v10h10"/><path d="M32 26h34M32 36h40"/></g><path class="lk" d="M66 53v-7a9 9 0 0 1 18 0v7"/><rect class="lkb" x="60" y="52" width="30" height="22" rx="3"/><circle cx="75" cy="61" r="3" fill="#fff9e8"/><path d="M75 61v7" stroke="#fff9e8" stroke-width="2.5"/></svg><span data-i18n="how.1">Get a secret noise to make</span></li>
+          <li><svg viewBox="0 0 100 78" aria-hidden="true"><g class="ln"><path class="pan" d="M16 40h48v14a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z"/><path d="M64 45h26" stroke-width="6"/><path d="M12 40h56"/><g class="hit"><path d="M44 34L70 10" stroke-width="4"/><ellipse class="pp" cx="41" cy="35" rx="8" ry="5" transform="rotate(-42 41 35)"/></g></g><path class="zap" d="M26 30l-6-9M18 34l-10-4M34 25l-1-12"/></svg><span data-i18n="how.2">Record it with your voice, pans, doors</span></li>
+          <li><svg viewBox="0 0 100 78" aria-hidden="true"><g class="ln"><path class="pp" d="M16 5h68v68H16z"/><path d="M25 14h9v9h-9zM25 29h9v9h-9zM25 44h9v9h-9zM25 59h9v9h-9z"/><path d="M42 19h30M42 34h22M42 49h33M42 64h26"/></g><path class="chk" d="M24 32l6 6l14-17"/></svg><span data-i18n="how.3">The others guess what it was</span></li>
+        </ol>
+        <p id="pitch" data-i18n="lobby.pitch">Everyone records one silly noise in secret. Then all of you listen and guess what each noise was meant to be.</p>
+      </div>
+      <div id="lobbyChips"></div>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p class="fine" id="micLine" data-i18n="lobby.mic">You need a microphone to make a noise. Without one you still guess and vote.</p>
+      <p class="fine cam" id="camLine"><b data-i18n="cam.line">After each noise its maker shows on camera how it was done. To see each other, give the meeting a password, then everyone: camera on, No blur.</b> <span data-i18n="cam.shy">Rather not be seen? Then just tell them how.</span></p>
+      <p class="fine" id="english" hidden data-i18n="lobby.english">The noises are described in English.</p>
+      <p class="fine strong" id="sharerLine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <section id="make" hidden>
+      <div class="form" id="brief"></div>
+      <p id="micErr" role="alert" hidden></p>
+      <div id="desk"></div>
+      <div id="makeChips"></div>
+    </section>
+
+    <section id="turn" hidden>
+      <div id="stage"></div>
+      <div id="cards" role="group" data-i18n-label="cards.label"></div>
+      <div id="under"></div>
+      <div id="chips"></div>
+    </section>
+
+    <section id="vote" hidden>
+      <div id="clips"></div>
+    </section>
+
+    <section id="over" hidden>
+      <div id="winner" class="form"></div>
+      <ol id="standings"></ol>
+      <div id="funny"></div>
+      <div id="awards"></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="party-kit.js"></script>
+<script src="briefs.js"></script>
+<script src="game.js"></script>
+<script src="sound.js"></script>
+<script src="secret.js"></script>
+<script src="together.js"></script>
+<script src="pictures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

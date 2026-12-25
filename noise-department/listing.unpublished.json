@@ -1,0 +1,24 @@
+{
+  "tagline": "Record one silly noise in secret. Then everyone guesses what it was meant to be.",
+  "description": "A sound-effects party game for video meetings: 3 to 12 players, about five minutes. Open it in a meeting and everyone is at the table. No account, no room code, no names to type.\n\nEach player gets a secret order, such as \"A dragon sneezing\" or \"A vacuum cleaner eating a sock\", and ninety seconds to make it with their voice, a pan, a door or whatever is within reach. Record, listen, try again, hand it in.\n\nThen the noises come round one at a time. You tap to play each one and pick what it was from four orders of the same kind. When all have guessed, the game counts 3, 2, 1 and everyone hears it together. Then the answer is stamped, and the maker shows on camera how on earth it was done. At the end everyone votes for the funniest noise.\n\n171 family-friendly orders in 22 families, from sneezes and squeaky doors to flying saucers. The orders are in English; the game's own words come in English, German, Spanish, Russian and Chinese.\n\nThe game tells you when to mute, so nothing echoes, and when to unmute and laugh. No microphone? You still guess and vote. To see each other, give the meeting a password and turn the blur off. Each order is drawn so that only its maker's device can work it out, and guesses are locked before they are shown.\n\nPeople who join late play from the next noise, and someone who leaves never holds the game up. The person who shared the game has to stay in the meeting. Best with four or more.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "party",
+    "meeting",
+    "multiplayer",
+    "sound",
+    "guessing",
+    "family"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/noise-department",
+  "cover": "screenshot.png",
+  "screenshots": []
+}
