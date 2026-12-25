@@ -1,6 +1,6 @@
 /* Optional meeting: the same document, on everyone else's screen.
  * Each person writes THEIR own row. The app owner hosts the document
- * (else lowest id). Who is here is gifos.people(). Nobody writes anybody
+ * (else lowest id); everyone else watches it and cannot type. Who is here is gifos.people(). Nobody writes anybody
  * else's row. Invite is OS chrome — this file only says to press it. */
 (function (root) {
   'use strict';
@@ -80,10 +80,10 @@
     if (guest) {
       var h = hostOf(players);
       var who = h && h.id !== me.id ? (h.name || 'a friend') : 'a friend';
-      return 'Showing ' + who + '\'s document. Edit it — you both see the graph.';
+      return 'Showing ' + who + '\'s document. Only ' + who + ' can change it.';
     }
     return (others.length === 1 ? 'A friend is here.' : others.length + ' friends are here.') +
-      ' Either of you can type; the graph follows.';
+      ' They see this document as you type. Only you can change it.';
   }
 
   function applyHost(players) {
@@ -92,6 +92,7 @@
     guest = h.id !== me.id;
     var el = document.getElementById('meet');
     if (el) el.textContent = statusOf(players);
+    if (root.JsonCrackApp && root.JsonCrackApp.setGuest) root.JsonCrackApp.setGuest(guest, guest ? statusOf(players) : '');
     if (guest && h.text != null && root.JsonCrackApp && h.text !== root.JsonCrackApp.getText()) {
       root.JsonCrackApp.setText(h.text);
     }
