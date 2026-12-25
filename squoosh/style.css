@@ -130,6 +130,8 @@ main { max-width: 1100px; margin: 0 auto; padding: .6rem 1.1rem 2.4rem; }
 
 .status { font-size: .84rem; color: var(--muted); min-height: 1.2em; margin: .55rem 0 .4rem; }
 .status.err { color: var(--bad); }
+.intro-status { text-align: center; }
+.intro-status:empty { display: none; }
 .status.busy { color: var(--accent2); }
 
 .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
