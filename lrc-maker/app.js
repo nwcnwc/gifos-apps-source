@@ -100,6 +100,8 @@
 
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved song is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var audio = typeof Audio === 'function' ? new Audio() : { currentTime: 0, paused: true, duration: 0 };
   var lines = [];
@@ -190,6 +192,7 @@
     var text = lines.map(function (l) { return l.text || ''; }).join('\n');
     if ($('lyrics') && $('lyrics').value !== text) $('lyrics').value = text;
     render(); persist();
+    if (root.LRMp && root.LRMp.onLines) root.LRMp.onLines();
   }
 
   function stamp() {
@@ -210,6 +213,7 @@
     if (!lines.length) return;
     cur = unstampLine(lines, cur);
     render(); persist();
+    if (root.LRMp && root.LRMp.onLines) root.LRMp.onLines();
   }
 
   function exportLrc() {
@@ -348,10 +352,10 @@
     bind();
     render();
     setEditor(false);
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     saveDb.get('lrc').then(function (row) {
-      if (!row || (root.LRMp && root.LRMp.busy && root.LRMp.busy())) return;
+      if (!row) return;
       if (row.lines) lines = row.lines;
       cur = row.cur || 0;
       info = row.info || {};
@@ -366,13 +370,18 @@
         $('track').textContent = (row.audioName || 'Last song') + ' was too large to keep. Pick it again.';
       }
       render();
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   root.LRCApp = {
-    persist: persist, render: render,
+    saved: saved, persist: persist, render: render,
     getLines: function () { return lines; },
-    setLines: function (ls, c) { lines = ls || []; cur = c || 0; render(); persist(); },
+    // `theirs`: the sheet of someone else in a meeting. It is shown, never saved over your own.
+    setLines: function (ls, c, theirs) {
+      lines = ls || []; cur = c || 0;
+      if (theirs) $('lyrics').value = lines.map(function (l) { return l.text || ''; }).join('\n');
+      render(); if (!theirs) persist();
+    },
     stampAt: function (i, t) { if (lines[i]) { lines[i].time = t; if (i === cur && cur < lines.length - 1) cur += 1; render(); persist(); } }
   };
   boot();
