@@ -201,3 +201,42 @@ body.show-recipe #sheet { display: flex; }
   #friend-hint { display: none; }
   .actions button { min-height: 36px; padding: 6px 12px; font-size: 14px; }
 }
+
+/* A finger gets the full tap height on every button, chip and menu. */
+@media (pointer: coarse) {
+  .actions button, #leaveBtn, #applyBtn, #chips button, #knobs select { min-height: 44px; }
+}
+
+/* Wide but short (a phone on its side, an app in a meeting): the field fills
+   the left, the buttons, the named fields and the recipe stack on the right. */
+@media (min-width: 600px) and (max-height: 520px) {
+  #shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 6px;
+    max-width: none;
+  }
+  #stage { grid-column: 1; grid-row: 1 / -1; min-height: 0; }
+  #hud, .actions, #friend-bar, #err, #chips, #sheet { grid-column: 2; }
+  #hud { grid-row: 1; }
+  .actions { grid-row: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions button { padding: 6px 8px; font-size: 14px; }
+  #friend-bar { grid-row: 3; padding: 6px 10px; }
+  #friend-hint { display: none; }
+  #err { grid-row: 3; }
+  #chips {
+    grid-row: 4;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  #chips button { flex: 1 1 auto; }
+  body.show-recipe #chips { display: none; }
+  #sheet { grid-row: 4 / -1; min-height: 0; overflow: auto; }
+  #recipe { min-height: 72px; }
+  #how, .foot { display: none; }
+}

@@ -79,8 +79,9 @@ body { overflow: hidden; }
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
 }
+.time { font-variant-numeric: tabular-nums; }
 .time, .meta {
-  font-size: 12px;
+  font-size: 13px;
   color: #9aa0a6;
   white-space: nowrap;
 }
@@ -103,7 +104,7 @@ body { overflow: hidden; }
   padding: 6px 10px;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 .track.on { background: #c48c30; color: #1a1208; border-color: #c48c30; }
@@ -139,7 +140,7 @@ body.ready #overlay { display: none; }
   flex: 0 0 auto;
   margin: 0;
   padding: 4px 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: #9aa0a6;
   min-height: 1.3em;
 }
@@ -161,5 +162,58 @@ body.ready #overlay { display: none; }
   .title { max-width: 30vw; }
   #bar .chip { padding: 8px 10px; }
   .play { min-width: 5.6rem; min-height: 48px; font-size: 15px; }
+  .meet { display: none; }
+}
+
+/* Buttons answer: a pressed look, and a ring when reached from the keyboard. */
+.chip:active, .play:active, .track:active { filter: brightness(1.2); }
+.chip:focus-visible, .play:focus-visible, .track:focus-visible, select:focus-visible,
+input[type=range]:focus-visible {
+  outline: 2px solid #db9d3a; outline-offset: 2px;
+}
+#bar:has(#file-input:focus-visible) label.chip { outline: 2px solid #db9d3a; outline-offset: 2px; }
+
+/* A finger gets the full tap height on every button, the speed menu and the volume slider. */
+@media (pointer: coarse) {
+  .chip, button.chip, .track, .meta select { min-height: 44px; }
+  #zoom-out, #zoom-in { min-width: 44px; }
+  .meta.vol input[type=range] { min-height: 44px; }
+  .meta select { font-size: 16px; }
+}
+
+/* A narrow window: the song name gets the first row beside Open, the view buttons share the second
+   evenly, and the volume slider fills what is left of its row. */
+@media (max-width: 640px) {
+  #bar .title { flex: 1 1 0; min-width: 0; max-width: none; }
+  #bar .gap { flex: 0 0 100%; height: 0; }
+  #bar .title ~ .chip { flex: 1 1 auto; }
+  .meta.vol { flex: 1 1 5.5rem; }
+  .meta.vol input[type=range] { flex: 1 1 0; width: 0; min-width: 0; }
+}
+
+/* A phone on its side: the music takes the full height on the left; Open, the view buttons, the
+   player and the status line stack on the right. */
+@media (min-width: 700px) and (max-height: 520px) {
+  #app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  #stage { grid-column: 1; grid-row: 1 / -1; }
+  #bar, #tracks, #player, .status { grid-column: 2; border-left: 1px solid #2a2a32; }
+  #bar, #tracks, #player { padding: 6px 8px; }
+  #player { border-top: 0; border-bottom: 1px solid #2a2a32; }
+  #bar .title { flex: 1 1 0; min-width: 0; max-width: none; }
+  #bar .gap { flex: 0 0 100%; height: 0; }
+  #bar .title ~ .chip { flex: 1 1 auto; }
+  #tracks { flex-wrap: nowrap; }
+  .play { min-height: 44px; }
+  /* Play, Stop, the clock and Click on one row; speed, Mute and volume on the next. */
+  #player .gap { order: 1; flex: 0 0 100%; height: 0; }
+  #player .meta, #mute { order: 2; }
+  .time { flex: 1 1 auto; }
+  .meta.vol { flex: 1 1 5rem; }
+  .meta.vol input[type=range] { flex: 1 1 0; width: 0; min-width: 0; }
+  .status { background: #141418; align-self: stretch; min-height: 0; overflow: hidden; }
   .meet { display: none; }
 }

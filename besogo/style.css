@@ -62,3 +62,45 @@ button{font:inherit}
 .seat.turn{box-shadow:0 0 0 2px var(--accent2) inset}
 .seat .open{color:var(--muted);font-weight:600;font-style:italic}
 .fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px;width:100%}
+
+/* Small words stay readable; every button is a full-size tap target on a touch screen,
+   and the three buttons under the board keep their words on one line. */
+.engine-chip,.lvlnote,.caps,.fqueue{font-size:13px}
+.controls .ghost{white-space:nowrap;padding:10px 12px;flex:1 1 auto;min-width:72px}
+@media (pointer:coarse){
+  .seg button,.ghost,.primary{min-height:44px}
+}
+button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* A wide, short window (a phone on its side, an app beside a meeting): the whole board is on screen, as tall as the
+   window allows, with the seats, the turn and the buttons beside it. */
+@supports (width:min(1px,2px)){
+  @media (min-width:700px) and (max-height:700px){
+    body{--top:46px}
+    header{padding:4px 16px}
+    main{max-width:none;padding:8px 12px;gap:8px}
+    .card.setup{width:100%;max-width:640px;margin:0 auto;padding:10px 14px;
+      display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+    .card.setup h2,.card.setup .row,.card.setup .lvlnote{grid-column:1 / -1}
+    .card.setup h2{margin-bottom:2px}
+    .card.setup .row{margin:4px 0}
+    .card.setup .lvlnote{margin:0 0 2px}
+    .card.setup .primary,.card.setup .ghost.wide{margin-top:6px;padding:10px}
+    .game{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto) 1fr;
+      column-gap:14px;row-gap:8px;align-items:start;justify-items:stretch}
+    .game > *{grid-column:1}
+    .game > .boardwrap{grid-column:2;grid-row:1 / -1;width:auto}
+    .besogo-host{width:min(100vh - var(--top) - 16px,100vw - 300px);height:min(100vh - var(--top) - 16px,100vw - 300px)}
+    .seats{justify-content:flex-start}
+    .statusline,.caps,.fqueue{text-align:left}
+    .controls{justify-content:flex-start}
+    .vhead{margin-bottom:0}
+  }
+}
+/* While a game is on, the board has the full height: the title bar steps aside. */
+@supports selector(:has(*)){
+  @media (min-width:700px) and (max-height:700px){
+    body:has(#setup[hidden]){--top:0px}
+    body:has(#setup[hidden]) header{display:none}
+  }
+}

@@ -3,7 +3,7 @@
   "appId": "algorithm-visualizer",
   "name": "Algorithm Visualizer",
   "shortName": "Algos",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [61, 139, 253],

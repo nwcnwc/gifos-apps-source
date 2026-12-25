@@ -3,7 +3,7 @@
   "appId": "digitaljs",
   "name": "DigitalJS",
   "shortName": "DigitalJS",
-  "version": "0.14.3",
+  "version": "0.14.3.1",
   "minBuild": 5861,
   "description": "A live logic bench. The circuit lives in the file.",
   "entry": "index.html",
