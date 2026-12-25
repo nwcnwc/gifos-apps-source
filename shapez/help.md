@@ -25,7 +25,7 @@ There is no cost and no limit. Wrong shapes still vanish into the hub; they just
 
 ## A friend
 
-Press **Invite** in the bar above the app and send the link. You both place on the same floor. The person who opened the app runs the belts; everyone can build.
+Press **Invite** in the bar above the app and send the link. You both place on the same floor. The person who opened the app runs the belts; everyone can build. What a friend builds stays in the factory. Only its owner can clear it with **Reset**.
 
 ## What is saved
 
