@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Fib on Cue</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Fib on Cue</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="warn" role="alert" hidden></p>
+
+  <main>
+    <!-- the first screen: one sentence, one picture, the table -->
+    <section id="lobby" hidden>
+      <div id="hero" aria-hidden="true"></div>
+      <p id="pitch" data-i18n="lobby.pitch">One of you answers a question out loud: with the truth or a fib, as a secret card orders. Everyone else votes which it was.</p>
+      <p id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b> <span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span> <span data-i18n="faces.shy">Rather not show your face? Turn the camera away: your voice and your votes still count.</span></p>
+      <div id="tableBox">
+        <div id="lobbyChips"></div>
+        <div class="row"><span data-i18n="lobby.laps">Hot seats each</span>
+          <div class="seg" id="lapsSeg"><button type="button" data-laps="1">1&times;</button><button type="button" data-laps="2">2&times;</button></div></div>
+      </div>
+      <div class="btns">
+        <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+        <button class="link" id="seatBtn" type="button"></button>
+      </div>
+      <p id="sharerLine" hidden></p>
+      <p id="english" hidden></p>
+    </section>
+
+    <!-- a hot seat: the person, the question, the card, the votes -->
+    <section id="play" hidden>
+      <div id="stage">
+        <div id="who"></div>
+        <p id="question"></p>
+        <div id="zone"></div>
+        <p id="count" class="count" hidden></p>
+      </div>
+      <aside id="side"><h2 data-i18n="score.title">Scores</h2><ol id="scores"></ol></aside>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="winner"></div>
+      <p id="overNote" hidden></p>
+      <div id="overCols">
+        <ol id="standings"></ol>
+        <div class="btns">
+          <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+          <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+          <button class="link" id="overSeat" type="button"></button>
+        </div>
+        <div id="awards"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<p id="stripWarn" hidden></p>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
