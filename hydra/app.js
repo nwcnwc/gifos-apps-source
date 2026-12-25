@@ -12,6 +12,8 @@
   var MAX = (root.HydraSketch && root.HydraSketch.MAX) || 14000;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var hydra = null;
   var current = { id: 'voronoi', code: '' };
@@ -297,7 +299,6 @@
     Promise.all([launchP, saveP]).then(function (pair) {
       var go = pair[0];
       var row = pair[1];
-      if (root.HydraMp && root.HydraMp.busy()) return;
       var sn = go && go.patch ? findByKey(go.patch) : null;
       if (sn) { loadSnippet(sn); return; }
       if (row && row.code) {
@@ -305,10 +306,11 @@
         return;
       }
       showWelcome();
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   root.HydraApp = {
+    saved: saved,
     applyPatch: applyPatch,
     persist: persist,
     current: function () { return { code: current.code, id: current.id }; },

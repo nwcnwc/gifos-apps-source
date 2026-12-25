@@ -3,7 +3,7 @@
   "appId": "bitsy",
   "name": "Bitsy",
   "shortName": "Bitsy",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "A tiny world. Walk around. Make one. Share it.",
   "entry": "index.html",

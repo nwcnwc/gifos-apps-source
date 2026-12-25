@@ -347,6 +347,15 @@ async function pageChecks() {
     await settle();
     check('without WebGL the error box is shown', P.els.err.hidden === false && !!P.els.err.textContent);
   }
+  // A meeting that starts at once still starts with the saved field, not with the sample.
+  {
+    const own = 'vec2 get_velocity(vec2 p) { return vec2(0.5, 0.25); }';
+    const P = page({ meId: 'z', rows: { field: { id: 'field', code: own } } });
+    P.els.shareBtn.fire('click');
+    await settle(); await settle(); await settle();
+    check('a meeting started before the saved field was read starts with the saved field',
+      P.roomPuts.length > 0 && P.roomPuts.every((r) => r.code === own), P.roomPuts.map((r) => (r.code || '').slice(0, 60)));
+  }
   // Room: adopt the recipe of the lowest-id player on the newest round —
   // executed through mp.js's room subscription.
   {
@@ -357,13 +366,16 @@ async function pageChecks() {
     const sub = P.room();
     const mk = (body) => 'vec2 get_velocity(vec2 p) { return ' + body + '; }';
     const t = Date.now();
+    const m = (P.roomPuts[0] || {}).m;
     if (sub) sub([
-      { id: 'c', at: t, round: 2, code: mk('vec2(1.0, 0.0)') },
-      { id: 'b', at: t, round: 2, code: mk('vec2(0.0, 1.0)') },
-      { id: 'a', at: t, round: 1, code: mk('vec2(2.0, 2.0)') },
+      { id: 'c', at: t, m, round: 2, code: mk('vec2(1.0, 0.0)') },
+      { id: 'b', at: t, m, round: 2, code: mk('vec2(0.0, 1.0)') },
+      { id: 'a', at: t, m, round: 1, code: mk('vec2(2.0, 2.0)') },
     ]);
     check('shared field adopts lowest id on the newest round',
       !!sub && P.S.FieldPlay.getState().code === mk('vec2(0.0, 1.0)'), P.S.FieldPlay.getState().code);
+    if (sub) sub([{ id: 'c', at: t, m: 'another-day', host: 1, round: 9, code: mk('vec2(9.0, 9.0)') }]);
+    check('a row left from an earlier meeting changes nothing', !!m && P.S.FieldPlay.getState().code === mk('vec2(0.0, 1.0)'));
     check('…and publishes on its own row only', P.roomPuts.length > 0 && P.roomPuts.every((r) => r.id === 'z'));
   }
 }

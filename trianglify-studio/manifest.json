@@ -3,7 +3,7 @@
   "appId": "trianglify-studio",
   "name": "Trianglify",
   "shortName": "Trianglify",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 5861,
   "description": "Low-poly triangle wallpapers. The seed lives in the file. One invite shares it.",
   "entry": "index.html",
