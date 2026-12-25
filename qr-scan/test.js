@@ -461,6 +461,28 @@ pageTest(async () => {
   check('the trash removes that row from history', P.dels.length === 1 && P.dels[0] === P.puts[0].id && P.$('hist').children.length === 0, P.dels);
 });
 
+// GifOS app windows refuse navigator.clipboard, so Copy has to work without it.
+pageTest(async () => {
+  const P = bootPage({ shot: () => ({ bytes: picture('https://example.org/menu'), mime: 'image/png' }) });
+  P.win.navigator.clipboard = { writeText: () => Promise.reject(new Error('NotAllowedError')) };
+  let focused = null, sel = null; const copied = [];
+  P.doc.El.prototype.focus = function () { focused = this; };
+  P.doc.El.prototype.setSelectionRange = function (a, b) { sel = [a, b]; };
+  P.doc.execCommand = (cmd) => { if (cmd !== 'copy' || !focused || !focused.parentNode) return false; copied.push(focused.value.slice(sel[0], sel[1])); return true; };
+  await P.settle();
+  P.$('photoBtn').click();
+  await P.settle();
+  const fields = P.doc.querySelectorAll('textarea').length;
+  P.$('copyBtn').click();
+  await P.settle();
+  check('Copy works where the clipboard API is refused', copied.length === 1 && copied[0] === 'https://example.org/menu' && P.status().text === 'Copied.' && !P.status().err, { copied, st: P.status() });
+  check('Copy leaves no field behind on the page', P.doc.querySelectorAll('textarea').length === fields);
+  P.doc.execCommand = () => false;
+  P.$('copyBtn').click();
+  await P.settle();
+  check('Copy says so when nothing could be copied', P.status().err && /Could not copy/.test(P.status().text), P.status());
+});
+
 pageTest(async () => {
   const P = bootPage({ shot: () => ({ bytes: blank(), mime: 'image/png' }) });
   await P.settle();
