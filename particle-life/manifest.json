@@ -3,7 +3,7 @@
   "appId": "particle-life",
   "name": "Particle Life",
   "shortName": "Life",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 5861,
   "description": "Life-like particles. Touch to stir. Share the jar with a friend.",
   "entry": "index.html",
