@@ -204,18 +204,28 @@
   }
 
   function saveSoon() {
-    if (!saveDb || (root.SKMp && root.SKMp.on)) return;
+    if (!saveDb) return;
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      saveDb.put({
-        id: 'save',
-        level: G.id,
-        map: G.map,
-        moves: G.moves,
-        pushes: G.pushes,
-        solved: solvedSet
-      }).catch(function () {});
+      saveTimer = 0;
+      // During a race the save keeps your own warehouse; only the list of solved ones grows.
+      saveDb.put(Object.assign({ id: 'save' }, own || current(), { solved: solvedSet })).catch(function () {});
     }, 200);
+  }
+
+  // Your own warehouse waits beside the race and is back on the screen after it.
+  var own = null;
+  function current() { return { level: G.id, map: G.map.slice(), moves: G.moves, pushes: G.pushes }; }
+  function raceOn() { if (!own && G) own = current(); }
+  function raceOff() {
+    if (!own) return;
+    G = SK.restore(own.level, own.map, own.moves, own.pushes);
+    own = null;
+    anim = null;
+    fillSelect();
+    hud();
+    paint();
+    saveSoon();
   }
 
   function render() {
@@ -320,6 +330,8 @@
     get parked() { return G ? SK.boxesOnGoal(G.map) : 0; },
     get total() { return G ? G.total : 0; },
     get solved() { return !!(G && G.solved); },
+    raceOn: raceOn,
+    raceOff: raceOff,
     goLevel: goLevel,
     move: move
   };
