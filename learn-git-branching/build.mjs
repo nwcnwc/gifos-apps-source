@@ -1,5 +1,5 @@
 // Pack apps/learn-git-branching/ into site/apps/learn-git-branching/learn-git-branching.gif
-import { gitIcon, screenshotPng } from './icon.mjs';
+import { gitIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -68,8 +68,8 @@ if (!manifest.capabilities || manifest.capabilities.db !== true) {
 if (!manifest.capabilities.multiplayer) {
   throw new Error('manifest must declare capabilities.multiplayer');
 }
-if (manifest.minBuild !== 947) {
-  throw new Error('minBuild must be 947');
+if (manifest.minBuild !== 5861) {
+  throw new Error('minBuild must be 5861 (gifos.people)');
 }
 if (!manifest.launch || !manifest.launch.level) {
   throw new Error('manifest should declare launch.level');
@@ -79,8 +79,7 @@ for (const [n, s] of Object.entries(files)) {
   if (/<\/script/i.test(s)) throw new Error(n + ' contains </script — cannot inline safely');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: gitIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'learn-git-branching', 'learn-git-branching.gif');

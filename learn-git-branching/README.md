@@ -23,7 +23,7 @@ build.mjs           packs site/apps/learn-git-branching/learn-git-branching.gif
 | `db` | Solved lessons and the in-progress tree in a `private` `save` collection. |
 | `multiplayer` | A `players` collection: same lesson, first to match the goal. Invite is OS chrome. |
 
-`minBuild` is **947**. `launch.level` opens a named lesson.
+`minBuild` is **5861** (`gifos.people()`). `launch.level` opens a named lesson.
 
 ## Building
 
