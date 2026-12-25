@@ -18,6 +18,7 @@
   var lastSent = '';
   var lastList = [];
   var lastPub = 0;
+  var pubTimer = 0;
 
   var now = function () { return Date.now(); };
 
@@ -60,7 +61,9 @@
   function publish() {
     if (!on || !room || !me.id || !PEOPLE) return;
     var t = now();
-    if (t - lastPub < 80) return;
+    clearTimeout(pubTimer);
+    // Too soon after the last one: send it a moment later. Dropping it would leave the room on the older text.
+    if (t - lastPub < 80) { pubTimer = setTimeout(publish, 80 - (t - lastPub)); return; }
     lastPub = t;
     var s = snapshot();
     lastSent = s.text;
@@ -114,7 +117,7 @@
   }
 
   function start() {
-    if (!root.gifos || !root.gifos.db || !PEOPLE) return;
+    if (on || !root.gifos || !root.gifos.db || !PEOPLE) return;
     try { room = root.gifos.db('room'); } catch (e) { return; }
     if (!room || !room.subscribe) return;
     on = true;
@@ -128,7 +131,10 @@
     setInterval(readRoom, PEOPLE_MS);
   }
 
+  // app.js calls start() once the last document is on screen. Earlier, the room would get an empty text, and
+  // everyone else's screen would go blank.
   root.JsonCrackMp = {
+    start: start,
     noteChange: function () { if (on) publish(); }
   };
 
@@ -154,5 +160,4 @@
     else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
   }
 
-  start();
 })(typeof window !== 'undefined' ? window : this);

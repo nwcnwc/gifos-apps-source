@@ -700,6 +700,36 @@ function loadApp(opts) {
       !!room && A.$('src').value === '{"shared": 1}' && A.$('graph-inner').querySelectorAll('g.node').length === 1);
   }
 
+  // ---- the meeting starts with the saved document, never with an empty one ----
+  {
+    const gif = fakeGifos({ save: { last: { id: 'last', text: '{"mine": true}' } } });
+    const slow = gif.db;
+    gif.db = (name) => { const d = slow(name); return name === 'save' ? Object.assign({}, d, { get: (id) => wait(60).then(() => d.get(id)) }) : d; };
+    loadApp({ gifos: gif });
+    await wait(300);
+    const shown = gif.writes.filter((w) => w.name === 'room').map((w) => w.rec.text);
+    check('a saved document that loads slowly is what the room gets, and an empty text never is',
+      shown.length > 0 && shown.every((t) => t === '{"mine": true}'), shown);
+  }
+  {
+    const gif = fakeGifos();
+    const slow = gif.db;
+    gif.db = (name) => { const d = slow(name); return name === 'save' ? Object.assign({}, d, { get: (id) => wait(60).then(() => d.get(id)) }) : Object.assign({}, d, { subscribe: (f) => { gif.subs[name] = f; setTimeout(() => f([{ id: 'a-host', text: '{"shared": 1}' }, { id: 'b-me', text: '' }]), 5); } }); };
+    const A = loadApp({ gifos: gif });
+    await wait(300);
+    check('a guest whose own copy loads slowly still ends on the host\'s document', A.$('src').value === '{"shared": 1}', A.$('src').value.slice(0, 40));
+  }
+  {
+    const gif = fakeGifos();
+    const A = loadApp({ gifos: gif });
+    await wait(200);
+    A.sandbox.JsonCrackApp.setText('{"n": 1}');
+    A.sandbox.JsonCrackApp.setText('{"n": 2}');
+    await wait(200);
+    const room = gif.writes.filter((w) => w.name === 'room');
+    check('two changes in one moment: the room ends on the second', room.length > 0 && room[room.length - 1].rec.text === '{"n": 2}', room.map((w) => w.rec.text.slice(0, 20)));
+  }
+
   // ---- shell -------------------------------------------------------------------
   const html = read('index.html');
   // TEXT-CHECK: Invite is OS chrome. There is no invite API an app could call,
