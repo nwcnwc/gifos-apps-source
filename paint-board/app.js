@@ -1,7 +1,7 @@
 // Boot Paint Board: private save, New picture, and the room hooks.
 //
-// Solo writes the strokes into gifos.db('save'). Draw-together never touches
-// that row — a meeting must not overwrite the picture you were in the middle of.
+// Solo writes the strokes into gifos.db('save'). In a meeting the owner's
+// own strokes go into that row too; a friend's strokes and a shared wipe never do.
 (function (root) {
   'use strict';
 
@@ -12,16 +12,20 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  function persist() {
-    if (!saveDb || (root.PaintBoard && root.PaintBoard.mp)) return;
+  // `saved` is this person's own picture. In a meeting it takes in the owner's own strokes and never a friend's.
+  function put() {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () {
-      timer = 0;
-      if (!root.PaintBoard || !root.PaintBoard.pack) return;
-      var strokes = root.PaintBoard.pack();
-      saved = strokes;
-      saveDb.put({ id: 'canvas', strokes: strokes, at: Date.now() }).catch(function () {});
-    }, 250);
+    timer = setTimeout(flush, 250);
+  }
+  function flush() {
+    if (!timer) return;   // nothing of this person's waits to be saved
+    clearTimeout(timer); timer = 0;
+    if (saveDb) saveDb.put({ id: 'canvas', strokes: saved, at: Date.now() }).catch(function () {});
+  }
+  function persist() {
+    if (!saveDb || root.PaintBoard.mp || !root.PaintBoard.pack) return;
+    saved = root.PaintBoard.pack();
+    put();
   }
 
   function applySaved(strokes) {
@@ -42,12 +46,11 @@
     }
   };
 
-  root.PaintBoard.flushSave = function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    if (!saveDb || !root.PaintBoard || !root.PaintBoard.pack) return;
-    var strokes = root.PaintBoard.pack();
-    saved = strokes;
-    saveDb.put({ id: 'canvas', strokes: strokes, at: Date.now() }).catch(function () {});
+  root.PaintBoard.flushSave = flush;
+  root.PaintBoard.keepOwn = function (stroke) {
+    if (!saveDb) return;
+    saved = (saved || []).concat([stroke]);
+    put();
   };
 
   root.PaintBoard.restoreSave = function () {
@@ -83,9 +86,8 @@
   }
 
   root.addEventListener('pagehide', function () {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    persist();
+    flush();
   });
 
-  load();
+  root.PaintBoard.ready = load();
 })(window);
