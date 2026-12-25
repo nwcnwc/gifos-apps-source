@@ -4,7 +4,8 @@
   --onaccent:#2a2414; --good:#6dce7a; --bad:#ff7a6b;
   --paper:#f3e6c8; --paper2:#e8d5a8; --ink:#1a1612; --grid:#3a3226;
   --x:#1a1612; --o:#9b3044; --win:#c43c3c;
-  --board-size: min(92vw, calc(100dvh - 196px), 380px);
+  /* The board gives way to its buttons, so Undo, Play again and the tally stay on screen. */
+  --board-size: min(92vw, max(220px, calc(100dvh - 316px)), 380px);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -21,7 +22,7 @@ header{width:100%;display:flex;align-items:center;justify-content:space-between;
 .brand .logo::before,.brand .logo::after{content:"";position:absolute;background:var(--grid)}
 .brand .logo::before{left:7px;top:3px;bottom:3px;width:1.5px}
 .brand .logo::after{top:7px;left:3px;right:3px;height:1.5px}
-.engine-chip{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);
+.engine-chip{display:flex;align-items:center;gap:7px;font-size:13px;line-height:18px;color:var(--muted);
   background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 11px}
 .engine-chip .dot{width:8px;height:8px;border-radius:50%;background:#c9b36a;box-shadow:0 0 8px #c9b36a}
 .engine-chip.ready .dot{background:var(--good);box-shadow:0 0 8px var(--good)}
@@ -32,14 +33,14 @@ main{width:100%;max-width:440px;padding:14px 16px 16px;display:flex;flex-directi
   flex:1;min-height:0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
 h2{margin:0 0 12px;font-size:17px;color:var(--accent2)}
-.lede{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.45}
+.lede{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.45}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-weight:600}
 .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .seg button{padding:10px 14px;min-height:44px;border-radius:10px;background:var(--surface2);color:var(--text);
   border:1px solid var(--border);cursor:pointer;font:inherit;font-weight:600}
 .seg button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
-.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:12.5px;min-height:16px}
-.stats{margin:14px 0 0;color:var(--muted);font-size:12.5px;text-align:center}
+.lvlnote{margin:2px 0 8px;color:var(--muted);font-size:13px;min-height:16px}
+.stats{margin:14px 0 0;color:var(--muted);font-size:13px;text-align:center}
 button{font:inherit;-webkit-tap-highlight-color:transparent}
 .primary{width:100%;margin-top:10px;padding:13px;min-height:48px;border:0;border-radius:12px;cursor:pointer;
   background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:800;font-size:15px}
@@ -117,11 +118,50 @@ button{font:inherit;-webkit-tap-highlight-color:transparent}
   display:flex;align-items:center;justify-content:center}
 .seat.me{border-color:var(--accent)}
 .seat.turn{box-shadow:0 0 0 2px var(--accent2) inset}
-.seat .open{color:var(--muted);font-weight:600}
-.fqueue{color:var(--muted);font-size:12.5px;text-align:center;min-height:14px;width:100%}
+.seat .open{margin-left:.3em;color:var(--muted);font-weight:600}
+.fqueue{color:var(--muted);font-size:13px;text-align:center;min-height:14px;width:100%}
 
 @media (max-width:420px){
-  :root{--board-size: min(94vw, calc(100dvh - 188px), 420px)}
+  :root{--board-size: min(94vw, max(220px, calc(100dvh - 304px)), 420px)}
   main{padding:10px 12px 12px}
   .cell svg{inset:10%;width:80%;height:80%}
+}
+
+.game > .stats{margin-top:0}
+@media (hover:hover){
+  .ghost:not(:disabled):hover,.seg button:hover{border-color:var(--accent)}
+  .primary:hover{filter:brightness(1.05)}
+  .quiet:hover{color:var(--text)}
+  .cell:not(:disabled):hover{background:rgba(58,50,38,.06)}
+}
+button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.cell:focus-visible{outline-color:var(--grid);outline-offset:-5px}
+@media (pointer:coarse){.quiet{min-height:44px;padding:6px 16px}}
+
+/* Wide but short (a phone on its side, a call): the board on the left at full height, the players and the
+   buttons beside it. Setting up is two columns too, with Start game on the first screen. */
+@media (min-width:560px) and (max-height:520px){
+  :root{--board-size: min(48vw, max(180px, calc(100dvh - 60px)), 380px)}
+  header{padding:4px 16px}
+  .engine-chip{padding:3px 11px}
+  main{max-width:760px;padding:8px 16px}
+  .card{padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:24px;row-gap:8px;align-items:start}
+  .card > *{grid-column:2;margin:0}
+  .card > h2,.card > .row,.card > #cpuOpts,.card > #hotseatNote{grid-column:1}
+  .card > h2,.card > .lede{grid-row:1}
+  .card > .row,.card > .primary{grid-row:2}
+  .card > #cpuOpts,.card > #hotseatNote{grid-row:3 / span 2}
+  .card > .ghost.wide{grid-row:3;margin:0}
+  .card > .stats{grid-row:4}
+  .card > #needsNewer{grid-column:1 / -1;grid-row:5}
+  .card .row{margin-top:0;margin-bottom:0}
+  .card .lvlnote{margin:6px 0 0}
+  .game{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;row-gap:6px;
+    grid-template-rows:auto auto auto auto auto 1fr;flex:none;justify-items:center;align-items:center}
+  .game > *{grid-column:2}
+  .game > .boardwrap{grid-column:1;grid-row:1 / -1;align-self:start}
+  .game > .stats{align-self:start}
+  .vhead{margin-bottom:0}
+  .fqueue:empty{display:none}
 }

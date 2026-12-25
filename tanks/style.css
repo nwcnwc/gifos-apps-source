@@ -34,3 +34,39 @@ body.touch{padding-bottom:168px}
 #scores li.career{color:#c4a060;border-bottom:0;margin-top:8px}
 .note{color:#8a8070;font-size:13px}
 #scores h2{margin:0 0 8px}
+
+/* The yard is as big as the window lets it be, always whole. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#hud{max-width:none;width:min(100%,calc((100vh - 58px)*1.5));width:min(100%,calc((100dvh - 58px)*1.5));min-height:50px}
+#view{max-width:none;width:min(100%,calc((100vh - 58px)*1.5));width:min(100%,calc((100dvh - 58px)*1.5))}
+#hearts{color:#e05a52;min-width:54px}
+#tally{white-space:nowrap;flex:none}
+#tally:hover{background:rgba(255,220,140,.18)}
+#hint{color:#a0957f;font-size:13px}
+.note{color:#a0957f}
+/* The tally is a card over the yard, no bigger than it needs to be; the count that closes it stays in reach. */
+#scores{top:64px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 80px)}
+
+/* Thumbs: FIRE reads at a glance and leaves the AIM label clear. */
+.stick::after{font-size:12px;top:-20px;color:rgba(255,220,140,.8)}
+#fireBtn{bottom:calc(max(10px, env(safe-area-inset-bottom)) + 146px);color:#fff3d0;font-size:15px;touch-action:none}
+#fireBtn:active{background:rgba(226,160,40,.8)}
+body.touch #tally{display:flex;align-items:center;min-height:44px;padding:0 14px}
+body.touch{padding-bottom:250px}
+body.touch #hud{width:100%}
+body.touch #view{width:min(100%,calc((100vh - 310px)*1.5));width:min(100%,calc((100dvh - 310px)*1.5));margin:auto 0}
+/* On its side: the whole yard in the middle, a thumb on each side of it, the hearts and the tally above the left one. */
+@media (min-aspect-ratio:3/2){
+  body.touch{padding-bottom:0;justify-content:center}
+  body.touch #view{width:min(calc(100vw - 300px),150vh);width:min(calc(100vw - 300px),150dvh);margin:0}
+  body.touch #hud{position:fixed;left:max(8px, env(safe-area-inset-left));top:4px;width:140px;padding:0;flex-direction:column;align-items:flex-start;gap:2px}
+  body.touch #hint{margin:0;line-height:1.2}
+  body.touch #scores{top:12px;width:min(400px,calc(100% - 320px));max-height:calc(100% - 24px)}
+}
+/* A very short window (a phone on its side with the browser's own bars): FIRE sits beside AIM, not above the edge, and the
+   hint makes room for the left stick. */
+@media (min-aspect-ratio:3/2) and (max-height:240px){
+  body.touch #fireBtn{bottom:max(10px, env(safe-area-inset-bottom));right:calc(max(10px, env(safe-area-inset-right)) + 128px)}
+  body.touch #hint{display:none}
+  body.touch #hud{flex-direction:row;align-items:center;gap:8px}
+}

@@ -49,9 +49,15 @@ body { min-height: 100vh; user-select: none; -webkit-user-select: none; }
   width: 36px;
   height: 62%;
   margin-left: -18px;
+}
+/* The dark slot is painted behind the arm, so the bob stays in sight across
+   the whole swing instead of vanishing behind the slot's edges. */
+.py-window::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: #1a120c;
   clip-path: polygon(50% 0%, 8% 100%, 92% 100%);
-  overflow: hidden;
 }
 .py-arm {
   position: absolute;
@@ -97,7 +103,7 @@ body { min-height: 100vh; user-select: none; -webkit-user-select: none; }
 .tempo-num { display: flex; align-items: baseline; justify-content: center; gap: .4rem; }
 .bpm { font-size: 4.2rem; font-weight: 720; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .unit { color: var(--muted); font-weight: 700; }
-.mark { color: var(--gold); font-weight: 700; letter-spacing: .08em; font-size: .78rem; text-transform: uppercase; margin-top: .15rem; min-height: 1.1em; }
+.mark { color: var(--gold); font-weight: 700; letter-spacing: .08em; font-size: .8125rem; text-transform: uppercase; margin-top: .15rem; min-height: 1.1em; }
 .step {
   width: 56px; min-width: 56px; height: 56px; min-height: 56px;
   padding: 0; border-radius: 12px;
@@ -107,11 +113,15 @@ body { min-height: 100vh; user-select: none; -webkit-user-select: none; }
 .num { display: block; color: var(--muted); font-size: .82rem; font-weight: 600; margin: .35rem 0 .7rem; }
 input[type=range] { display: block; width: 100%; margin-top: .35rem; height: 28px; }
 
-.marks { display: flex; flex-wrap: wrap; gap: .35rem; margin: -.4rem 0 .9rem; }
+.marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: -.3rem 0 .9rem; }
 .marks button {
-  min-width: 0; height: 34px; min-height: 34px; padding: 0 .7rem;
+  min-width: 0; height: 36px; min-height: 36px; padding: 0 .4rem;
   background: var(--card); color: var(--muted); border: 1px solid var(--line);
-  border-radius: 999px; font-size: .75rem; font-weight: 700;
+  border-radius: 999px; font-size: .8125rem; font-weight: 700;
+}
+/* A finger needs the full tap height; a mouse keeps the slimmer pills. */
+@media (pointer: coarse) {
+  .marks button { height: 44px; min-height: 44px; }
 }
 .marks button.on { color: var(--ink); border-color: var(--accent); background: #2a1514; }
 
@@ -124,6 +134,7 @@ input[type=range] { display: block; width: 100%; margin-top: .35rem; height: 28p
 .beats span.accent { background: var(--gold); }
 
 .actions { display: flex; gap: .6rem; margin: .2rem 0 1rem; }
+.actions button { font-size: 1.2rem; }
 button {
   background: var(--accent); color: #fff; border: none; border-radius: 10px;
   font: inherit; font-weight: 700; height: 52px; min-height: 52px; padding: 0 1.1rem; cursor: pointer;
@@ -134,10 +145,12 @@ button {
 button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 #tapBtn.flash { border-color: var(--gold); color: var(--gold); }
 button:hover { filter: brightness(1.06); }
+button:active { filter: brightness(.9); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button:disabled { opacity: .55; }
 
 fieldset { border: none; margin: 0 0 .85rem; padding: 0; }
-legend { font-size: .82rem; color: var(--muted); font-weight: 600; margin-bottom: .35rem; }
+legend { font-size: .82rem; color: var(--muted); font-weight: 600; margin-bottom: .35rem; padding: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .chips button {
   min-width: 64px; height: 44px; min-height: 44px; padding: 0 .85rem;
@@ -159,4 +172,45 @@ body.guest .host-only {
   .pyramid { height: 118px; }
   .py-body { width: 96px; height: 102px; }
   .marks { margin-bottom: .55rem; }
+}
+
+/* Phone: GifOS's compact mode. Tighter gaps so the whole metronome fits one
+   screen; nothing a finger presses gets smaller. */
+html[data-compact] .wrap { padding-top: .5rem; padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+html[data-compact] .actions { margin-bottom: .7rem; }
+html[data-compact] .beats { margin-bottom: .6rem; }
+html[data-compact] fieldset { margin-bottom: .5rem; }
+html[data-compact] .num { margin-bottom: .5rem; }
+html[data-compact] .marks { margin-bottom: .65rem; }
+html[data-compact] .meet { font-size: .8125rem; }
+
+/* Wide windows (a desktop, a phone on its side, an app pane in a meeting):
+   the click on the left, its settings on the right. The left side stays in
+   view while the settings scroll, so Start is always under the thumb. */
+@media (min-width: 700px) {
+  .wrap {
+    max-width: 880px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2.5rem; align-items: start;
+    padding-top: 1.2rem;
+  }
+  .stage { position: sticky; top: 1.2rem; }
+  /* In a tall window the pair sits in the middle instead of hugging the top. */
+  body { display: flex; flex-direction: column; }
+  .wrap { width: 100%; margin: auto; padding-bottom: 1.2rem; }
+  .actions { margin-bottom: 0; }
+  .settings > .num:first-child { margin-top: 0; }
+}
+/* Wide but short (a phone on its side): a small pendulum and tighter rows, so
+   the tempo, the beat lights and Start all fit above the fold. */
+@media (min-width: 700px) and (max-height: 520px) {
+  .wrap { padding-top: .5rem; column-gap: 1.5rem; margin: 0 auto; }
+  .stage { top: .5rem; }
+  .pyramid { transform: scale(.42); transform-origin: 50% 100%; margin-top: -86px; }
+  .bpm { font-size: 3rem; }
+  .beats { margin: .35rem 0 .6rem; }
+}
+/* A very short window (a phone on its side with the browser's own bars): the beat lights keep the time, and Start is in reach. */
+@media (min-width: 700px) and (max-height: 240px) {
+  .pyramid { display: none; }
 }

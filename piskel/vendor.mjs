@@ -546,7 +546,7 @@ if (!html.includes('name="viewport"')) {
     '<meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
 }
 if (!/<link[^>]+piskel-style/.test(html) && !html.includes('href="vendor/piskel.css"')) {
-  html = html.replace('</head>', '  <link rel="stylesheet" href="vendor/piskel.css">\n</head>');
+  html = html.replace('</head>', '  <link rel="stylesheet" href="vendor/piskel.css">\n  <link rel="stylesheet" href="style.css">\n</head>');
 }
 if (!html.includes('src="boot.js"')) {
   const lastBody = html.lastIndexOf('</body>');

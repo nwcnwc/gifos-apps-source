@@ -6,7 +6,7 @@ Draw pixel art and sprites, frame by frame. Preview the animation. Export an ani
 
 Default size is **32×32**. Resize under the right-hand **RESIZE** gear if you need more.
 
-Left column: **pen size** 1–4, then tools. Hover a tool (or press **?**) for its shortcut.
+Left column (under the canvas on a phone): **pen size** 1–4, then tools. Hover a tool (or press **?**) for its shortcut.
 
 - **P** pen · **V** vertical-mirror pen · **B** fill · **A** magic bucket (recolor) · **E** eraser
 - **L** stroke · **R** rectangle · **C** circle · **M** move
@@ -41,7 +41,7 @@ There is no piskelapp.com. A leftover **Public** checkbox does nothing. The gold
 
 ## Phone vs mouse
 
-This is a desktop editor. A mouse (or trackpad) is the real way to draw: hover tools, right-click secondary color, keyboard shortcuts. On a phone the three columns are cramped — pinch-zoom the page if you must, but expect to miss tools. GIF export of a large, many-color sprite will hitch the screen while it encodes; pixel-art sizes are the point.
+A mouse (or trackpad) gives the most control: hover tools, right-click secondary color, keyboard shortcuts. On a phone the canvas is on top, the tools sit under it, and the frames, preview, layers and palettes are below; scroll that lower part for more. Turn the phone sideways and everything moves beside the canvas. The keyboard icon at the top lists every tool by name. GIF export of a large, many-color sprite will hitch the screen while it encodes; pixel-art sizes are the point.
 
 ## Private
 

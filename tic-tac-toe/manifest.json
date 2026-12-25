@@ -3,7 +3,7 @@
   "appId": "tic-tac-toe",
   "name": "Tic-Tac-Toe",
   "shortName": "TicTacToe",
-  "version": "1.1",
+  "version": "1.2",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [232, 208, 148],
