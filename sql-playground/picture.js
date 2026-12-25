@@ -1,0 +1,2 @@
+// A real query over the sample tables, with its result.
+module.exports = async (frame, page) => { await frame.waitForFunction(() => /artists/.test(document.getElementById('schemaList').textContent)); console.log(await frame.evaluate(() => document.getElementById('schemaList').innerText.replace(/\s+/g, ' '))); await frame.fill('#sql', 'SELECT * FROM artists ORDER BY name;'); await frame.click('#runBtn'); await page.waitForTimeout(1500); };
