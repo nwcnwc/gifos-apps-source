@@ -23,13 +23,13 @@ Two color wells: tap one to make it active, tap a palette chip to set it. **C** 
 
 ## Draw together
 
-Press **Draw together**, then **Invite** in the GifOS menu, and send the link. Everyone paints the same 32×32. Strokes land live. **← Solo** leaves the room and restores the sprite you had before you joined.
+Press **Draw together**, then **Invite** in the GifOS menu, and send the link. Everyone paints the same 32×32. Strokes land live. **← Solo** leaves the room and brings your own sprite back, with the pixels you added to it.
 
 Until a friend opens the link, you can still paint. Invite shares only the live board, not your private sprite.
 
 ## What is saved
 
-Playing alone, the sprite stays on this device. Close the app, open it later, the pixels are where you left them. Draw-together does **not** overwrite that private picture.
+Playing alone, the sprite stays on this device. Close the app, open it later, the pixels are where you left them. If you opened the board, the pixels you paint with friends are kept in it too. A friend's pixels are not, and a shared **New picture** does not touch it.
 
 There is no animation export. For frames and an animated GIF, use [Piskel](https://gifos.app/store/piskel).
 
