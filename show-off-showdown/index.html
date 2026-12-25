@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Show-Off Showdown</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle" data-i18n="title">Show-Off Showdown</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="warn" role="alert" hidden></p>
+
+  <main>
+    <!-- before a game: one sentence and one picture -->
+    <section id="lobby" hidden>
+      <div class="marquee">
+        <svg id="art" viewBox="0 0 320 170" role="img" data-i18n-label="lobby.pitch">
+          <defs>
+            <linearGradient id="beamA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+          </defs>
+          <polygon points="60,0 96,0 150,150 16,150" fill="url(#beamA)"/>
+          <polygon points="224,0 260,0 304,150 170,150" fill="url(#beamA)"/>
+          <!-- left podium: a teapot -->
+          <rect x="44" y="118" width="78" height="40" rx="5" fill="#ff4f7b"/><rect x="36" y="110" width="94" height="12" rx="5" fill="#ff86a4"/>
+          <path d="M71 133 l12 -12 12 12 -12 12z" fill="#fff"/>
+          <ellipse cx="83" cy="88" rx="26" ry="20" fill="#fff4d6" stroke="#2a1640" stroke-width="3"/>
+          <path d="M108 82 q20 -10 18 10" fill="none" stroke="#2a1640" stroke-width="5" stroke-linecap="round"/>
+          <path d="M58 86 q-18 -4 -18 -20" fill="none" stroke="#2a1640" stroke-width="6" stroke-linecap="round"/>
+          <rect x="70" y="64" width="26" height="7" rx="3" fill="#2a1640"/><circle cx="83" cy="60" r="5" fill="#ffc93c" stroke="#2a1640" stroke-width="2"/>
+          <!-- right podium: a boot -->
+          <rect x="198" y="118" width="78" height="40" rx="5" fill="#19c2b5"/><rect x="190" y="110" width="94" height="12" rx="5" fill="#7fe6dd"/>
+          <circle cx="237" cy="138" r="9" fill="#fff"/>
+          <path d="M222 58 h22 v30 q24 2 26 20 h-50 z" fill="#ffc93c" stroke="#2a1640" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M220 108 h52" stroke="#2a1640" stroke-width="5" stroke-linecap="round"/>
+          <path d="M227 68 h12 M227 77 h12" stroke="#2a1640" stroke-width="3" stroke-linecap="round"/>
+          <!-- the burst in the middle -->
+          <path d="M160 52 l8 16 18 -6 -8 17 16 9 -17 6 4 18 -16 -9 -10 15 -5 -18 -18 3 10 -15 -13 -13 18 -2 -3 -18 14 11z" fill="#ffc93c" stroke="#2a1640" stroke-width="3" stroke-linejoin="round"/>
+          <text x="160" y="92" text-anchor="middle" font-size="19" font-weight="900" fill="#2a1640" font-family="Arial Black, Arial, sans-serif">VS</text>
+        </svg>
+      </div>
+      <p id="pitch" data-i18n="lobby.pitch">Fetch something that fits the brief, show it off, and talk the room into voting for yours.</p>
+      <ol id="steps" aria-hidden="true">
+        <li><b>1</b><span data-i18n="lobby.step1">Fetch</span></li>
+        <li><b>2</b><span data-i18n="lobby.step2">Show</span></li>
+        <li><b>3</b><span data-i18n="lobby.step3">Plead</span></li>
+        <li><b>4</b><span data-i18n="lobby.step4">Vote</span></li>
+      </ol>
+      <!-- what the game cannot do for them: they have to see each other -->
+      <div class="faces" id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b><span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span><small data-i18n="faces.shy">Rather not show your face? Point the camera at your hands and the thing in them.</small></div>
+      <div id="lobbyChips"></div>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start the show</button>
+      <p class="fine" id="roundsLine" data-i18n="lobby.rounds">Six rounds, about ten minutes.</p>
+      <p class="fine" id="englishLine" data-i18n="lobby.english" hidden>The briefs are in English only for now.</p>
+      <p class="fine" id="sharerLine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <!-- a round -->
+    <section id="round" hidden>
+      <div id="card" class="card">
+        <span class="bulbs" aria-hidden="true"></span>
+        <small id="cardTop"></small>
+        <p id="brief"></p>
+        <small id="armLine" data-i18n="fetch.arm">Or describe one from where you sit.</small>
+      </div>
+
+      <p class="fine" id="camLine" data-i18n="faces.late" hidden>Until then: camera on, No blur, so everyone can see each other.</p>
+
+      <div id="fetchBox" hidden>
+        <button class="big huge" id="gotBtn" type="button" data-i18n="fetch.got">GOT IT!</button>
+        <div class="two">
+          <button class="ghost" id="tellBtn" type="button" data-i18n="fetch.tell">I will describe one</button>
+          <button class="ghost" id="noneBtn" type="button" data-i18n="fetch.none">Nothing this time</button>
+        </div>
+        <p id="mineBadge" class="badge" hidden></p>
+        <p class="fine" id="readyLine"></p>
+      </div>
+
+      <div id="showBox" hidden>
+        <div id="count" aria-live="assertive"></div>
+        <p id="countSub"></p>
+      </div>
+
+      <div id="callBox" hidden>
+        <div id="callHold" data-i18n="show.hold">Hold it up!</div>
+        <div id="callGrid"></div>
+        <p id="callMine" class="badge" hidden></p>
+        <p class="fine" id="callLine"></p>
+      </div>
+
+      <div id="duelBox" hidden>
+        <div id="versus">
+          <div class="plate a" id="plateA"><i class="mark" aria-hidden="true">&#9670;</i><b class="who"></b><small class="tag"></small><small class="by"></small></div>
+          <span class="vs" data-i18n="plead.vs">vs</span>
+          <div class="plate b" id="plateB"><i class="mark" aria-hidden="true">&#9679;</i><b class="who"></b><small class="tag"></small><small class="by"></small></div>
+        </div>
+        <button class="big" id="doneBtn" type="button" data-i18n="plead.done" hidden>I am done</button>
+        <p class="fine" id="stageLine" data-i18n="plead.stage" hidden>Step onto the Stage with the meeting's Stage button. No Stage? Plead from your tile.</p>
+        <div id="voteBox" hidden>
+          <button class="vote a" id="voteA" type="button"><i class="mark" aria-hidden="true">&#9670;</i><b></b></button>
+          <button class="vote b" id="voteB" type="button"><i class="mark" aria-hidden="true">&#9679;</i><b></b></button>
+        </div>
+        <p class="fine" id="alsoUp" hidden></p>
+        <p id="sealed" class="badge" hidden></p>
+        <p class="fine" id="voteLine" hidden></p>
+      </div>
+
+      <div id="resultBox" hidden>
+        <h2 id="headline"></h2>
+        <p id="headNote" class="fine"></p>
+        <div id="bars" hidden>
+          <div class="bar a"><b class="n"></b><span class="names"></span></div>
+          <div class="bar b"><b class="n"></b><span class="names"></span></div>
+        </div>
+        <ul id="gains"></ul>
+        <p id="alsoLine" hidden></p>
+        <p class="fine" id="oddLine" hidden></p>
+        <button class="big" id="nextBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <h2 id="winner"></h2>
+      <p class="fine" id="overNote" hidden></p>
+      <div id="awards"></div>
+      <ol id="standings"></ol>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+  <footer id="scores"></footer>
+</div>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
