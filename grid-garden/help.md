@@ -27,7 +27,7 @@ Press **Invite** in the bar above the app and send the link. Whoever opens it la
 
 ## What is saved
 
-This file keeps the current level, the CSS you typed on each bed, and which levels you have solved. A live friend's typing lives in the room for that invite, not in the file.
+This file keeps the current level, the CSS you typed on each bed, and which levels you have solved. A live friend's typing lives in the room for that invite, not in the file: your own answer for that bed stays.
 
 ## Credit
 

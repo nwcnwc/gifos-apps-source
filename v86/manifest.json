@@ -3,7 +3,7 @@
   "appId": "v86",
   "name": "v86",
   "shortName": "v86",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minBuild": 1314,
   "entry": "index.html",
   "accent": [72, 220, 96],

@@ -151,22 +151,6 @@ export function v86Icon() {
 }
 
 import { deflateSync } from 'node:zlib';
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const G2 = Object.assign({}, GLYPH, {
   B: [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
   G: [0b01111, 0b10000, 0b10000, 0b10111, 0b10001, 0b10001, 0b01111],
@@ -199,85 +183,3 @@ const G2 = Object.assign({}, GLYPH, {
   '7': [0b11111, 0b00001, 0b00010, 0b00100, 0b00100, 0b01000, 0b01000],
   '9': [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b01110],
 });
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 10, 12, 10);
-  // bezel
-  for (let y = 40; y < 680; y++) {
-    for (let x = 70; x < 1130; x++) {
-      const t = (y - 40) / 640;
-      put(x, y, 36 + t * 8, 38, 32);
-    }
-  }
-  for (let y = 80; y < 620; y++) {
-    for (let x = 110; x < 1090; x++) {
-      const scan = (y % 3 === 0) ? 0 : 1;
-      put(x, y, 2, 8 + scan * 4, 2);
-    }
-  }
-  const set = (x, y, col) => put(x, y, col[0], col[1], col[2]);
-  const green = [120, 255, 130];
-  const dim = [60, 160, 70];
-  const lines = [
-    [140, 110, 'Welcome to FreeDOS  (www.freedos.org)', green],
-    [140, 140, 'A PC inside a GIF. The floppy is the save.', dim],
-    [140, 190, 'A:\\> dir', green],
-    [140, 230, ' Volume in drive A is FREEDOS', dim],
-    [140, 260, ' Directory of A:\\', dim],
-    [140, 310, 'COMMAND  COM     66,090', green],
-    [140, 340, 'VIM      EXE    205,718', green],
-    [140, 370, 'NASM     EXE     80,504', green],
-    [140, 400, 'GAMES            <DIR>     invaders snake tetris rogue', green],
-    [140, 430, 'FDOS             <DIR>     edit himem xcopy', green],
-    [140, 460, 'DEMOS            <DIR>', green],
-    [140, 510, 'A:\\> cd games', green],
-    [140, 540, 'A:\\GAMES> invaders_', green],
-  ];
-  for (const [x, y, str, col] of lines) {
-    let cx = x;
-    for (const ch of str.toUpperCase()) {
-      const g = G2[ch] || G2[' '];
-      const s = 3;
-      for (let row = 0; row < 7; row++) {
-        for (let colb = 0; colb < 5; colb++) {
-          if (g[row] & (1 << (4 - colb))) {
-            for (let dy = 0; dy < s; dy++) {
-              for (let dx = 0; dx < s; dx++) set(cx + colb * s + dx, y + row * s + dy, col);
-            }
-          }
-        }
-      }
-      cx += 6 * s + 1;
-    }
-  }
-  // LED
-  for (let y = 640; y < 662; y++) {
-    for (let x = 1040; x < 1062; x++) {
-      const dx = x - 1051, dy = y - 651;
-      if (dx * dx + dy * dy < 100) put(x, y, 255, 70, 40);
-    }
-  }
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

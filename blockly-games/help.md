@@ -28,4 +28,4 @@ On your own it is the original games. A friend who joins this copy lands on the 
 
 ## What is saved
 
-Which games and levels you have finished, which one you were on, and the blocks you left there. Close it, come back, you are still in the maze.
+Which games and levels you have finished, which one you were on, and the blocks you left there. Close it, come back, you are still in the maze. What a friend builds in a meeting does not replace your own blocks; once you change it yourself, it is saved as yours.

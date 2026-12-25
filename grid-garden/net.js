@@ -229,11 +229,13 @@
     }
     return readRoom().then(function () {
       if (!me.id) me.id = 'local';
+      // The owner's garden is the one that is shared: it goes out before the room is read, or an earlier meeting's plot
+      // comes onto the owner's screen. A friend who joins sends nothing, or their empty bed replaces the owner's.
+      if (owner) publishPlot(true);
       db('players').subscribe(function (list) { ingestPlayers(list || []); });
       db('garden').subscribe(function (list) { ingestGarden(list || []); });
       ready = true;
       publishMe();
-      publishPlot(true);
       if (peopleTimer) clearInterval(peopleTimer);
       peopleTimer = setInterval(readRoom, PEOPLE_MS);
       paint();

@@ -24,6 +24,8 @@ for (const slug of apps) {
     if (r.status) failed++;
   }
 }
+// A store picture is taken from the running app and says so (screenshot.json).
+if (spawnSync(process.execPath, [path.join(root, 'check-pictures.mjs')], { stdio: 'inherit' }).status) failed++;
 process.stdout.write('\n' + ran + ' suites, ' + missing.length + ' apps with no test.js\n');
 for (const slug of missing) process.stdout.write('  no suite  ' + slug + '\n');
 process.exit(failed ? 1 : 0);

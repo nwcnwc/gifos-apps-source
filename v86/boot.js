@@ -235,6 +235,8 @@
     }
     natCache = null;
     lastScale = 0;
+    // An app's frame cannot load the audio worklet v86 prefers, and the PC stayed silent. Without it v86 takes its older sound path.
+    try { window.AudioWorklet = undefined; } catch (e) {}
     try {
       emu = new V86(opts);
     } catch (err) {

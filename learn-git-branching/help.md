@@ -29,8 +29,8 @@ The lesson cards at the start of a level are the original teaching slides. Skip 
 
 ## Play a friend
 
-**Play a friend**, then **Invite** in the bar above the app. A friend who opens the link lands on the same lesson without pressing anything. You both work it on your own graphs. First to match the goal wins; you do not see each other's commands. **Next lesson** starts a new round. Invite remounts the GIF — the race comes back with the file.
+**Play a friend**, then **Invite** in the bar above the app. A friend who opens the link lands on the same lesson without pressing anything. You both work it on your own graphs. First to match the goal wins; you do not see each other's commands. **Next lesson** starts a new round. When the friend is there, the race starts by itself. When the owner leaves, somebody who is still there leads.
 
 ## What is saved
 
-Solved lessons, your best command counts, and the tree you were in the middle of. Close the app and open it again — you are still there. Sharing the file shares that progress. A live Invite shares only the current lesson and who has finished, not your private tree.
+Solved lessons, your best command counts, and the tree you were in the middle of. Close the app and open it again — you are still there. Sharing the file shares that progress. A live Invite shares only the current lesson and who has finished, not your private tree. A lesson a friend picks does not replace it: when the race is over, you are back in your own.

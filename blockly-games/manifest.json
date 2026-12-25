@@ -3,7 +3,7 @@
   "appId": "blockly-games",
   "name": "Blockly Games",
   "shortName": "Blockly",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [92, 184, 92],
