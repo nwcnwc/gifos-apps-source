@@ -142,3 +142,7 @@ html, body {
     font-size: 28px;
   }
 }
+
+/* Shown while someone else is here. */
+#together { position: sticky; bottom: 0; z-index: 900; margin: 0; padding: 8px 14px; font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; color: #fff; background: #3b4252; }
+#together[hidden] { display: none; }
