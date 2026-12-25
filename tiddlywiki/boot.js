@@ -230,7 +230,8 @@
       if (applying) return;
       Object.keys(changes).forEach(function (title) {
         var ch = changes[title];
-        persist(title, !!(ch && ch.deleted));
+        // a finished note is saved at once; only typing and the open tabs wait for a pause
+        persist(title, !!(ch && ch.deleted) || !isPrivate(title));
       });
     });
     root.addEventListener('visibilitychange', function () {
@@ -249,21 +250,29 @@
     dbP.subscribe(onRows);
   }
 
+  // Opening, closing and cancelling notes is the navigator's work. It sits inside the page: a message to the root never gets there.
+  function navigator() {
+    var found = null;
+    (function walk(w) {
+      if (found || !w) return;
+      if (w.parseTreeNode && w.parseTreeNode.type === 'navigator') { found = w; return; }
+      (w.children || []).forEach(walk);
+    })($tw.rootWidget);
+    return found;
+  }
+
   function wireBack() {
     if (!root.gifos || typeof root.gifos.onBack !== 'function') return;
     root.gifos.onBack(function () {
       var wiki = $tw.wiki;
-      var widget = $tw.rootWidget;
+      var widget = navigator();
       if (!wiki || !widget) return;
       var drafts = wiki.filterTiddlers('[has[draft.of]]');
       if (drafts && drafts.length) {
         widget.dispatchEvent({ type: 'tm-cancel-tiddler', param: drafts[drafts.length - 1] });
         return;
       }
-      var storyText = wiki.getTiddlerText('$:/StoryList', '');
-      var story = ($tw.utils && $tw.utils.parseStringArray)
-        ? $tw.utils.parseStringArray(storyText || '')
-        : String(storyText || '').split(/\s+/).filter(Boolean);
+      var story = wiki.getTiddlerList('$:/StoryList');
       if (story && story.length) {
         widget.dispatchEvent({ type: 'tm-close-tiddler', param: story[0] });
         return;
@@ -278,8 +287,9 @@
   function wireLaunch() {
     if (!root.gifos || typeof root.gifos.launch !== 'function') return;
     root.gifos.launch().then(function (a) {
-      if (!a || !a.tiddler || !$tw.rootWidget) return;
-      $tw.rootWidget.dispatchEvent({
+      var widget = navigator();
+      if (!a || !a.tiddler || !widget) return;
+      widget.dispatchEvent({
         type: 'tm-navigate',
         navigateTo: String(a.tiddler)
       });

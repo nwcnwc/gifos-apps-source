@@ -7,7 +7,7 @@
 // the pinned TiddlyWiki5 tag and is run only when the pin moves.
 //
 // Run:  node apps/tiddlywiki/build.mjs
-import { tiddlywikiIcon, screenshotPng } from './icon.mjs';
+import { tiddlywikiIcon } from './icon.mjs';
 import { deflateRawSync, gunzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -104,8 +104,7 @@ const files = {
   files['help.md'] = help + '\n';
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: tiddlywikiIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tiddlywiki', 'tiddlywiki.gif');
