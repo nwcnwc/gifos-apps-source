@@ -360,3 +360,19 @@
     loadPrefs().then(boot);
   }
 })(window);
+
+/* This document is one for everybody in it: while others are here, the screen says so. */
+(function (root) {
+  'use strict';
+  var g = root.gifos;
+  if (!g || typeof g.people !== 'function') return;
+  var el = document.getElementById('together');
+  if (!el) return;
+  function look() {
+    g.people().then(function (list) {
+      el.hidden = !(list || []).some(function (p) { return p && !p.me && p.here !== 'gone'; });
+    }, function () {});
+  }
+  look();
+  setInterval(look, 3000);
+})(window);
