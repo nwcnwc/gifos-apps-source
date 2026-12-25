@@ -239,7 +239,8 @@
     if ($('code').value !== S.code) $('code').value = S.code;
     paint();
     applying = false;
-    persist();
+    // A friend's snippet is shown, never saved over your own.
+    if (!fromRemote) persist();
   }
 
   function onChange() {
