@@ -3,7 +3,7 @@
   "appId": "grid-garden",
   "name": "Grid Garden",
   "shortName": "Garden",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [93, 164, 73],
