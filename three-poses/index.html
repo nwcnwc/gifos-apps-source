@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Three Poses</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <div id="barMid"><b id="barTitle">three poses</b><span id="barSub"></span></div>
+    <span id="ring"></span>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="audit" role="alert" hidden></p>
+
+  <main>
+    <!-- the table before a game -->
+    <section id="lobby" hidden>
+      <div id="hero">
+        <div id="heroArt" role="img" data-i18n-label="lobby.picture"></div>
+        <p id="pitch" data-i18n="lobby.pitch">One player freezes in three poses for a secret word. Everyone else taps the word: the sooner, the more points.</p>
+      </div>
+      <div id="lobbySide">
+        <div id="faces"><b data-i18n="faces.need">You need to see each other for this one.</b> <span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span> <span id="facesShy" data-i18n="faces.shy">Rather not be seen? Point your camera away and tap Watch instead.</span></div>
+        <p id="stageAsk" class="fine" hidden data-i18n="lobby.stageAsk">The meeting asks whether this game may put you on stage. Answer that first.</p>
+        <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+        <div id="lobbyChips"></div>
+        <div class="row" id="lapsRow"><span data-i18n="lobby.laps">Turns to pose, each</span>
+          <div class="seg" id="lapsSeg"><button type="button" data-v="1">1&times;</button><button type="button" data-v="2">2&times;</button></div></div>
+        <p id="english" class="fine" hidden data-i18n="lobby.english">The words to guess are in English.</p>
+        <p id="sharerLine" class="fine" hidden></p>
+        <button class="link" id="seatBtn" type="button"></button>
+      </div>
+    </section>
+
+    <!-- one turn: an actor, three poses, twelve words -->
+    <section id="turn" hidden>
+      <div id="frames"></div>
+      <div id="stage"></div>
+      <div id="wordsWrap"><h2 id="cat"></h2><div id="words" role="group" data-i18n-label="words.label"></div></div>
+      <div id="under"></div>
+      <div id="chips"></div>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="winner"></div>
+      <ol id="standings"></ol>
+      <div id="best"><div id="moments"></div><div id="awards"></div></div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the start</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="party-kit.js"></script>
+<script src="words.js"></script>
+<script src="figures.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
