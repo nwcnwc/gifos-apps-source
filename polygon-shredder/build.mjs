@@ -1,5 +1,5 @@
 // Pack apps/polygon-shredder/ into site/apps/polygon-shredder/polygon-shredder.gif
-import { polygonShredderIcon, screenshotPng } from './icon.mjs';
+import { polygonShredderIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -136,9 +136,8 @@ for (const [n, s] of Object.entries(files)) {
   console.log('Polygon Shredder shaders ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: polygonShredderIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'polygon-shredder', 'polygon-shredder.gif');
