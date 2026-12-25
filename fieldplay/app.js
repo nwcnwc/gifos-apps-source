@@ -12,6 +12,8 @@
   var FP = root.FieldPlay;
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var currentId = '';
   var launched = false;
@@ -263,7 +265,7 @@
   }
 
   function restoreRow(row) {
-    if (!row || (root.FPMp && root.FPMp.busy && root.FPMp.busy())) return;
+    if (!row) return;
     if (!row.code) return;
     FP.setSettings({
       timeStep: row.timeStep,
@@ -280,11 +282,11 @@
   }
 
   function bootSave() {
-    if (!saveDb) return;
+    if (!saveDb) { savedDone(); return; }
     saveDb.get('field').then(function (row) {
       if (launched) return;
       restoreRow(row);
-    }).catch(function () {});
+    }).catch(function () {}).then(savedDone);
   }
 
   function bootLaunch() {
@@ -297,6 +299,7 @@
           loadPreset(p);
           var el = $('which');
           if (el) el.textContent = p.name;
+          savedDone();
           return;
         }
       }
@@ -312,6 +315,7 @@
       var box = $('err');
       if (box) {
         box.hidden = false;
+        savedDone();
         box.textContent = FP.lastError() || 'This toy needs WebGL, and this browser does not have it.';
       }
       hideHint();
@@ -323,12 +327,13 @@
     FP.play();
     setSheet(false);
 
-    if (!api || !api.db) return;
+    if (!api || !api.db) { savedDone(); return; }
     saveDb = api.db('save');
     bootLaunch();
   }
 
   root.FPApp = {
+    saved: saved,
     applyCode: applyCode,
     loadPreset: loadPreset,
     persist: persist,
