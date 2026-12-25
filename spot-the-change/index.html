@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Spot the Change</title>
+<link rel="stylesheet" href="party-kit.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-screen="boot">
+  <header id="bar">
+    <span id="ring"></span>
+    <div id="barMid"><b id="barTitle">Spot the Change</b><span id="barSub"></span></div>
+    <button id="muteBtn" type="button"></button>
+    <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label">&#8943;</button>
+  </header>
+  <!-- one line, always: what YOU do now -->
+  <p id="now" role="status" aria-live="polite"></p>
+  <p id="warn" role="alert" hidden></p>
+
+  <main>
+    <!-- the table before a game -->
+    <section id="lobby" hidden>
+      <div class="hero">
+        <div class="heroArt" id="heroArt" aria-hidden="true"></div>
+        <p class="pitch" data-i18n="lobby.pitch">One of you changes two things while the others look away. Tap where!</p>
+      </div>
+      <ol class="steps" id="steps">
+        <li><b data-i18n="look.word">LOOK</b><span data-i18n="lobby.step1">Study the Changer</span></li>
+        <li><b data-i18n="away.word">LOOK AWAY</b><span data-i18n="lobby.step2">They change two things</span></li>
+        <li><b data-i18n="find.word">FIND IT</b><span data-i18n="lobby.step3">Three taps for two changes</span></li>
+      </ol>
+      <!-- the game cannot see the videos, so everyone reads this before Start -->
+      <div class="faces" id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b><span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span><small data-i18n="faces.shy">Rather not show your face? Point the camera at your hands and desk.</small></div>
+      <div id="lobbyChips"></div>
+      <div class="row"><span data-i18n="lobby.laps">Turns each</span>
+        <div class="seg" id="lapsSeg"><button type="button" data-v="0" data-i18n="laps.auto">Auto</button><button type="button" data-v="1">1&times;</button><button type="button" data-v="2">2&times;</button></div></div>
+      <p class="small" id="lobbyNote" hidden></p>
+      <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start</button>
+      <p class="small" id="sharerLine" hidden></p>
+      <button class="link" id="seatBtn" type="button"></button>
+    </section>
+
+    <!-- one turn -->
+    <section id="turn" hidden>
+      <div id="stageCol">
+        <div class="phaseWord" id="phaseWord"></div>
+        <!-- GET READY and LOOK; the Changer already sees the ideas -->
+        <div class="box" id="lookBox" hidden>
+          <div class="bigEye" aria-hidden="true"><span class="lid"></span><span class="iris"></span></div>
+          <p class="hint" id="lookHint"></p>
+          <ul id="lookList" hidden></ul>
+          <div id="plan" hidden><h3 data-i18n="look.plan">Pick two of these, or your own</h3><ul id="planList"></ul></div>
+          <p class="hint caution" id="lookBlur"></p>
+        </div>
+        <!-- LOOK AWAY, everyone but the Changer: an eyes-down task -->
+        <div class="box" id="dotsBox" hidden>
+          <div id="dots" role="group" data-i18n-label="away.now"></div>
+          <p class="hint" id="dotsCount"></p>
+        </div>
+        <!-- LOOK AWAY, the Changer: three ideas and the zone -->
+        <div class="box" id="changeBox" hidden>
+          <h3 data-i18n="away.ideas">Ideas</h3>
+          <div id="ideas"></div>
+          <h3 data-i18n="away.where">Where are your changes?</h3>
+          <div class="zoneList" id="zonePick" role="group" data-i18n-label="away.where"></div>
+          <p class="hint" id="pickState" aria-live="polite"></p>
+          <button class="big" id="doneBtn" type="button"></button>
+          <p class="hint" id="tipLine"></p>
+        </div>
+        <!-- FIND IT and SHOW IT: the picture with the five zones, and who is still looking -->
+        <div class="box" id="picBox" hidden>
+          <div class="pic" id="pic"></div>
+          <p class="hint" id="picState" aria-live="polite"></p>
+          <ul id="hunt" hidden></ul>
+          <ul class="whats" id="reveal" hidden></ul>
+          <div class="btns" id="seeBtns" hidden>
+            <button class="big" id="fairBtn" type="button" data-i18n="show.fair">Yes, clearly</button>
+            <button class="ghost" id="cantBtn" type="button" data-i18n="show.cant">Not clearly</button>
+          </div>
+        </div>
+        <!-- the points of the turn -->
+        <div class="box" id="tallyBox" hidden>
+          <ul class="whats" id="tallyWhat" hidden></ul>
+          <p class="lead" id="tallyLead"></p>
+          <ul id="tallyList"></ul>
+          <p class="hint" id="tallyNote"></p>
+        </div>
+      </div>
+      <aside id="side">
+        <div id="chips"></div>
+        <p class="small" id="sideLine"></p>
+        <p class="small" id="sideHelp" data-i18n="how.4"></p>
+      </aside>
+    </section>
+
+    <!-- the final score -->
+    <section id="over" hidden>
+      <div id="overScroll">
+        <div id="winner"></div>
+        <div id="awards"></div>
+        <div id="best" hidden></div>
+        <ol id="standings"></ol>
+      </div>
+      <div class="btns">
+        <button class="big" id="againBtn" type="button" data-i18n="over.again">Play again</button>
+        <button class="ghost" id="lobbyBtn" type="button" data-i18n="over.lobby">Back to the table</button>
+        <button class="link" id="overSeat" type="button"></button>
+      </div>
+    </section>
+  </main>
+  <!-- a phone's small view: a whole turn is played here, with the video still in sight -->
+  <div id="stripPlay" hidden>
+    <p id="stripTop"><b></b><i></i></p>
+    <ul id="stripIdeas" hidden></ul>
+    <div id="stripDots" role="group" data-i18n-label="away.now" hidden></div>
+    <div id="stripZones" role="group" hidden></div>
+    <div id="stripShow" hidden>
+      <ul id="stripWhat"></ul>
+      <div id="stripVote" hidden><button type="button" data-v="fair" data-i18n="show.fair">Yes, clearly</button><button type="button" data-v="cant" data-i18n="show.cant">Not clearly</button></div>
+      <ol id="stripPts" hidden></ol>
+    </div>
+  </div>
+  <!-- the small view shows a warning too, in one line; the full page has the whole text -->
+  <p id="stripWarn" hidden></p>
+</div>
+<script src="party-kit.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script src="secret.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "gifos": "1.0",
+  "appId": "spot-the-change",
+  "name": "Spot the Change",
+  "shortName": "Spot the Change",
+  "version": "1.0",
+  "minBuild": 5861,
+  "entry": "index.html",
+  "help": "help.md",
+  "accent": [255, 184, 31],
+  "capabilities": { "db": true, "multiplayer": true },
+  "data": {
+    "save": { "visibility": "private" },
+    "table": { "visibility": "read-write" },
+    "taps": { "visibility": "read-write" }
+  },
+  "room": { "seats": 8, "min": 3, "turns": "free", "moves": [] }
+}
