@@ -37,7 +37,7 @@ The timer counts up. Tap it to pause; tap ▶ to continue. Switching away also p
 
 On your own, the puzzle in progress is saved in this file. Close it and pick up where you left off. Last size is remembered.
 
-Press **Invite** in the bar above the app to race. The link is the room. You both get the **same** puzzle. Live times and fill bars sit at the top; first to finish wins. Size is locked while you race. **Play again** deals a new shared puzzle.
+Press **Invite** in the bar above the app to race. The link is the room. You both get the **same** puzzle. Live times and fill bars sit at the top; first to finish wins. Size is locked while you race. A race is not written over your own puzzle. When the friend leaves, you return to it. **Play again** deals a new shared puzzle.
 
 Invite is in that bar, not inside this game.
 

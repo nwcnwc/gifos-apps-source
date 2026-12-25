@@ -17,6 +17,7 @@
   var me = { id: null, name: 'Player' };
   var others = {};
   var raceRec = null;
+  var lastPlayers = [];
   var lastSnap = { size: 5, index: 0, filled: 0, total: 0, time: 0, won: false };
   var lastPub = 0;
   var lastPubSig = '';
@@ -59,11 +60,12 @@
       var mine = null, i;
       for (i = 0; i < ppl.length; i++) if (ppl[i].me) mine = ppl[i];
       if (mine) { me.id = mine.id; me.name = mine.name || 'Player'; }
-      if (onRoster) onRoster(roster());
+      ingestPlayers(lastPlayers);   // a row can be here before its person is on the list
     }, function () {});
   }
 
   function ingestPlayers(list) {
+    lastPlayers = list;
     var names = peopleNames(), seen = {}, i, p;
     for (i = 0; i < list.length; i++) {
       p = list[i];
@@ -200,6 +202,7 @@
     me: function () { return me; },
     roster: roster,
     others: otherCount,
+    owner: function () { return owner; },
     ready: function () { return ready; }
   };
 
