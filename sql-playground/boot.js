@@ -13,6 +13,7 @@
   var fileDb = null;
   var prefsDb = null;
   var saveTimer = 0;
+  var lastSave = 0;
   var queryTimer = 0;
   var history = [];
   var lastLaunch = null;
@@ -55,11 +56,46 @@
     }, 250);
   }
 
+  // The database is one row, and the last row put wins. So a row names the changes that are in it (`has`), and I keep
+  // my own until I see them in a friend's row: one that came without mine gets mine run again on top.
+  var ME = Math.random().toString(36).slice(2, 10), mineNo = 0, mine = [], has = [], seen = {};
+  var MAX_MINE = 200, MAX_HAS = 600;
+
+  function noteMine(op) {
+    op.id = ME + (++mineNo);
+    if (op.bytes) mine = [];          // a whole other database: what was run on the old one is over
+    mine.push(op);
+    if (mine.length > MAX_MINE) mine.shift();
+    has.push(op.id);
+    if (has.length > MAX_HAS) has = has.slice(-MAX_HAS);
+  }
+
+  function runMineAgain(theirs) {
+    var left = mine.filter(function (op) { return theirs.indexOf(op.id) < 0; });
+    mine = left;
+    has = theirs.slice();
+    if (!left.length) return false;
+    var bad = '';
+    left.forEach(function (op) {
+      if (op.bytes) { closeDb(); db = E.open(sqlMod, op.bytes); dbName = op.name; }
+      else {
+        var out = E.run(db, op.sql);
+        if (!out.ok) bad = out.error;
+      }
+      has.push(op.id);
+    });
+    if (bad) setStatus('A friend changed the database at the same moment, and your change no longer fits: ' + bad, true);
+    return true;
+  }
+
   function persistDb() {
     if (!ready || !db || !fileDb || applying) return;
     if (saveTimer) clearTimeout(saveTimer);
+    // the first change goes out at once; only a row of them waits for a pause
+    var wait = Date.now() - lastSave > 1000 ? 0 : 180;
     saveTimer = setTimeout(function () {
       saveTimer = 0;
+      lastSave = Date.now();
       var bytes;
       try { bytes = db.export(); } catch (e) { return; }
       localRev += 1;
@@ -68,11 +104,13 @@
         bytes: bytes,
         name: dbName,
         rev: localRev,
+        by: ME,
+        has: has.slice(),
         at: Date.now()
       }).catch(function (err) {
         setStatus(String((err && err.message) || err || 'Could not save.'), true);
       });
-    }, 180);
+    }, wait);
   }
 
   function paintSchema() {
@@ -275,6 +313,7 @@
     setStatus(summarize(out), !out.ok);
     if (out.ok && !opts.silent) remember(sql);
     if (out.ok && out.mutated) {
+      noteMine({ sql: sql });
       paintSchema();
       persistDb();
     }
@@ -293,6 +332,7 @@
     db = next;
     dbName = name || dbName || 'database.sqlite';
     ready = true;
+    if (!fromRemote) noteMine({ bytes: db.export(), name: dbName });
     paintSchema();
     if (!fromRemote) persistDb();
   }
@@ -334,14 +374,18 @@
       if (isGuest && !db) setStatus('Waiting for the shared database…');
       return;
     }
-    var rev = rec.rev | 0;
-    if (rev && rev <= localRev && db) return;
+    var rev = rec.rev | 0, mark = (rec.by || '') + '|' + rev + '|' + rec.at;
+    if (rec.by === ME || seen[mark]) return;
     var bytes = E.asU8(rec.bytes);
     if (!bytes || !bytes.length) return;
     applying = true;
-    localRev = rev || localRev;
+    localRev = Math.max(rev, localRev);
     var ok = openBytes(bytes, rec.name, true);
     applying = false;
+    if (ok) {
+      seen[mark] = 1;
+      if (runMineAgain(Array.isArray(rec.has) ? rec.has : [])) { paintSchema(); persistDb(); }
+    }
     if (ok && isGuest) setStatus('Shared database · ' + (rec.name || dbName));
   }
 
@@ -480,10 +524,7 @@
       if (fileDb) {
         return fileDb.get('db').then(function (rec) {
           if (rec && E.asU8(rec.bytes) && E.asU8(rec.bytes).length) {
-            localRev = rec.rev | 0;
-            applying = true;
-            openBytes(rec.bytes, rec.name, true);
-            applying = false;
+            applyRemote(rec, false);
             if (!$('sql').value) fillSql(root.SQL_STARTER || '', false);
             setStatus('Database restored.');
             return;
@@ -512,3 +553,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })(typeof window !== 'undefined' ? window : this);
+
+/* This document is one for everybody in it: while others are here, the screen says so. */
+(function (root) {
+  'use strict';
+  var g = root.gifos;
+  if (!g || typeof g.people !== 'function') return;
+  var el = document.getElementById('together');
+  if (!el) return;
+  function look() {
+    g.people().then(function (list) {
+      el.hidden = !(list || []).some(function (p) { return p && !p.me && p.here !== 'gone'; });
+    }, function () {});
+  }
+  look();
+  setInterval(look, 3000);
+})(window);

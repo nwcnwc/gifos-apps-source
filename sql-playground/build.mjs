@@ -1,6 +1,6 @@
 // Pack apps/sql-playground/ into site/apps/sql-playground/sql-playground.gif.
 // sql-wasm-b64.js is generated here: window.SQL_WASM_B64 from the pinned .wasm.
-import { sqlPlaygroundIcon, screenshotPng } from './icon.mjs';
+import { sqlPlaygroundIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { deflateRawSync } from 'node:zlib';
@@ -169,9 +169,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: sqlPlaygroundIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'sql-playground', 'sql-playground.gif');
