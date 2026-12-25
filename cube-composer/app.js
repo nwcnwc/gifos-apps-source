@@ -154,14 +154,17 @@
     if (root.CCMp) root.CCMp.onChange();
   }
 
+  // A race starts on an empty board of the same puzzle. What is built in it never replaces the program this person made alone.
+  function racing() { return !!(root.CCMp && root.CCMp.on); }
+
   function saveSoon() {
-    G.programs[G.levelId] = G.program.slice();
+    if (!racing()) { G.programs[G.levelId] = G.program.slice(); G.place = G.levelId; }
     if (!saveDb) return;
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       saveDb.put({
         id: 'save',
-        currentLevel: G.levelId,
+        currentLevel: G.place || G.levelId,
         programs: G.programs,
         solved: G.solvedSet
       }).catch(function () {});
@@ -170,7 +173,6 @@
 
   function setProgram(ids) {
     G.program = ids.slice();
-    G.programs[G.levelId] = G.program.slice();
     render();
     saveSoon();
   }
@@ -241,7 +243,8 @@
   function goLevel(id, opt) {
     opt = opt || {};
     if (!CC.getLevel(id)) return;
-    G.programs[G.levelId] = G.program.slice();
+    if (!opt.race && !opt.back) G.programs[G.levelId] = G.program.slice();
+    if (opt.race && !G.place) G.place = G.levelId;
     G.levelId = id;
     G.program = opt.fresh ? [] : (G.programs[id] || []).slice();
     G.solved = false;
@@ -250,6 +253,7 @@
     if (!opt.race) saveSoon();
   }
   G.goLevel = goLevel;
+  G.endRace = function () { goLevel(G.place || G.levelId, { back: true }); };
 
   function resetLevel() {
     setProgram([]);
