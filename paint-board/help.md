@@ -39,10 +39,10 @@ Press **Draw together**, then press **Invite** in the bar **above** the app (Gif
 - Everyone paints on the same board, at the same time. There are no turns.
 - Each person draws their own strokes; they land for everybody.
 - You can paint while you wait for a friend.
-- **← Solo** leaves the room and puts your private picture back.
+- **← Solo** leaves the room and puts your private picture back, with the strokes you added to it.
 - **New picture** in a shared board wipes it for everyone.
 
-The shared board is not your solo save. Leaving does not copy the group picture onto your private page.
+If you opened the board, the strokes you draw with friends are also kept in your private picture. A friend's strokes are not, and **New picture** in a shared board does not touch it.
 
 ## What is saved
 
