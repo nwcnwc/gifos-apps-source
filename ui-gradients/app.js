@@ -34,6 +34,8 @@
 
   var api = root.gifos || null;
   var saveDb = null;
+  // Kept once the saved work is on screen, or there is none. mp.js waits for it.
+  var savedDone, saved = new Promise(function (ok) { savedDone = ok; });
   var saveTimer = 0;
   var list = [];
   var byName = {};
@@ -404,7 +406,6 @@
           r.names.forEach(function (n) { if (find(n)) favs[n] = true; });
         }
       });
-      if (root.UGMp && root.UGMp.busy()) return;
       (rows || []).forEach(function (r) {
         if (r && r.id === 'last' && r.name) setPick(r.name, r.dir, true);
       });
@@ -419,10 +420,11 @@
       current.name = start.name;
       paint();
     }
-    loadSave().then(function () { paint(); });
+    loadSave().then(function () { paint(); savedDone(); });
   }
 
   root.UGApp = {
+    saved: saved,
     setPick: setPick,
     persist: persist,
     cssFor: cssFor,
