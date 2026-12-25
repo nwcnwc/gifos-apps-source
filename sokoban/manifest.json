@@ -3,7 +3,7 @@
   "appId": "sokoban",
   "name": "Sokoban",
   "shortName": "Sokoban",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "Push the boxes onto the spots. Play alone, or race a friend on the same warehouse.",
   "entry": "index.html",

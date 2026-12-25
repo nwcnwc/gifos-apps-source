@@ -223,6 +223,7 @@
     $('friend-bar').hidden = false;
     $('friendBtn').hidden = true;
     $('levels').disabled = true;
+    if (root.SKGame) root.SKGame.raceOn();
     myLevel = (root.SKGame && root.SKGame.levelId) || 1;
     round = 1;
     usedLevel = null;
@@ -285,6 +286,7 @@
     $('againBtn').hidden = true;
     $('levels').disabled = false;
     if (room && me.id) room.delete(me.id).catch(function () {});
+    if (root.SKGame) root.SKGame.raceOff();
   }
 
   function playAgain() {
