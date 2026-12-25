@@ -1,0 +1,23 @@
+{
+  "tagline": "Read the Recovery Version of the Bible, alone or together with friends.",
+  "description": "Open the table of contents, tap a book or chapter, and read. Change the type size and switch between paper, night and black and white looks. Pages come over the internet, and chapters you have already opened are saved so you can read them again without a connection.\n\nTo read together, tap Invite in the bar above the app. When someone turns a page or scrolls, the others follow along. You can turn Following off to look around without moving the group.\n\nEvery Home Screen has Bible Browser in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Learning"
+  ],
+  "tags": [
+    "bible",
+    "reading",
+    "scripture",
+    "study",
+    "together"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/bible-browser",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

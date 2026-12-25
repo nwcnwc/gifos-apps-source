@@ -1,0 +1,36 @@
+{
+  "gifos": "1.0",
+  "appId": "chess",
+  "name": "Chess Tournament",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    232,
+    195,
+    122
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": [],
+    "ai": [
+      "smartest"
+    ]
+  },
+  "minBuild": 9072,
+  "data": {
+    "chess": {
+      "visibility": "read-write"
+    }
+  },
+  "room": {
+    "seats": 16,
+    "min": 1,
+    "turns": "free",
+    "moves": [
+      "chess"
+    ],
+    "solo": true
+  },
+  "theme": "vars"
+}

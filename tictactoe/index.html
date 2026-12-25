@@ -1,0 +1,328 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font:15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);
+    display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;padding:0 0 env(safe-area-inset-bottom)}
+  header{width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f);padding:10px 14px;color:var(--accent,#5cff7b)}
+  .brand{font-weight:800;display:flex;align-items:center;gap:8px}
+  .logo{width:22px;height:22px;border-radius:6px;background:#f3e6c8;box-shadow:inset 0 0 0 1.5px #3a3226;position:relative;flex:none}
+  .logo:before,.logo:after{content:"";position:absolute;background:#3a3226}
+  .logo:before{left:7px;top:3px;bottom:3px;width:1.5px}
+  .logo:after{top:7px;left:3px;right:3px;height:1.5px}
+  .chip{font-size:13px;font-weight:700;color:var(--muted,#8888aa);background:var(--bg,#0a0a0f);
+    border:1px solid var(--border,#2a2a3f);border-radius:999px;padding:4px 10px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{width:100%;max-width:440px;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 14px 16px}
+  .seats{display:flex;gap:8px;width:100%}
+  .seat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 8px;min-height:52px;
+    border-radius:12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);color:var(--muted,#8888aa);font-weight:700;font-size:13px}
+  .seat .mk{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:16px;line-height:1;font-weight:800;background:#f3e6c8;color:#1a1612;box-shadow:inset 0 0 0 1px #3a3226}
+  .seat.o .mk{color:#9b3044}
+  .seat .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .seat .nm:empty{display:none}
+  .seat .you{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent,#5cff7b)}
+  .seat.on{color:var(--text,#e0e0f0);border-color:var(--accent,#5cff7b);box-shadow:0 0 0 2px var(--accent,#5cff7b) inset}
+  .seat.win{color:#6dce7a;border-color:#6dce7a}
+  .status{min-height:22px;font-weight:700;text-align:center}
+  .status.good{color:#6dce7a}.status.warn{color:#ff7a6b}
+  .hint{font-size:13px;color:var(--muted,#8888aa);text-align:center;min-height:19px;padding:0 4px}
+  .score{display:flex;gap:18px;align-items:baseline;justify-content:center;font-variant-numeric:tabular-nums}
+  .score b{font-size:22px;font-weight:800}
+  .score span{font-size:13px;font-weight:700;color:var(--muted,#8888aa);margin-left:5px}
+  .boardwrap{position:relative;width:min(92vw,calc(100dvh - 250px),400px);min-width:240px;aspect-ratio:1;flex:none}
+  .board{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 42%),#f3e6c8;border-radius:14px;
+    box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 0 0 1px rgba(58,50,38,.18);padding:3.4%;touch-action:manipulation}
+  .cell{position:relative;border:0;background:transparent;cursor:pointer;padding:0;appearance:none;-webkit-appearance:none;
+    min-width:0;min-height:44px;font:800 clamp(40px,14vw,72px)/1 ui-sans-serif,system-ui,'Segoe UI',sans-serif;color:transparent}
+  .cell:not(:nth-child(3n)){border-right:3px solid #3a3226}
+  .cell:nth-child(-n+6){border-bottom:3px solid #3a3226}
+  .cell:disabled{cursor:default}
+  .cell:not(:disabled):active{background:rgba(58,50,38,.08)}
+  .cell.x{color:#1a1612}
+  .cell.o{color:#9b3044}
+  .cell.last{background:rgba(232,208,148,.28)}
+  .cell.win{background:rgba(196,60,60,.16)}
+  .cell.x:not(.settled),.cell.o:not(.settled){animation:pop .22s ease}
+  @keyframes pop{from{transform:scale(.45);opacity:0}to{transform:scale(1);opacity:1}}
+  .winline{position:absolute;top:3.4%;right:3.4%;bottom:3.4%;left:3.4%;pointer-events:none;overflow:visible}
+  .winline line{stroke:#c43c3c;stroke-width:3.4;stroke-linecap:round;fill:none;opacity:0}
+  .winline.on line{opacity:1;animation:draw .45s ease both}
+  @keyframes draw{from{stroke-dasharray:150;stroke-dashoffset:150}to{stroke-dasharray:150;stroke-dashoffset:0}}
+  .controls{display:flex;gap:8px;width:100%}
+  button.act{flex:1;min-height:44px;padding:10px 14px;border:0;border-radius:11px;cursor:pointer;
+    background:var(--accent,#5cff7b);color:var(--onaccent,#0a0a0f);font:inherit;font-weight:800}
+  button.act.ghost{background:var(--surface,#14141f);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f)}
+  button.act:disabled{opacity:.45;cursor:default}
+  button.act:active{transform:translateY(1px)}
+  .ask{width:100%;color:var(--muted,#8888aa);text-align:center;padding:0 4px;min-height:1px}
+  .ask .row{display:flex;gap:8px;margin-top:8px}
+  @media (max-width:420px){
+    header{padding:8px 12px}
+    main{padding:8px 10px 12px;gap:8px}
+    .boardwrap{width:min(94vw,calc(100dvh - 232px),420px)}
+  }
+  /* A phone held on its side: the board on the left at the full height of the screen, the players, the score and
+     New game beside it, so the whole game is on one screen. */
+  @media (min-width:600px) and (max-height:420px){
+    header{padding:6px 14px}
+    main{max-width:720px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(6,auto);
+      column-gap:20px;row-gap:6px;align-content:center;align-items:center;padding:8px 14px}
+    .boardwrap{grid-column:1;grid-row:1 / span 6;width:200px;width:min(calc(100vh - 56px),400px);width:min(calc(100dvh - 56px),400px);min-width:0}
+    .seats,.status,.hint,.score,.controls,.ask{grid-column:2}
+    .seat{flex-direction:row;gap:8px;min-height:44px;padding:6px 8px}
+    .cell{font-size:clamp(32px,17vh,72px)}
+  }
+  .cell:focus-visible,button.act:focus-visible{outline:2px solid var(--accent,#5cff7b);outline-offset:2px}
+  .cell:focus-visible{outline-offset:-4px;border-radius:8px}
+</style>
+<header>
+  <div class="brand" data-i18n-tail="title"><span class="logo" aria-hidden="true"></span> Tic-Tac-Toe</div>
+  <div class="chip" id="chip" data-i18n="chip.alone">Alone</div>
+</header>
+<main>
+  <div class="seats" aria-live="polite">
+    <div class="seat x" id="seatX"><span class="mk" aria-hidden="true">X</span><span class="nm" id="nameX">X</span><span class="you" id="youX" hidden data-i18n="you">You</span></div>
+    <div class="seat o" id="seatO"><span class="mk" aria-hidden="true">O</span><span class="nm" id="nameO">O</span><span class="you" id="youO" hidden data-i18n="you">You</span></div>
+  </div>
+  <div class="status" id="status" data-i18n="loading">Loading…</div>
+  <div class="hint" id="hint"></div>
+  <div class="score" id="score"><div><b id="sx">0</b><span>X</span></div><div><b id="sd">0</b><span data-i18n="score.draws">draws</span></div><div><b id="so">0</b><span>O</span></div></div>
+  <div class="boardwrap">
+    <div class="board" id="board" role="grid" aria-label="Tic-tac-toe board" data-i18n-aria="board.aria"></div>
+    <svg class="winline" id="win" viewBox="0 0 100 100" aria-hidden="true"><line id="seg" x1="0" y1="0" x2="0" y2="0"/></svg>
+  </div>
+  <div class="controls"><button class="act" id="new" type="button" data-i18n="new">New game</button></div>
+  <div class="ask" id="ask"></div>
+</main>
+<script>
+  // EN: English for words an older GifOS's text files may lack (this app reaches a 0.9.26 page in a mixed room, whose
+  // catalog returns the bare key). A key the catalog knows is never replaced.
+  const EN = { needsNewer: 'Tic-Tac-Toe needs a newer GifOS to play together. Reload the page to update.', 'status.away': '{name} is reconnecting…', 'status.open': 'Waiting for someone to sit as {mark}.', 'hint.line': 'You are next in line: you get the first seat that opens.', 'hint.asking': 'The host has been asked to seat you.', 'hint.watch': 'You are watching. When a seat opens, the next person in line gets it.', 'win.mark': '{mark} wins.' };
+  const T = (k, p) => {
+    let v = window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k;
+    if (v === k && Object.prototype.hasOwnProperty.call(EN, k)) { v = EN[k]; for (const n in (p || {})) v = v.split('{' + n + '}').join(p[n]); }
+    return v;
+  };
+  // Static markup keeps its English literal (shown until the catalog arrives, or on an older GifOS) and is
+  // tagged data-i18n / -ph / -title / -aria; applyI18n fills those from the catalog.
+  function applyI18n(){
+    if(!(window.gifos&&gifos.i18n)) return;
+    document.querySelectorAll('[data-i18n-tail]').forEach(function(e){ const n=e.lastChild; if(n&&n.nodeType===3) n.nodeValue=' '+T(e.getAttribute('data-i18n-tail')); });
+    [['','textContent'],['-ph','placeholder'],['-title','title'],['-aria','aria-label']].forEach(function(a){
+      document.querySelectorAll('[data-i18n'+a[0]+']').forEach(function(e){
+        const v=T(e.getAttribute('data-i18n'+a[0]));
+        if(a[1]==='textContent') e.textContent=v; else e.setAttribute(a[1],v);
+      });
+    });
+  }
+  // Who plays, who watches, whose turn it is, who gets a seat back, who takes a seat when a player leaves: the
+  // room decides all of it (gifos.room, manifest "room"). This app draws the board and makes moves.
+  const db = gifos.db('game');
+  const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const ROOM = !!(window.gifos && gifos.room && gifos.room.subscribe);
+  const fresh = function(){ return { id:'board', cells:[null,null,null,null,null,null,null,null,null], winner:null, line:null, score:{X:0,O:0,D:0} }; };
+  let cur = fresh(), rs = null, ask = null, askLocal = false, note = '', joined = false;
+  const ADB = ROOM ? gifos.db('ask') : null;
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const hintEl = document.getElementById('hint');
+  const chipEl = document.getElementById('chip');
+  const winEl = document.getElementById('win');
+  const segEl = document.getElementById('seg');
+  // ---- the room's word ----
+  function seatOf(s, mark){ const x=s&&s.seats&&s.seats.find(function(q){ return q.seat===mark; }); return x||{ seat:mark, id:null, name:'', here:'open' }; }
+  function turnOf(s){ return (s&&s.turn)||'X'; }
+  // ---- end of the room's word ----
+  function opp(){ return !!rs && rs.live; }
+  function myMark(){ return rs && rs.me ? rs.me.seat : null; }
+  function canPlay(){ if(!ROOM || !rs || cur.winner) return false; if(!rs.live) return !!myMark() && seatOf(rs, turnOf(rs)).here!=='away'; return !!rs.myTurn; }
+  function lineOf(c){ for (let i=0;i<WINS.length;i++){ const w=WINS[i]; if(c[w[0]] && c[w[0]]===c[w[1]] && c[w[0]]===c[w[2]]) return w; } return null; }
+  function winnerOf(c){ const l=lineOf(c); if(l) return c[l[0]]; return c.every(Boolean) ? 'draw' : null; }
+  function label(m){ const x=seatOf(rs,m); return x.id&&x.name?x.name:m; }
+  function boardEmpty(){ return cur.cells.every(function(v){ return !v; }); }
+  function ensureBoard(){
+    if (boardEl.children.length===9) return;
+    boardEl.innerHTML = '';
+    for (let i=0;i<9;i++){
+      const d=document.createElement('button');
+      d.type='button'; d.className='cell'; d.setAttribute('data-i', String(i));
+      d.setAttribute('aria-label',T('cell.empty'));
+      d.onclick=function(){ play(i); };
+      boardEl.appendChild(d);
+    }
+  }
+  function paintWin(){
+    const line = cur.line;
+    if (!line){ winEl.classList.remove('on'); return; }
+    const a=line[0], b=line[2];
+    segEl.setAttribute('x1', String(((a%3)+0.5)/3*100));
+    segEl.setAttribute('y1', String((((a/3)|0)+0.5)/3*100));
+    segEl.setAttribute('x2', String(((b%3)+0.5)/3*100));
+    segEl.setAttribute('y2', String((((b/3)|0)+0.5)/3*100));
+    if (!winEl.classList.contains('on')) winEl.classList.add('on');
+  }
+  function setSeat(el, youEl, nameEl, mark, on, win){
+    const x = seatOf(rs, mark);
+    nameEl.textContent = x.id ? label(mark) + (x.here==='away' ? ' …' : '') : (opp() ? T('seat.open') : '');
+    youEl.hidden = myMark()!==mark;
+    el.classList.toggle('on', !!on);
+    el.classList.toggle('win', !!win);
+    el.classList.toggle('away', x.here==='away');
+  }
+  function render(){
+    ensureBoard();
+    const playable = canPlay(), live = opp(), mm = myMark(), t = turnOf(rs);
+    cur.cells.forEach(function(v,i){
+      const d = boardEl.children[i];
+      const win = cur.line && cur.line.indexOf(i)>=0;
+      const last = cur.last===i && !win;
+      const animate = !!(v && cur.last===i && !win);
+      d.textContent = v || '';
+      const cls = 'cell'+(v?' '+v.toLowerCase():'')+(win?' win':'')+(last?' last':'')+((v&&!animate)?' settled':'');
+      if (d.className !== cls) d.className = cls;
+      d.disabled = !!(cur.winner || v || !playable);
+      d.setAttribute('aria-label', v || T('cell.empty'));
+    });
+    paintWin();
+    setSeat(document.getElementById('seatX'), document.getElementById('youX'), document.getElementById('nameX'), 'X', !cur.winner && t==='X', cur.winner==='X');
+    setSeat(document.getElementById('seatO'), document.getElementById('youO'), document.getElementById('nameO'), 'O', !cur.winner && t==='O', cur.winner==='O');
+    const sc = Object.assign({X:0,O:0,D:0}, cur.score);
+    document.getElementById('sx').textContent = String(sc.X);
+    document.getElementById('so').textContent = String(sc.O);
+    document.getElementById('sd').textContent = String(sc.D);
+    statusEl.className = 'status';
+    hintEl.textContent = '';
+    if (!ROOM){
+      statusEl.textContent = T('needsNewer');
+      statusEl.className = 'status warn';
+      chipEl.textContent = '';
+      renderConsent();
+      return;
+    }
+    const tx = seatOf(rs, t);
+    if (cur.winner==='draw'){
+      statusEl.textContent = T('draw');
+      hintEl.textContent = T('draw.hint');
+    } else if (cur.winner){
+      const w = cur.winner, you = mm===w, wx = seatOf(rs, w);
+      statusEl.textContent = you ? T('win.you') : (wx.id && wx.name) ? T('win.other',{name:wx.name}) : T('win.mark',{mark:w});
+      statusEl.className = 'status '+(you?'good':(mm?'warn':''));
+    } else if (playable){
+      statusEl.textContent = live ? T('status.yourMove') : T('status.yourMoveMark',{mark:t});
+    } else if (tx.here==='away'){
+      statusEl.textContent = T('status.away',{name:tx.name||t});
+    } else if (!tx.id){
+      statusEl.textContent = T('status.open',{mark:t});
+    } else {
+      statusEl.textContent = T('status.waiting',{name:tx.name||t});
+    }
+    const role = rs&&rs.me ? rs.me.role : 'watcher';
+    if (note) hintEl.textContent = note;
+    else if (!cur.winner && !live) hintEl.textContent = T('hint.alone');
+    else if (role==='waiting') hintEl.textContent = T('hint.line');
+    else if (role==='asking') hintEl.textContent = T('hint.asking');
+    else if (role==='watcher') hintEl.textContent = T('hint.watch');
+    else if (!cur.winner && mm) hintEl.textContent = T('hint.you',{mark:mm});
+    const other = rs ? rs.seats.find(function(x){ return x.id && x.id!==rs.me.id; }) : null;
+    chipEl.textContent = live ? (other&&other.name ? T('chip.vs',{name:other.name}) : T('chip.vsFriend')) : T('chip.alone');
+    renderConsent();
+  }
+  // A refusal note stays until the next room change or the next tap.
+  function say(e){ note = e && e.message ? e.message : ''; render(); }
+  function play(i){
+    note = '';
+    if (cur.cells[i] || !canPlay()) return;
+    askLocal = false;
+    const seat = turnOf(rs);
+    const nxt = Object.assign({}, cur);
+    nxt.cells = cur.cells.slice(); nxt.cells[i] = seat;
+    nxt.last = i;
+    nxt.winner = winnerOf(nxt.cells);
+    nxt.line = lineOf(nxt.cells);
+    if (nxt.winner){
+      const sc = Object.assign({X:0,O:0,D:0}, cur.score);
+      sc[nxt.winner==='draw'?'D':nxt.winner]++;
+      nxt.score = sc;
+    }
+    cur = nxt; render();
+    gifos.room.move('game', nxt).catch(say);
+  }
+  function startNew(){
+    askLocal = false;
+    const nxt = fresh();
+    nxt.score = Object.assign({X:0,O:0,D:0}, cur.score);
+    if (ADB) ADB.delete('rematch').catch(function(){});
+    return gifos.room.newRound('game', nxt).catch(say);
+  }
+  function clearAsk(){ return ADB ? ADB.delete('rematch').catch(function(){}) : Promise.resolve(); }
+  function cancelLocal(){ askLocal = false; render(); }
+  function askButtons(askEl, text, onYes, onNo){
+    const span = document.createElement('div'); span.textContent = text;
+    const row = document.createElement('div'); row.className = 'row';
+    const yes = document.createElement('button'); yes.className='act'; yes.textContent=T('ask.yes'); yes.onclick=onYes;
+    const no = document.createElement('button'); no.className='act ghost'; no.textContent=T('ask.no'); no.onclick=onNo;
+    row.appendChild(yes); row.appendChild(no);
+    askEl.appendChild(span); askEl.appendChild(row);
+  }
+  function renderConsent(){
+    const askEl = document.getElementById('ask'), btn = document.getElementById('new');
+    askEl.textContent = '';
+    if (!ROOM || !myMark()){ btn.style.display = 'none'; return; }
+    const req = ask && ask.round===(rs&&rs.round) ? ask : null;
+    if (req && req.by !== rs.me.id){
+      btn.style.display = 'none';
+      askButtons(askEl, req.name ? T('ask.rematch',{name:req.name}) : T('ask.rematchAnon'), startNew, clearAsk);
+    } else if (req){
+      btn.textContent = T('ask.cancel'); btn.style.display = ''; btn.className = 'act ghost';
+      askEl.textContent = T('ask.waiting');
+    } else if (askLocal){
+      btn.style.display = 'none';
+      askButtons(askEl, T('ask.confirm'), startNew, cancelLocal);
+    } else {
+      btn.textContent = T('new'); btn.style.display = ''; btn.className = 'act';
+    }
+  }
+  document.getElementById('new').onclick = function(){
+    if (!ROOM || !myMark()) return;
+    if (ask && ask.round===rs.round && ask.by===rs.me.id) return clearAsk();
+    if (cur.winner || boardEmpty()) return startNew();
+    // A game in progress against someone here: they agree first. Alone: just confirm.
+    if (opp()) return ADB.put({ id:'rematch', by:rs.me.id, name:rs.me.name, round:rs.round }).catch(say);
+    askLocal = true; render();
+  };
+  document.addEventListener('keydown', function(e){
+    const k = e.key;
+    if (k>='1' && k<='9') play(parseInt(k,10)-1);
+  });
+  function onItems(items){
+    const b = items.find(function(x){ return x.id==='board'; });
+    if (b){
+      cur = b;
+      if (!cur.cells || cur.cells.length!==9) cur.cells = fresh().cells;
+      cur.score = Object.assign({X:0,O:0,D:0}, cur.score||{});
+    }
+    render();
+  }
+  // Read-only, so the checks and a tester can compare copies: the board and what this copy's room says.
+  window.__tictactoe = { state: function(){ return { cells: cur.cells.map(function(v){ return v||'-'; }).join(''), winner: cur.winner, score: cur.score, room: rs ? { me: rs.me, seats: rs.seats, turn: rs.turn, round: rs.round, live: rs.live, kind: rs.kind } : null, status: statusEl.textContent, room_api: ROOM }; } };
+  // Nothing that calls T runs before the catalog has loaded (a key must never be painted).
+  function boot(){
+    applyI18n();
+    db.subscribe(onItems);
+    if (ROOM){
+      gifos.room.subscribe(function(s){
+        rs = s; note = ''; render();
+        // Opening the game is asking to play: once. The room seats, lines up or asks the host.
+        if (!joined && s.me && s.me.role==='watcher'){ joined = true; gifos.room.join().catch(function(){}); }
+      });
+      ADB.subscribe(function(items){ ask = items.find(function(x){ return x.id==='rematch'; })||null; render(); });
+    }
+    render();
+    if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); render(); });
+  }
+  if (window.gifos && gifos.i18n && gifos.i18n.load) gifos.i18n.load().then(boot, boot); else boot();
+</script>

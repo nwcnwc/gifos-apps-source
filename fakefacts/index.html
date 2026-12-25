@@ -1,0 +1,314 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}
+  body{font:16px/1.45 system-ui;margin:0;background:#faf7ef;color:#2b2440;display:flex;flex-direction:column;min-height:100vh}
+  header{padding:13px 18px;font-weight:800;font-size:18px;color:#fff;background:var(--accent,#d4703d);border-bottom:3px solid #2b2440}
+  main{flex:1;padding:14px;max-width:540px;margin:0 auto;width:100%}
+  .card{background:#fff;border:3px solid #2b2440;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 0 rgba(43,36,64,.15)}
+  .card h2{margin:0 0 6px;font-size:17px}
+  .muted{color:#7a7391;font-size:13.5px}
+  .btn{display:block;width:100%;padding:13px;border:3px solid #2b2440;border-radius:14px;background:var(--accent,#d4703d);color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #2b2440;margin:10px 0;user-select:none;-webkit-user-select:none}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2440}
+  .btn.alt{background:#fff;color:#2b2440}
+  .btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:14px;margin:4px 6px 4px 0}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  input[type=text]{width:100%;padding:11px 12px;border:3px solid #2b2440;border-radius:12px;font:inherit;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{background:#fff;border:2.5px solid #2b2440;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+  .chip.me{background:var(--accent,#d4703d);color:#fff}
+  .bigword{font-size:34px;font-weight:900;text-align:center;margin:18px 0;word-break:break-word}
+  .center{text-align:center}
+  .timer{font-size:40px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+  .timer.low{color:#d43d3d}
+  .scores td{padding:4px 10px 4px 0}
+  .tag{display:inline-block;background:#2b2440;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+  .btn:focus-visible{outline:3px solid #2b2440;outline-offset:3px}
+  @media (pointer: coarse){
+    .btn.small{min-height:var(--gifos-tap,44px)}
+    .chip[data-i]{display:inline-flex;align-items:center;min-height:var(--gifos-tap,44px);cursor:pointer}
+    .pl[data-i]{display:flex;align-items:center;min-height:var(--gifos-tap,44px)}
+  }
+  html[data-compact] .tag{font-size:var(--gifos-text-min,13px)}
+  @media (min-width: 560px) and (max-height: 420px){
+    header{padding:7px 18px;font-size:16px}
+    main{padding:10px 14px}
+    .card{padding:10px 14px;margin-bottom:10px}
+    .btn{margin:8px 0}
+    .bigword{font-size:28px;margin:6px 0}
+    .timer{font-size:34px;margin:4px 0}
+    main .peek{padding:12px 16px;margin:8px 0}
+    .btn.alt[data-d]{display:inline-block;width:calc(50% - 5px);vertical-align:top;margin:5px 0}
+    .btn.alt[data-d]:nth-of-type(even){margin-left:10px}
+  }
+  
+  .opt{border:3px solid #2b2440;border-radius:14px;background:#fff;padding:12px 14px;font-weight:700;margin:8px 0;cursor:pointer}
+  .opt.sel{background:#d4703d;color:#fff}
+  .opt.truth{background:#3ba55d;color:#fff}
+  .opt .who{display:block;font-size:12.5px;font-weight:600;margin-top:4px;opacity:.85}
+  .waitbar{font-weight:800;text-align:center;margin:6px 0}
+</style>
+<header>Fake Facts</header>
+<main id="m"></main>
+<script>
+
+  // EN: English for words an older GifOS's text files may lack; a key the catalog knows is never replaced.
+  const EN = { 'net.lobbyTitle': 'Everyone plays on their own phone', needsNewer: 'This game needs a newer GifOS to play together. Reload the page to update.', 'hint.line': 'You are next in line: you get the first seat that opens.', 'hint.asking': 'The host has been asked to seat you.', 'hint.watch': 'You are watching. When a seat opens, the next person in line gets it.' };
+  const T = (k, p) => { let v = window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k;
+    if (v === k && Object.prototype.hasOwnProperty.call(EN, k)) { v = EN[k]; for (const n in (p || {})) v = v.split('{' + n + '}').join(p[n]); }
+    return v; };
+  const IRL = {
+    SOLO: !!window.IRL_SOLO,
+    db: (window.gifos && !window.IRL_SOLO) ? gifos.db('party')
+      : { subscribe:function(){}, put:function(){return Promise.resolve();}, delete:function(){return Promise.resolve();} },
+    me: { id:'local', name:'You' },
+    players: [], g: null, rs: null, joined: false,
+    ROOM: !window.IRL_SOLO && !!(window.gifos && gifos.room && gifos.room.subscribe),
+    onchange: null,
+    // Who is playing comes from the room (gifos.room, manifest "room"): each person here holds a seat, the room frees
+    // the seat of whoever left and hands it to the next in line. The player list keeps its old shape ('p_<id>' docs
+    // that the games read) but is built from the seats; nothing is written for presence. The game doc 'g' stays data.
+    init(){
+      return new Promise(function(done){
+        IRL.db.subscribe(function(items){
+          IRL.g = items.find(function(x){ return x.id==='g'; }) || null;
+          IRL.extra = items;
+          if (IRL.onchange) IRL.onchange();
+        });
+        if (!IRL.ROOM) { done(); return; }
+        gifos.room.subscribe(function(r){
+          IRL.rs = r;
+          if (r.me && r.me.id) IRL.me = { id:r.me.id, name:r.me.name||T('player.you') };
+          IRL.players = (r.seats||[]).filter(function(x){ return x.id; }).map(function(x){ return { id:'p_'+x.id, name:x.name||T('player.you'), here:x.here }; });
+          // Opening the game is asking to play: once. The room seats, lines up or asks the host.
+          if (!IRL.joined && r.me && r.me.role==='watcher') { IRL.joined=true; gifos.room.join().catch(function(){}); }
+          done();
+          if (IRL.onchange) IRL.onchange();
+        });
+      });
+    },
+    // Read-only view for the checks: the shared game doc and who the room seats.
+    expose(appId){ window['__'+appId] = { state: function(){ return { g: IRL.g, players: IRL.players.map(function(p){ return p.id; }), room: IRL.rs ? { me: IRL.rs.me, seats: IRL.rs.seats, live: IRL.rs.live, kind: IRL.rs.kind } : null, room_api: IRL.ROOM, status: document.body.innerText.slice(0, 200) }; } }; },
+    save(g){ g.id='g'; return IRL.db.put(g); },
+    put(doc){ return IRL.db.put(doc); },
+    names(){ return IRL.players.map(function(p){ return p.name; }); },
+    esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); },
+    shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; },
+    beep(freq,ms){ try{ const C=window.AudioContext||window.webkitAudioContext; if(!C)return; IRL.ac=IRL.ac||new C();
+      const o=IRL.ac.createOscillator(), g=IRL.ac.createGain(); o.frequency.value=freq||880; g.gain.value=.12;
+      o.connect(g); g.connect(IRL.ac.destination); o.start(); setTimeout(function(){o.stop();},ms||180); }catch(e){} },
+    // deterministic shuffle: same seed → same order on every phone
+    seeded(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+      t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; },
+    seededShuffle(arr,seed){ const r=IRL.seeded(seed), a=arr.slice();
+      for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; },
+    // letters and digits of any script (Cyrillic, Chinese, accents), so answers in
+    // another language still compare as themselves instead of all collapsing to ''
+    norm(s){ s=String(s||'').toLowerCase().trim().replace(/[^\p{L}\p{N} ]/gu,'');
+      if(s.length>3&&s.slice(-1)==='s') s=s.slice(0,-1); return s; },
+    // docs for this round with a given prefix, e.g. IRL.docs('v', g.round)
+    docs(prefix,round){ return (IRL.extra||[]).filter(function(x){ return String(x.id).indexOf(prefix+round+'_')===0; }); },
+    // Player ids are gifos uids ('user_<hex>'), so NEVER split('_')[1] — that
+    // yields 'user' and every score/name lookup becomes '?'.
+    who(docId,prefix,round){ const p=String(prefix)+String(round)+'_', s=String(docId||'');
+      return s.indexOf(p)===0 ? s.slice(p.length) : ''; },
+    coordinator(g){ return g&&g.ids&&g.ids[0]===IRL.me.id; },
+    // the everyone-joins lobby: live player chips (tap a chip to drop a stale
+    // player), invite guidance, and a start button gated on the minimum count
+    lobby(min,title,text,startLabel){
+      const ps=IRL.players;
+      const role=IRL.rs&&IRL.rs.me?IRL.rs.me.role:'player';
+      const hint=!IRL.ROOM?T('needsNewer'):role==='waiting'?T('hint.line'):role==='asking'?T('hint.asking'):role==='watcher'?T('hint.watch'):'';
+      return (hint?'<div class="card"><div class="muted">'+IRL.esc(hint)+'</div></div>':'')+'<div class="card"><h2>'+title+'</h2><div class="muted">'+text+'</div></div>'
+        +'<div class="card"><h2>'+T('lobby.players',{n:ps.length})+'</h2><div class="chips">'
+        +ps.map(function(p){ return '<span class="chip'+(p.id==='p_'+IRL.me.id?' me':'')+'">'+IRL.esc(p.name)+(p.here==='away'?' …':'')+'</span>'; }).join('')
+        +'</div><div class="muted">'+T('lobby.invite')+'</div></div>'
+        +'<button class="btn" id="start" '+(ps.length<min?'disabled':'')+'>'+T('lobby.startN',{label:startLabel||T('lobby.start'),n:ps.length})+'</button>'
+        +(ps.length<min?'<div class="muted center">'+T('lobby.min',{n:min})+'</div>':'');
+    },
+    // Re-render without eating what the player is typing: live db changes
+    // (someone else's answer landing) redraw the screen, so the input's value,
+    // focus, and caret must survive the rebuild.
+    setHtml(el, html){
+      const inp=el.querySelector('#inp');
+      const v=inp?inp.value:null, hadFocus=inp&&document.activeElement===inp;
+      el.innerHTML=html;
+      const n=el.querySelector('#inp');
+      if(n&&v){ n.value=v; }
+      if(n&&hadFocus){ n.focus(); try{ n.setSelectionRange(n.value.length,n.value.length); }catch(e){} }
+    },
+    bindLobby(onStart){
+      const s=document.getElementById('start'); if(s) s.onclick=onStart;
+    },
+    // Paint once the app's catalogs are in (nothing may show a raw key), and
+    // again whenever the person picks another language. Without a catalog
+    // loader (an older GifOS) paint straight away.
+    // An older page has no gifos.room: one plain line at the top, nothing written.
+    notice(){
+      if (IRL.ROOM || IRL.SOLO) return;
+      let n=document.getElementById('irlold');
+      if(!n){ n=document.createElement('div'); n.id='irlold'; n.className='card'; n.style.cssText='margin:8px 12px;font-weight:700'; document.body.insertBefore(n, document.body.firstChild); }
+      n.textContent=T('needsNewer');
+    },
+    boot(paint, again){
+      const go=function(){ paint(); IRL.notice(); };
+      if(window.gifos&&gifos.i18n){
+        gifos.i18n.load().then(go,go);
+        if(gifos.onLocaleChange) gifos.onLocaleChange(function(){ (again||paint)(); IRL.notice(); });
+      } else go();
+    },
+  };
+  
+// the prompts and facts live in the catalog (about.N, fact.N.q / fact.N.a); the
+// seeded shuffle runs over the numbers, so every phone draws the same ones in its own language
+const ABOUT_IDS=[], FACT_IDS=[];
+for(let i=1;i<=20;i++) ABOUT_IDS.push(i);
+for(let i=1;i<=22;i++) FACT_IDS.push(i);
+const M=document.getElementById('m');
+let myPick=null;
+
+function start(mode){
+  const ids=IRL.players.map(function(p){return p.id.slice(2);});
+  const names=IRL.players.map(function(p){return p.name;});
+  IRL.save({ phase:'write', mode:mode, round:0, ids:ids, names:names,
+    seed:Math.floor(Math.random()*1e9), scores:{}, order:IRL.shuffle(ids) });
+}
+function promptFor(g){
+  if(g.mode==='about'){ const s=g.names[g.ids.indexOf(g.order[g.round%g.ids.length])];
+    return T('about.'+IRL.seededShuffle(ABOUT_IDS,g.seed)[g.round%ABOUT_IDS.length],{s:'<b>'+IRL.esc(s)+'</b>'}); }
+  return IRL.esc(T('fact.'+IRL.seededShuffle(FACT_IDS,g.seed)[g.round%FACT_IDS.length]+'.q'));
+}
+function truthOf(g){
+  if(g.mode==='about'){ const t=IRL.docs('t',g.round)[0]; return t?t.text:null; }
+  return T('fact.'+IRL.seededShuffle(FACT_IDS,g.seed)[g.round%FACT_IDS.length]+'.a');
+}
+function subjectId(g){ return g.mode==='about' ? g.order[g.round%g.ids.length] : null; }
+function writersOf(g){ const s=subjectId(g); return g.ids.filter(function(id){ return id!==s; }); }
+function options(g){
+  const truth=truthOf(g); if(truth===null) return null;
+  const opts=[{k:'t',text:truth,authors:[]}];
+  IRL.docs('f',g.round).forEach(function(f){
+    const pid=IRL.who(f.id,'f',g.round);
+    if(IRL.norm(f.text)===IRL.norm(truth)){ return; } // a fake that IS the truth folds into it
+    const dup=opts.find(function(o){ return o.k!=='t'&&IRL.norm(o.text)===IRL.norm(f.text); });
+    if(dup){ dup.authors.push(pid); } else opts.push({k:pid,text:f.text,authors:[pid]});
+  });
+  return IRL.seededShuffle(opts, g.seed+g.round*7+1);
+}
+function nameOf(g,pid){ return g.names[g.ids.indexOf(pid)]||'?'; }
+function scoreTable(g){ const sc=g.scores||{}; const ks=g.ids.slice().sort(function(a,b){return (sc[b]||0)-(sc[a]||0);});
+  return '<div class="card"><h2>'+T('scores.title')+'</h2><table class="scores">'+ks.map(function(k){return '<tr><td>'+IRL.esc(nameOf(g,k))+'</td><td><b>'+(sc[k]||0)+'</b></td></tr>';}).join('')+'</table></div>'; }
+
+function render(){
+  const g=IRL.g;
+  if(!g||!g.phase||g.phase==='lobby'){
+    M.innerHTML=IRL.lobby(3,T('lobby.title'),T('lobby.text'),T('lobby.pick'))
+      +'<div class="card"><h2>'+T('mode.title')+'</h2>'
+      +'<button class="btn alt" id="mAbout">'+T('mode.about')+'</button>'
+      +'<button class="btn alt" id="mFacts">'+T('mode.facts')+'</button></div>';
+    const st=document.getElementById('start'); if(st) st.style.display='none'; // the mode buttons ARE the start
+    document.getElementById('mAbout').onclick=function(){ if(IRL.players.length>=3) start('about'); };
+    document.getElementById('mFacts').onclick=function(){ if(IRL.players.length>=3) start('facts'); };
+    IRL.bindLobby(function(){});
+    return;
+  }
+  const meId=IRL.me.id, subj=subjectId(g);
+  if(g.phase==='write'){
+    myPick=null;
+    const fakes=IRL.docs('f',g.round), truthDoc=IRL.docs('t',g.round)[0];
+    const need=writersOf(g).length, have=fakes.length;
+    const allIn=have>=need && (g.mode!=='about'||!!truthDoc);
+    let html='<div class="card"><h2>'+T('write.round',{n:g.round+1})+'</h2><div class="bigword" style="font-size:22px">'+promptFor(g)+'</div></div>';
+    const iWrote=fakes.some(function(f){return f.id==='f'+g.round+'_'+meId;});
+    if(meId===subj){
+      html+= truthDoc?'<div class="card center"><h2>'+T('write.locked')+'</h2><div class="muted">'+T('write.lookInnocent')+'</div></div>'
+        :'<div class="card"><h2>'+T('write.subject')+'</h2><input type="text" id="inp" maxlength="60"><button class="btn" id="sub">'+T('write.lock')+'</button></div>';
+    } else if(!iWrote){
+      html+='<div class="card"><h2>'+T('write.fake')+'</h2><input type="text" id="inp" maxlength="60"><button class="btn" id="sub">'+T('write.submit')+'</button></div>';
+    } else {
+      html+='<div class="card center"><h2>'+T('write.submitted')+'</h2><div class="muted">'+T('write.straight')+'</div></div>';
+    }
+    html+='<div class="waitbar">'+(g.mode==='about'?(truthDoc?T('write.waitTruthIn',{have:have,need:need}):T('write.waitTruth',{have:have,need:need})):T('write.wait',{have:have,need:need}))+'</div>';
+    if(allIn) html+='<button class="btn" id="toVote">'+T('write.toVote')+'</button>';
+    IRL.setHtml(M, html+scoreTable(g));
+    const sub=document.getElementById('sub');
+    if(sub) sub.onclick=function(){
+      const v=document.getElementById('inp').value.trim(); if(!v) return;
+      if(meId===subj){ IRL.put({id:'t'+g.round,text:v}); return; }
+      const tr=truthOf(g);
+      if(tr!==null&&IRL.norm(v)===IRL.norm(tr)){ alert(T('write.tooClose')); return; }
+      IRL.put({id:'f'+g.round+'_'+meId,text:v});
+    };
+    const tv=document.getElementById('toVote');
+    if(tv) tv.onclick=function(){ IRL.save(Object.assign({},g,{phase:'vote'})); };
+    if(allIn&&IRL.coordinator(g)) IRL.save(Object.assign({},g,{phase:'vote'}));
+  } else if(g.phase==='vote'){
+    const opts=options(g)||[];
+    const votes=IRL.docs('v',g.round);
+    const voters=g.mode==='about'?writersOf(g):g.ids;
+    const canVote=voters.indexOf(meId)>=0;
+    const mine=votes.find(function(v){return v.id==='v'+g.round+'_'+meId;});
+    let html='<div class="card"><h2>'+T('vote.title')+'</h2><div class="muted">'+promptFor(g)+'</div></div>';
+    html+=opts.map(function(o){
+      const isMine=o.authors.indexOf(meId)>=0;
+      const sel=mine&&mine.k===o.k;
+      return '<div class="opt'+(sel?' sel':'')+'" data-k="'+IRL.esc(o.k)+'">'+IRL.esc(o.text)
+        +(isMine?'<span class="who">'+T('vote.yours')+'</span>':'')+'</div>';
+    }).join('');
+    html+='<div class="waitbar">'+T('vote.count',{have:votes.length,total:voters.length})+'</div>';
+    if(votes.length>=voters.length) html+='<button class="btn" id="rev">'+T('vote.reveal')+'</button>';
+    M.innerHTML=html+scoreTable(g);
+    if(canVote&&!g.revealed) M.querySelectorAll('.opt').forEach(function(el){
+      el.onclick=function(){ const k=el.dataset.k;
+        const o=opts.find(function(x){return x.k===k;});
+        if(o&&o.authors.indexOf(meId)>=0){ IRL.beep(220,150); return; }
+        IRL.put({id:'v'+g.round+'_'+meId,k:k}); };
+    });
+    const rv=document.getElementById('rev');
+    if(rv) rv.onclick=function(){ advance(g); };
+    if(votes.length>=voters.length&&IRL.coordinator(g)) advance(g);
+  } else if(g.phase==='reveal'){
+    const opts=options(g)||[];
+    const votes=IRL.docs('v',g.round);
+    let html='<div class="card"><h2>'+T('reveal.title')+'</h2></div>';
+    opts.forEach(function(o){
+      const fooled=votes.filter(function(v){return v.k===o.k;}).map(function(v){return IRL.esc(nameOf(g,IRL.who(v.id,'v',g.round)));});
+      const fl=fooled.join(T('list.sep')), mine=o.authors.indexOf(meId)>=0;
+      if(o.k==='t') html+='<div class="opt truth">'+IRL.esc(o.text)+'<span class="who">'+(fl?T('reveal.truth',{names:fl}):T('reveal.truthNone'))+'</span></div>';
+      else {
+        const au=o.authors.map(function(a){return IRL.esc(nameOf(g,a));}).join(T('list.and'));
+        html+='<div class="opt'+(mine?' sel':'')+'">'+IRL.esc(o.text)+'<span class="who">'
+          +(fl?(mine?T('reveal.fooledMine',{authors:au,names:fl}):T('reveal.fooled',{authors:au,names:fl}))
+              :(mine?T('reveal.fooledNoneMine',{authors:au}):T('reveal.fooledNone',{authors:au})))+'</span></div>';
+      }
+    });
+    const last=g.mode==='about'?g.round+1>=g.ids.length:g.round+1>=8;
+    html+='<button class="btn" id="next">'+(last?T('reveal.final'):T('next'))+'</button>';
+    M.innerHTML=html+scoreTable(g);
+    document.getElementById('next').onclick=function(){
+      if(last){ IRL.save(Object.assign({},g,{phase:'end'})); }
+      else IRL.save(Object.assign({},g,{phase:'write',round:g.round+1}));
+    };
+  } else if(g.phase==='end'){
+    const sc=g.scores||{}; const ks=g.ids.slice().sort(function(a,b){return (sc[b]||0)-(sc[a]||0);});
+    M.innerHTML='<div class="card center"><h2>'+T('end.winner',{name:IRL.esc(nameOf(g,ks[0]))})+'</h2></div>'+scoreTable(g)
+      +'<button class="btn" id="again">'+T('end.back')+'</button>';
+    document.getElementById('again').onclick=function(){ IRL.save({phase:'lobby'}); };
+  }
+}
+// tally votes into scores exactly once, on the vote→reveal transition
+function advance(g){
+  if(g.phase!=='vote') return;
+  const opts=options(g)||[], votes=IRL.docs('v',g.round);
+  const sc=Object.assign({},g.scores||{});
+  votes.forEach(function(v){
+    const voter=IRL.who(v.id,'v',g.round);
+    const o=opts.find(function(x){return x.k===v.k;});
+    if(!o) return;
+    if(o.k==='t'){ sc[voter]=(sc[voter]||0)+1000; }
+    else o.authors.forEach(function(a){ if(a!==voter) sc[a]=(sc[a]||0)+500; });
+  });
+  IRL.save(Object.assign({},g,{phase:'reveal',scores:sc}));
+}
+IRL.onchange=render;
+IRL.boot(function(){ IRL.init().then(render); render(); }, render);
+</script><script>IRL.expose('fakefacts');</script>

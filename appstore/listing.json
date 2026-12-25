@@ -1,0 +1,22 @@
+{
+  "tagline": "Where more apps come from: browse, read each app's Help, and install.",
+  "description": "Tap the icon and the built-in App Store opens. Browse by category or search, read what an app does and what it may use, and tap Install. The new icon lands on your Home Screen.\n\nInstalling writes to your Home Screen, so GifOS opens its own signed page instead of running this app in its sandbox.\n\nEvery Home Screen has the App Store. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Utilities"
+  ],
+  "tags": [
+    "store",
+    "apps",
+    "install",
+    "browse"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/appstore",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

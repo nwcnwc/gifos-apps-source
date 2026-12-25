@@ -1,0 +1,24 @@
+{
+  "tagline": "A deck of party prompts: tap for a card and do what it says.",
+  "description": "Add everyone by name, put the phone in the middle, and tap Shuffle up and deal. Next card draws another, with names filled in from your list so someone in the room is always the target. There is no score and no winner, and the deck reshuffles when it runs out.\n\nTap Invite in the bar above the app and Deal to every phone so the same card shows on every screen and Next card advances everyone together.\n\nEvery Home Screen has Party Roulette in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "party game",
+    "prompts",
+    "dares",
+    "cards",
+    "phones"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/roulette",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

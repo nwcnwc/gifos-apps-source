@@ -1,0 +1,600 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);font:14px system-ui}
+  body{display:flex;flex-direction:column;align-items:center}
+  header{width:100%;padding:12px 16px;font-weight:700;color:var(--accent,#e8c37a);background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f)}
+  .status{margin:8px 12px;min-height:20px;color:var(--muted,#8888aa);text-align:center}
+  button{padding:8px 16px;border:0;border-radius:8px;background:var(--accent,#e8c37a);color:var(--onaccent,#241a04);font-weight:700;cursor:pointer;margin:6px}
+  button.ghost{background:var(--surface,#1c1c2b);color:var(--accent,#e8c37a);border:1px solid var(--accent,#e8c37a)}
+  button.back{background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f)}
+  button:disabled{opacity:.55;cursor:default}
+  .lobby{padding:12px 16px;max-width:440px;text-align:center}
+  .players{list-style:none;padding:0;margin:10px 0}
+  .players li{padding:8px 12px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);border-radius:8px;margin:6px 0;text-align:left}
+  .settings{background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);border-radius:10px;padding:10px 14px;margin:12px 0;text-align:left}
+  .settings h3{margin:0 0 2px;font-size:14px;color:var(--accent,#e8c37a)}
+  .settings .hint{color:var(--muted,#8888aa);font-size:13px;margin-bottom:8px}
+  .settings label{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;flex-wrap:wrap}
+  .settings select{padding:6px 8px;border-radius:8px;background:var(--bg,#1c1c2b);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f);font:inherit}
+  .split{display:flex;align-items:center;gap:10px;margin:18px 0 10px;color:var(--muted,#8888aa);font-size:13px}
+  .split:before,.split:after{content:'';flex:1;border-top:1px solid var(--border,#2a2a3f)}
+  .playcpu{font-size:16px;padding:12px 22px}
+  .bracket{display:flex;gap:20px;padding:12px;overflow:auto;max-width:100%}
+  .round{display:flex;flex-direction:column;gap:12px;justify-content:center}
+  .match{background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);border-radius:8px;padding:8px 12px;min-width:150px;cursor:pointer}
+  .match.mine{border-color:var(--accent,#e8c37a)}
+  .match .w{color:var(--accent,#5cff7b)}
+  .clock{display:flex;justify-content:center;font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;margin:2px auto;border-radius:8px;background:var(--surface,#14141f);border:1px solid var(--border,#2a2a3f);width:fit-content}
+  .clock.live{border-color:var(--accent,#e8c37a);color:var(--accent,#e8c37a)}
+  .clock.low{color:#ff7878}
+  .board{display:grid;grid-template-columns:repeat(8,var(--sq,44px));grid-template-rows:repeat(8,var(--sq,44px));width:calc(var(--sq,44px)*8 + 6px);margin:8px auto;border:3px solid #241a04;border-radius:4px;position:relative;touch-action:manipulation}
+  .sq{display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq,44px)*0.72);cursor:pointer;line-height:1;position:relative}
+  .sq.l{background:#ecd9b5}.sq.d{background:#b08150}
+  .sq.pw{color:#fffdf2;text-shadow:0 0 2px #241a04,0 1px 2px rgba(0,0,0,.55)}
+  .sq.pb{color:#241a2e;text-shadow:0 0 2px rgba(255,255,255,.35)}
+  .sq.sel{outline:3px solid var(--accent,#7b5cff);outline-offset:-3px;z-index:1}
+  .sq.last{box-shadow:inset 0 0 0 100px rgba(255,210,80,.32)}
+  .sq.check{box-shadow:inset 0 0 0 100px rgba(220,40,40,.38)}
+  .sq.mv::after{content:'';width:28%;height:28%;border-radius:50%;background:rgba(20,40,20,.32);position:absolute}
+  .sq.cap::after{width:78%;height:78%;background:transparent;border:3px solid rgba(20,40,20,.38)}
+  .sq.hintf{box-shadow:inset 0 0 0 4px rgba(120,90,255,.85)}
+  .sq.hintt{box-shadow:inset 0 0 0 4px rgba(120,90,255,.85),inset 0 0 22px rgba(120,90,255,.55)}
+  .hintbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:2px 8px}
+  .hintbar .why{color:var(--muted,#8888aa);font-size:13px;max-width:340px;text-align:center}
+  .promo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1c1c2b;border:2px solid var(--accent,#e8c37a);border-radius:10px;padding:8px;display:flex;gap:6px;z-index:5}
+  .promo button{font-size:28px;margin:0;padding:6px 10px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px}
+  .files{display:flex;justify-content:center;gap:2px;color:var(--muted,#8888aa);font-size:12px;letter-spacing:6px;margin:0 0 4px}
+  button:not(:disabled):active{filter:brightness(.92)}
+  button:focus-visible,select:focus-visible{outline:2px solid var(--accent,#e8c37a);outline-offset:2px}
+  /* A finger gets the full tap height on every button, menu and tick box row; menus use text a phone does not zoom. */
+  @media (pointer:coarse){
+    button,.settings select{min-height:var(--gifos-tap,44px)}
+    .settings select{font-size:16px}
+    .settings label{min-height:var(--gifos-tap,44px);margin:4px 0}
+    .settings input[type=checkbox]{width:22px;height:22px;margin:0}
+  }
+  /* A phone held on its side: the whole board on the left, drawn to the height of the screen, with the clocks,
+     Hint, Resign and the way back beside it. */
+  @media (min-width:600px) and (max-height:420px){
+    @supports (display:contents){
+      body{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,230px) minmax(0,230px) minmax(0,1fr);
+        justify-items:center;align-content:start;align-items:center}
+      header{grid-column:1 / -1;grid-row:1;padding:6px 16px}
+      #view{display:contents}
+      .status{grid-column:3 / 5;grid-row:2;margin:6px 0 2px}
+      .lobby,.bracket,.bracket ~ .actions{grid-column:1 / -1}
+      .board{grid-column:2;grid-row:2 / span 4;margin:4px 14px 2px 12px;--sq:calc((100vh - 62px)/8)!important}
+      .files{grid-column:2;grid-row:6;margin:0}
+      .back{grid-column:3;grid-row:3}
+      .back ~ .actions{grid-column:4;grid-row:3;margin:0}
+      .back ~ .clock{grid-column:3;grid-row:4;margin:2px 0}
+      .files ~ .clock{grid-column:4}
+      .hintbar{grid-column:3 / 5;grid-row:5;margin:2px 0}
+    }
+  }
+</style>
+<header data-i18n="title">Chess Tournament</header>
+<div class="status" id="status" data-i18n="loading">Loading…</div>
+<div id="view"></div>
+<script>
+  // EN: English for words an older GifOS's text files may lack. A key the catalog knows is never replaced.
+  const EN = { needsNewer: 'Chess Tournament needs a newer GifOS to play together. Reload the page to update.', 'hint.line': 'You are next in line: you get the first seat that opens.', 'hint.asking': 'The host has been asked to seat you.', 'hint.watch': 'You are watching. When a seat opens, the next person in line gets it.', 'player.away': '{name} (reconnecting)' };
+  const tx=function(k,p){
+    let v=window.gifos&&gifos.i18n?gifos.i18n.t(k,p):k;
+    if(v===k&&Object.prototype.hasOwnProperty.call(EN,k)){ v=EN[k]; for(const n in (p||{})) v=v.split('{'+n+'}').join(p[n]); }
+    return v;
+  };   // T is the tournament below
+  function applyI18n(){
+    [].forEach.call(document.querySelectorAll('[data-i18n]'),function(e){ e.textContent=tx(e.getAttribute('data-i18n')); });
+  }
+  // A computer player is stored as 'Computer' (shared with the other players); shown in the reader's language.
+  function nameOf(p){ return p&&p.cpu?tx('computer'):p.name; }
+  const db=gifos.db('chess');
+  let me={id:'local',name:'You'}, viewMatch=null, sel=null, promo=null;
+  // ---- who is here, and each turn's clock (plain functions: the checks run them) ----
+  // The room (gifos.room, manifest "room") owns who is in the tournament: each person here holds a seat, and a seat
+  // whose person left is freed by the room. A seat marked 'away' is a person reconnecting: wait, never pass over them.
+  // The tournament record 't' holds the bracket and settings only; the computer player is T.cpu.
+  const ROOM = !!(window.gifos && gifos.room && gifos.room.subscribe);
+  let rs=null, joined=false, note='', turnAt={};
+  function roster(){ return ((rs&&rs.seats)||[]).filter(function(x){ return x.id; }).map(function(x){ return { id:x.id, name:x.name||'?', here:x.here }; }); }
+  // A person is gone once the room no longer seats them (it held the seat while they were reconnecting).
+  function chGone(id){ if(!id||id==='cpu'||(rs&&rs.me&&id===rs.me.id)||!rs) return false; return !roster().some(function(x){ return x.id===id; }); }
+  // A turn's time runs from when THIS page saw that turn begin (the move that started it arrived), never
+  // from a time the previous mover's device wrote.
+  function turnKey(m){ return m.id+'|'+m.board+'|'+m.turn; }
+  function turnStart(m){ const k=turnKey(m); if(turnAt[m.id]===undefined||turnAt[m.id].k!==k) turnAt[m.id]={ k:k, t:Date.now() }; return turnAt[m.id].t; }
+  function lobbyPlayers(){ const out=roster().map(function(x){ return { id:x.id, name:x.name, away:x.here==='away' }; }); if(T.cpu) out.push({ id:'cpu', name:'Computer', cpu:true }); return out; }
+  // ---- end of who is here ----
+  let hint=null, hinting=false, cpuBusy=false;
+  const START='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR';
+  // Separate white/black glyphs: phone fonts paint ♟ as an emoji that ignores CSS color,
+  // so White's pawns looked black when both sides shared the black set + .pw/.pb tint.
+  const GLYPH={P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+  const view=document.getElementById('view'), statusEl=document.getElementById('status');
+  let T={ id:'t', cpu:false, started:false, rounds:[], round:0, settings:{ clock:'5+0', shuffle:true, cpu:'medium', side:'w' } };
+  const CLOCKS=[['none','clock.none'],['1+0','clock.bullet1'],['3+0','clock.blitz3'],['3+2','clock.blitz3_2'],['5+0','clock.blitz5'],['5+3','clock.blitz5_3'],['10+0','clock.rapid10']];
+  const CPUS=[['easy','cpu.easy'],['medium','cpu.medium'],['hard','cpu.hard']];
+  function clockSpec(){ const c=(T.settings&&T.settings.clock)||'none'; if(c==='none') return null;
+    const p=c.split('+'); return { base:parseInt(p[0],10)*60000, inc:(parseInt(p[1],10)||0)*1000 }; }
+
+  // ---- rules (castling, en passant, promotion, check, mate, stalemate) ----
+  const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  const KD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const RK=[[1,0],[-1,0],[0,1],[0,-1]];
+  const BI=[[1,1],[1,-1],[-1,1],[-1,-1]];
+  function at(bd,x,y){ return (x<0||x>7||y<0||y>7)?null:bd[y*8+x]; }
+  function isW(p){ return p&&p>='A'&&p<='Z'; }
+  function white(p){ return p&&p!=='.'&&isW(p); }
+  function black(p){ return p&&p!=='.'&&!isW(p); }
+  function inferCastle(bd){ return { K:bd[60]==='K'&&bd[63]==='R', Q:bd[60]==='K'&&bd[56]==='R', k:bd[4]==='k'&&bd[7]==='r', q:bd[4]==='k'&&bd[0]==='r' }; }
+  function castleOf(m){
+    const c=m.castle;
+    if(c&&typeof c==='object'&&!Array.isArray(c)) return {K:!!c.K,Q:!!c.Q,k:!!c.k,q:!!c.q};
+    if(typeof c==='string') return {K:c.indexOf('K')>=0,Q:c.indexOf('Q')>=0,k:c.indexOf('k')>=0,q:c.indexOf('q')>=0};
+    return inferCastle(m.board||START);
+  }
+  function gameOf(m){ return { board:m.board||START, turn:m.turn||'w', castle:castleOf(m), ep:m.ep||null, half:m.half||0, full:m.full||1 }; }
+  function clone(s){ return { board:s.board, turn:s.turn, castle:{K:s.castle.K,Q:s.castle.Q,k:s.castle.k,q:s.castle.q}, ep:s.ep?s.ep.slice():null, half:s.half, full:s.full }; }
+  function attacked(bd,tx,ty,byW){
+    const pd=byW?1:-1;
+    for(let k=0;k<2;k++){ const p=at(bd,tx+[-1,1][k],ty+pd); if(p&&p===(byW?'P':'p')) return true; }
+    for(let i=0;i<8;i++){ const p=at(bd,tx+KN[i][0],ty+KN[i][1]); if(p&&p===(byW?'N':'n')) return true; }
+    for(let i=0;i<8;i++){ const p=at(bd,tx+KD[i][0],ty+KD[i][1]); if(p&&p===(byW?'K':'k')) return true; }
+    for(let i=0;i<4;i++){ let nx=tx+RK[i][0],ny=ty+RK[i][1]; for(;;){ const p=at(bd,nx,ny); if(p===null)break; if(p!=='.'){ if(byW?(p==='R'||p==='Q'):(p==='r'||p==='q')) return true; break; } nx+=RK[i][0]; ny+=RK[i][1]; } }
+    for(let i=0;i<4;i++){ let nx=tx+BI[i][0],ny=ty+BI[i][1]; for(;;){ const p=at(bd,nx,ny); if(p===null)break; if(p!=='.'){ if(byW?(p==='B'||p==='Q'):(p==='b'||p==='q')) return true; break; } nx+=BI[i][0]; ny+=BI[i][1]; } }
+    return false;
+  }
+  function kingPos(bd,w){ const i=bd.indexOf(w?'K':'k'); return i<0?null:[i%8,(i/8)|0]; }
+  function inCheck(s,w){ const kp=kingPos(s.board,w); return kp?attacked(s.board,kp[0],kp[1],!w):false; }
+  function pseudo(s){
+    const bd=s.board, wh=s.turn==='w', out=[];
+    const foe=wh?black:white;
+    function add(fx,fy,tx,ty,ex){ const m={from:[fx,fy],to:[tx,ty]}; if(ex){ for(const k in ex) m[k]=ex[k]; } out.push(m); }
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      const p=bd[y*8+x]; if(p==='.'||(wh?black(p):white(p))) continue;
+      const t=p.toLowerCase();
+      if(t==='p'){
+        const dir=wh?-1:1, start=wh?6:1, pr=wh?0:7;
+        if(at(bd,x,y+dir)==='.'){
+          if(y+dir===pr){ ['q','r','b','n'].forEach(function(q){ add(x,y,x,y+dir,{promo:q}); }); }
+          else add(x,y,x,y+dir);
+          if(y===start&&at(bd,x,y+2*dir)==='.') add(x,y,x,y+2*dir,{dbl:true});
+        }
+        for(let k=0;k<2;k++){
+          const dx=[-1,1][k], tx=x+dx, ty=y+dir, q=at(bd,tx,ty);
+          if(q&&q!=='.'&&foe(q)){
+            if(ty===pr) ['q','r','b','n'].forEach(function(r){ add(x,y,tx,ty,{promo:r}); });
+            else add(x,y,tx,ty);
+          } else if(s.ep&&s.ep[0]===tx&&s.ep[1]===ty) add(x,y,tx,ty,{ep:true});
+        }
+      } else if(t==='n'){ for(let i=0;i<8;i++){ const q=at(bd,x+KN[i][0],y+KN[i][1]); if(q!==null&&(q==='.'||foe(q))) add(x,y,x+KN[i][0],y+KN[i][1]); } }
+      else if(t==='k'){
+        for(let i=0;i<8;i++){ const q=at(bd,x+KD[i][0],y+KD[i][1]); if(q!==null&&(q==='.'||foe(q))) add(x,y,x+KD[i][0],y+KD[i][1]); }
+        const rank=wh?7:0;
+        if(y===rank&&x===4&&!attacked(bd,4,rank,!wh)){
+          const cK=wh?s.castle.K:s.castle.k, cQ=wh?s.castle.Q:s.castle.q;
+          if(cK&&at(bd,5,rank)==='.'&&at(bd,6,rank)==='.'&&bd[rank*8+7]===(wh?'R':'r')&&!attacked(bd,5,rank,!wh)&&!attacked(bd,6,rank,!wh)) add(4,rank,6,rank,{castle:'K'});
+          if(cQ&&at(bd,3,rank)==='.'&&at(bd,2,rank)==='.'&&at(bd,1,rank)==='.'&&bd[rank*8+0]===(wh?'R':'r')&&!attacked(bd,3,rank,!wh)&&!attacked(bd,2,rank,!wh)) add(4,rank,2,rank,{castle:'Q'});
+        }
+      } else {
+        const rays=t==='r'?RK:t==='b'?BI:RK.concat(BI);
+        for(let i=0;i<rays.length;i++){ let nx=x+rays[i][0], ny=y+rays[i][1]; for(;;){ const q=at(bd,nx,ny); if(q===null)break; if(q==='.') add(x,y,nx,ny); else { if(foe(q)) add(x,y,nx,ny); break; } nx+=rays[i][0]; ny+=rays[i][1]; } }
+      }
+    }
+    return out;
+  }
+  function make(s,mv){
+    const n=clone(s), a=n.board.split(''), wh=s.turn==='w';
+    const fx=mv.from[0], fy=mv.from[1], tx=mv.to[0], ty=mv.to[1];
+    let p=a[fy*8+fx]; const cap=a[ty*8+tx];
+    a[fy*8+fx]='.';
+    if(mv.ep) a[fy*8+tx]='.';
+    if(mv.promo) p=wh?mv.promo.toUpperCase():mv.promo;
+    a[ty*8+tx]=p;
+    if(mv.castle){ const rank=wh?7:0; if(mv.castle==='K'){ a[rank*8+5]=a[rank*8+7]; a[rank*8+7]='.'; } else { a[rank*8+3]=a[rank*8+0]; a[rank*8+0]='.'; } }
+    n.board=a.join('');
+    if(p==='K'){ n.castle.K=n.castle.Q=false; } if(p==='k'){ n.castle.k=n.castle.q=false; }
+    function touch(x,y){ if(x===0&&y===7) n.castle.Q=false; if(x===7&&y===7) n.castle.K=false; if(x===0&&y===0) n.castle.q=false; if(x===7&&y===0) n.castle.k=false; }
+    touch(fx,fy); touch(tx,ty);
+    n.ep=mv.dbl?[fx,(fy+ty)/2]:null;
+    n.half=(p.toLowerCase()==='p'||(cap&&cap!=='.'))?0:s.half+1;
+    if(!wh) n.full=s.full+1;
+    n.turn=wh?'b':'w';
+    return n;
+  }
+  function legal(s){ return pseudo(s).filter(function(mv){ return !inCheck(make(s,mv), s.turn==='w'); }); }
+  function statusOf(s){ const ms=legal(s); if(ms.length) return inCheck(s,s.turn==='w')?'check':'ok'; return inCheck(s,s.turn==='w')?'mate':'stale'; }
+  function toFEN(s){
+    const rows=[];
+    for(let y=0;y<8;y++){ let row='',run=0; for(let x=0;x<8;x++){ const c=s.board[y*8+x]; if(c==='.') run++; else { if(run){ row+=run; run=0; } row+=c; } } if(run) row+=run; rows.push(row); }
+    let cs=(s.castle.K?'K':'')+(s.castle.Q?'Q':'')+(s.castle.k?'k':'')+(s.castle.q?'q':''); if(!cs) cs='-';
+    const ep=s.ep?'abcdefgh'[s.ep[0]]+(8-s.ep[1]):'-';
+    return rows.join('/')+' '+s.turn+' '+cs+' '+ep+' '+(s.half||0)+' '+(s.full||1);
+  }
+  function algSq(x,y){ return 'abcdefgh'[x]+(8-y); }
+  function moveUci(mv){ return algSq(mv.from[0],mv.from[1])+algSq(mv.to[0],mv.to[1])+(mv.promo||''); }
+
+  // ---- a small onboard computer (material + square tables, alpha-beta) ----
+  const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
+  const PST={
+    p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b:[-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r:[0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q:[-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k:[-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+  };
+  function pstAt(t,i,wh){ const tab=PST[t]; if(!tab) return 0; return tab[wh?i:(63-i)]||0; }
+  function evalSide(bd,wh){
+    let v=0;
+    for(let i=0;i<64;i++){ const p=bd[i]; if(p==='.'||white(p)!==wh) continue; const t=p.toLowerCase(); v+=VAL[t]||0; v+=pstAt(t,i,wh); }
+    return v;
+  }
+  function evalPos(s){ return evalSide(s.board,true)-evalSide(s.board,false); }
+  let nodes=0;
+  function search(s,depth,a,b){
+    nodes++;
+    if(nodes>14000) return evalPos(s);
+    const ms=legal(s);
+    if(!ms.length){ if(inCheck(s,s.turn==='w')) return s.turn==='w'?(-20000+depth):(20000-depth); return 0; }
+    if(depth<=0) return evalPos(s);
+    ms.sort(function(x,y){
+      const cx=s.board[y.to[1]*8+y.to[0]]!=='.'?1:0, cy=s.board[x.to[1]*8+x.to[0]]!=='.'?1:0;
+      return (cy-cx) || ((y.promo?1:0)-(x.promo?1:0));
+    });
+    if(s.turn==='w'){
+      let best=-99999;
+      for(let i=0;i<ms.length;i++){ const v=search(make(s,ms[i]),depth-1,a,b); if(v>best) best=v; if(best>a) a=best; if(a>=b) break; }
+      return best;
+    }
+    let best=99999;
+    for(let i=0;i<ms.length;i++){ const v=search(make(s,ms[i]),depth-1,a,b); if(v<best) best=v; if(best<b) b=best; if(a>=b) break; }
+    return best;
+  }
+  function cpuPick(s,level){
+    const ms=legal(s); if(!ms.length) return null;
+    if(level==='easy' && Math.random()<0.45) return ms[(Math.random()*ms.length)|0];
+    const depth=level==='hard'?3:level==='easy'?1:2;
+    nodes=0;
+    let best=null, bestV=s.turn==='w'?-99999:99999;
+    const ordered=ms.slice().sort(function(x,y){
+      const cx=s.board[y.to[1]*8+y.to[0]]!=='.'?1:0, cy=s.board[x.to[1]*8+x.to[0]]!=='.'?1:0;
+      return cy-cx;
+    });
+    for(let i=0;i<ordered.length;i++){
+      const v=search(make(s,ordered[i]), depth-1, -99999, 99999);
+      const better=s.turn==='w'?v>bestV:v<bestV;
+      if(best==null||better||(v===bestV&&Math.random()<0.2)){ best=ordered[i]; bestV=v; }
+    }
+    return best||ms[0];
+  }
+
+  // A refusal note stays until the next room change or the next tap.
+  function say(e){ note=e&&e.message?e.message:''; render(); }
+  // Every change of the tournament is one room move (only a seated person may write it).
+  function save(){ if(!ROOM||!rs||!rs.me||!rs.me.seat) return Promise.resolve(); return gifos.room.move('chess', T).catch(say); }
+  function settingsOf(){ return Object.assign({ clock:'5+0', shuffle:true, cpu:'medium', side:'w' }, T.settings||{}); }
+  // Opening the tournament is asking to play: once. The room seats, lines up or asks the host.
+  function joinLobby(){ if(ROOM) gifos.room.join().catch(say); }
+  function addCpu(){
+    if(T.started||T.cpu) return;
+    T.cpu=true; save(); render();
+  }
+  function makeMatch(a,b){
+    const spec=clockSpec();
+    const m={ id:'m'+Math.random().toString(36).slice(2,8), a:a, b:b, board:START, turn:'w', winner:null, draw:null,
+      castle:{K:true,Q:true,k:true,q:true}, ep:null, half:0, full:1, last:null,
+      clock: spec?{ w:spec.base, b:spec.base, inc:spec.inc, last:Date.now() }:null };
+    if(!b){ m.winner=a; } return m;
+  }
+  function startTournament(){
+    let ps=lobbyPlayers().map(function(x){ return x.cpu?{id:'cpu',name:'Computer',cpu:true}:{id:x.id,name:x.name}; }); if(ps.length<2) return;
+    if(T.settings&&T.settings.shuffle){ for(let i=ps.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=ps[i]; ps[i]=ps[j]; ps[j]=t; } }
+    const matches=[]; for(let i=0;i<ps.length;i+=2){ matches.push(makeMatch(ps[i], ps[i+1]||null)); }
+    T.started=true; T.rounds=[matches]; T.round=0; save();
+    const mine=matches.find(function(m){ return mySeat(m); });
+    if(mine && mine.b){ viewMatch=mine.id; }
+    render(); queueCpu();
+  }
+  function playComputer(){
+    const side=(T.settings&&T.settings.side)||'w';
+    const cpu={id:'cpu', name:'Computer', cpu:true};
+    if(!mySeatNo()) return;
+    const human={id:me.id, name:me.name};
+    const pick=side==='random'?(Math.random()<0.5?'w':'b'):side;
+    T.cpu=true;
+    T.settings=Object.assign({}, settingsOf(), {shuffle:false});
+    const spec=clockSpec();
+    const a=pick==='w'?human:cpu, b=pick==='w'?cpu:human;
+    const m=makeMatch(a,b);
+    T.started=true; T.rounds=[[m]]; T.round=0; viewMatch=m.id; sel=null; hint=null; promo=null;
+    save(); render(); queueCpu();
+  }
+  function mySeatNo(){ return !!(rs&&rs.me&&rs.me.seat); }
+  function curMatches(){ return T.rounds[T.round]||[]; }
+  function advance(){
+    const ms=curMatches(); if(!ms.every(function(m){ return m.winner||m.draw; })) return;
+    if(ms.some(function(m){ return m.draw && !m.winner; })) return; // a drawn match must rematch first
+    const winners=ms.map(function(m){ return m.winner; }).filter(Boolean);
+    if(winners.length<=1){ save(); return; }
+    const next=[]; for(let i=0;i<winners.length;i+=2){ next.push(makeMatch(winners[i], winners[i+1]||null)); }
+    T.rounds=T.rounds.concat([next]); T.round++; save();
+  }
+  function rematch(m){
+    const n=makeMatch(m.a,m.b); n.id=m.id;
+    const ms=curMatches();
+    for(let i=0;i<ms.length;i++) if(ms[i].id===m.id) ms[i]=n;
+    viewMatch=n.id; sel=null; hint=null; promo=null; save(); render(); queueCpu();
+  }
+  function resetTournament(){
+    T.started=false; T.rounds=[]; T.round=0; viewMatch=null; sel=null; hint=null; promo=null;
+    T.cpu=false;
+    save();
+  }
+  function mySeat(m){ return m.a&&m.a.id===me.id?'w':m.b&&m.b.id===me.id?'b':null; }
+  function remaining(m,side){ if(!m.clock) return null; let r=m.clock[side]; if(m.turn===side&&!m.winner&&!m.draw) r-=Date.now()-turnStart(m); return r; }
+  function flagFall(m){
+    if(!m.clock||m.winner||m.draw) return false;
+    if(remaining(m,'w')<=0){ m.winner=m.b; m.draw=null; } else if(remaining(m,'b')<=0){ m.winner=m.a; m.draw=null; } else return false;
+    save(); advance(); render(); return true;
+  }
+  function writeState(m,s){ m.board=s.board; m.turn=s.turn; m.castle=s.castle; m.ep=s.ep; m.half=s.half; m.full=s.full; }
+  function applyMv(m,mv){
+    if(m.clock){ const now=Date.now(); const seat=m.turn;
+      m.clock[seat]-=now-turnStart(m);
+      if(m.clock[seat]<=0){ flagFall(m); return; }
+      m.clock[seat]+=m.clock.inc||0; m.clock.last=now; }
+    const s=make(gameOf(m), mv);
+    writeState(m,s);
+    m.last={from:mv.from, to:mv.to};
+    const st=statusOf(s);
+    if(st==='mate'){ m.winner=m.turn==='b'?m.a:m.b; m.draw=null; }
+    else if(st==='stale'){ m.draw='stalemate'; m.winner=null; }
+    save(); if(m.winner) advance(); sel=null; hint=null; promo=null; render(); queueCpu();
+  }
+  function doMove(m,fx,fy,tx,ty,pr){
+    const seat=mySeat(m); if(seat!==m.turn) return;
+    const ms=legal(gameOf(m)).filter(function(mv){ return mv.from[0]===fx&&mv.from[1]===fy&&mv.to[0]===tx&&mv.to[1]===ty; });
+    if(!ms.length) return;
+    if(ms.length>1 && !pr){ promo={m:m, from:[fx,fy], to:[tx,ty], opts:ms}; render(); return; }
+    const mv=pr? ms.find(function(x){ return x.promo===pr; })||ms[0] : ms[0];
+    applyMv(m,mv);
+  }
+  function claimLeft(m){
+    const seat=mySeat(m); if(!seat||m.winner||m.draw) return;
+    const foe=seat==='w'?m.b:m.a; if(!foe||foe.cpu||!chGone(foe.id)) return;
+    m.winner=seat==='w'?m.a:m.b; m.draw=null; save(); advance(); sel=null; render();
+  }
+  function resign(m){
+    const seat=mySeat(m); if(!seat||m.winner||m.draw) return;
+    m.winner=seat==='w'?m.b:m.a; m.draw=null; save(); advance(); sel=null; render();
+  }
+  function queueCpu(){
+    if(cpuBusy) return;
+    const m=viewMatch&&findMatch(viewMatch); if(!m||m.winner||m.draw) return;
+    const side=m.turn==='w'?m.a:m.b; if(!side||!side.cpu) return;
+    cpuBusy=true;
+    const level=(T.settings&&T.settings.cpu)||'medium';
+    const cpuId=side.id;
+    setTimeout(function(){
+      cpuBusy=false;
+      const cur=findMatch(m.id);
+      if(!cur||cur.winner||cur.draw) return;
+      const pl=cur.turn==='w'?cur.a:cur.b;
+      if(!pl||!pl.cpu||pl.id!==cpuId) return;
+      const mv=cpuPick(gameOf(cur), level); if(mv) applyMv(cur,mv);
+    }, level==='hard'?280:160);
+  }
+
+  function algList(s){ return legal(s).map(moveUci); }
+  function legalMoves(bd,turn){ // kept name: Hint uses FEN + this list
+    return legal(typeof bd==='string'?gameOf({board:bd,turn:turn}):bd).map(function(mv){ return {uci:moveUci(mv), from:mv.from, to:mv.to, promo:mv.promo}; });
+  }
+  function askHint(m){
+    const seat=mySeat(m); if(!seat||seat!==m.turn||m.winner||m.draw||hinting) return;
+    if(!(window.gifos&&gifos.ai)){ hint={errKey:'hint.err.noai'}; render(); return; }
+    const s=gameOf(m); const list=legalMoves(s);
+    if(!list.length){ hint={errKey:'hint.err.none'}; render(); return; }
+    hinting=true; hint=null; render();
+    const side=m.turn==='w'?'White':'Black';
+    const sys='You are a strong chess coach. You are given a position as FEN plus the EXACT list of legal moves in coordinate (UCI) notation. Choose the single strongest move for '+side+'. Reply with ONLY compact JSON and nothing else: {"move":"<one move copied verbatim from the legal list>","why":"<one short plain-language sentence>"}.';
+    const usr='FEN: '+toFEN(s)+'\nLegal moves: '+list.map(function(l){return l.uci;}).join(' ')+'\nPick the best move for '+side+'.';
+    gifos.ai.chat({ model:'smartest', temperature:0, messages:[{role:'system',content:sys},{role:'user',content:usr}] })
+      .then(function(r){
+        const txt=((r&&r.text)||'').trim(); let uci=null, why='';
+        try{ const j=JSON.parse(txt.replace(/```json|```/g,'').trim()); uci=String(j.move||'').trim().toLowerCase(); why=j.why||''; }catch(e){}
+        if(!uci){ const mm=txt.toLowerCase().match(/[a-h][1-8][a-h][1-8][qrbn]?/); if(mm) uci=mm[0]; }
+        let pick=list.find(function(l){return l.uci===uci;}) || list.find(function(l){return l.uci.slice(0,4)===uci;});
+        if(!pick){ pick=list[0]; why=why||tx('hint.safe'); }
+        const cur=findMatch(viewMatch);
+        if(cur&&cur.id===m.id&&cur.turn===m.turn&&!cur.winner&&!cur.draw) hint={ from:pick.from, to:pick.to, why:why, uci:pick.uci };
+      })
+      .catch(function(e){ const msg=String((e&&e.message)||e);
+        hint={ errKey: /NOT_CONFIGURED/.test(msg) ? 'hint.err.setup' : 'hint.err.fail' };
+      })
+      .then(function(){ hinting=false; render(); });
+  }
+
+  function render(){
+    view.innerHTML='';
+    if(!ROOM){ const w=document.createElement('p'); w.className='hint'; w.textContent=tx('needsNewer'); view.appendChild(w); statusEl.textContent=tx('needsNewer'); return; }
+    if(!T.started){ renderLobby(); return; }
+    if(viewMatch){ renderBoard(); return; }
+    renderBracket();
+  }
+  function renderLobby(){
+    const inList=mySeatNo(); const here=lobbyPlayers();
+    const d=document.createElement('div'); d.className='lobby';
+    const cpuBtn=document.createElement('button'); cpuBtn.className='playcpu'; cpuBtn.textContent=tx('play.cpu'); cpuBtn.onclick=playComputer;
+    d.appendChild(cpuBtn);
+    const st=document.createElement('div'); st.className='settings';
+    st.innerHTML='<h3>'+esc(tx('vs.title'))+'</h3><div class="hint">'+esc(tx('vs.hint'))+'</div>';
+    function addSel(label, key, opts, def){
+      const row=document.createElement('label'); row.appendChild(document.createTextNode(label+' '));
+      const selEl=document.createElement('select');
+      opts.forEach(function(c){ const o=document.createElement('option'); o.value=c[0]; o.textContent=tx(c[1]); selEl.appendChild(o); });
+      selEl.value=(T.settings&&T.settings[key])||def;
+      selEl.onchange=function(){ T.settings=Object.assign({},settingsOf()); T.settings[key]=selEl.value; save(); };
+      row.appendChild(selEl); st.appendChild(row);
+    }
+    addSel(tx('vs.strength'), 'cpu', CPUS, 'medium');
+    addSel(tx('vs.side'), 'side', [['w','side.white'],['b','side.black'],['random','side.random']], 'w');
+    d.appendChild(st);
+    const split=document.createElement('div'); split.className='split'; split.textContent=tx('tourney.or'); d.appendChild(split);
+    const p=document.createElement('p'); p.textContent=tx('tourney.intro'); d.appendChild(p);
+    const ul=document.createElement('ul'); ul.className='players';
+    here.forEach(function(pl){ const li=document.createElement('li'); li.textContent=pl.cpu?tx('player.cpu',{name:nameOf(pl)}):pl.id===me.id?tx('player.you',{name:pl.name}):pl.away?tx('player.away',{name:pl.name}):pl.name; ul.appendChild(li); });
+    d.appendChild(ul);
+    const ts=document.createElement('div'); ts.className='settings';
+    ts.innerHTML='<h3>'+esc(tx('settings.title'))+'</h3><div class="hint">'+esc(tx('settings.hint'))+'</div>';
+    (function(){
+      const row=document.createElement('label'); row.appendChild(document.createTextNode(tx('settings.clock')+' '));
+      const selEl=document.createElement('select');
+      CLOCKS.forEach(function(c){ const o=document.createElement('option'); o.value=c[0]; o.textContent=tx(c[1]); selEl.appendChild(o); });
+      selEl.value=settingsOf().clock; selEl.onchange=function(){ T.settings=Object.assign({},settingsOf(),{clock:selEl.value}); save(); };
+      row.appendChild(selEl); ts.appendChild(row);
+    })();
+    const shl=document.createElement('label'); const shc=document.createElement('input'); shc.type='checkbox';
+    shc.checked=settingsOf().shuffle!==false;
+    shc.onchange=function(){ T.settings=Object.assign({},settingsOf(),{shuffle:shc.checked}); save(); };
+    shl.appendChild(shc); shl.appendChild(document.createTextNode(' '+tx('settings.shuffle')));
+    ts.appendChild(shl); d.appendChild(ts);
+    const jb=document.createElement('button'); jb.textContent=inList?tx('join.in',{n:here.length}):tx('join'); jb.onclick=joinLobby; jb.disabled=inList;
+    d.appendChild(jb);
+    const role=rs&&rs.me?rs.me.role:'watcher';
+    const rh=document.createElement('div'); rh.className='hint'; rh.textContent=note||(role==='waiting'?tx('hint.line'):role==='asking'?tx('hint.asking'):role==='watcher'?tx('hint.watch'):''); if(rh.textContent) d.appendChild(rh);
+    if(!T.cpu&&inList){
+      const ac=document.createElement('button'); ac.className='ghost'; ac.textContent=tx('add.cpu'); ac.onclick=addCpu; d.appendChild(ac);
+    }
+    if(inList&&here.length>=2){ const sb=document.createElement('button'); sb.textContent=tx('start'); sb.onclick=startTournament; d.appendChild(sb); }
+    view.appendChild(d);
+    statusEl.textContent=tx('status.lobby',{n:here.length});
+  }
+  function renderBracket(){
+    const wrap=document.createElement('div'); wrap.className='bracket';
+    T.rounds.forEach(function(ms){ const rd=document.createElement('div'); rd.className='round';
+      ms.forEach(function(m){ const el=document.createElement('div'); el.className='match'+(mySeat(m)?' mine':'');
+        const an=m.a?nameOf(m.a):'—', bn=m.b?nameOf(m.b):tx('bracket.bye');
+        el.innerHTML='<div class="'+(m.winner&&m.winner.id===(m.a&&m.a.id)?'w':'')+'">'+esc(an)+'</div><div class="'+(m.winner&&m.b&&m.winner.id===m.b.id?'w':'')+'">'+esc(bn)+(m.draw?tx('bracket.draw'):'')+'</div>';
+        el.onclick=function(){ viewMatch=m.id; sel=null; hint=null; promo=null; render(); queueCpu(); };
+        rd.appendChild(el); });
+      wrap.appendChild(rd); });
+    view.appendChild(wrap);
+    const last=(T.rounds[T.rounds.length-1]||[]);
+    const champ=last.length===1 && last[0].winner && !last[0].draw;
+    statusEl.textContent=champ?tx('status.champion',{name:esc(nameOf(last[0].winner))}):tx('status.round',{n:T.round+1});
+    const actions=document.createElement('div'); actions.className='actions';
+    const nt=document.createElement('button'); nt.className='ghost'; nt.textContent=tx('new'); nt.onclick=resetTournament; actions.appendChild(nt);
+    view.appendChild(actions);
+  }
+  function fmtClock(ms){ ms=Math.max(0,ms|0); const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+  function clockRow(m,side){
+    const el=document.createElement('div'); el.className='clock'+(m.turn===side&&!m.winner&&!m.draw?' live':'');
+    const who=side==='w'?m.a:m.b; const r=remaining(m,side);
+    el.textContent=(side==='w'?'⚪ ':'⚫ ')+(who?nameOf(who):'?')+'  '+fmtClock(r);
+    if(r<30000) el.classList.add('low'); el.dataset.side=side; return el;
+  }
+  function sqSize(){ const w=Math.min(document.documentElement.clientWidth-24, 420); return Math.max(28, Math.min(48, Math.floor(w/8))); }
+  function renderBoard(){
+    const m=findMatch(viewMatch); if(!m){ viewMatch=null; return render(); }
+    const back=document.createElement('button'); back.className='back'; back.textContent=tx('back'); back.onclick=function(){ viewMatch=null; sel=null; hint=null; promo=null; render(); }; view.appendChild(back);
+    const seat=mySeat(m); const s=gameOf(m); const bd=s.board;
+    const flip=seat==='b';
+    const files=document.createElement('div'); files.className='files';
+    files.textContent=flip?'hgfedcba':'abcdefgh';
+    if(m.clock) view.appendChild(clockRow(m, seat==='b'?'w':'b'));
+    const dests = sel ? legal(s).filter(function(mv){ return mv.from[0]===sel[0]&&mv.from[1]===sel[1]; }) : [];
+    const stNow=statusOf(s); const kp=kingPos(bd,s.turn==='w');
+    const board=document.createElement('div'); board.className='board'; board.style.setProperty('--sq', sqSize()+'px');
+    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+      const rx=flip?7-x:x, ry=flip?7-y:y;
+      const sq=document.createElement('div'); sq.className='sq '+(((rx+ry)%2)?'d':'l');
+      const p=bd[ry*8+rx]; if(p!=='.'){ sq.textContent=GLYPH[p]||GLYPH[p.toLowerCase()]; sq.classList.add(p>='A'&&p<='Z'?'pw':'pb'); }
+      if(sel&&sel[0]===rx&&sel[1]===ry) sq.classList.add('sel');
+      const hit=dests.filter(function(c){ return c.to[0]===rx&&c.to[1]===ry; });
+      if(hit.length){ sq.classList.add('mv'); if(p!=='.'||hit[0].ep) sq.classList.add('cap'); }
+      if(m.last&&((m.last.from[0]===rx&&m.last.from[1]===ry)||(m.last.to[0]===rx&&m.last.to[1]===ry))) sq.classList.add('last');
+      if((stNow==='check'||stNow==='mate')&&kp&&kp[0]===rx&&kp[1]===ry) sq.classList.add('check');
+      if(hint&&seat===m.turn&&!m.winner&&!m.draw){ if(hint.from&&hint.from[0]===rx&&hint.from[1]===ry) sq.classList.add('hintf'); if(hint.to&&hint.to[0]===rx&&hint.to[1]===ry) sq.classList.add('hintt'); }
+      sq.onclick=(function(cx,cy){ return function(){
+        note='';
+        if(m.winner||m.draw||seat!==m.turn) return;
+        if(sel){ const opts=legal(s).filter(function(mv){ return mv.from[0]===sel[0]&&mv.from[1]===sel[1]&&mv.to[0]===cx&&mv.to[1]===cy; });
+          if(opts.length){ doMove(m,sel[0],sel[1],cx,cy); return; } sel=null; }
+        if(s.turn===seat && (seat==='w'?white(bd[cy*8+cx]):black(bd[cy*8+cx]))) sel=[cx,cy];
+        render();
+      }; })(rx,ry);
+      board.appendChild(sq);
+    }
+    if(promo&&promo.m&&promo.m.id===m.id){
+      const box=document.createElement('div'); box.className='promo';
+      [['q','promo.queen'],['r','promo.rook'],['b','promo.bishop'],['n','promo.knight']].forEach(function(pr){
+        const b=document.createElement('button'); b.textContent=GLYPH[pr[0]]; b.title=tx(pr[1]);
+        b.onclick=function(){ const P=promo; promo=null; doMove(P.m,P.from[0],P.from[1],P.to[0],P.to[1],pr[0]); };
+        box.appendChild(b);
+      });
+      board.appendChild(box);
+    }
+    view.appendChild(board);
+    view.appendChild(files);
+    if(m.clock) view.appendChild(clockRow(m, seat==='b'?'b':'w'));
+    if(seat&&seat===m.turn&&!m.winner&&!m.draw){
+      const hb=document.createElement('div'); hb.className='hintbar';
+      const hbtn=document.createElement('button'); hbtn.className='ghost';
+      hbtn.textContent=hinting?tx('hint.thinking'):tx('hint.button'); hbtn.disabled=hinting;
+      hbtn.onclick=function(){ askHint(m); };
+      hb.appendChild(hbtn);
+      const why=document.createElement('div'); why.className='why';
+      if(hinting) why.textContent=tx('hint.reading');
+      else if(hint&&hint.errKey) why.textContent=tx(hint.errKey);
+      else if(hint&&hint.uci){ const mv=hint.uci.slice(0,2)+'→'+hint.uci.slice(2); why.textContent=hint.why?tx('hint.suggestedWhy',{move:mv,why:hint.why}):tx('hint.suggested',{move:mv}); }
+      else why.textContent=tx('hint.ask');
+      hb.appendChild(why); view.appendChild(hb);
+    }
+    const actions=document.createElement('div'); actions.className='actions';
+    if(seat&&!m.winner&&!m.draw){ const rs=document.createElement('button'); rs.className='ghost'; rs.textContent=tx('resign'); rs.onclick=function(){ resign(m); }; actions.appendChild(rs); }
+    const foe=seat?(seat==='w'?m.b:m.a):null;
+    if(seat&&!m.winner&&!m.draw&&foe&&!foe.cpu&&chGone(foe.id)){ const cl=document.createElement('button'); cl.className='claim'; cl.textContent=tx('claim.left',{name:esc(nameOf(foe))}); cl.onclick=function(){ claimLeft(m); }; actions.appendChild(cl); }
+    if(m.draw && seat){ const rm=document.createElement('button'); rm.textContent=tx('rematch'); rm.onclick=function(){ rematch(m); }; actions.appendChild(rm); }
+    view.appendChild(actions);
+    statusEl.textContent = m.winner ? tx('status.winner',{name:esc(nameOf(m.winner))})
+      : m.draw ? tx(m.draw==='stalemate'?'status.drawStalemate':'status.drawOther')
+      : tx('status.vs',{ state: seat? (m.turn===seat?tx(stNow==='check'?'status.yourMoveCheck':'status.yourMove',{side:tx(seat==='w'?'side.white':'side.black')}):((m.turn==='w'?m.a:m.b)&& (m.turn==='w'?m.a:m.b).cpu?tx('status.cpuThinking'):tx('status.waiting'))) : tx('status.spectating'),
+          a:esc(m.a?nameOf(m.a):'?'), b:esc(m.b?nameOf(m.b):'?') });
+  }
+  setInterval(function(){
+    if(!viewMatch) return; const m=findMatch(viewMatch); if(!m||!m.clock||m.winner||m.draw) return;
+    if(mySeat(m)&&flagFall(m)) return;
+    view.querySelectorAll('.clock').forEach(function(el){
+      const side=el.dataset.side, who=side==='w'?m.a:m.b, r=remaining(m,side);
+      el.textContent=(side==='w'?'⚪ ':'⚫ ')+(who?nameOf(who):'?')+'  '+fmtClock(r);
+      el.classList.toggle('low',r<30000);
+      el.classList.toggle('live',m.turn===side&&!m.winner&&!m.draw);
+    });
+  }, 500);
+  function findMatch(id){ for(let ri=0;ri<T.rounds.length;ri++){ const r=T.rounds[ri]; for(let i=0;i<r.length;i++){ if(r[i].id===id) return r[i]; } } return null; }
+  const esc=function(s){ return String(s).replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); };
+  // Nothing that calls tx runs before the catalog has loaded.
+  function start(){
+    db.subscribe(function(items){ const t=items.find(function(x){return x.id==='t';}); if(t){ T=t; T.settings=settingsOf(); }
+      curMatches().forEach(function(m){ if(m&&!m.winner&&!m.draw) turnStart(m); }); render(); queueCpu(); });
+    if(ROOM) gifos.room.subscribe(function(s){
+      rs=s; note=''; if(s.me&&s.me.id) me={ id:s.me.id, name:s.me.name||'You' };
+      if(!joined&&s.me&&s.me.role==='watcher'){ joined=true; joinLobby(); }
+      render(); queueCpu();
+    });
+    render();
+    if(window.gifos&&gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); render(); });
+  }
+  if(window.gifos&&gifos.i18n) gifos.i18n.load().then(function(){ applyI18n(); start(); }); else start();
+  window.__chess={
+    state:function(){ return { started:T.started, cpu:!!T.cpu, round:T.round, players:lobbyPlayers().map(function(x){ return x.id; }), matches:curMatches().map(function(m){ return { id:m.id, a:m.a&&m.a.id, b:m.b&&m.b.id, board:m.board, turn:m.turn, winner:m.winner&&m.winner.id, draw:m.draw }; }), room:rs?{ me:rs.me, seats:rs.seats, turn:rs.turn, round:rs.round, live:rs.live, kind:rs.kind }:null, room_api:ROOM }; },
+    legal:function(m){ return legal(gameOf(m||{board:START,turn:'w'})).map(moveUci); },
+    status:function(m){ return statusOf(gameOf(m)); },
+    fen:function(m){ return toFEN(gameOf(m||{board:START,turn:'w'})); },
+    cpuPick:function(m,lv){ const mv=cpuPick(gameOf(m), lv||'medium'); return mv&&moveUci(mv); }
+  };
+</script>

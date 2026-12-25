@@ -1,0 +1,30 @@
+{
+  "gifos": "1.0",
+  "appId": "imposter",
+  "name": "Odd Word Out",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    59,
+    165,
+    93
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "minBuild": 9072,
+  "data": {
+    "party": {
+      "visibility": "read-write"
+    }
+  },
+  "room": {
+    "seats": 16,
+    "min": 1,
+    "turns": "free",
+    "moves": []
+  },
+  "theme": "full"
+}

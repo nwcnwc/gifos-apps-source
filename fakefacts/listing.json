@@ -1,0 +1,24 @@
+{
+  "tagline": "Everyone invents a lie, the truth hides among them, and you vote for the real one.",
+  "description": "Needs 3 or more players, each on their own phone. In About Us mode, one player is the subject and types the true answer while everyone else types a fake. In Weird But True mode you all invent believable lies for real trivia. Lock in an answer of up to 60 characters, then read the options aloud and tap the one you think is true.\n\nYou score for spotting the truth, and extra if someone picks your lie. Tap Invite in the bar above the app and send the link; friends appear as chips and you pick a mode to start.\n\nEvery Home Screen has Fake Facts in its IRL Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games",
+    "Social"
+  ],
+  "tags": [
+    "party game",
+    "bluffing",
+    "trivia",
+    "phones",
+    "group"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/fakefacts",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

@@ -1,0 +1,24 @@
+{
+  "tagline": "A private chat with the language models you set up on this computer.",
+  "description": "Type a question and tap Send. Choose Cheapest or Smartest to pick which model answers. New chat starts a fresh thread and keeps the old one, and History lists every chat and lets you search them.\n\nIf no model is set up yet, GifOS walks you through it when you send a question. This app never sees your key. Chats stay on this device, and Invite does not show anyone your history.\n\nEvery Home Screen has Ask AI in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Productivity",
+    "Utilities"
+  ],
+  "tags": [
+    "ai",
+    "chat",
+    "assistant",
+    "questions",
+    "private"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/askai",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

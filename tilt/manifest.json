@@ -1,0 +1,21 @@
+{
+  "gifos": "1.0",
+  "appId": "tilt",
+  "name": "Tilt",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    232,
+    163,
+    60
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": [],
+    "motion": true,
+    "fullscreen": true
+  },
+  "theme": "full",
+  "minBuild": 9072
+}

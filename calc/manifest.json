@@ -1,0 +1,27 @@
+{
+  "gifos": "1.0",
+  "appId": "calc",
+  "name": "Calculator",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    92,
+    200,
+    255
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "data": {
+    "calc": {
+      "visibility": "read-write"
+    },
+    "prefs": {
+      "visibility": "private"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9072
+}

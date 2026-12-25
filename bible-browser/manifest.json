@@ -1,0 +1,41 @@
+{
+  "gifos": "1.0",
+  "appId": "bible",
+  "name": "Bible Browser",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    200,
+    162,
+    75
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": [
+      "text.recoveryversion.bible"
+    ],
+    "pool": [
+      "text.recoveryversion.bible"
+    ]
+  },
+  "minBuild": 9072,
+  "data": {
+    "nav": {
+      "visibility": "read-write"
+    },
+    "prefs": {
+      "visibility": "private"
+    },
+    "pages": {
+      "visibility": "private"
+    }
+  },
+  "lead": [
+    {
+      "collection": "nav",
+      "id": "nav"
+    }
+  ],
+  "theme": "vars"
+}

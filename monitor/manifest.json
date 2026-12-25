@@ -1,0 +1,20 @@
+{
+  "gifos": "1.0",
+  "appId": "monitor",
+  "name": "Monitor",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    60,
+    160,
+    200
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "system": "monitor",
+  "theme": "full",
+  "minBuild": 9072
+}

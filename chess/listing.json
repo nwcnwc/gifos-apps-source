@@ -1,0 +1,23 @@
+{
+  "tagline": "Play chess against the computer, or run a knockout tournament with friends.",
+  "description": "Play the computer at Easy, Medium or Hard as White, Black or random. The engine works without the network. If you have a Smartest model set up in Settings, Hint suggests a move.\n\nFor a tournament, tap Invite in the bar above the app so friends appear in the lobby, choose a time control, and tap Start tournament. Winners advance until one champion remains, and you can add a computer player to fill a seat. Castling, en passant and promotion all work.\n\nEvery Home Screen has Chess Tournament in its Games folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "chess",
+    "tournament",
+    "board game",
+    "strategy",
+    "computer opponent"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/chess",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

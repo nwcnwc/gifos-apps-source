@@ -1,0 +1,24 @@
+{
+  "tagline": "Crack a cookie for a short piece of advice, and keep the ones you like.",
+  "description": "Tap Crack a cookie to get a new line of advice, and Keep it to add it to your Kept fortunes list at the bottom. The advice comes from adviceslip.com over the internet, and the app never makes up a line. If you are offline, it tells you so.\n\nTap Invite in the bar above the app to share the kept list, so a room can collect fortunes together.\n\nEvery Home Screen has Fortune in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Social",
+    "Utilities"
+  ],
+  "tags": [
+    "advice",
+    "fortune",
+    "quotes",
+    "fun",
+    "keepsakes"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/fortune",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

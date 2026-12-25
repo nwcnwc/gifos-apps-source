@@ -1,0 +1,26 @@
+{
+  "gifos": "1.0",
+  "appId": "reader",
+  "name": "Reader",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    255,
+    170,
+    90
+  ],
+  "capabilities": {
+    "db": true,
+    "ai": [
+      "tts"
+    ],
+    "network": []
+  },
+  "data": {
+    "texts": {
+      "visibility": "private"
+    }
+  },
+  "theme": "full",
+  "minBuild": 9072
+}

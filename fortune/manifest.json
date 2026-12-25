@@ -1,0 +1,25 @@
+{
+  "gifos": "1.0",
+  "appId": "fortune",
+  "name": "Fortune",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    255,
+    206,
+    107
+  ],
+  "capabilities": {
+    "db": true,
+    "network": [
+      "api.adviceslip.com"
+    ]
+  },
+  "data": {
+    "fortunes": {
+      "visibility": "read-write"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9072
+}

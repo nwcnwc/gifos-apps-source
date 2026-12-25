@@ -1,0 +1,23 @@
+{
+  "tagline": "Your personal room, the private room you share with each contact, and the rooms you host.",
+  "description": "Your personal room is always yours. Invite someone with a link or a QR code and the two of you get a private room that only you can use. Tap Call and their personal room rings.\n\nHosted rooms whose host key is on this device are listed too.\n\nYour rooms and contacts stay on this device, so GifOS opens its own signed page instead of running this app in its sandbox.\n\nEvery Home Screen has Rooms. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Social"
+  ],
+  "tags": [
+    "rooms",
+    "contacts",
+    "call",
+    "private",
+    "invite"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/rooms",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

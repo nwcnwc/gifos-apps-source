@@ -1,0 +1,22 @@
+{
+  "gifos": "1.0",
+  "appId": "timer",
+  "name": "Stopwatch",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    255,
+    120,
+    120
+  ],
+  "capabilities": {
+    "db": true
+  },
+  "data": {
+    "clock": {
+      "visibility": "private"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9072
+}

@@ -1,0 +1,41 @@
+{
+  "gifos": "1.0",
+  "appId": "taketurns",
+  "name": "Take Turns",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    92,
+    200,
+    168
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": [],
+    "stage": true
+  },
+  "minBuild": 9072,
+  "data": {
+    "turns": {
+      "visibility": "read-write"
+    },
+    "plan": {
+      "visibility": "read-write"
+    },
+    "mid": {
+      "visibility": "read-write"
+    }
+  },
+  "lead": [
+    {
+      "collection": "turns",
+      "id": "state"
+    },
+    {
+      "collection": "plan",
+      "id": "plan"
+    }
+  ],
+  "theme": "vars"
+}

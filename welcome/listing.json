@@ -1,0 +1,23 @@
+{
+  "tagline": "A short tour of GifOS, with a checklist that stays saved in the app.",
+  "description": "Welcome is a set of cards covering the basics: apps are GIFs you can send with your work inside, Invite is how you play together, IRL Games is for game night, Add is how you make an app, and Steal copies one you like. The GifOS menu backs up the whole Home Screen as one file.\n\nCheck items off as you look around, open an app, invite a friend, make an app and back up. The ticks are still there when you open Welcome again. The checklist is yours alone and Invite does not share it.\n\nEvery Home Screen has Welcome on the Home Screen itself. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Utilities"
+  ],
+  "tags": [
+    "welcome",
+    "tour",
+    "guide",
+    "getting started",
+    "checklist"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/welcome",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

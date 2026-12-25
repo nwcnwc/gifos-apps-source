@@ -1,0 +1,259 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;min-height:100%;background:var(--bg,#0a0a0f);color:var(--text,#e0e0f0);font:14px system-ui}
+  body{display:flex;flex-direction:column;align-items:center}
+  header{width:100%;padding:12px 16px;font-weight:700;color:var(--accent,#ffd23c);background:var(--surface,#14141f);border-bottom:1px solid var(--border,#2a2a3f)}
+  .hud{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 10px 8px;padding:8px 12px;background:#2b2b2b;border:3px solid;border-color:#111 #6a6a6a #6a6a6a #111;border-radius:4px}
+  .lcd{font:700 22px/1 ui-monospace,Menlo,monospace;color:#ff3b30;background:#1a0909;padding:6px 10px;min-width:4.2em;text-align:center;border-radius:3px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+  .face{width:42px;height:42px;font-size:26px;line-height:1;border:3px solid;border-color:#eee #555 #555 #eee;background:#c0c0c0;border-radius:4px;cursor:pointer;padding:0}
+  .face:active{border-color:#555 #eee #eee #555}
+  .dens{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 10px}
+  .dens button,.bar button{padding:7px 12px;border:1px solid var(--border,#2a2a3f);border-radius:8px;background:var(--surface,#1c1c2b);color:var(--text,#e0e0f0);cursor:pointer;font:inherit}
+  .dens button.on,.bar button.on{background:var(--accent,#ffd23c);color:var(--onaccent,#2a2400);font-weight:700;border-color:transparent}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px}
+  .boardwrap{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 8px}
+  .grid{display:grid;gap:0;margin:8px auto;background:#808080;border:3px solid;border-color:#fff #808080 #808080 #fff;touch-action:manipulation}
+  .c{width:var(--cell,32px);height:var(--cell,32px);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;font-size:calc(var(--cell,32px)*0.55);line-height:1;background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;color:#111}
+  .c.rev{border:1px solid #8e8e8e;background:#b0b0b0;cursor:default;box-shadow:inset 1px 1px 0 #909090}
+  .c.mine{background:#d0d0d0}.c.blast{background:#e33}
+  .c.wrong{color:#c00;background:#bdbdbd}
+  .c.flash{background:#e8e8a8}
+  .n1{color:#0000ee}.n2{color:#008200}.n3{color:#ee0000}.n4{color:#000084}.n5{color:#840000}.n6{color:#008284}.n7{color:#000}.n8{color:#848484}
+  .status{margin:4px 12px 10px;min-height:18px;color:var(--muted,#8888aa);text-align:center;padding:0 10px}
+  .ask{margin:0 12px 12px;text-align:center;color:var(--muted,#8888aa)}
+  .ask button{margin:6px 4px 0;padding:7px 14px;border:0;border-radius:8px;background:var(--accent,#ffd23c);color:var(--onaccent,#2a2400);font-weight:700;cursor:pointer}
+  .ask .no{background:var(--surface,#14141f);color:var(--text,#e0e0f0);border:1px solid var(--border,#2a2a3f)}
+  .best{color:var(--muted,#8888aa);font-size:13px;margin:0 0 12px}
+  .dens button:hover,.bar button:hover{border-color:var(--accent,#ffd23c)}
+  .dens button:active,.bar button:active,.ask button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent,#ffd23c);outline-offset:2px}
+  /* A finger gets the full tap height on every button around the board. */
+  @media (pointer:coarse){
+    .dens button,.bar button,.ask button{min-height:var(--gifos-tap,44px)}
+    .face{width:var(--gifos-tap,44px);height:var(--gifos-tap,44px)}
+  }
+  /* A wide window that is short (a phone on its side, an app in a meeting): the counters and buttons sit to the left,
+     and the board scrolls on the right, so the buttons never leave the screen. */
+  @media (min-width:560px) and (max-height:500px){
+    header{display:none}
+    body{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-content:start;justify-items:center;min-height:100vh}
+    .hud,.dens,.bar,.status,.ask,.best{grid-column:1;max-width:340px}
+    .hud{margin-top:8px}
+    .boardwrap{grid-column:2;grid-row:1/span 6;max-height:100vh;justify-self:start;padding:0 8px}
+  }
+</style>
+<header data-i18n="title">Minesweeper</header>
+<div class="hud">
+  <div class="lcd" id="mines">015</div>
+  <button class="face" id="face" title="New game" data-i18n-title="new">🙂</button>
+  <div class="lcd" id="time">0:00</div>
+</div>
+<div class="dens" id="dens"></div>
+<div class="boardwrap"><div class="grid" id="grid"></div></div>
+<div class="bar">
+  <button id="mode">🚩 Flag mode: off</button>
+</div>
+<div class="status" id="status" data-i18n="loading">Loading…</div>
+<div class="ask" id="ask"></div>
+<div class="best" id="best"></div>
+<script>
+  const T = (k, p) => (window.gifos && gifos.i18n ? gifos.i18n.t(k, p) : k);
+  // Static markup keeps its English literal (shown until the catalog arrives, or on an older GifOS) and is
+  // tagged data-i18n / -ph / -title / -aria; applyI18n fills those from the catalog.
+  function applyI18n(){
+    if(!(window.gifos&&gifos.i18n)) return;
+    [['','textContent'],['-ph','placeholder'],['-title','title'],['-aria','aria-label']].forEach(function(a){
+      document.querySelectorAll('[data-i18n'+a[0]+']').forEach(function(e){
+        const v=T(e.getAttribute('data-i18n'+a[0]));
+        if(a[1]==='textContent') e.textContent=v; else e.setAttribute(a[1],v);
+      });
+    });
+  }
+  const db=gifos.db('mine');
+  const DENS={
+    easy:{id:'easy',w:9,h:9,n:10,key:'dens.easy'},
+    medium:{id:'medium',w:10,h:10,n:15,key:'dens.medium'},
+    hard:{id:'hard',w:16,h:16,n:40,key:'dens.hard'},
+    expert:{id:'expert',w:30,h:16,n:99,key:'dens.expert'}
+  };
+  function levelName(id){ return T(spec(id).key); }
+  let dens='medium', flagMode=false, me={id:'local',name:'You'};
+  let ask=null, skipClick=false, hold=null, faceHold=false;
+  function spec(id){ return DENS[id]||DENS.medium; }
+  function fresh(id){ const s=spec(id||dens); return { id:'game', dens:s.id, w:s.w, h:s.h, n:s.n, mines:null, rev:new Array(s.w*s.h).fill(false), flags:{}, over:false, win:false, t0:null, elapsed:0, hit:null }; }
+  function adopt(b){
+    if(!b) return fresh();
+    if(!b.w||!b.h){ b.w=10; b.h=10; b.n=Array.isArray(b.mines)?b.mines.length:15; b.dens=b.dens||'medium'; }
+    if(!b.rev||b.rev.length!==b.w*b.h) b.rev=new Array(b.w*b.h).fill(false);
+    if(!b.flags) b.flags={};
+    dens = DENS[b.dens] ? b.dens : (b.w===9?'easy':b.w===16&&b.h===16?'hard':b.w>=24?'expert':'medium');
+    return b;
+  }
+  let g=fresh(), stats={id:'stats', games:0, wins:0, best:{}};
+  const gridEl=document.getElementById('grid'), statusEl=document.getElementById('status');
+  function WH(){ return {w:g.w||10,h:g.h||10,n:g.n||15}; }
+  function nbrs(i){ const s=WH(),x=i%s.w,y=(i/s.w)|0,out=[]; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy)continue; const nx=x+dx,ny=y+dy; if(nx>=0&&nx<s.w&&ny>=0&&ny<s.h)out.push(ny*s.w+nx); } return out; }
+  function count(i){ if(!g.mines)return 0; let n=0; nbrs(i).forEach(function(j){ if(g.mines.indexOf(j)>=0)n++; }); return n; }
+  function genMines(safe){
+    const s=WH(); let ex=[safe].concat(nbrs(safe));
+    if(s.w*s.h-ex.length<s.n) ex=[safe];
+    const m=[], seen={}; ex.forEach(function(x){ seen[x]=1; });
+    while(m.length<s.n){ const r=Math.floor(Math.random()*s.w*s.h); if(!seen[r]){ seen[r]=1; m.push(r); } }
+    return m;
+  }
+  function inPlay(){ return !!(g.mines && !g.over); }
+  function elapsed(){ if(g.over) return g.elapsed||0; if(!g.t0) return 0; return Date.now()-g.t0; }
+  function fmt(ms){ const s=Math.min(9999,Math.floor(ms/1000)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  function pad3(n){ n=String(Math.abs(n|0)); return ('000'+n).slice(-3); }
+  function lcdMines(){ const s=WH(); const left=s.n-Object.keys(g.flags).length; return (left<0?'-':'')+pad3(left); }
+  function save(){ g.at=Date.now(); db.put(g); }
+  function flood(i){
+    const st=[i];
+    while(st.length){ const c=st.pop(); if(g.rev[c]||g.flags[c]) continue; g.rev[c]=true;
+      if(g.mines.indexOf(c)<0 && count(c)===0) nbrs(c).forEach(function(j){ if(!g.rev[j]&&!g.flags[j]) st.push(j); }); }
+  }
+  function finish(win, hit){
+    const el=g.t0?Date.now()-g.t0:(g.elapsed||0);
+    g.over=true; g.win=!!win; g.hit=hit==null?null:hit; g.elapsed=el; g.t0=g.t0||Date.now();
+    if(win){ const s=WH(); for(let i=0;i<s.w*s.h;i++){ if(g.mines.indexOf(i)>=0) g.flags[i]=g.flags[i]||me.name; } }
+    stats.games=(stats.games||0)+1; if(win){ stats.wins=(stats.wins||0)+1; const sec=Math.max(1,Math.round(g.elapsed/1000)); const prev=stats.best&&stats.best[g.dens]; if(!prev||sec<prev){ stats.best=Object.assign({},stats.best||{},{}); stats.best[g.dens]=sec; } }
+    db.put(stats); save(); render();
+  }
+  function reveal(i){
+    const s=WH(); if(g.over||g.rev[i]||g.flags[i]) return;
+    if(!g.mines){ g.mines=genMines(i); g.t0=Date.now(); }
+    if(g.mines.indexOf(i)>=0){ g.rev[i]=true; finish(false,i); return; }
+    flood(i);
+    const opened=g.rev.filter(Boolean).length;
+    if(opened===s.w*s.h-s.n){ finish(true,null); return; }
+    save(); render();
+  }
+  function flag(i){ if(g.over||g.rev[i]) return; g.flags=Object.assign({},g.flags); if(g.flags[i]) delete g.flags[i]; else g.flags[i]=me.name; save(); render(); }
+  function chord(i){
+    if(g.over||!g.rev[i]) return;
+    const n=count(i); if(!n) return;
+    const ns=nbrs(i); let f=0; ns.forEach(function(j){ if(g.flags[j]) f++; });
+    if(f!==n){ pulse(ns); return; }
+    let hit=null;
+    ns.forEach(function(j){
+      if(g.flags[j]||g.rev[j]) return;
+      if(!g.mines) return;
+      if(g.mines.indexOf(j)>=0){ g.rev[j]=true; hit=j; }
+      else flood(j);
+    });
+    if(hit!=null){ finish(false,hit); return; }
+    const s=WH(); if(g.rev.filter(Boolean).length===s.w*s.h-s.n){ finish(true,null); return; }
+    save(); render();
+  }
+  function pulse(ns){
+    ns.forEach(function(j){ const el=gridEl.children[j]; if(el&&!g.rev[j]&&!g.flags[j]) el.classList.add('flash'); });
+    setTimeout(function(){ ns.forEach(function(j){ const el=gridEl.children[j]; if(el) el.classList.remove('flash'); }); }, 140);
+  }
+  function cellPx(){
+    const s=WH();
+    const wrap=Math.max(160, Math.min(document.documentElement.clientWidth-16, 920));
+    const min=s.w>=24?20:22;
+    return Math.max(min, Math.min(34, Math.floor(wrap/s.w)));
+  }
+  function faceGlyph(){ return g.over?(g.win?'😎':'😵'):(faceHold?'😮':'🙂'); }
+  function render(){
+    const s=WH();
+    const px=cellPx();
+    gridEl.style.setProperty('--cell', px+'px');
+    gridEl.style.gridTemplateColumns='repeat('+s.w+', var(--cell))';
+    gridEl.innerHTML='';
+    for(let i=0;i<s.w*s.h;i++){
+      const d=document.createElement('div'); d.className='c'; d.dataset.i=i;
+      const flagged=!!g.flags[i];
+      if(g.over && g.mines){
+        const isMine=g.mines.indexOf(i)>=0;
+        if(isMine && !flagged){ d.classList.add('rev','mine'); d.textContent='💣'; if(g.hit===i) d.classList.add('blast'); }
+        else if(!isMine && flagged){ d.classList.add('rev','wrong'); d.textContent='✕'; }
+        else if(flagged){ d.textContent='🚩'; }
+        else if(g.rev[i]){ d.classList.add('rev'); const n=count(i); if(n){ d.textContent=n; d.classList.add('n'+n); } }
+      } else if(g.rev[i]){
+        d.classList.add('rev'); const n=count(i); if(n){ d.textContent=n; d.classList.add('n'+n); }
+      } else if(flagged){ d.textContent='🚩'; if(g.flags[i]&&g.flags[i]!==me.name) d.title=g.flags[i]; }
+      gridEl.appendChild(d);
+    }
+    document.getElementById('mines').textContent=lcdMines();
+    document.getElementById('time').textContent=fmt(elapsed());
+    document.getElementById('face').textContent=faceGlyph();
+    const densEl=document.getElementById('dens'); densEl.innerHTML='';
+    ['easy','medium','hard','expert'].forEach(function(id){
+      const b=document.createElement('button'); b.textContent=levelName(id); if(dens===id) b.className='on';
+      b.onclick=function(){ requestDens(id); }; densEl.appendChild(b);
+    });
+    statusEl.textContent = g.over ? (g.win?T('status.cleared',{time:fmt(g.elapsed)}):T('status.boom'))
+      : (g.mines? (flagMode?T('status.flagMode'):T('status.play'))
+                : T('status.start'));
+    const bestEl=document.getElementById('best');
+    const bt=stats.best&&stats.best[dens];
+    bestEl.textContent = (stats.games?(T('best.boards',{wins:stats.wins||0,games:stats.games})+' '):'')+(bt?T('best.time',{level:levelName(dens),time:fmt(bt*1000)}):'');
+    renderAsk();
+    hook();
+  }
+  function hook(){
+    window.__mine={
+      state:function(){ return { dens:g.dens, w:g.w, h:g.h, n:g.n, over:g.over, win:g.win, mines:g.mines&&g.mines.slice(), rev:g.rev.filter(Boolean).length, flags:Object.keys(g.flags).length, t0:g.t0, hit:g.hit }; },
+      reveal:reveal, flag:flag, chord:chord, fresh:function(id){ dens=id||dens; g=fresh(dens); save(); render(); },
+      load:function(doc){ g=adopt(doc); dens=g.dens||dens; save(); render(); }
+    };
+  }
+  function onCell(i, which){
+    if(which==='flag') return flag(i);
+    if(g.rev[i]) return chord(i);
+    if(flagMode) return flag(i);
+    reveal(i);
+  }
+  gridEl.addEventListener('click', function(e){
+    const c=e.target.closest('.c'); if(!c) return;
+    if(skipClick){ skipClick=false; return; }
+    onCell(+c.dataset.i, 'open');
+  });
+  gridEl.addEventListener('contextmenu', function(e){
+    const c=e.target.closest('.c'); if(!c) return; e.preventDefault(); onCell(+c.dataset.i, 'flag');
+  });
+  gridEl.addEventListener('pointerdown', function(e){
+    const c=e.target.closest('.c'); if(!c) return;
+    faceHold=true; document.getElementById('face').textContent=faceGlyph();
+    const i=+c.dataset.i; const x0=e.clientX, y0=e.clientY;
+    hold=setTimeout(function(){ hold=null; skipClick=true; faceHold=false; flag(i); }, 380);
+    const move=function(ev){ if(Math.hypot(ev.clientX-x0, ev.clientY-y0)>12){ clearTimeout(hold); hold=null; } };
+    const up=function(){ if(hold){ clearTimeout(hold); hold=null; } faceHold=false; document.getElementById('face').textContent=faceGlyph();
+      gridEl.removeEventListener('pointermove', move); gridEl.removeEventListener('pointerup', up); gridEl.removeEventListener('pointercancel', up); };
+    gridEl.addEventListener('pointermove', move); gridEl.addEventListener('pointerup', up); gridEl.addEventListener('pointercancel', up);
+  });
+  function requestNew(){ if(!inPlay()){ doNew(dens); return; } ask={kind:'new'}; renderAsk(); }
+  function requestDens(id){ if(id===dens && !g.over && !g.mines) return; if(!inPlay()){ doNew(id); return; } ask={kind:'dens', id:id}; renderAsk(); }
+  function doNew(id){ ask=null; dens=id||dens; g=fresh(dens); save(); render(); }
+  function renderAsk(){
+    const el=document.getElementById('ask'); el.textContent='';
+    if(!ask) return;
+    const span=document.createElement('span'); span.textContent=(ask.kind==='dens'?T('ask.dens',{level:levelName(ask.id)}):T('ask.new'))+' ';
+    const yes=document.createElement('button'); yes.textContent=T('new'); yes.onclick=function(){ doNew(ask.kind==='dens'?ask.id:dens); };
+    const no=document.createElement('button'); no.className='no'; no.textContent=T('keep'); no.onclick=function(){ ask=null; renderAsk(); };
+    el.appendChild(span); el.appendChild(yes); el.appendChild(no);
+  }
+  document.getElementById('face').onclick=function(){ requestNew(); };
+  function modeLabel(){ document.getElementById('mode').textContent=T(flagMode?'mode.on':'mode.off'); }
+  document.getElementById('mode').onclick=function(){ flagMode=!flagMode; modeLabel(); this.className=flagMode?'on':''; };
+  setInterval(function(){ if(!g.over && g.t0) document.getElementById('time').textContent=fmt(elapsed()); }, 250);
+  window.addEventListener('resize', function(){ const px=cellPx(); gridEl.style.setProperty('--cell', px+'px'); });
+  // Nothing that calls T runs before the catalog has loaded (a key must never be painted).
+  function boot(){
+    applyI18n(); modeLabel();
+    if(window.gifos) gifos.me().then(function(m){ me={id:m.id,name:m.name||'You'}; });
+    db.subscribe(function(items){
+      const b=items.find(function(x){ return x.id==='game'; });
+      const st=items.find(function(x){ return x.id==='stats'; });
+      if(st) stats=st;
+      if(b){ if(b.at&&g.at&&b.at<g.at) return; g=adopt(b); }
+      render();
+    });
+    render();
+    if(window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function(){ applyI18n(); modeLabel(); render(); });
+  }
+  if(window.gifos && gifos.i18n && gifos.i18n.load) gifos.i18n.load().then(boot, boot); else boot();
+</script>

@@ -1,0 +1,22 @@
+{
+  "tagline": "Land the rocket softly on the pad before the fuel runs out.",
+  "description": "Turn with the left and right buttons and burn THRUST against the pull of the moon. Come down slowly and upright on the pad to land; hit the ground fast, tilted or beside the pad and you start again..\n\nOn a keyboard the arrow keys turn and Up or Space burns. Your longest run of landings is kept.\n\nRocket Lander comes with the computer at orrery.gifos.app, in its Games folder. Install it here to have it on yours.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Games"
+  ],
+  "tags": [
+    "lander",
+    "rocket",
+    "space",
+    "arcade"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/lander",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

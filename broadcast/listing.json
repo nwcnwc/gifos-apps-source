@@ -1,0 +1,24 @@
+{
+  "tagline": "Go live: you on stage, everyone else watching, chat as the back channel.",
+  "description": "Tap the icon and the built-in Broadcast page opens. Go live and share the link. Viewers watch without a camera and talk to you in the chat.\n\nGoing live needs the camera and microphone, so GifOS opens its own signed page instead of running this app in its sandbox.\n\nEvery Home Screen has Broadcast. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Social",
+    "Media"
+  ],
+  "tags": [
+    "broadcast",
+    "live",
+    "stream",
+    "video",
+    "chat"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/broadcast",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

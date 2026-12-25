@@ -1,0 +1,24 @@
+{
+  "tagline": "Use this computer's GifOS from your own phone.",
+  "description": "Pair your phone once, here, with a tap on both sides. After that your phone shows this Home Screen and its apps, and your touches work them. Your phone's microphone and cameras can stand in for the computer's, each only when you tap it on.\n\nRemove a phone at any time and every pairing starts fresh. Payments, plans and your identity cannot be used from the phone.\n\nIt works on your own two devices, so GifOS opens its own signed page instead of running this app in its sandbox.\n\nEvery Home Screen has Remote Control in its Tools folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-24",
+  "categories": [
+    "Utilities",
+    "Productivity"
+  ],
+  "tags": [
+    "remote",
+    "phone",
+    "control",
+    "pair",
+    "computer"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/remotectl",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

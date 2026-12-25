@@ -1,0 +1,23 @@
+{
+  "tagline": "A shared wall of short messages, signed with your screen name.",
+  "description": "Type something, add a stamp emoji if you like, and tap Sign. Newest entries sit at the top with the time they were signed. There is no edit and no delete, like a real guest book. Every signature is saved in the app.\n\nTap Invite in the bar above the app and send the link. Friends appear as they join and their names and lines show up for everyone.\n\nEvery Home Screen has Guestbook in its Social folder. If you removed it, install it again here.",
+  "author": {
+    "name": "GifOS",
+    "url": "https://gifos.app"
+  },
+  "releaseDate": "2026-12-23",
+  "categories": [
+    "Social"
+  ],
+  "tags": [
+    "guestbook",
+    "messages",
+    "wall",
+    "friends",
+    "shared"
+  ],
+  "license": "Proprietary",
+  "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/guestbook",
+  "cover": "screenshot.png",
+  "screenshots": []
+}

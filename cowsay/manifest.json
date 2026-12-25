@@ -1,0 +1,19 @@
+{
+  "gifos": "1.0",
+  "appId": "cowsay",
+  "name": "Cowsay",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    51,
+    255,
+    119
+  ],
+  "capabilities": {
+    "db": true,
+    "multiplayer": true,
+    "network": []
+  },
+  "theme": "full",
+  "minBuild": 9072
+}

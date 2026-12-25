@@ -1,0 +1,24 @@
+{
+  "gifos": "1.0",
+  "appId": "camera",
+  "name": "Camera",
+  "version": "1.0",
+  "entry": "index.html",
+  "accent": [
+    40,
+    40,
+    48
+  ],
+  "capabilities": {
+    "db": true,
+    "camera": true,
+    "microphone": true
+  },
+  "data": {
+    "roll": {
+      "visibility": "private"
+    }
+  },
+  "theme": "vars",
+  "minBuild": 9072
+}
