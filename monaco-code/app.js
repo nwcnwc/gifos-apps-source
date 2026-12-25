@@ -368,8 +368,10 @@
       return na < nb ? -1 : na > nb ? 1 : 0;
     });
     disposeMissing(keep);
-    if (!active && order.length) openFile(order[0], false);
-    else if (active && !files[active] && order.length) openFile(order[0], false);
+    // The last open file is known before its text is: put it in the editor once it is here,
+    // or the person types into an empty page that belongs to no file.
+    if (!files[active]) { if (order.length) openFile(order[0], false); else paintFiles(); }
+    else if (editor && editor.getModel() !== models[active]) openFile(active, false);
     else paintFiles();
     if (pendingLaunch) tryLaunch();
   }
