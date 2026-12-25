@@ -195,8 +195,10 @@
       var initial = saved || root.BEEPBOX_SEED || null;
       if (initial) {
         var hash = hashFromJson(initial);
+        // Hand the song over as the first step of the undo history. Left in the
+        // address, which an app cannot clear, it was opened again by every undo.
         if (hash) {
-          try { root.location.hash = hash; } catch (e7) {}
+          root.sessionStorage.setItem('0', JSON.stringify({ state: null, hash: hash }));
         }
       }
 

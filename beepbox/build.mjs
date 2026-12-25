@@ -157,6 +157,12 @@ if (/Event\(['"]resize['"]|stage\.style\.(width|height)/.test(files['touch.js'])
   throw new Error('touch.js must only scale the stage — no stage size, no resize event');
 }
 
+// The opening song goes in through the undo history, never the address: with a
+// hash there, undo reopens that song and drops everything drawn since.
+if (/location\.hash\s*=/.test(files['boot.js']) || !files['boot.js'].includes("sessionStorage.setItem('0'")) {
+  throw new Error('boot.js must seed the undo history, not location.hash');
+}
+
 const src = files['shim.js'] + files['net.js'] + files['touch.js'] + files['boot.js'];
 for (const bad of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'navigator.sendBeacon', 'eval(', 'new Function(']) {
   if (src.includes(bad)) throw new Error('a shell script uses ' + bad);
