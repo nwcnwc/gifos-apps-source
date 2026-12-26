@@ -1,0 +1,2 @@
+// The second game, one move before the end.
+module.exports = async (f, page, ui) => { const c = f.locator('button.cell'); for (const i of [4, 0, 2, 6, 3, 1, 5]) { if (await c.nth(i).isEnabled()) await c.nth(i).click(); await ui.wait(500); } await ui.wait(900); await ui.press('New game'); await ui.wait(900); for (const i of [4, 0, 8, 2, 1]) { await c.nth(i).click().catch(() => {}); await ui.wait(500); } };
