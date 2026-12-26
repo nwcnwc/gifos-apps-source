@@ -4,18 +4,25 @@ A whole IBM-compatible PC in this file. It boots **FreeDOS** from a 720K floppy 
 
 ## What disk is this?
 
-The A: drive is a **FreeDOS Ripcord boot floppy** (720 KB). It is the same image copy.sh/v86 uses for its FreeDOS demo: kernel, COMMAND.COM, and a small toolkit.
+The A: drive is a **FreeDOS Ripcord boot floppy** (720 KB). It is the image copy.sh/v86 uses for its FreeDOS demo, cut down to the kernel, COMMAND.COM and free tools.
 
-On first boot you land at `A:\>` after a short BIOS screen. AUTOEXEC puts `A:\FDOS` and `A:\GAMES` on the PATH, so you can type a game name from anywhere.
+On first boot you land at `A:\>` after a short BIOS screen. AUTOEXEC puts `A:\FDOS` on the PATH.
 
 ## What is on the floppy
 
-- **Games** (`cd games`): `invaders`, `snake`, `tetris`, `rogue`, `jumper`, `minesweeper`
-- **Tools**: `vim`, `nasm`, `debug`, `edit` (in `\FDOS`), `cal`, `clock`
-- **Demos** (`cd demos`): tiny graphics COM files
-- **hello.asm** / **hello.com** — assemble with `nasm -o hello.com hello.asm`
+- **Tools**: `vim`, `nasm`, `debug`, and in `\FDOS`: `edit`, `attrib`, `xcopy`
+- **hello.asm** / **hello.com**: assemble with `nasm -o hello.com hello.asm`
 
-Type `dir` to see the rest. Type `type readme` for the disk’s own notes.
+Type `dir` to see the rest. Type `type readme` for the disk's own notes.
+
+## Licences of the floppy
+
+- FreeDOS kernel, FreeCom, HIMEM, Attrib, Edit and XCopy: GNU GPL
+- Debug by Paul Vojta: MIT
+- NASM: GNU LGPL 2.1
+- Vim by Bram Moolenaar: Vim licence. Vim is charityware: please consider a gift to children in Uganda (iccf-holland.org).
+
+Source code: https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/
 
 This is **not** a hard disk, Windows, or Linux. It is one 720K DOS floppy. There is no installer and no extra images.
 
