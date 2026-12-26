@@ -22,7 +22,6 @@
   var mpOn = false;
   var mpLocal = null;
   var prefsDb = null;
-  var secretDb = null;
   var stats = { gamesPlayed: 0, gamesWon: 0, totalShots: 0, totalHits: 0 };
   var lastEnemy = null;
   var lastOwn = null;
@@ -39,7 +38,6 @@
   try {
     if (window.gifos) {
       prefsDb = gifos.db('prefs');
-      secretDb = gifos.db('secret');
     }
   } catch (e) {}
 
@@ -359,20 +357,19 @@
     };
   }
 
+  // My fleet, for a reload in the middle of a game. It stays private: the shared row only shows where shots fell.
   function saveShips() {
-    if (!secretDb || !mpLocal) return;
-    secretDb.put({
-      id: 'ships',
-      round: mpLocal.snap.round,
-      ships: mpLocal.fleet.dump()
-    }).catch(function () {});
+    if (!mpLocal) return;
+    window.GifosRound.keep('round ' + mpLocal.snap.round, { ships: mpLocal.fleet.dump(), ready: mpLocal.snap.phase !== 'place' });
   }
   function loadShips(round) {
-    if (!secretDb) return Promise.resolve(false);
-    return secretDb.get('ships').then(function (row) {
-      if (!row || row.round !== round || !row.ships) return false;
-      return mpLocal.fleet.load(row.ships);
-    }).catch(function () { return false; });
+    return window.GifosRound.take('round ' + round).then(function (kept) {
+      if (!kept || !kept.ships || !mpLocal || mpLocal.snap.round !== round) return false;
+      var mine = freshLocal(round);              // an empty sea: the fleet dealt at the start must not stand in the way
+      if (!mine.fleet.load(kept.ships)) return false;
+      mpLocal = mine;
+      return kept.ready ? 'ready' : 'placed';
+    });
   }
 
   function publishMp(force) {
@@ -435,6 +432,7 @@
     var v0 = window.BBNet.view();
     mpLocal = freshLocal(v0.round);
     autoPlace(mpLocal.fleet);
+    mpLocal.loading = true;                      // no shot falls on this fleet before I know whether I have one already
     $('setup').hidden = true;
     $('game').hidden = false;
     $('inviteHint').hidden = false;
@@ -455,7 +453,9 @@
     updateStartBtn(mpLocal.fleet);
     window.BBNet.join();
     loadShips(mpLocal.snap.round).then(function (ok) {
-      if (ok) {
+      if (!mpLocal) return;
+      mpLocal.loading = false;
+      if (ok === 'ready') {
         placing = false;
         mpLocal.snap.phase = 'ready';
         $('placeBar').hidden = true;
@@ -464,14 +464,14 @@
         paintGrid($('humanGrid'), mpLocal.grid, {});
         publishMp(true);
       }
-      paintMp(window.BBNet.view());
+      onMp(window.BBNet.view());
     });
   }
 
   function onMp(view) {
     // with other people here and no local game picked, the shared game is what you see; alone you start on the menu
     if (!mpOn && !picked && view.live && !$('setup').hidden) { beginMp(); return; }
-    if (!mpOn || !mpLocal) return;
+    if (!mpOn || !mpLocal || mpLocal.loading) return;
     var them = view.other;
     if (view.round > mpLocal.snap.round) {
       resetMpRound(view.round);
@@ -713,6 +713,7 @@
     }
     picked = true;
     $('leaveBtn').hidden = false;
+    if (mpOn) window.GifosRound.keep('', null);
     mpOn = false;
     mpLocal = null;
     solo = null;

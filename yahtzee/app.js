@@ -113,8 +113,12 @@
   };
 
   Y.restoreSolo = function () {
-    var saved = root.YahtzeeStore && root.YahtzeeStore.getGame();
     Y.resetGame();
+    Y.resume(root.YahtzeeStore && root.YahtzeeStore.getGame());
+  };
+
+  // Take a kept card up again, with the dice on the table and the ones held.
+  Y.resume = function (saved) {
     if (saved && restore(Y.player, saved)) {
       if (Y.player.rolledThisTurn && !Y.player.gameover) {
         if (Y.Rules && Y.Rules.setWaiting) Y.Rules.setWaiting(false);
@@ -133,14 +137,14 @@
     var player = Y.player, dices = Y.dices;
     var R = Y.Rules;
     dices.$dices.forEach(function (el) {
-      el.addEventListener('click', function (e) { R.hold(e); });
+      el.addEventListener('click', function (e) { R.hold(e); afterMove(); });
     });
     document.querySelectorAll('.die-hit').forEach(function (el) {
       el.addEventListener('click', function (e) {
         e.preventDefault();
         var i = el.getAttribute('data-i');
         var die = dices.$dices[+i];
-        if (die) R.hold({ currentTarget: die });
+        if (die) { R.hold({ currentTarget: die }); afterMove(); }
       });
     });
     ['multi', 'yams'].forEach(function (type) {

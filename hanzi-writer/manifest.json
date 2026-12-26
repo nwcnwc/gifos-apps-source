@@ -3,7 +3,7 @@
   "appId": "hanzi-writer",
   "name": "Hanzi Writer",
   "shortName": "Hanzi",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "Trace Chinese characters in stroke order. Progress stays in the file. One invite, the same character.",
   "entry": "index.html",
@@ -17,6 +17,9 @@
     "multiplayer": true
   },
   "data": {
+    "round": {
+      "visibility": "private"
+    },
     "prefs": {
       "visibility": "private"
     },

@@ -120,6 +120,7 @@ const files = {
   'NOTICE': read('NOTICE'),
 };
 for (const s of OURS) files[s] = read(s);
+files['round.js'] = read('../shared/round.js');
 for (const s of VENDOR) files[s] = read(s);
 
 const html = files['index.html'];

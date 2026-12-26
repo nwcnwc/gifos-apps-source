@@ -1,0 +1,36 @@
+// round.js: what is kept, what is handed back, and what must never be.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const SRC = fs.readFileSync(path.join(__dirname, 'round.js'), 'utf8');
+let bad = 0; const check = (n, ok, x) => { console.log((ok ? 'PASS' : 'FAIL') + ' — ' + n + (ok ? '' : '  ' + JSON.stringify(x))); if (!ok) bad++; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// One tab of one person. store outlives it (the owner, or a friend on a page that keeps it) or not.
+function tab(store, o = {}) {
+  const on = {}, writes = [];
+  const doc = { visibilityState: 'visible', addEventListener: (t, f) => { on['doc:' + t] = f; } };
+  const db = { get: async () => { await wait(o.slow || 0); if (o.fail) throw new Error('host offline'); return store.get('round'); }, put: async (r) => { writes.push(r); store.set(r.id, JSON.parse(JSON.stringify(r))); }, delete: async (i) => { writes.push(null); store.delete(i); } };
+  const w = { document: doc, addEventListener: (t, f) => { on[t] = f; }, gifos: o.none ? undefined : { db: (n) => { if (n !== 'round') throw new Error(n); return db; } } };
+  vm.runInNewContext(SRC, { window: w, Promise, Date: o.Date || Date, JSON, String, setTimeout, clearTimeout });
+  return { R: w.GifosRound, writes, leave: () => on.pagehide(), hide: () => { doc.visibilityState = 'hidden'; on['doc:visibilitychange'](); } };
+}
+(async () => {
+  let s = new Map(), a = tab(s);
+  check('nothing kept: null', await a.R.take('g1') === null);
+  a.R.keep('g1', { n: 1 }); a.R.keep('g1', { n: 2 }); a.R.keep('g1', { n: 3 }); await wait(300);
+  check('quick moves are one write, the last one', a.writes.length === 1 && a.writes[0].state.n === 3, a.writes);
+  let b = tab(s); check('after a reload the same game comes back', (await b.R.take('g1') || {}).n === 3);
+  check('only once', await b.R.take('g1') === null);
+  check('another game never gets it', await tab(s).R.take('g2') === null);
+  b = tab(s, { slow: 40 }); b.R.keep('g1', { n: 0 });
+  check('a fresh start written before the answer does not wipe it', (await b.R.take('g1') || {}).n === 3);
+  a = tab(s); a.R.keep('g1', { n: 9 }); await wait(0); a.leave(); await wait(5);
+  check('a move made just before the page goes is kept', s.get('round').state.n === 9, s.get('round'));
+  const st = { cards: [1] }; a.R.keep('g1', st); st.cards.push(2); await wait(300);
+  check('what is kept is the state of that moment', s.get('round').state.cards.length === 1);
+  a.R.keep('g1', null); await wait(300); check('nothing to keep any more: the row goes', !s.has('round'));
+  a.leave(); await wait(5); check('and leaving does not write it back', !s.has('round'));
+  s.set('round', { id: 'round', mark: 'r1', state: { n: 5 }, at: Date.now() - 3700000 });
+  check('yesterday\'s round 1 is not today\'s', await tab(s).R.take('r1') === null);
+  check('no answer from the store: null, no error', await tab(new Map([['round', { mark: 'g1', state: 1, at: Date.now() }]]), { fail: true }).R.take('g1') === null);
+  const n = tab(new Map(), { none: true }); n.R.keep('g1', { n: 1 }); check('no GifOS around it: null, no error', await n.R.take('g1') === null);
+  console.log(bad ? bad + ' FAILED' : 'all pass'); process.exit(bad ? 1 : 0);
+})();

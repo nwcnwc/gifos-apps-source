@@ -86,6 +86,17 @@
     roundOver = false;
     lastJson = '';
     if (root.Yahtzee && root.Yahtzee.resetGame) root.Yahtzee.resetGame();
+    takeUp();
+  }
+
+  // My own card of this round, from before a reload. It is private; the shared row only ever has the totals.
+  function takeUp() {
+    var r = usedRound;
+    root.GifosRound.take('round ' + r).then(function (state) {
+      if (!state || !on || r !== usedRound) return;
+      root.Yahtzee.resume(state);
+      onChange();
+    });
   }
 
   function verdict(players) {
@@ -174,6 +185,7 @@
     var ad = adopted();
     round = usedRound = ad ? ad.round : 1;
     if (root.Yahtzee.resetGame) root.Yahtzee.resetGame();
+    takeUp();
     chrome();
     changed();
     render();
@@ -221,6 +233,7 @@
     on = false;
     declined = true;
     root.Yahtzee.mp = false;
+    root.GifosRound.keep('', null);
     roundOver = false;
     document.body.classList.remove('friend');
     $('friend-bar').hidden = true;
@@ -240,6 +253,7 @@
 
   function onChange() {
     if (!on) return;
+    root.GifosRound.keep('round ' + usedRound, root.YahtzeeStore.snapshot(root.Yahtzee.player, root.Yahtzee.dices));
     publish();
     render();
   }

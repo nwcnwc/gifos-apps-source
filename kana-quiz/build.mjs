@@ -101,6 +101,7 @@ const files = {
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'vendor/kana.js': read('vendor/kana.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-kanaquiz.txt': read('vendor/COPYING-kanaquiz.txt'),
 };

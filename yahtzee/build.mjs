@@ -107,6 +107,7 @@ const SCRIPTS = [
   'vendor/functions.js',
   'scores.js',
   'storage.js',
+  'round.js',
   'rules.js',
   'mp.js',
   'app.js',
@@ -122,7 +123,7 @@ const files = {
   'vendor/images/numbers.png': bin('vendor/images/numbers.png'),
   'vendor/images/scores.jpg': bin('vendor/images/scores.jpg'),
 };
-for (const s of SCRIPTS) files[s] = read(s);
+for (const s of SCRIPTS) files[s] = read(s === 'round.js' ? '../shared/round.js' : s);
 {
   const helpMd = read('help.md').trim();
   if (helpMd.length < 400) throw new Error('help.md is missing or too short (' + helpMd.length + ')');

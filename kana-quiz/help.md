@@ -39,6 +39,6 @@ Invite is OS chrome. This quiz does not draw its own share button.
 
 ## What is saved
 
-Your row picks, direction, an unfinished solo drill, and the miss list live in this file. Close the app and come back: **Continue** is still there. A race lives in the room, not in the solo save.
+Your row picks, direction, an unfinished solo drill, and the miss list live in this file. Close the app and come back: **Continue** is still there. A race lives in the room, not in the solo save; a reload in the middle brings your place in it back.
 
 Tables are the ones that shipped with [Kana Quiz](https://github.com/anzzstuff/kanaquiz) by anzzstuff. `し` is **shi** (and **si** still counts).

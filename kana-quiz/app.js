@@ -273,8 +273,7 @@
     }
     if ($('homeErr')) $('homeErr').hidden = true;
     G.friend = !!opts.friend;
-    G.ready = false;
-    G.doneAt = 0;
+    if (!G.friend) { G.ready = false; G.doneAt = 0; }
     G.locked = false;
     if (opts.resume && G.solo && G.solo.deck && G.solo.deck.length) {
       G.deck = G.solo.deck.slice();
@@ -294,11 +293,7 @@
       G.score = 0;
       G.wrong = 0;
     } else if (G.friend && match && match.deck && match.deck.length) {
-      G.i = 0;
-      G.score = 0;
-      G.wrong = 0;
-      G.requeued = [];
-      applyMatch(match);
+      applyMatch(match);      // zeroes my score only if this is another deck than the one I am in
     } else {
       G.deck = buildDeck(ids, opts.seed);
       G.i = 0;
@@ -926,9 +921,32 @@
     }
   }
 
+  // My place in the round under way, for a reload: which question, and my score.
+  function markOf(m) { return m && m.seed ? m.seed + '/' + (m.round || 1) : ''; }
+  function keepRound() {
+    if (!markOf(match)) return;
+    window.GifosRound.keep(markOf(match), {
+      i: G.locked && !G.doneAt ? G.i + 1 : G.i,     // the question just answered is not asked twice
+      score: G.score, wrong: G.wrong, doneAt: G.doneAt, ready: G.ready
+    });
+  }
+  function takeRound() {
+    var mark = markOf(match);
+    if (!mark) return;
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !G.friend || markOf(match) !== mark) return;
+      G.i = k.i; G.score = k.score; G.wrong = k.wrong; G.doneAt = k.doneAt; G.ready = k.ready;
+      G.locked = false;
+      dealChoices();
+      publishMe();
+      render();
+    });
+  }
+
   function publishMe() {
     if (!PEOPLE || !playersDb || !me.id || me.id === 'local') return;
     if (!G.friend) return;
+    keepRound();
     var tgt = targetOf();
     var done = !!G.doneAt || (G.i >= G.deck.length || (G.race === 'firstN' && G.score >= tgt));
     var row = {
@@ -1005,6 +1023,7 @@
       G.requeued = [];
       dealChoices();
       if (G.friend && G.screen !== 'lobby') show('quiz');
+      takeRound();
     }
     publishMe();
   }
@@ -1111,8 +1130,9 @@
     var pPrefs = prefsDb ? prefsDb.getAll() : Promise.resolve([]);
     pPrefs.then(function (rows) {
       restorePrefs(rows);
-      return readRoom();
-    }).then(function () {
+      // The match first: the owner coming back to a round under way must not deal a new one over it.
+      return matchDb ? matchDb.get('m').then(function (m) { if (m && m.deck) match = m; }, function () {}) : null;
+    }).then(readRoom).then(function () {
       render();
       if (playersDb) playersDb.subscribe(function (list) { ingestPlayers(list || []); });
       if (matchDb) matchDb.subscribe(function (list) { ingestMatch(list || []); });

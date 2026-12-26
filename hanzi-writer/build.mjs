@@ -77,6 +77,7 @@ const files = {
   'style.css': read('style.css'),
   'vendor/hanzi-writer.min.js': read('vendor/hanzi-writer.min.js'),
   'vendor/chars.js': read('vendor/chars.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-hanzi-writer.txt': read('vendor/COPYING-hanzi-writer.txt'),
   'ARPHICPL.TXT': read('vendor/ARPHICPL.TXT'),

@@ -35,6 +35,6 @@ You only write your own score. Waiting for a friend shows in the lobby until som
 
 ## What is saved
 
-Your level, outline, pinyin setting, an unfinished solo drill, the miss list, and how many times each character was clean. Close the app and come back: **Continue** is still there.
+Your level, outline, pinyin setting, an unfinished solo drill, the miss list, and how many times each character was clean. Close the app and come back: **Continue** is still there. In a drill with friends, a reload brings your own count back.
 
 HSK 1–3 (618 characters) plus 永. Stroke data from Hanzi Writer / Make Me a Hanzi.
