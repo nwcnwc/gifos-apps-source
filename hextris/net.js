@@ -123,7 +123,7 @@
   }
 
   // The blocks come from the seed; how many draws were made is part of my game, or the next ones would not be the same.
-  var draws = 0, keepTimer = 0;
+  var draws = 0, keepTimer = 0, told = 0;
   function blocksFrom(seed, n) {
     var next = mulberry32(seed >>> 0);
     for (draws = 0; draws < n; draws++) next();
@@ -139,8 +139,8 @@
     root.GifosRound.take(mark).then(function (k) {
       if (!k || !on || markOf() !== mark || root.score) return;
       blocksFrom(usedSeed, k.draws);
-      root.HT.load(k);
-      lastScorePub = k.score;
+      root.HT.load(k, told);
+      lastScorePub = root.score;
       lastPub = 0;
       publish(true);
       renderMp();
@@ -355,6 +355,7 @@
       usedRound = 0;
       roundOver = false;
       lastScorePub = 0;
+      told = was ? was.score | 0 : 0;
       applySeed(mySeed, round, true);   // said at once: the others must not play other blocks until somebody scores
       if (!subscribed) {
         subscribed = true;

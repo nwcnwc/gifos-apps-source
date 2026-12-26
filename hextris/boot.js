@@ -90,10 +90,12 @@
       falling: root.blocks.filter(falls).map(packBlock)
     };
   };
-  HT.load = function (k) {
-    root.score = k.score;
-    settings.comboTime = k.comboTime;
+  // 1.3 kept no combo, and the next clear could make its score "not a number" (kept as null). Such a round gets the score its row last told.
+  HT.load = function (k, told) {
+    root.score = isFinite(k.score) && k.score !== null ? k.score : told | 0;
+    if (k.comboTime) settings.comboTime = k.comboTime;
     pick(k.hex, HEX, MainHex);
+    if (!isFinite(MainHex.comboMultiplier) || MainHex.comboMultiplier === null) MainHex.comboMultiplier = 1;
     pick(k.wave, WAVE, waveone);
     waveone.currentFunction = waveone[k.gen] || waveone.randomGeneration;
     MainHex.blocks = k.lanes.map(function (l) { return l.map(makeBlock); });
