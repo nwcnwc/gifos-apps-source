@@ -7,7 +7,7 @@
 // pinned upstream and is run only when the pin moves.
 //
 // Run:  node apps/nxn-cube/build.mjs
-import { nxnCubeIcon, screenshotPng } from './icon.mjs';
+import { nxnCubeIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -94,8 +94,7 @@ if (!manifest.capabilities || manifest.capabilities.db !== true || manifest.capa
 }
 if (manifest.minBuild < 5861) throw new Error('minBuild must be >= 5861 (store floor).');
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: nxnCubeIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'nxn-cube', 'nxn-cube.gif');

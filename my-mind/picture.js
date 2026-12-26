@@ -1,0 +1,2 @@
+// A trip, planned as a map.
+module.exports = async (frame, page, ui) => { await ui.tap(600, 360); await ui.wait(400); const add = async (how, t) => { await ui.keys(how, 250); await page.keyboard.press('Control+a'); await ui.type(t); await ui.keys('Enter', 250); }; await ui.keys('Escape', 200); await add('Tab', 'Food'); await add('Tab', 'Bread'); await add('Enter', 'Coffee'); await add('Enter', 'Apples'); await ui.keys('ArrowLeft', 200); await add('Enter', 'Route'); await add('Tab', 'North bridge'); await add('Enter', 'Lake road'); };

@@ -7,7 +7,7 @@
 // pinned javascript-pong commit and is run only when the pin moves.
 //
 // Run:  node apps/pong/build.mjs
-import { pongIcon, screenshotPng } from './icon.mjs';
+import { pongIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -96,8 +96,7 @@ if (!manifest.room || manifest.room.seats.join() !== 'Left,Right' || manifest.ro
   if (!js.includes('needsNewer')) throw new Error('boot.js must carry the older-GifOS line');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: pongIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'pong', 'pong.gif');

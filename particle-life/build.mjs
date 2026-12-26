@@ -7,7 +7,7 @@
 // the pinned particle-life commit and is run only when the pin moves.
 //
 // Run:  node apps/particle-life/build.mjs
-import { particleLifeIcon, screenshotPng } from './icon.mjs';
+import { particleLifeIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -175,36 +175,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-// Cover is a real jar: pour the default mix, let it cluster, paint that frame.
-{
-  const fakeCtx = {
-    fillRect() {}, fillStyle: '', strokeStyle: '', lineWidth: 0,
-    beginPath() {}, arc() {}, closePath() {}, fill() {}, stroke() {}
-  };
-  const fakeCanvas = { width: 800, height: 800, getContext() { return fakeCtx; } };
-  const sandbox = {
-    window: null,
-    globalThis: null,
-    requestAnimationFrame() { return 0; },
-    cancelAnimationFrame() {},
-    Math, isFinite, Date, parseInt, parseFloat, NaN, Infinity, undefined,
-    console
-  };
-  sandbox.window = sandbox;
-  sandbox.globalThis = sandbox;
-  vm.createContext(sandbox);
-  vm.runInContext(files['vendor/particle-life.js'], sandbox);
-  const PL = sandbox.ParticleLife;
-  PL.mount(fakeCanvas);
-  PL.settings.atoms.count = 280;
-  PL.setNumColors(5);
-  PL.setSeed(91651088029);
-  PL.step(420);
-  const atoms = PL.getAtoms().map(function (a) { return a.slice(); });
-  const shot = screenshotPng({ atoms: atoms, colors: PL.settings.colors.slice() });
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  writeFileSync(join(dir, 'screenshot.png'), shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: particleLifeIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'particle-life', 'particle-life.gif');

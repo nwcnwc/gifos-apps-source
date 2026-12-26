@@ -1,5 +1,5 @@
 // Pack apps/hexgl/ into site/apps/hexgl/hexgl.gif
-import { hexglIcon, screenshotPng } from './icon.mjs';
+import { hexglIcon } from './icon.mjs';
 import { creditsJson, CREDITS_PATH } from '../../scripts/app-credits.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -170,9 +170,8 @@ const assetBytes = Object.values(assetFiles).reduce((s, b) => s + b.length, 0);
 console.log('app document', (srcdocBytes / 1048576).toFixed(2), 'MB; .assets/',
   Object.keys(assetFiles).length, 'files,', (assetBytes / 1048576).toFixed(1), 'MB');
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: hexglIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'hexgl', 'hexgl.gif');

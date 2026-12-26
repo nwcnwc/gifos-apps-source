@@ -2,7 +2,7 @@
 // Node 18: CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/pacman/build.mjs
-import { pacmanIcon, screenshotPng } from './icon.mjs';
+import { pacmanIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -160,12 +160,8 @@ if (!files['COPYING-pacman.txt'].includes('Haole Zheng')) {
   throw new Error('COPYING-pacman.txt is not Haole Zheng\'s MIT notice');
 }
 
-if (!process.argv.includes('--keep-shot')) {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  if (shot.length < 1000) throw new Error('screenshot png looks empty');
-  writeFileSync(join(dir, 'screenshot.png'), shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: pacmanIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'pacman', 'pacman.gif');

@@ -7,7 +7,7 @@
 // from the pinned upstream and is run only when the pin moves.
 //
 // Run:  node apps/q1k3/build.mjs
-import { q1k3Icon, screenshotPng } from './icon.mjs';
+import { q1k3Icon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -148,15 +148,8 @@ if (/\bfetch\s*\(/.test(files['vendor/game.js'])) {
   throw new Error('vendor/game.js still contains fetch( — rerun vendor.mjs');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (process.env.Q1K3_COVER === 'draw' || !existsSync(shotPath)) {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  writeFileSync(shotPath, shot);
-} else {
-  const kept = readFileSync(shotPath);
-  if (kept[0] !== 0x89 || kept[1] !== 0x50) throw new Error('screenshot.png is not a PNG');
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: q1k3Icon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'q1k3', 'q1k3.gif');
@@ -164,5 +157,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/q1k3/q1k3.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('cover apps/q1k3/screenshot.png —', (readFileSync(shotPath).length / 1024).toFixed(0), 'KB');
+console.log('cover apps/q1k3/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

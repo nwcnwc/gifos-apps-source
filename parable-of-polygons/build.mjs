@@ -1,6 +1,6 @@
 // Pack apps/parable-of-polygons/ into site/apps/parable-of-polygons/parable-of-polygons.gif.
 // Run:  node apps/parable-of-polygons/build.mjs
-import { polygonsIcon, screenshotPng } from './icon.mjs';
+import { polygonsIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -191,9 +191,8 @@ if (!files['COPYING.txt'].includes('CC0 1.0 Universal')) {
   console.log('Schelling unhappy/happy/checkerboard + segregated snapshot ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: polygonsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'parable-of-polygons', 'parable-of-polygons.gif');

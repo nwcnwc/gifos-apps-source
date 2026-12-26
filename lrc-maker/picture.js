@@ -1,0 +1,2 @@
+// Lyrics being stamped.
+module.exports = async (frame, page, ui) => { await frame.locator('#audioFile').setInputFiles(ui.file('tune.wav')); if (!await frame.locator('#lyrics').isVisible()) await frame.click('#editBtn'); await frame.fill('#lyrics', ['Boats on the evening water', 'Lanterns along the pier', 'Somebody hums an old one', 'Everyone sings it here', 'Row until morning finds us', 'Row till the sky is clear'].join('\n')); await ui.wait(500); await frame.click('#playBtn'); for (let i = 0; i < 4; i++) { await ui.wait(1500); await frame.click('#stampBtn'); } };

@@ -114,22 +114,6 @@ export function pongIcon() {
 // no sharp — zlib is built into Node. Deterministic, so builds reproduce.
 import { deflateSync } from 'node:zlib';
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const DIGITS = [
   [1, 1, 1, 0, 1, 1, 1],
   [0, 0, 1, 0, 0, 1, 0],
@@ -142,77 +126,3 @@ const DIGITS = [
   [1, 1, 1, 1, 1, 1, 1],
   [1, 1, 1, 1, 0, 1, 0],
 ];
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  const fill = (x0, y0, x1, y1, r, g, b) => {
-    x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0);
-    x1 = Math.min(W, x1 | 0); y1 = Math.min(H, y1 | 0);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) put(x, y, r, g, b);
-  };
-
-  const ink = [236, 255, 236];
-  fill(0, 0, W, H, 0, 0, 0);
-  // faint phosphor wash + scanlines
-  for (let y = 0; y < H; y++) {
-    const v = y % 3 === 0 ? 8 : 4;
-    for (let x = 0; x < W; x++) put(x, y, v, v + 6, v, 255);
-  }
-
-  const ww = 18;
-  fill(0, 0, W, ww, ink[0], ink[1], ink[2]);
-  fill(0, H - ww, W, H, ink[0], ink[1], ink[2]);
-  // dashed centre
-  for (let y = ww; y < H - ww; y += ww * 2) fill((W - ww) / 2, y, (W + ww) / 2, y + ww, ink[0], ink[1], ink[2]);
-
-  function digit(n, x, y, w, h) {
-    const dw = (ww * 4) / 5, dh = dw;
-    const blocks = DIGITS[n];
-    const r = ink[0], g = ink[1], b = ink[2];
-    if (blocks[0]) fill(x, y, x + w, y + dh, r, g, b);
-    if (blocks[1]) fill(x, y, x + dw, y + h / 2, r, g, b);
-    if (blocks[2]) fill(x + w - dw, y, x + w, y + h / 2, r, g, b);
-    if (blocks[3]) fill(x, y + h / 2 - dh / 2, x + w, y + h / 2 + dh / 2, r, g, b);
-    if (blocks[4]) fill(x, y + h / 2, x + dw, y + h, r, g, b);
-    if (blocks[5]) fill(x + w - dw, y + h / 2, x + w, y + h, r, g, b);
-    if (blocks[6]) fill(x, y + h - dh, x + w, y + h, r, g, b);
-  }
-  const sw = 3 * ww, sh = 4 * ww;
-  digit(4, W / 2 - 1.5 * ww - sw, 2 * ww, sw, sh);
-  digit(2, W / 2 + 1.5 * ww, 2 * ww, sw, sh);
-
-  const pw = 28, ph = 160;
-  fill(0, 220, pw, 220 + ph, ink[0], ink[1], ink[2]);
-  fill(W - pw, 330, W, 330 + ph, ink[0], ink[1], ink[2]);
-  // Mid-rally: ball about to kiss the right paddle, with a short motion trail.
-  const br = 16;
-  const bx = W - pw - 52, by = 390;
-  for (let i = 4; i >= 1; i--) {
-    const s = br - i * 2;
-    const gx = bx - i * 36, gy = by - i * 14;
-    const fade = 80 + i * 18;
-    fill(gx - s, gy - s, gx + s, gy + s, fade, fade + 12, fade);
-  }
-  fill(bx - br, by - br, bx + br, by + br, ink[0], ink[1], ink[2]);
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

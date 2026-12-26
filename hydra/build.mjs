@@ -1,6 +1,6 @@
 // Pack apps/hydra/ into the finished, downloadable
 // site/apps/hydra/hydra.gif (see apps/README.md).
-import { hydraIcon, screenshotPng } from './icon.mjs';
+import { hydraIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -211,9 +211,8 @@ for (const sn of snips) {
   sandbox.window.HydraSketch.run(sn.code, mock);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: hydraIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'hydra', 'hydra.gif');

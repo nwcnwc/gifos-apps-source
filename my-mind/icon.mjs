@@ -115,22 +115,6 @@ export function myMindIcon() {
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
 }
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
   B: [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
@@ -158,84 +142,3 @@ const GLYPHS = {
   '-': [0, 0, 0, 0b11111, 0, 0, 0],
   '.': [0, 0, 0, 0, 0, 0b00100, 0b00100],
 };
-
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  const fill = (x0, y0, x1, y1, r, g, b) => {
-    x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0);
-    x1 = Math.min(W, x1 | 0); y1 = Math.min(H, y1 | 0);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) put(x, y, r, g, b);
-  };
-  const bubble = (x, y, w, h, r, g, b, label, inkR, inkG, inkB) => {
-    const rad = 12;
-    for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) {
-      const cx = Math.min(Math.max(xx, x + rad), x + w - rad - 1);
-      const cy = Math.min(Math.max(yy, y + rad), y + h - rad - 1);
-      if ((xx - cx) * (xx - cx) + (yy - cy) * (yy - cy) <= rad * rad) put(xx, yy, r, g, b);
-    }
-    const tw = String(label).length * 18;
-    drawText(put, x + Math.max(16, ((w - tw) / 2) | 0), y + Math.max(16, ((h - 21) / 2) | 0), label, 3, inkR, inkG, inkB);
-  };
-  const elbow = (x0, y0, x1, y1) => {
-    const mx = (x0 + x1) / 2;
-    fill(x0, y0 - 2, mx + 2, y0 + 2, 140, 140, 128);
-    fill(mx - 2, Math.min(y0, y1), mx + 2, Math.max(y0, y1), 140, 140, 128);
-    fill(mx, y1 - 2, x1, y1 + 2, 140, 140, 128);
-  };
-
-  fill(0, 0, W, H, 238, 238, 221);
-  bubble(460, 70, 280, 64, 255, 210, 90, 'WEEKEND', 40, 32, 16);
-  bubble(80, 250, 220, 56, 90, 180, 230, 'PACK', 20, 32, 48);
-  bubble(80, 400, 240, 52, 180, 210, 240, 'PASSPORT', 20, 32, 48);
-  bubble(80, 520, 220, 52, 180, 210, 240, 'CLOTHES', 20, 32, 48);
-  bubble(480, 280, 240, 56, 90, 210, 160, 'BOOK', 16, 40, 28);
-  bubble(460, 430, 240, 52, 160, 230, 200, 'FLIGHTS', 16, 40, 28);
-  bubble(460, 550, 220, 52, 160, 230, 200, 'HOTEL', 16, 40, 28);
-  bubble(880, 250, 240, 56, 200, 150, 230, 'EAT', 40, 20, 48);
-  bubble(900, 400, 220, 52, 220, 180, 240, 'LUNCH', 40, 20, 48);
-  elbow(600, 134, 190, 250);
-  elbow(190, 306, 190, 400);
-  elbow(190, 452, 190, 520);
-  elbow(600, 134, 600, 280);
-  elbow(600, 336, 580, 430);
-  elbow(600, 336, 570, 550);
-  elbow(600, 134, 1000, 250);
-  elbow(1000, 306, 1010, 400);
-  drawText(put, 36, 672, 'TAB A CHILD. ENTER A SIBLING.', 3, 90, 90, 80);
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

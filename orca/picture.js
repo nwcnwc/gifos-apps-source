@@ -1,0 +1,2 @@
+// A few operators at work.
+module.exports = async (frame, page, ui) => { await ui.press(/Got it/); await ui.tap(300, 200); for (const l of ['.D4..D8..D6.', '............', '..:04C.:03G.', '.C8..R.4A...', '.F4..*...:25', '..H..D2..04E']) { for (const c of l) { if (c !== '.') await page.keyboard.press(c); await page.keyboard.press('ArrowRight'); } for (let i = 0; i < l.length; i++) await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowDown'); } await ui.wait(700); };

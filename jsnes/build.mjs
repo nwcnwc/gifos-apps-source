@@ -1,6 +1,6 @@
 // Pack apps/jsnes/ into site/apps/jsnes/jsnes.gif.
 // Offline and deterministic: vendor pins are sha256-checked, never fetched.
-import { jsnesIcon, screenshotPng } from './icon.mjs';
+import { jsnesIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -170,8 +170,7 @@ for (const [n, s] of Object.entries(files)) {
   if (/<\/script/i.test(s)) throw new Error(n + ' contains </script — cannot inline safely');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: jsnesIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'jsnes', 'jsnes.gif');

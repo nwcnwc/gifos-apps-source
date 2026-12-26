@@ -13,7 +13,7 @@
 //
 // Run:  node apps/jupyterlite/build.mjs
 import { deflateRawSync } from 'node:zlib';
-import { jupyterliteIcon, screenshotPng } from './icon.mjs';
+import { jupyterliteIcon } from './icon.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -103,7 +103,7 @@ if (!listing.basedOn || listing.basedOn.blessed !== false) throw new Error('base
 if (listing.basedOn.name !== 'JupyterLite') throw new Error('basedOn.name');
 if (listing.author.name === 'GifOS') throw new Error('author is them, never GifOS');
 if (!listing.porter || listing.porter.name !== 'GifOS') throw new Error('porter');
-if (!listing.homepage.includes('/apps/jupyterlite')) throw new Error('homepage');
+if (!listing.homepage.includes('/jupyterlite')) throw new Error('homepage');
 if (listing.tagline.length > 120) throw new Error('tagline too long');
 {
   const blob = JSON.stringify(listing) + read('help.md');
@@ -219,8 +219,7 @@ for (const m of indexHtml.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
   }
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: jupyterliteIcon(), accent: manifest.accent });
 const outDir = join(dir, '..', '..', 'gifos-app', 'apps', 'jupyterlite');

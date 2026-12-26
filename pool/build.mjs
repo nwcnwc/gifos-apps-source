@@ -7,7 +7,7 @@
 // pinned Classic-Pool-Game commit and is run only when the pin moves.
 //
 // Run:  node apps/pool/build.mjs
-import { poolIcon, screenshotPng } from './icon.mjs';
+import { poolIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -165,9 +165,8 @@ if (/<button\b[^>]*>\s*Invite\s*</i.test(html) || /<button\b[^>]*id=["'][^"']*in
   throw new Error('do not draw an Invite button — that is OS chrome');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: poolIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'pool', 'pool.gif');

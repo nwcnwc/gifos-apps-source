@@ -100,21 +100,6 @@ export function mermaidIcon() {
   }
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
 }
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
 const GLYPHS = {
   '.': [0, 0, 0, 0, 0, 0b01100, 0b01100],
   'A': [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
@@ -147,66 +132,3 @@ const GLYPHS = {
   '-': [0, 0, 0, 0b11111, 0, 0, 0],
   '>': [0b10000, 0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b10000],
 };
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  const fill = (x0, y0, x1, y1, r, g, b) => {
-    for (let y = Math.max(0, y0 | 0); y < Math.min(H, y1 | 0); y++)
-      for (let x = Math.max(0, x0 | 0); x < Math.min(W, x1 | 0); x++) put(x, y, r, g, b);
-  };
-  fill(0, 0, W, H, 18, 22, 32);
-  fill(0, 0, 520, H, 12, 16, 24);
-  drawText(put, 36, 36, 'MERMAID', 5, 232, 238, 248);
-  drawText(put, 36, 90, 'TYPE A DIAGRAM', 3, 255, 91, 135);
-  drawText(put, 36, 140, 'SEE IT LIVE', 3, 90, 220, 180);
-  drawText(put, 36, 200, 'FLOWCHART TD', 2, 180, 190, 210);
-  drawText(put, 36, 240, 'A START  -->  B EDIT ME', 2, 210, 220, 235);
-  drawText(put, 36, 280, 'B YES  C NICE', 2, 210, 220, 235);
-  drawText(put, 36, 320, 'B NO   D TRY A SEQUENCE', 2, 210, 220, 235);
-  drawText(put, 36, 360, 'C --> E SAVED IN THIS FILE', 2, 210, 220, 235);
-  drawText(put, 36, 640, 'TYPE A DIAGRAM. SEE IT LIVE.', 2, 140, 160, 180);
-
-  fill(700, 80, 1080, 200, 237, 106, 90);
-  fill(580, 430, 820, 560, 112, 193, 179);
-  fill(960, 430, 1160, 560, 255, 224, 102);
-  fill(880, 200, 900, 360, 200, 200, 210);
-  fill(680, 360, 700, 430, 200, 200, 210);
-  fill(1040, 360, 1060, 430, 200, 200, 210);
-  fill(700, 348, 1060, 366, 200, 200, 210);
-  drawText(put, 790, 120, 'START', 4, 255, 255, 255);
-  drawText(put, 630, 475, 'YES', 3, 12, 16, 24);
-  drawText(put, 1010, 475, 'NO', 3, 12, 16, 24);
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
