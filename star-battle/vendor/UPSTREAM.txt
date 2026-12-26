@@ -1,5 +1,6 @@
-vendor/js/* and vendor/img/* and vendor/sound/* are Star Battle as shipped.
+vendor/js/* and vendor/img/* are Star Battle as shipped.
 Do not edit them; run node apps/star-battle/vendor.mjs.
+vendor/sound/* are our own, made by ../make-sounds.py.
 
 upstream: https://github.com/gd4Ark/star-battle
 commit:   b600e9e91012886f6273d6b3c91d6ab83b5eecad

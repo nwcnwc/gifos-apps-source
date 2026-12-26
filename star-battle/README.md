@@ -15,7 +15,8 @@ index.html              start / play / over / rank markup, touch overlay
 style.css               scale-to-fit wrap, scoreboard, stick HUD
 vendor/js/              UNMODIFIED upstream scripts. Never edit.
 vendor/img/             UNMODIFIED sprites. Never edit.
-vendor/sound/           UNMODIFIED mp3. Never edit.
+vendor/sound/           our own sounds, made by make-sounds.py
+make-sounds.py          makes the music and the two effects
 vendor/css/             upstream CSS; the one background url is a data URL
 vendor/assets.js        data-URL map so Image()/Audio() work in a srcdoc
 vendor.mjs              copies vendor/ from the pin. The only step needing net.
@@ -61,3 +62,9 @@ node apps/star-battle/build.mjs    # -> site/apps/star-battle/star-battle.gif
 MIT, 4Ark / gd4Ark. The notice is packed **inside the GIF** as
 `COPYING-star-battle.txt` as well as living here, because a copy of this
 app that someone was handed is a distribution of that work.
+
+## Sounds and pictures
+
+The three sounds are this port's own: `make-sounds.py` computes them from plain
+waves and noise. The pictures are the ones in the upstream repository, under
+its MIT licence; upstream names no separate source for them.
