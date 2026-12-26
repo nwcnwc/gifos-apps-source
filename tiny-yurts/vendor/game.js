@@ -2179,7 +2179,8 @@
     width,
     height,
     x,
-    y
+    y,
+    shape
   }) => {
     let points = createPondShape(width, height);
     const avoidancePoints = [];
@@ -2187,6 +2188,7 @@
       x: x + p.x + Math.floor(width / 2),
       y: y + p.y + Math.floor(height / 2)
     }));
+    if (shape) points = shape;
     for (let h = 0; h < height; h++) {
       for (let w = 0; w < width; w++) {
         avoidancePoints.push({
@@ -2763,6 +2765,7 @@
       }
       if (relativePathPoints) {
         setTimeout(() => {
+          if (!farms.includes(this)) return;
           this.startPath = new Path({
             points: [
               {
@@ -2784,7 +2787,7 @@
       }
       farms.push(this);
       setTimeout(() => {
-        this.addToSvg();
+        if (farms.includes(this)) this.addToSvg();
       }, properties.delay);
     }
     addAnimal(animal) {
@@ -3036,6 +3039,7 @@
       return true;
     }
     addAnimal({ isBaby = false }) {
+      if (!farms.includes(this)) return;
       super.addAnimal(new Ox({
         parent: this,
         isBaby
@@ -3181,6 +3185,7 @@
       return true;
     }
     addAnimal({ isBaby = false }) {
+      if (!farms.includes(this)) return;
       super.addAnimal(new Goat({
         parent: this,
         isBaby
@@ -3321,6 +3326,7 @@
       return true;
     }
     addAnimal({ isBaby = false }) {
+      if (!farms.includes(this)) return;
       super.addAnimal(new Fish({
         parent: this,
         isBaby
@@ -4556,10 +4562,76 @@
       setTimeout(() => pauseButton.style.transform = "", 150);
     }
   });
+  var resuming = false;
   setTimeout(() => {
-    loop.start();
+    if (!resuming) loop.start();
   }, 1e3);
+  // GifOS: the valley as it stands, for a reload (boot.js keeps it), and that valley built up again.
+  var saveValley = () => {
+    if (!gameStarted || gameIsOver || resuming) return null;
+    const own = [...farms, ...yurts].map((o) => o.startPath);
+    return {
+      t: totalUpdateCount,
+      tiles: inventory.paths,
+      luck: [updateRandomness1, updateRandomness2, updateRandomness3, updateRandomness4, spawnInfo.yurtFailed],
+      ponds: ponds.map(({ width, height, x, y, points }) => ({ width, height, x, y, shape: points })),
+      trees: trees.map(({ x, y }) => ({ x, y })),
+      farms: farms.map((f) => ({
+        type: f.type,
+        x: f.x,
+        y: f.y,
+        width: f.width,
+        height: f.height,
+        relativePathPoints: f.relativePathPoints,
+        demand: f.demand,
+        n: f.numAnimals,
+        babies: f.children.map((c) => c.isBaby || 0)
+      })),
+      yurts: yurts.map(({ x, y, type, facing }) => ({ x, y, type, facing })),
+      paths: paths.filter((p) => !p.noConnect && !own.includes(p)).map((p) => p.points)
+    };
+  };
+  var loadValley = (v) => {
+    if (gameStarted || gameIsOver || resuming) return false;
+    startGame();
+    resuming = true;
+    loop.stop();
+    [goatFarms, oxFarms, fishFarms, people, farms, animals, oxen, goats, fishes, yurts, paths, ponds, trees].forEach((a) => a.length = 0);
+    clearLayers();
+    [updateRandomness1, updateRandomness2, updateRandomness3, updateRandomness4, spawnInfo.yurtFailed] = v.luck;
+    inventory.paths = v.tiles;
+    pathTilesIndicatorCount.innerText = v.tiles;
+    v.ponds.forEach(spawnPond);
+    v.trees.forEach((t) => new Tree(t));
+    v.farms.forEach(({ type, x, y, width, height, relativePathPoints, demand, n }) => {
+      const Kind = type === colors.ox ? OxFarm : type === colors.goat ? GoatFarm : FishFarm;
+      const farm = new Kind({ x, y, width, height, relativePathPoints, delay: 0 });
+      farm.demand = demand;
+      farm.numAnimals = n;
+    });
+    v.yurts.forEach((y) => new Yurt(y));
+    // Farms and yurts take four seconds to appear with their people and animals. The clock stands still until then.
+    setTimeout(() => {
+      v.paths.forEach((points) => new Path({ points }));
+      drawPaths({ noShadow: true });
+    }, 1700);
+    setTimeout(() => {
+      farms.forEach((farm, i) => {
+        const babies = v.farms[i].babies;
+        for (let k = farm.children.length; k < babies.length; k++) farm.addAnimal({});
+        babies.forEach((b, k) => farm.children[k].isBaby = b);
+      });
+      totalUpdateCount = v.t;
+      [scoreCounters, pathTilesIndicator, clock, pauseButton].forEach((e, i) => e.style.opacity = v.t >= 120 + 30 * i ? 1 : 0);
+      resuming = false;
+      loop.start();
+    }, 4200);
+    return true;
+  };
   globalThis.TinyYurts = {
+    save: saveValley,
+    load: loadValley,
+    get people() { return people; },
     inventory,
     Path,
     removePath,

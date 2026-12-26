@@ -260,9 +260,22 @@
     else document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(_n); });
   }
 
+  // The valley under way, for a reload. It is this person's own: nobody else's screen shows it.
+  function keepValley() {
+    var had = false;
+    root.GifosRound.take('valley').then(function (v) {
+      if (v) root.TinyYurts.load(v);
+      setInterval(function () {
+        if (!root.TinyYurts.gameStarted) { if (had) { had = false; root.GifosRound.keep('valley', null); } return; }
+        var now = root.TinyYurts.save();
+        if (now) { had = true; root.GifosRound.keep('valley', now); }
+      }, 1000);
+    });
+  }
+
   if (!saveDb) { bootNet(); return; }
   saveDb.get('prefs').then(function (row) {
     hydrate(row);
     paintHi(currentScore());
-  }).catch(function () {}).then(bootNet);
+  }).catch(function () {}).then(function () { keepValley(); bootNet(); });
 })(window);

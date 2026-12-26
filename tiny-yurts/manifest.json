@@ -3,7 +3,7 @@
   "appId": "tiny-yurts",
   "name": "Tiny Yurts",
   "shortName": "Yurts",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minBuild": 5861,
   "description": "Drag paths from yurts to farms. Keep the animals happy. js13k 2023, 4th place.",
   "entry": "index.html",
@@ -14,6 +14,7 @@
   },
   "data": {
     "save": { "visibility": "private" },
+    "round": { "visibility": "private" },
     "players": { "visibility": "read-write" }
   }
 }
