@@ -6,6 +6,8 @@ You are in a warehouse. Push every box onto a marked gold spot.
 
 Park all the boxes. There are **fifty** rooms, easy first. A tick appears on a room you have already cleared.
 
+New in 1.3: all fifty rooms are new, so the list of cleared rooms starts from zero.
+
 ## Controls
 
 **Keyboard**
