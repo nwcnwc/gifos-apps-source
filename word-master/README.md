@@ -17,7 +17,8 @@ app.js          rules + gifos.db persistence + versus
 words.js        GENERATED from vendor lists at pack time
 icon.mjs        procedural letter-tile icon + 1200×720 cover
 build.mjs       packs site/apps/word-master/word-master.gif
-vendor/         pinned lists + MIT notice (packed inside the GIF)
+make-words.py   makes the word lists
+vendor/         the lists + notices (the notices go inside the GIF)
 ```
 
 ## Rules (same as upstream)
@@ -62,4 +63,21 @@ elsewhere.
 ## Licence
 
 Katherine Peterson's MIT notice is packed **inside the GIF** as
-`COPYING-word-master.txt` (`vendor/COPYING-word-master.txt`).
+`COPYING-word-master.txt` (`vendor/COPYING-word-master.txt`). The look and the
+game rules come from https://github.com/octokatherine/word-master.
+
+The word lists are made by `make-words.py` from
+[SCOWL](http://wordlist.aspell.net/) 2020.12.07:
+
+> Copyright 2000-2018 by Kevin Atkinson. Permission to use, copy, modify,
+> distribute and sell these word lists, the associated scripts, the output
+> created from the scripts, and its documentation for any purpose is hereby
+> granted without fee, provided that the above copyright notice appears in all
+> copies and that both that copyright notice and this permission notice appear
+> in supporting documentation. Kevin Atkinson makes no representations about
+> the suitability of this array for any purpose. It is provided "as is" without
+> express or implied warranty.
+
+The full notice, which covers the sources SCOWL was built from (among them
+ENABLE, 12dicts and UKACD, Copyright (c) J Ross Beresford 1993-1999), is
+`vendor/COPYING-word-lists.txt`, also inside the GIF.
