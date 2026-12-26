@@ -22,6 +22,13 @@ function page(o) {
   const w = { document: d, navigator: o.api ? { clipboard: { writeText: (t) => o.api === 'ok' ? (clip.v = t, Promise.resolve()) : Promise.reject(new Error('refused')) } } : {} };
   vm.runInNewContext(COPY, { window: w, Promise, String }); return { copy: w.GifosCopy, clip, left: () => body.n + Object.keys(l).length };
 }
+// leader.js: everybody names the same row, whoever's id is lower.
+const LW = {}; vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'leader.js'), 'utf8'), { window: LW }); const LD = LW.GifosLeader;
+for (const [own, friend] of [['a', 'b'], ['b', 'a']]) {
+  const rows = [{ id: friend, host: LD.mark(false) }, { id: own, host: LD.mark(true) }];
+  check('leader: owner ' + own + ', friend ' + friend + ': both name the owner', LD.pick(rows, own, true).id === own && LD.pick(rows, friend, false).id === own);
+}
+check('leader: nobody marked (rows of an older version): the lowest id; no rows: null', LD.pick([{ id: 'c' }, { id: 'b' }], 'c', false).id === 'b' && LD.pick([], 'c', true) === null);
 (async () => {
   let c = page({ exec: 'fires', api: 'refused' }); check('copy: works where only the old way is allowed', await c.copy('a\nb') === true && c.clip.v === 'a\nb' && c.left() === 0, c.clip);
   c = page({ exec: 'silent', api: 'refused' }); check('copy: "true" without the text having gone is not a copy', await c.copy('x') === false && c.left() === 0);

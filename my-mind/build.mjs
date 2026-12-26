@@ -69,6 +69,7 @@ const files = {
   'style.css': read('style.css'),
   'ls-stub.js': read('ls-stub.js'),
   'app.js': read('app.js'),
+  'leader.js': read('../shared/leader.js'),
   'mp.js': read('mp.js'),
   'vendor/map-css.js': read('vendor/map-css.js'),
   'vendor/my-mind.js': read('vendor/my-mind.js'),
@@ -82,7 +83,7 @@ const files = {
   files['help.md'] = helpMd;
 }
 const html = files['index.html'];
-for (const s of ['ls-stub.js', 'vendor/map-css.js', 'app.js', 'mp.js', 'vendor/my-mind.js']) {
+for (const s of ['ls-stub.js', 'vendor/map-css.js', 'app.js', 'leader.js', 'mp.js', 'vendor/my-mind.js']) {
   if (!html.includes('src="' + s + '"')) throw new Error('index.html does not load ' + s);
 }
 if (!html.includes('id="phone-bar"') || !html.includes('data-cmd="insert-child"')) {

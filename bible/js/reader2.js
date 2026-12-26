@@ -325,10 +325,7 @@
 
   Reader.prototype.copy = function (text) {
     var self = this;
-    var done = function () { self.toast('Copied.'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { self.toast('Copy is not allowed here.'); });
-    } else self.toast('Copy is not allowed here.');
+    root.GifosCopy(text).then(function (did) { self.toast(did ? 'Copied.' : 'Select the text and copy it.'); });
   };
 
   // One verse across every translation on this computer, tallest first-class

@@ -3,7 +3,7 @@
   "appId": "wifi-card",
   "name": "WiFi Card",
   "shortName": "WiFi",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "Print or show a card with your WiFi name and password. Nothing is uploaded.",
   "entry": "index.html",

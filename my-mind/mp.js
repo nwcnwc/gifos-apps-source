@@ -1,6 +1,6 @@
 /* Optional meeting: the same map, on everyone else's screen.
  * Each person writes THEIR own row. The app owner hosts the live map
- * (else lowest id). Who is here is gifos.people(). Invite is OS chrome. */
+ * (shared/leader.js). Who is here is gifos.people(). Invite is OS chrome. */
 (function (root) {
   'use strict';
 
@@ -41,26 +41,14 @@
     return out;
   }
 
-  function hostOf(players) {
-    if (!players.length) return null;
-    var i, a = null;
-    if (owner && me.id) {
-      for (i = 0; i < players.length; i++) if (players[i].id === me.id) { a = players[i]; break; }
-    }
-    if (a) return a;
-    a = players[0];
-    for (i = 1; i < players.length; i++) {
-      if (players[i].id < a.id) a = players[i];
-    }
-    return a;
-  }
+  function hostOf(players) { return root.GifosLeader.pick(players, me.id, owner); }
 
   function mapJson() {
     try { return root.MyMind && root.MyMind.getJSON ? root.MyMind.getJSON() : null; } catch (e) { return null; }
   }
 
   function snapshot() {
-    return { id: me.id, map: mapJson() };
+    return { id: me.id, host: root.GifosLeader.mark(owner), map: mapJson() };
   }
 
   function publish() {
@@ -115,11 +103,13 @@
       var info = r[1] || {};
       var key = JSON.stringify(ppl.map(function (p) { return [p.id, p.name, p.here]; })) + (info.owner ? '|o' : '');
       roomPeople = ppl;
+      var was = roomRead ? owner : !!info.owner;
       owner = !!info.owner;
       roomRead = true;
       var mine = null, i;
       for (i = 0; i < ppl.length; i++) if (ppl[i].me) mine = ppl[i];
       if (mine) { me.id = mine.id; me.name = mine.name || 'You'; }
+      if (was !== owner && on) { lastPub = 0; publish(); }   // my row says who the owner is
       if (key !== roomKey) {
         roomKey = key;
         if (on) applyHost(live(lastList));
