@@ -45,6 +45,34 @@
     }, true);
   })();
 
+  // A SECOND TAP NEVER DECIDES SOMETHING ON THE NEXT SCREEN. A quick double tap, or a tap a moment late, lands on whatever
+  // stands there now. For half a second after a tap, another button that came to the same spot takes none.
+  if (doc && root.addEventListener) (function () {
+    var last = null, NEAR = 28, SLEEP = 500;
+    root.addEventListener('click', function (e) {
+      if (!e.isTrusted || !e.detail) return;      // (the keyboard, or the game itself)
+      var b = pressable(e.target), t = Date.now(), p = last;
+      if (b && p && t - p.at < SLEEP && b !== p.el && !(b.id && b.id === p.id) && sameness(b) !== p.was && Math.abs(e.clientX - p.x) < NEAR && Math.abs(e.clientY - p.y) < NEAR) {
+        e.preventDefault(); e.stopImmediatePropagation(); return;
+      }
+      last = b ? { el: b, id: b.id, was: sameness(b), x: e.clientX, y: e.clientY, at: t } : null;
+    }, true);
+    // Until the first tap in the game the meeting's own bar may lie over the lower edge: html.pk-fresh lets a game keep its
+    // controls above it. It goes a moment after that tap, so nothing moves under the finger.
+    doc.documentElement.classList.toggle('pk-fresh', true);
+    root.addEventListener('pointerup', function () { root.setTimeout(function () { doc.documentElement.classList.toggle('pk-fresh', false); root.dispatchEvent(new Event('resize')); }, 350); }, { capture: true, once: true });
+  })();
+
+  // A NEW STEP BEGINS AT ITS TOP. A page scrolled down in one step would hide the head of the next one. Call it on every
+  // render with a name for the step on the screen; `boxes` are the elements that scroll.
+  var step = null;
+  UI.top = function (name, boxes) {
+    if (step === name) return false;
+    step = name;
+    (boxes || []).forEach(function (b) { if (b && b.scrollTop) b.scrollTop = 0; });
+    return true;
+  };
+
   // A short line everyone can read without stopping the game. kind: '' | 'good' | 'bad'.
   var toastBox = null;
   UI.toast = function (text, kind, ms) {
@@ -153,6 +181,7 @@
   // typed or drawn is lost when the person opens it full screen. Call UI.strip(...) on every render:
   //   UI.strip({ who: 'Ada is drawing', todo: 'Guess what it is', msLeft: 31000, msTotal: 60000,
   //              choice: [{ label: 'Yes', onTap }, { label: 'No', onTap }] })      // choice is optional, two buttons at most
+  //   open: false   leaves out the line about full screen: for a game that is played in the strip, beside the faces
   var strip = null, stripRing = null, stripSig = '';
   UI.isStrip = function () { return (root.innerHeight || 999) <= 200; };
   function stripLayout() { if (doc && doc.documentElement) doc.documentElement.classList.toggle('pk-strip-on', UI.isStrip()); }
@@ -168,12 +197,12 @@
     }
     stripLayout();
     stripRing.set(o.msLeft || 0, o.msTotal || 0);
-    var sig = [o.who, o.todo, (o.choice || []).map(function (c) { return c.label; }).join('|')].join('\n');
+    var sig = [o.open === false, o.who, o.todo, (o.choice || []).map(function (c) { return c.label; }).join('|')].join('\n');
     if (sig === stripSig) { strip.__choice = o.choice; return; }
     stripSig = sig;
     strip.querySelector('.pk-strip-who').textContent = o.who || '';
     strip.querySelector('.pk-strip-todo').textContent = o.todo || '';
-    strip.querySelector('.pk-strip-open').textContent = Party.t('party.openFull');
+    strip.querySelector('.pk-strip-open').textContent = o.open === false ? '' : Party.t('party.openFull');
     var box = strip.querySelector('.pk-strip-choice'); box.innerHTML = ''; strip.__choice = o.choice;
     (o.choice || []).slice(0, 2).forEach(function (c, i) {
       var b = el('button', 'pk-btn' + (i === 0 ? ' pk-primary' : ''), c.label); b.type = 'button';

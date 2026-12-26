@@ -10,7 +10,7 @@
  "party.needs": "{n, plural, one {Noch # Person nötig} other {Noch # Personen nötig}}",
  "party.needsNewer": "Dieses Spiel braucht ein neueres GifOS. Lade die Seite neu.",
  "party.nextRound": "Du spielst ab der nächsten Runde mit.",
- "party.openFull": "Zum Spielen im Vollbild öffnen",
+ "party.openFull": "Zum Spielen: Vollbild (⛶)",
  "party.secondsLeft": "{n, plural, one {noch # Sekunde} other {noch # Sekunden}}",
  "party.setting": "Der Tisch wird gedeckt …",
  "party.sharerMust": "Wer das Spiel geteilt hat, muss bleiben.",

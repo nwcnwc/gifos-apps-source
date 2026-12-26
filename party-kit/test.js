@@ -339,6 +339,13 @@ for (const phase of ['lobby', 'a', 'b', 'c']) {
   const sim = Party.sim(game, ['a', 'b']); sim.run(3000);
   sim.reload('b'); sim.run(6000);
   ok(sim.p('a').keyEpoch('b') === 1 && sim.p('a').seal('b', { w: 1 }) === null && !sim.p('a').trusted('b'), 'after a key change nothing is sealed for that person');
+  // the store goes on showing the key of the page before, and the others still name it: that is no other device
+  { const s2 = Party.sim(game, ['a', 'b', 'c']); s2.run(3000); const old = clone(s2.cols.table['key:b']);
+    s2.reload('b'); for (let i = 0; i < 20; i++) { s2.raw('table', clone(old)); s2.run(700); }
+    ok(!s2.lines.some((l) => l.t === 'foreign'), 'after a reload the key of my own earlier page is no other device', s2.lines);
+    s2.run(4000); ok(s2.p('a').keys.b.sign === s2.p('b').ident.signPk && s2.cols.table['key:b'].s === s2.p('b').mine.table['key:b'].row.s, 'and the new key stands');
+    const evil = S.identity(); s2.raw('table', signedRow(evil, 'table', 'key:b', 'b', 9e6, { sign: evil.signPk, box: evil.boxPk, boot: evil.boot, seen: {}, t: 1 })); s2.run(4000);
+    ok(s2.lines.some((l) => l.t === 'foreign' && l.at === 'b'), 'a key that is really somebody else\'s is still told, after a reload too'); }
   sim.p('a').trust('b');
   ok(sim.p('a').seal('b', { w: 1 }) !== null, 'until the game trusts the new key (a new game, or a confirm on screen)');
 }
@@ -437,6 +444,19 @@ for (const phase of ['lobby', 'a', 'b', 'c']) {
   ok(press(button({ data: { n: 3 } }), button({ data: { n: 3 }, disabled: true })) === 0, 'nor a disabled one');
   const same = button({ id: 'x' }); ok(press(same, same) === 0, 'a button that is still there is left to the browser: no second click');
   ok(press(button({ data: { n: 3 } }), button({ data: { n: 3 } }), { cancel: true }) === 0, 'a press that turned into a scroll does nothing');
+
+  // a double tap does not reach the next screen
+  { let now = 1e6; w.Date = { now: () => now };
+    const tap = (b, x, y) => { let stopped = 0; w.fire('click', b, { isTrusted: true, detail: 1, clientX: x, clientY: y, preventDefault() {}, stopImmediatePropagation() { stopped++; } }); return !stopped; };
+    const next = button({ id: 'next', text: 'Show the guess' }), again = button({ id: 'again', text: 'Play again' });
+    ok(tap(next, 100, 100) && (now += 200, !tap(again, 104, 98)), 'a second tap on the same spot, where another button stands now, does nothing');
+    now += 501; ok(tap(again, 104, 98), 'half a second later it counts');
+    now += 100; ok(tap(next, 104, 160), 'a quick tap somewhere else counts');
+    now += 100; ok(tap(next, 104, 160) && (now += 100, tap(button({ id: 'next', text: 'Next chain' }), 104, 160)), 'so does the same button again, also with new words on it'); }
+
+  { const U = w.Party.ui, box = { scrollTop: 90 };
+    ok(U.top('vote1', [box, null]) && box.scrollTop === 0, 'a new step begins at its top');
+    box.scrollTop = 40; ok(!U.top('vote1', [box]) && box.scrollTop === 40, 'and stays where the player scrolled to'); }
 
   // who reads "You are watching"
   const seat = (join) => {

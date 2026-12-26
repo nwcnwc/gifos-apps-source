@@ -183,7 +183,8 @@ Party.ui.sheet({ title, body: element, actions: [{ label, primary, onTap }] })  
 var ring = Party.ui.ring(element); ring.set(msLeft, msTotal)                     // call a few times a second
 Party.ui.chips(element, [{ id, name, me, here, pts, mark: 'good' | 'holder', team }])
 Party.ui.muteButton(button, function (muted) { /* save the choice in gifos.db */ })
-Party.ui.strip({ who, todo, msLeft, msTotal, choice: [{ label, onTap }, { label, onTap }] })
+Party.ui.top('vote' + turn.key, [scroller])                                    // on every render: a new step begins at its top
+Party.ui.strip({ who, todo, msLeft, msTotal, choice: [{ label, onTap }, { label, onTap }], open: false /* no line about full screen */ })
 Party.sound.play('tap' | 'pop' | 'good' | 'bad' | 'close' | 'tick' | 'start' | 'reveal' | 'win')
 Party.confetti({ colors, count })                  // nothing when the person asked for reduced motion
 Party.t('key', { name: 'Ada' })                    // the game's catalogs (the kit's lines are merged in)

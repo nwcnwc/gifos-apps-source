@@ -112,6 +112,10 @@
   P.scanKeys = function () {
     var rows = this.raw[this.main] || {}, id, row, d, pid, cur, k, c, t = this.clk();
     this.kraw = {};
+    // A page that was loaded again has a new key, and the store may go on showing the one of the page before. What stood
+    // under my name before I wrote anything is my own earlier page, not another device.
+    row = this.me && !this.keyJson && rows['key:' + this.me];
+    if (row && row.p === this.me && this.keyRowKind(row) === 'foreign') this.formerly(JSON.parse(row.d).sign);
     for (id in rows) {
       if (id.lastIndexOf('key:', 0) !== 0) continue;
       row = rows[id]; pid = row.p;
@@ -130,6 +134,8 @@
       if (!k.ok) continue;
       if (k.t > this.sawTerm && k.t < 1e9) this.sawTerm = k.t;
       this.kraw[pid] = k;
+      // the same when the others still hold a key for me that is not mine, in my first seconds here
+      if (this.bootAt && t - this.bootAt < 10000 && typeof k.pins[this.me] === 'string') this.formerly(k.pins[this.me]);
       cur = this.keys[pid];
       if (!cur) { if (k.live) { c = this.cands[pid] || (this.cands[pid] = {}); if (!c[k.sign]) c[k.sign] = { k: k, since: t }; else c[k.sign].k = k; } continue; }
       if (cur.sign === k.sign) {
@@ -171,6 +177,8 @@
       this.line('restart', pid);
     }
   };
+  // The keys of my earlier pages, by their first letters.
+  P.formerly = function (sign) { var f = String(sign).slice(0, 12); if (f && f !== this.ident.signPk.slice(0, 12)) (this.former || (this.former = {}))[f] = 1; };
   P.anyPinned = function () { for (var k in this.keys) return true; return false; };
   // A person whose key changed gets no secret until the game says so (see trust()).
   P.pin = function (pid, k, epoch) {
@@ -304,7 +312,7 @@
           // no valid signature: damage: put mine back without alarm
           var kind = this.keyRowKind(r);
           if (kind === 'own' && !m.echoed && t - m.at < 5000) continue;
-          if (kind === 'foreign') { this.line('foreign', this.me); this.keyJson = ''; this.keyAt = 0; m.at = t; continue; }
+          if (kind === 'foreign') { if (!(this.former || {})[JSON.parse(r.d).sign.slice(0, 12)]) this.line('foreign', this.me); this.keyJson = ''; this.keyAt = 0; m.at = t; continue; }
         }
         m.at = t; this.io.put(col, m.row);
       }

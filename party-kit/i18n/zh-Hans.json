@@ -10,7 +10,7 @@
  "party.needs": "{n, plural, other {还需要 # 人}}",
  "party.needsNewer": "这个游戏需要更新的 GifOS。请刷新页面。",
  "party.nextRound": "你从下一轮开始参加。",
- "party.openFull": "全屏打开即可游戏",
+ "party.openFull": "全屏（⛶）开始玩",
  "party.secondsLeft": "{n, plural, other {还剩 # 秒}}",
  "party.setting": "正在摆桌…",
  "party.sharerMust": "分享游戏的人必须留在会议中。",
