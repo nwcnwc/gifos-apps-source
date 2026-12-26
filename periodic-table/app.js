@@ -369,13 +369,17 @@
     }
     if (mp.on) { mpRender(); return; }
     readRoom().then(function () {
-      mp.on = true; mp.row = null; mp.quiz = null;
+      // Reloaded in the middle of a race? My row is still there with my score (Leave takes it away). Read before I write over it.
+      return roomDb.get(mp.id).catch(function () { return null; });
+    }).then(function (was) {
+      if (mp.on) return;
+      mp.on = true; mp.row = was || null; mp.quiz = null;
       fLocked = false;
       if (!mp.sub) {
         mp.sub = true;
         roomDb.subscribe(function (items) { _items = items || []; mpRefresh(); });
       }
-      putMe({ q: 0 });
+      if (!was) putMe({ q: 0 });
       if (mp.peopleTimer) clearInterval(mp.peopleTimer);
       mp.peopleTimer = setInterval(readRoom, PEOPLE_MS);
       mpRender();

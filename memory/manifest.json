@@ -3,7 +3,7 @@
   "appId": "memory",
   "name": "Memory",
   "shortName": "Memory",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minBuild": 5861,
   "description": "Watch the pads light up. Tap them back. The sequence gets longer.",
   "entry": "index.html",

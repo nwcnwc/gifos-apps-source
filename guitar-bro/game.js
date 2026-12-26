@@ -393,6 +393,21 @@
       raf = root.requestAnimationFrame(loop);
       emit();
     };
+    // Go on after a reload: k is my own snapshot() of this very chart. What was played stays played; the next note comes in from the top.
+    G.load = function (k) {
+      var i, n = 0, from = k.resolved || 0, L = layout();
+      G.score = k.score || 0; G.health = k.health; G.hits = k.hits || 0; G.misses = k.misses || 0;
+      for (i = 0; i < rocks.length && n < G.hits + G.misses; i++) if (!rocks[i].rest) n++;
+      from = Math.min(Math.max(from, i), rocks.length);
+      G.resolved = from;
+      var up = from < rocks.length ? -L.fretH - rocks[from].y : 0;
+      for (i = 0; i < rocks.length; i++) {
+        rocks[i].y += up;
+        if (i < from) { rocks[i].marked = rocks[i].passed = true; rocks[i].y = L.h + L.fretH; }
+      }
+      if (k.done) { G.died = !!k.died; G.done = true; running = false; draw(); }
+      emit();
+    };
     G.stop = function () {
       running = false;
       paused = false;

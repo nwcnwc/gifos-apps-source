@@ -122,6 +122,7 @@
   var owner = false;
   var roomRead = false;
   var hbTimer = 0;
+  var mineBefore = null;   // my own row as I left it, read before I write a new one over it
 
   function peopleNames() {
     var m = {}, i, p;
@@ -263,14 +264,25 @@
     later(step, 360);
   }
 
-  function beginRound(seed) {
+  // was: my own row of this very round, from before a reload: I go on at that level, and a miss stays a miss.
+  function beginRound(seed, was) {
     clearTimers();
     [].forEach.call(board.children, function (el) { el.classList.remove('bad', 'hint'); });
     begin(G, seed);
+    if (was) {
+      G.score = was.score || 0;
+      G.level = was.level || 1;
+      G.pads = padsFor(G.level);
+      G.seq = sequenceOf(G.seed, G.level);
+      if (was.phase === 'over') G.phase = 'over';
+    }
     buildBoard(G.pads);
     paint();
     publish();
-    demo();
+    if (G.phase !== 'over') { demo(); return; }
+    statusEl.textContent = 'Round over. Score ' + G.score + '.';
+    startBtn.textContent = 'Start';
+    startBtn.disabled = false;
   }
 
   function onPad(e) {
@@ -343,7 +355,8 @@
     if (!row || !row.n) return;
     if (!match || row.n !== match.id) {
       match = { id: row.n, seed: row.seed };
-      beginRound(row.seed);
+      beginRound(row.seed, mineBefore && mineBefore.round === row.n ? mineBefore : null);
+      mineBefore = null;
     }
   }
 
@@ -442,12 +455,15 @@
     }
     Promise.all([roomP, saveP]).then(function () {
       if (!PEOPLE || !matchDb || !playersDb) return;
-      started = true;
-      matchDb.subscribe(ingestMatch);
-      playersDb.subscribe(ingestPlayers);
-      publish();
-      if (hbTimer) clearInterval(hbTimer);
-      hbTimer = setInterval(readRoom, PEOPLE_MS);
+      return playersDb.get(me.id).catch(function () { return null; }).then(function (row) {
+        mineBefore = row || null;
+        started = true;
+        matchDb.subscribe(ingestMatch);
+        playersDb.subscribe(ingestPlayers);
+        if (!mineBefore) publish();
+        if (hbTimer) clearInterval(hbTimer);
+        hbTimer = setInterval(readRoom, PEOPLE_MS);
+      });
     }).catch(function () {});
   }
 

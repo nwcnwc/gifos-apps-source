@@ -57,6 +57,7 @@ const files = {
   'style.css': read('style.css'),
   'engine.js': read('engine.js'),
   'passages.js': read('passages.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-typing-practice.txt': read('vendor/COPYING-typing-practice.txt'),
 };

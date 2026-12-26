@@ -91,6 +91,7 @@ const files = {
   'vendor/data.js': read('vendor/data.js'),
   'engine.js': read('engine.js'),
   'net.js': read('net.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'help.md': helpMd,
   'COPYING.txt': read('vendor/COPYING.txt'),

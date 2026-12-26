@@ -229,6 +229,7 @@
     if (me.id === 'local') return;
     var ps = people();
     observeBoard();
+    readMine();
     if (isHost()) hostStep(ps);
     if (board && board.game === 'chain' && !board.v0) board.v0 = board.v; // older board: key ink by its first version
     // my pending act is done once the board moved past what it answered
@@ -237,14 +238,57 @@
     if (myAct && myAct.kind === 'reword' && (!board || !board.turn || board.turn.key !== myAct.key)) { myAct = null; beat(); }
     if (board && board.game === 'guess' && board.turn && myGs.key && myGs.key !== board.turn.key) { myGs = { key: '', list: [] }; beat(); }
     pumpInk();
+    keepDraft();
     render(ps);
+  }
+
+  // After a reload my own row still says what I sent and guessed in this turn: go on from it, once.
+  var mineRead = false, rowsSeen = false;
+  function readMine() {
+    if (mineRead || !rowsSeen) return;
+    mineRead = true;
+    var r = rows['p:' + me.id];
+    if (!r) return;
+    myAct = myAct || r.act || null;
+    if (!myGs.key && r.gs && r.gs.key) myGs = r.gs;
+  }
+
+  // What I am drawing or writing in this turn of the chain, not sent yet: nobody else may see it, and it is mine after a
+  // reload, after turning the phone and after another language.
+  var draft = null;
+  function keepDraft() {
+    if (!draft || chainKey !== draft.key || $('play').hidden) return;
+    if (!$('drawPane').hidden && pad) draft.strokes = DP.capStrokes(pad.getStrokes());
+    if (!$('wordPane').hidden) draft.word = $('wordIn').value;
+    window.GifosRound.keep(draft.key, draft);
+  }
+  function openDraft(key) {
+    var same = draft && draft.key === key;
+    if (!same) {
+      draft = { key: key, strokes: [], word: '' };
+      window.GifosRound.take(key).then(function (k) {
+        if (!k || !draft || draft.key !== key || $('wordIn').value || (pad && !pad.blank())) return;
+        draft = k;
+        showDraft();
+      });
+    }
+    showDraft();
+  }
+  function showDraft() {
+    $('wordIn').value = draft.word || '';
+    if (!$('drawPane').hidden && pad) pad.load(draft.strokes, true);
   }
 
   // The drawer's pad goes out a few times a second while they draw.
   function pumpInk() {
     if (!board || board.game !== 'guess' || board.phase !== 'draw' || board.turn.drawer !== me.id || !ggPad) return;
     var key = board.turn.key;
-    if (inkKey !== key) { inkKey = key; ggPad.clear(); inkSig = ''; putInk(key, []); }
+    if (inkKey !== key) {
+      var was = rows['ink:' + me.id];      // my own ink of this very turn: I am back from a reload
+      inkKey = key; inkSig = '';
+      if (was && was.key === key) ggPad.load(was.s, true);
+      else { ggPad.clear(); putInk(key, []); }
+    }
     var s = ggPad.getStrokes();
     if (ggPad._cur) s = s.concat([ggPad._cur]);
     var sig = s.length + ':' + (s.length ? s[s.length - 1].p.length : 0);
@@ -517,11 +561,12 @@
           $('playStatus').textContent = T('chain.wordHint');
           $('guessArtWrap').hidden = true;
         }
-        $('wordIn').value = '';
+        openDraft(key);
       } else {
         document.body.className = 'on-draw';
         $('drawPane').hidden = false; $('wordPane').hidden = true;
-        ensurePad(); pad.clear(); pad.enabled = true;
+        ensurePad(); pad.enabled = true;
+        openDraft(key);
         $('playTitle').textContent = T('chain.pleaseDraw');
         $('drawPrompt').textContent = last && !last.skip ? linkWord(last) : T('chain.anything');
         if (last && last.by) { $('fromLine').hidden = false; $('fromLine').textContent = T('chain.wroteThat', { name: chainName(b, last.by) }); }
@@ -669,12 +714,13 @@
   }
 
   // ---- boot: sit down at once ----
-  window.addEventListener('resize', function () { lastPaintKey = ''; viewSig = ''; chainKey = ''; layoutPad(); render(); });
+  window.addEventListener('resize', function () { keepDraft(); lastPaintKey = ''; viewSig = ''; chainKey = ''; layoutPad(); render(); });
   if (window.gifos && gifos.onBack) gifos.onBack(function () {
     if (mode === 'archive') { mode = 'room'; chainKey = ''; render(); }
   });
-  if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function () { applyI18n(); chainKey = ''; viewSig = ''; render(); });
+  if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function () { keepDraft(); applyI18n(); chainKey = ''; viewSig = ''; render(); });
   function onRows(items) {
+    rowsSeen = true;
     var next = {}, i, it, nb = null;
     for (i = 0; i < (items || []).length; i++) {
       it = items[i];

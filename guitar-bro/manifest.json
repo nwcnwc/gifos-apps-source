@@ -3,7 +3,7 @@
   "appId": "guitar-bro",
   "name": "Guitar Bro",
   "shortName": "Guitar",
-  "version": "1.2",
+  "version": "1.3",
   "minBuild": 5861,
   "description": "Notes fall down the neck. Play them on your guitar, or tap the fret. Race a friend on the same song.",
   "entry": "index.html",
