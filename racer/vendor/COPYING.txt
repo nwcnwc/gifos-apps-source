@@ -23,9 +23,8 @@ SOFTWARE.
 This GifOS port (touch controls, the race-over-a-link, the shell) is also MIT.
 Porter: GifOS, https://gifos.app
 
-SPRITE NOTE (from the upstream README):
-the sprite graphics are placeholder graphics borrowed from the old genesis
-version of outrun and used here as teaching examples.
+ARTWORK: the cars, plants, stones and signs are drawn for this GifOS port and
+are also MIT. The sky, hills and trees behind them are Jake Gordon's.
 
 MUSIC is NOT included. Upstream licensed those tracks only for use in the
 original project and they must not be reproduced.

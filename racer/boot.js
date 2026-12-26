@@ -60,7 +60,7 @@
       lastStartedAt = state.startedAt;
       celebrated = {};
       if (root.Racer) {
-        root.Racer.startLine();
+        root.Racer.startLine(root.Net.lane());
         root.Racer.freeze(true);
       }
     }

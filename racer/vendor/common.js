@@ -7,6 +7,8 @@
 //   - Game.loadImages uses <img id="img-{name}"> already in the HTML, so
 //     the runtime can rewrite those srcs to data: URLs. A relative path
 //     set from JS would 404 inside the sandbox.
+//   - images/sprites.png is drawn for this app (images/sprites.mjs), at two
+//     pixels per unit (SPRITES.DENSITY)
 //   - arrow/WASD keydown preventDefault so the shell does not scroll
 //=========================================================================
 
@@ -297,7 +299,7 @@ var Render = {
 
     var clipH = clipY ? Math.max(0, destY+destH-clipY) : 0;
     if (clipH < destH)
-      ctx.drawImage(sprites, sprite.x, sprite.y, sprite.w, sprite.h - (sprite.h*clipH/destH), destX, destY, destW, destH - clipH);
+      ctx.drawImage(sprites, sprite.x * SPRITES.DENSITY, sprite.y * SPRITES.DENSITY, sprite.w * SPRITES.DENSITY, (sprite.h - (sprite.h*clipH/destH)) * SPRITES.DENSITY, destX, destY, destW, destH - clipH);
 
   },
 
@@ -400,6 +402,8 @@ var SPRITES = {
   PLAYER_STRAIGHT:        { x: 1085, y:  480, w:   80, h:   41 },
   PLAYER_RIGHT:           { x:  995, y:  531, w:   80, h:   41 }
 };
+
+SPRITES.DENSITY = 2 // pixels in images/sprites.png per unit above
 
 SPRITES.SCALE = 0.3 * (1/SPRITES.PLAYER_STRAIGHT.w) // the reference sprite width should be 1/3rd the (half-)roadWidth
 
