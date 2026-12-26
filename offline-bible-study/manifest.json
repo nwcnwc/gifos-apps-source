@@ -3,7 +3,7 @@
   "appId": "offline-bible-study",
   "name": "Bible Study",
   "shortName": "Study",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "minBuild": 2304,
   "entry": "index.html",
   "accent": [
@@ -2455,10 +2455,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/29bb266df7f1005eda1d817974ab42838e88330243612dbe4c8e9c4588e83134.gbx",
-      "sha256": "29bb266df7f1005eda1d817974ab42838e88330243612dbe4c8e9c4588e83134",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1207ceff2ae6d635f94cfc5eaba8785692c0f5ab506d8f012608a8a07b4c8369.gbx",
+      "sha256": "1207ceff2ae6d635f94cfc5eaba8785692c0f5ab506d8f012608a8a07b4c8369",
       "path": "help-anonymous-apocalypse-peter.gbx",
-      "bytes": 9555,
+      "bytes": 9628,
       "optional": true
     },
     {
@@ -2511,10 +2511,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/11f576464ad17be1c49946d1c566b9e3c0fa93cf5cc435e53873797d6770429e.gbx",
-      "sha256": "11f576464ad17be1c49946d1c566b9e3c0fa93cf5cc435e53873797d6770429e",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/118bb1488eceb1af80fc05550d8bb5bb3535b7c3d93597b1cebc952e4c4dd1e2.gbx",
+      "sha256": "118bb1488eceb1af80fc05550d8bb5bb3535b7c3d93597b1cebc952e4c4dd1e2",
       "path": "help-anonymous-decretals.gbx",
-      "bytes": 73933,
+      "bytes": 74117,
       "optional": true
     },
     {
@@ -2525,10 +2525,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/32c0359a960975b3729c74c3ca1e758b7511cf1f17b8aeeade11f2eb687e5176.gbx",
-      "sha256": "32c0359a960975b3729c74c3ca1e758b7511cf1f17b8aeeade11f2eb687e5176",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/29755442be78e365fa55412615a47267f9dd7b733ce08574872e224ccebed12c.gbx",
+      "sha256": "29755442be78e365fa55412615a47267f9dd7b733ce08574872e224ccebed12c",
       "path": "help-anonymous-gospel-peter.gbx",
-      "bytes": 16350,
+      "bytes": 16383,
       "optional": true
     },
     {
@@ -2553,10 +2553,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/50974b0d94a9838302828eea465ae4eee55bb538ae737360987c57fb98afee23.gbx",
-      "sha256": "50974b0d94a9838302828eea465ae4eee55bb538ae737360987c57fb98afee23",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/b8054e4f412a177f98286f31c855632be831a6e4708d880cf39e84affe11ceee.gbx",
+      "sha256": "b8054e4f412a177f98286f31c855632be831a6e4708d880cf39e84affe11ceee",
       "path": "help-anonymous-memoirs.gbx",
-      "bytes": 171859,
+      "bytes": 172368,
       "optional": true
     },
     {
@@ -2581,10 +2581,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/0acbb902f9d4411b5a40fbcdb4e7dade8ca9fd25338c95fe8ca05206d4eccc59.gbx",
-      "sha256": "0acbb902f9d4411b5a40fbcdb4e7dade8ca9fd25338c95fe8ca05206d4eccc59",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6e926d16ba6463a04a761e42af42fd245ffb42569ff60149d367250a5457cf67.gbx",
+      "sha256": "6e926d16ba6463a04a761e42af42fd245ffb42569ff60149d367250a5457cf67",
       "path": "help-anonymous-patriarch-testaments.gbx",
-      "bytes": 69687,
+      "bytes": 69891,
       "optional": true
     },
     {
@@ -2595,10 +2595,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/338a5dc87b665dd6db373e3db68d977aedcbf33c7943dcc9379d2f0e187129b4.gbx",
-      "sha256": "338a5dc87b665dd6db373e3db68d977aedcbf33c7943dcc9379d2f0e187129b4",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/0ef9186dad517b9995f648dca609f369172969ac41a0e1e09a495370dc224fcd.gbx",
+      "sha256": "0ef9186dad517b9995f648dca609f369172969ac41a0e1e09a495370dc224fcd",
       "path": "help-anonymous-remains.gbx",
-      "bytes": 73992,
+      "bytes": 74258,
       "optional": true
     },
     {
@@ -2623,10 +2623,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/83fcc27dd38a63a0479f0d6b993330195bee946a9ce2a67ebbb5fbc4ea842f97.gbx",
-      "sha256": "83fcc27dd38a63a0479f0d6b993330195bee946a9ce2a67ebbb5fbc4ea842f97",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1ef1e0c169b0545a2dbc514f8838004142d8b61416a425a9f979ce4f9fb20e5a.gbx",
+      "sha256": "1ef1e0c169b0545a2dbc514f8838004142d8b61416a425a9f979ce4f9fb20e5a",
       "path": "help-anonymous-vision-paul.gbx",
-      "bytes": 27627,
+      "bytes": 27722,
       "optional": true
     },
     {
@@ -2770,10 +2770,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/90df9051f3d22f9bc0aa4f629cbe304bcf6dc2dbf31df22bee76159f29cd6e98.gbx",
-      "sha256": "90df9051f3d22f9bc0aa4f629cbe304bcf6dc2dbf31df22bee76159f29cd6e98",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1c2d1947c2012d4eec57f28cbccebc5a2f75867db69242e729be92175b68aff4.gbx",
+      "sha256": "1c2d1947c2012d4eec57f28cbccebc5a2f75867db69242e729be92175b68aff4",
       "path": "help-archelaus-manes-disputation.gbx",
-      "bytes": 137178,
+      "bytes": 137630,
       "optional": true
     },
     {
@@ -2805,10 +2805,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5add4fa2f6894c753797fc7ff596287536a227060938c7adef523ccd9d894845.gbx",
-      "sha256": "5add4fa2f6894c753797fc7ff596287536a227060938c7adef523ccd9d894845",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/edcd4c0c8abe4f0cb0341ffb0ffe6955f6cb4cd88b170044e78b977a11ada56b.gbx",
+      "sha256": "edcd4c0c8abe4f0cb0341ffb0ffe6955f6cb4cd88b170044e78b977a11ada56b",
       "path": "help-aristides-apology.gbx",
-      "bytes": 31177,
+      "bytes": 31356,
       "optional": true
     },
     {
@@ -2875,10 +2875,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/b11e84afffc141cfd0b1840985df49b29638990c77575ad539de1638d2d8ede5.gbx",
-      "sha256": "b11e84afffc141cfd0b1840985df49b29638990c77575ad539de1638d2d8ede5",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1c1c637b53d4a20c606829248f8f3396735539a7ce89fc563a3062f019d5c0fb.gbx",
+      "sha256": "1c1c637b53d4a20c606829248f8f3396735539a7ce89fc563a3062f019d5c0fb",
       "path": "help-arnobius-against-heathen.gbx",
-      "bytes": 332294,
+      "bytes": 333579,
       "optional": true
     },
     {
@@ -9910,24 +9910,24 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/7d7b3ce196945765b253815ba9df2ed49c515f8ac01cabf16876c83bb9bc4b0a.gbx",
-      "sha256": "7d7b3ce196945765b253815ba9df2ed49c515f8ac01cabf16876c83bb9bc4b0a",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/c35c98a552155857d30c150f1f19808b955a5a4f8a4e67ffbfee54666b4dd520.gbx",
+      "sha256": "c35c98a552155857d30c150f1f19808b955a5a4f8a4e67ffbfee54666b4dd520",
       "path": "help-clement-alex-epistles.gbx",
-      "bytes": 53568,
+      "bytes": 53716,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ce53afd1a1f0f8003c1b193643c638c8488e7ba76d1deab81f412456bd8cae45.gbx",
-      "sha256": "ce53afd1a1f0f8003c1b193643c638c8488e7ba76d1deab81f412456bd8cae45",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/beafe6866d7aa6b835d6effaca27472a5fbffeda72ffdcb68ba3db1c5aaf198a.gbx",
+      "sha256": "beafe6866d7aa6b835d6effaca27472a5fbffeda72ffdcb68ba3db1c5aaf198a",
       "path": "help-clement-alex-exhortation.gbx",
-      "bytes": 86511,
+      "bytes": 86854,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/3a82ffa6964ccb82513eb55e85ae440667715e4ec452f5200e864b72539c3a47.gbx",
-      "sha256": "3a82ffa6964ccb82513eb55e85ae440667715e4ec452f5200e864b72539c3a47",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/4b1c960e596af1cfa2350d41ec315506450d64b4df687b4af389d47cfd292a20.gbx",
+      "sha256": "4b1c960e596af1cfa2350d41ec315506450d64b4df687b4af389d47cfd292a20",
       "path": "help-clement-alex-instructor.gbx",
-      "bytes": 190824,
+      "bytes": 191526,
       "optional": true
     },
     {
@@ -9938,10 +9938,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/9318bafe2ff9fa7a2412f5b3267ac778288a590928c3444809aeb1c65e7d2193.gbx",
-      "sha256": "9318bafe2ff9fa7a2412f5b3267ac778288a590928c3444809aeb1c65e7d2193",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/c8ad4c669ed96ce078022795f5378510641f313dac829a3d29e9c6a1ca960d24.gbx",
+      "sha256": "c8ad4c669ed96ce078022795f5378510641f313dac829a3d29e9c6a1ca960d24",
       "path": "help-clement-alex-stromata.gbx",
-      "bytes": 570441,
+      "bytes": 572213,
       "optional": true
     },
     {
@@ -9966,17 +9966,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/329e0cd4d8554372b2ecf2d93a0c6096cf4dc262ca0de77a303ce271d0772d8f.gbx",
-      "sha256": "329e0cd4d8554372b2ecf2d93a0c6096cf4dc262ca0de77a303ce271d0772d8f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/f017a21c8a2dbbe3a6354048698d5baa05a7bf1d0057361b91b4ccbf22d66426.gbx",
+      "sha256": "f017a21c8a2dbbe3a6354048698d5baa05a7bf1d0057361b91b4ccbf22d66426",
       "path": "help-clement-rome-pseudo-literature.gbx",
-      "bytes": 510959,
+      "bytes": 510987,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/7b103bac6b61d1291cfd45849cab5bb5e5b05a5bbf420f09e616d2d3f309efc9.gbx",
-      "sha256": "7b103bac6b61d1291cfd45849cab5bb5e5b05a5bbf420f09e616d2d3f309efc9",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e6a995c18df253cdd60caf6dc6adee64081a12e03ebc222ff49d16b4a85edeec.gbx",
+      "sha256": "e6a995c18df253cdd60caf6dc6adee64081a12e03ebc222ff49d16b4a85edeec",
       "path": "help-clement-rome-virginity.gbx",
-      "bytes": 26043,
+      "bytes": 26274,
       "optional": true
     },
     {
@@ -11163,10 +11163,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/25eece6cf9ace737bb3dece38437e6e37ea438fab339a3717e54812b52da0511.gbx",
-      "sha256": "25eece6cf9ace737bb3dece38437e6e37ea438fab339a3717e54812b52da0511",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1da1087a29f272df676e47338cf889320b26a8404b09054e99f8c362951ed4c2.gbx",
+      "sha256": "1da1087a29f272df676e47338cf889320b26a8404b09054e99f8c362951ed4c2",
       "path": "help-cyprian-epistles.gbx",
-      "bytes": 313309,
+      "bytes": 314313,
       "optional": true
     },
     {
@@ -11982,10 +11982,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/2a5cd8b4cf96cd0f4c2e08742fd18c84197a0b8dbf99c85c9c1c0c8bc6ba8f05.gbx",
-      "sha256": "2a5cd8b4cf96cd0f4c2e08742fd18c84197a0b8dbf99c85c9c1c0c8bc6ba8f05",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6b2c4804f19bb99e32e5e34b43db11136ba03e00e8ddf0c15c19d876b7d2dfec.gbx",
+      "sha256": "6b2c4804f19bb99e32e5e34b43db11136ba03e00e8ddf0c15c19d876b7d2dfec",
       "path": "help-dionysius-exegetical-fragments.gbx",
-      "bytes": 20683,
+      "bytes": 20697,
       "optional": true
     },
     {
@@ -11996,10 +11996,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/13179d641e39659c1aedcca1d951a692b3f87ce9121dc70c3c4179ecfc1c4d78.gbx",
-      "sha256": "13179d641e39659c1aedcca1d951a692b3f87ce9121dc70c3c4179ecfc1c4d78",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/c3842815eb69d3c15e48b3ff34fd36f8924a8d1fe123d0c32515f44105179939.gbx",
+      "sha256": "c3842815eb69d3c15e48b3ff34fd36f8924a8d1fe123d0c32515f44105179939",
       "path": "help-dionysius-sabellians.gbx",
-      "bytes": 7842,
+      "bytes": 7863,
       "optional": true
     },
     {
@@ -13449,6 +13449,13 @@
       "sha256": "8f88b5fc74f1d4e4f1c4b1a4360a3f4a2bb8dd34d4830ba5ae9dde3d121bc406",
       "path": "help-ephrem-rhythms-morris.gbx",
       "bytes": 510249,
+      "optional": true
+    },
+    {
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/613dcfe849d630ed65f20e41925388c9230e2cc3032817a68eb8fd88ed8616f9.gbx",
+      "sha256": "613dcfe849d630ed65f20e41925388c9230e2cc3032817a68eb8fd88ed8616f9",
+      "path": "help-epistle-of-the-apostles.gbx",
+      "bytes": 18337,
       "optional": true
     },
     {
@@ -16784,17 +16791,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/445c97099ebba621e64125d247e4959b1ca262e683af89fa73f04adb314a36d1.gbx",
-      "sha256": "445c97099ebba621e64125d247e4959b1ca262e683af89fa73f04adb314a36d1",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/f2753c3f115e41d7faf786e4098ad972b067ba414a6f31860e8dff0c05413fcf.gbx",
+      "sha256": "f2753c3f115e41d7faf786e4098ad972b067ba414a6f31860e8dff0c05413fcf",
       "path": "help-gregory-thau-dubious-writings.gbx",
-      "bytes": 61145,
+      "bytes": 61112,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e7f81f39ff727d7a5d6400da1185dd3e868a62a3e310209c40d7d4530893f470.gbx",
-      "sha256": "e7f81f39ff727d7a5d6400da1185dd3e868a62a3e310209c40d7d4530893f470",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/27889e88265c3111d644ee58f0ef457d2370d064af1d05099df68760dd5f2887.gbx",
+      "sha256": "27889e88265c3111d644ee58f0ef457d2370d064af1d05099df68760dd5f2887",
       "path": "help-gregory-thau-writings.gbx",
-      "bytes": 79681,
+      "bytes": 79438,
       "optional": true
     },
     {
@@ -18394,10 +18401,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/08e0112244c44e2fc29772bc409dc5d4ebc2995f03a2f0014dea6e7390e0683c.gbx",
-      "sha256": "08e0112244c44e2fc29772bc409dc5d4ebc2995f03a2f0014dea6e7390e0683c",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/a62441f290d3810657b0d6ff70bbce7cb71f9e982bfec2237a03408693b510f0.gbx",
+      "sha256": "a62441f290d3810657b0d6ff70bbce7cb71f9e982bfec2237a03408693b510f0",
       "path": "help-hermas-pastor.gbx",
-      "bytes": 106601,
+      "bytes": 106678,
       "optional": true
     },
     {
@@ -18667,17 +18674,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e38b1be2a22af8796fbad1d1a649cada3bf1d4fa7ca1f865a96b3c868f5d4b19.gbx",
-      "sha256": "e38b1be2a22af8796fbad1d1a649cada3bf1d4fa7ca1f865a96b3c868f5d4b19",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/73e17a52ff50443b92a1adc0004f2ec1d9c4e4a91df9f758b50ad4898ad298ec.gbx",
+      "sha256": "73e17a52ff50443b92a1adc0004f2ec1d9c4e4a91df9f758b50ad4898ad298ec",
       "path": "help-hippolytus-fragments.gbx",
-      "bytes": 197180,
+      "bytes": 197652,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/520f4757e0e2887f194339499fa7c2d3a5e2be7b63c84aa16a4bcc31fd90c839.gbx",
-      "sha256": "520f4757e0e2887f194339499fa7c2d3a5e2be7b63c84aa16a4bcc31fd90c839",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5242c6a6ded61689275e91616889b964cfea29f11849fede297afb3daa3160a1.gbx",
+      "sha256": "5242c6a6ded61689275e91616889b964cfea29f11849fede297afb3daa3160a1",
       "path": "help-hippolytus-refutation.gbx",
-      "bytes": 323917,
+      "bytes": 324219,
       "optional": true
     },
     {
@@ -20053,24 +20060,24 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/8d7b718022b4b08842f737a8ee3a7971a9fdb8de64f53648b3192b4f3fa63d5b.gbx",
-      "sha256": "8d7b718022b4b08842f737a8ee3a7971a9fdb8de64f53648b3192b4f3fa63d5b",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/433f1d526c216cf607756cf87bcc23f76c4da6c101aaa23128978d74c84a0be2.gbx",
+      "sha256": "433f1d526c216cf607756cf87bcc23f76c4da6c101aaa23128978d74c84a0be2",
       "path": "help-ignatius-antioch-epistle-of-barnabas.gbx",
-      "bytes": 32875,
+      "bytes": 33050,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/7028b7e1c9026d0c4ecb61e3aa6ca767e0b9d73cf562b01ceb155dfa3a742562.gbx",
-      "sha256": "7028b7e1c9026d0c4ecb61e3aa6ca767e0b9d73cf562b01ceb155dfa3a742562",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/16d9f44a25ccb32901cbb45016d240332a29f60258db2c7bdd896fe861963303.gbx",
+      "sha256": "16d9f44a25ccb32901cbb45016d240332a29f60258db2c7bdd896fe861963303",
       "path": "help-ignatius-antioch-epistles-of-ignatius.gbx",
-      "bytes": 108150,
+      "bytes": 108267,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ed5ca50c39604306867a5baa0ec0fd1110140172d0a712b4cad8711af5c5ccfc.gbx",
-      "sha256": "ed5ca50c39604306867a5baa0ec0fd1110140172d0a712b4cad8711af5c5ccfc",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/3e9ccabd1bcb72fcd8ebf91715f0ac27a2e061cc82f8bfc27a8181f4dab10d82.gbx",
+      "sha256": "3e9ccabd1bcb72fcd8ebf91715f0ac27a2e061cc82f8bfc27a8181f4dab10d82",
       "path": "help-ignatius-antioch-fragments-of-papias.gbx",
-      "bytes": 7755,
+      "bytes": 7784,
       "optional": true
     },
     {
@@ -20970,17 +20977,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/018aca28446ab3563f6f9390b6bf464acae60acf75dc6a9df0e185e66395ab25.gbx",
-      "sha256": "018aca28446ab3563f6f9390b6bf464acae60acf75dc6a9df0e185e66395ab25",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1ed11091f05fce60bbf0735e54f7755a8d7140fb592efb33e7c8526e0654ee38.gbx",
+      "sha256": "1ed11091f05fce60bbf0735e54f7755a8d7140fb592efb33e7c8526e0654ee38",
       "path": "help-juliusafricanus-aristides.gbx",
-      "bytes": 9261,
+      "bytes": 9218,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ea9a3dcd1168ac6d9ffe931c139d67fd085f0bd2cd19643e236ac48bbe8b936b.gbx",
-      "sha256": "ea9a3dcd1168ac6d9ffe931c139d67fd085f0bd2cd19643e236ac48bbe8b936b",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/63db3a031da72c611923e2f7656291b431937d6747ec2ae25d455ecbc8c12653.gbx",
+      "sha256": "63db3a031da72c611923e2f7656291b431937d6747ec2ae25d455ecbc8c12653",
       "path": "help-juliusafricanus-extant-fragments.gbx",
-      "bytes": 16869,
+      "bytes": 16823,
       "optional": true
     },
     {
@@ -22062,38 +22069,38 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/c6790c4204310ae00a5f95b5eefa808461ddd94365e3f8282282619a0052266f.gbx",
-      "sha256": "c6790c4204310ae00a5f95b5eefa808461ddd94365e3f8282282619a0052266f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1912afb0ba87b81d8275fff8867a10a62eecd9c874ea2483d756a43623cd9b53.gbx",
+      "sha256": "1912afb0ba87b81d8275fff8867a10a62eecd9c874ea2483d756a43623cd9b53",
       "path": "help-lactantius-anger-of-god.gbx",
-      "bytes": 43532,
+      "bytes": 43753,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5722dc395a5550006104f171f8ac211a3ef967724f65206e955fd99423f671d7.gbx",
-      "sha256": "5722dc395a5550006104f171f8ac211a3ef967724f65206e955fd99423f671d7",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/2f22aa0103c3033dbc162f480b5a0518d7216d6f2396e86d4050c1a57994046c.gbx",
+      "sha256": "2f22aa0103c3033dbc162f480b5a0518d7216d6f2396e86d4050c1a57994046c",
       "path": "help-lactantius-fragments.gbx",
-      "bytes": 11182,
+      "bytes": 11120,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6e4539266284b774f5ee806d57879618d5864083eccc33447c05057b68d11ba1.gbx",
-      "sha256": "6e4539266284b774f5ee806d57879618d5864083eccc33447c05057b68d11ba1",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/670e8f41c71930b5100412f9f3da5b247c9a2b1b113501da069caa5b65ed7d2d.gbx",
+      "sha256": "670e8f41c71930b5100412f9f3da5b247c9a2b1b113501da069caa5b65ed7d2d",
       "path": "help-lactantius-institutes.gbx",
-      "bytes": 514016,
+      "bytes": 515372,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/b81f8f1118250126b74bc5ca7342a2a71e9e1da9cc07c0fb2a5c5241905fdc93.gbx",
-      "sha256": "b81f8f1118250126b74bc5ca7342a2a71e9e1da9cc07c0fb2a5c5241905fdc93",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1cf97ccdc8faf5e85b6e710608f44d983b655265f3488862e8a0d8f72c11a43c.gbx",
+      "sha256": "1cf97ccdc8faf5e85b6e710608f44d983b655265f3488862e8a0d8f72c11a43c",
       "path": "help-lactantius-persecutors.gbx",
-      "bytes": 44719,
+      "bytes": 44820,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/937343a4efb297430d239d8e6bcef81a1ae43e0281b9d6699ff54cab1868aa51.gbx",
-      "sha256": "937343a4efb297430d239d8e6bcef81a1ae43e0281b9d6699ff54cab1868aa51",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/009e62251352dcec4f8ad4b49f11e10628971862f5a1fd7fd3815020dfd95620.gbx",
+      "sha256": "009e62251352dcec4f8ad4b49f11e10628971862f5a1fd7fd3815020dfd95620",
       "path": "help-lactantius-workmanship.gbx",
-      "bytes": 42225,
+      "bytes": 42031,
       "optional": true
     },
     {
@@ -24603,10 +24610,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/da9d26221dee69f71b27cfee21c5ee8dc7b36cb48f1bb4ea349eebf0508500fa.gbx",
-      "sha256": "da9d26221dee69f71b27cfee21c5ee8dc7b36cb48f1bb4ea349eebf0508500fa",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/7c71776ae5caa53f8d2afd6eade60b77b9700aedc315160bddd27314b1aabd69.gbx",
+      "sha256": "7c71776ae5caa53f8d2afd6eade60b77b9700aedc315160bddd27314b1aabd69",
       "path": "help-mathetes-epistle-of-mathetes-to-diognetus.gbx",
-      "bytes": 14559,
+      "bytes": 14458,
       "optional": true
     },
     {
@@ -25086,10 +25093,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/7934c40f774bce07d135a08d9f38efcade816580458c040318abe0c58c72ac45.gbx",
-      "sha256": "7934c40f774bce07d135a08d9f38efcade816580458c040318abe0c58c72ac45",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ecd91cc231bb6dff820d31ce23087640050bd6140ecca51f0ef3b688400bc6d8.gbx",
+      "sha256": "ecd91cc231bb6dff820d31ce23087640050bd6140ecca51f0ef3b688400bc6d8",
       "path": "help-methodius-banquet.gbx",
-      "bytes": 96946,
+      "bytes": 97279,
       "optional": true
     },
     {
@@ -27109,10 +27116,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e585af4ff458b04e56f906b207028aa4646814ff83cc289827bb4896ece29dba.gbx",
-      "sha256": "e585af4ff458b04e56f906b207028aa4646814ff83cc289827bb4896ece29dba",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6684331e956b2159ff92af5caf8272b88dde53e8f46b0c3ee41a76b69f294b35.gbx",
+      "sha256": "6684331e956b2159ff92af5caf8272b88dde53e8f46b0c3ee41a76b69f294b35",
       "path": "help-novatian-treatise.gbx",
-      "bytes": 70311,
+      "bytes": 70538,
       "optional": true
     },
     {
@@ -27487,10 +27494,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/71079cef5cd21ba580172dce8e7c09e10b6ec04b0eb55b39d96e97aee72472a0.gbx",
-      "sha256": "71079cef5cd21ba580172dce8e7c09e10b6ec04b0eb55b39d96e97aee72472a0",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/02ffce536fe3855c1531fce07bdc29a4c920db1b25a3f3197e63ac4194d179f3.gbx",
+      "sha256": "02ffce536fe3855c1531fce07bdc29a4c920db1b25a3f3197e63ac4194d179f3",
       "path": "help-origen-epistle-john.gbx",
-      "bytes": 210752,
+      "bytes": 211340,
       "optional": true
     },
     {
@@ -28089,10 +28096,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/49d59cf247016354ef8acbaa401b1b21c77589683b82629d0ee2e22c84ee652f.gbx",
-      "sha256": "49d59cf247016354ef8acbaa401b1b21c77589683b82629d0ee2e22c84ee652f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/a2708d070b169b876b1a3292fe5ef56319a5b9ed2fe811ea80aba35e92c95b0b.gbx",
+      "sha256": "a2708d070b169b876b1a3292fe5ef56319a5b9ed2fe811ea80aba35e92c95b0b",
       "path": "help-pamphilus-exposition.gbx",
-      "bytes": 7349,
+      "bytes": 7418,
       "optional": true
     },
     {
@@ -29097,10 +29104,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/878bae9fed6cf70a72f0bd6c6263fc33dd72625121dde584893a1a21fa83aca0.gbx",
-      "sha256": "878bae9fed6cf70a72f0bd6c6263fc33dd72625121dde584893a1a21fa83aca0",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6a05faf51658b9e92baa5d36fcdd553bb2dc846151f27a60a3d806d7da093f06.gbx",
+      "sha256": "6a05faf51658b9e92baa5d36fcdd553bb2dc846151f27a60a3d806d7da093f06",
       "path": "help-peter-alexandria-epistle.gbx",
-      "bytes": 24449,
+      "bytes": 23750,
       "optional": true
     },
     {
@@ -29216,10 +29223,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/32a70ed4e5d44de87be970b7f0eeef431b30789a258c3a3cb2552c06910f230c.gbx",
-      "sha256": "32a70ed4e5d44de87be970b7f0eeef431b30789a258c3a3cb2552c06910f230c",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/97bce32406e09413d5fb991704513f258e9eb248acf0d9623b3af7c1fc2691bf.gbx",
+      "sha256": "97bce32406e09413d5fb991704513f258e9eb248acf0d9623b3af7c1fc2691bf",
       "path": "help-phileas-epistle-to-thmuis.gbx",
-      "bytes": 4403,
+      "bytes": 4431,
       "optional": true
     },
     {
@@ -29636,17 +29643,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/3ab29dc9a598786175603a581505008e24118ec027f457b5bc3925c5145e47f7.gbx",
-      "sha256": "3ab29dc9a598786175603a581505008e24118ec027f457b5bc3925c5145e47f7",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5660c8b20e56ac1325263737081b21db1ce0dd9adf23c29901595f108b3f802d.gbx",
+      "sha256": "5660c8b20e56ac1325263737081b21db1ce0dd9adf23c29901595f108b3f802d",
       "path": "help-polycarp-epistle-to-the-philippians.gbx",
-      "bytes": 9701,
+      "bytes": 9723,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6f8f3c9c7942b7fe4e25bfd9588a904e3bb9ce56258dad0114d9c9689b9998b2.gbx",
-      "sha256": "6f8f3c9c7942b7fe4e25bfd9588a904e3bb9ce56258dad0114d9c9689b9998b2",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1e2462634c0e911e99b68ea0db59618385e35287f0afcbd0b069cb7997a0e83e.gbx",
+      "sha256": "1e2462634c0e911e99b68ea0db59618385e35287f0afcbd0b069cb7997a0e83e",
       "path": "help-polycarp-martyrdom-of-polycarp.gbx",
-      "bytes": 12590,
+      "bytes": 12648,
       "optional": true
     },
     {
@@ -35208,17 +35215,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e74ddbcf01d7ee419a9def32139948b2383778066f03661dcad4a0f11d6f8bba.gbx",
-      "sha256": "e74ddbcf01d7ee419a9def32139948b2383778066f03661dcad4a0f11d6f8bba",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/cc5ec8e25d272e48046f21771e7ad89c5acaeb9d567d1e2ec889bcdf4d3e4bff.gbx",
+      "sha256": "cc5ec8e25d272e48046f21771e7ad89c5acaeb9d567d1e2ec889bcdf4d3e4bff",
       "path": "help-tatian-diatessaron.gbx",
-      "bytes": 197689,
+      "bytes": 194132,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5d0a39f8d1ca953c3bacfa1d90478fb11f3b9be4c03592f0f7b0a87c63b7050d.gbx",
-      "sha256": "5d0a39f8d1ca953c3bacfa1d90478fb11f3b9be4c03592f0f7b0a87c63b7050d",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/3359c893fa25b9a773d8886f6d8074085fb8ba5803978da1a028168beddd2709.gbx",
+      "sha256": "3359c893fa25b9a773d8886f6d8074085fb8ba5803978da1a028168beddd2709",
       "path": "help-tatian-greeks.gbx",
-      "bytes": 43501,
+      "bytes": 43530,
       "optional": true
     },
     {
@@ -35936,6 +35943,13 @@
       "optional": true
     },
     {
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/90592672d4f34880f297c14c98d9295f31ddb8ec947cfa07db73eada545637e9.gbx",
+      "sha256": "90592672d4f34880f297c14c98d9295f31ddb8ec947cfa07db73eada545637e9",
+      "path": "help-testament-of-our-lord.gbx",
+      "bytes": 43336,
+      "optional": true
+    },
+    {
       "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/937e45e812e18867c247a5a0492b0178a1f6ff716e0d401e07f365f43138a475.gbx",
       "sha256": "937e45e812e18867c247a5a0492b0178a1f6ff716e0d401e07f365f43138a475",
       "path": "help-tfg.gbx",
@@ -35950,31 +35964,31 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/9bf981fc56cd4dec2b1693f667bde773015b57e414f228112f98fca9df27bc52.gbx",
-      "sha256": "9bf981fc56cd4dec2b1693f667bde773015b57e414f228112f98fca9df27bc52",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ebed0e829672f5146b4aecc71c16da3f0c9fc15e87552c45748adc4bea61bb2b.gbx",
+      "sha256": "ebed0e829672f5146b4aecc71c16da3f0c9fc15e87552c45748adc4bea61bb2b",
       "path": "help-theodotus-excerpts.gbx",
-      "bytes": 18522,
+      "bytes": 18573,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/47b1c6f4d1258763fda86c569c5a6334e109399626e1edd8ddc8fd8fbfeb262e.gbx",
-      "sha256": "47b1c6f4d1258763fda86c569c5a6334e109399626e1edd8ddc8fd8fbfeb262e",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6deb7a4e35d3e1028a5b479d42d8e73fed750dc8f23a9106909c5f33ae1cb9f8.gbx",
+      "sha256": "6deb7a4e35d3e1028a5b479d42d8e73fed750dc8f23a9106909c5f33ae1cb9f8",
       "path": "help-theognostus-hypotyposes.gbx",
-      "bytes": 2863,
+      "bytes": 2871,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/efb1fd79aed5ff235af2f29317af3e0b2d72ab0238e84716d6548e9deb9011ec.gbx",
-      "sha256": "efb1fd79aed5ff235af2f29317af3e0b2d72ab0238e84716d6548e9deb9011ec",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/d50558c83be7c2acbf06677cd3bca6f29529df55541a43679bfd8fc7043ba453.gbx",
+      "sha256": "d50558c83be7c2acbf06677cd3bca6f29529df55541a43679bfd8fc7043ba453",
       "path": "help-theonas-epistle-to-lucianus.gbx",
-      "bytes": 8078,
+      "bytes": 8095,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/4c4eefb2b43b36cf8020c7aa8f851681995fdaf6e94d19958d0b37506d4fa26c.gbx",
-      "sha256": "4c4eefb2b43b36cf8020c7aa8f851681995fdaf6e94d19958d0b37506d4fa26c",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/6a116b1b5351c049e67604642bb72a83e1edf88fb34e20ed132d2cae1dde3969.gbx",
+      "sha256": "6a116b1b5351c049e67604642bb72a83e1edf88fb34e20ed132d2cae1dde3969",
       "path": "help-theophilus-autolycus-i.gbx",
-      "bytes": 13518,
+      "bytes": 13605,
       "optional": true
     },
     {
@@ -37469,10 +37483,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/70698d58fc81f48554e6664ebbc847d16bdd58acca1cc0464ea2bdfaa080dc62.gbx",
-      "sha256": "70698d58fc81f48554e6664ebbc847d16bdd58acca1cc0464ea2bdfaa080dc62",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/3a77367912934f9360f2928487f507585f1b8d5529f74187376ca25945098aa6.gbx",
+      "sha256": "3a77367912934f9360f2928487f507585f1b8d5529f74187376ca25945098aa6",
       "path": "help-venantius-easter.gbx",
-      "bytes": 5076,
+      "bytes": 5100,
       "optional": true
     },
     {
@@ -37588,10 +37602,10 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/33cf504dd53e2ee7bb57a8e873b9604b1b3a9f52049a9797f6f65fc9b509183f.gbx",
-      "sha256": "33cf504dd53e2ee7bb57a8e873b9604b1b3a9f52049a9797f6f65fc9b509183f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/45cada577c9ce8dd5b64569c28f094946ae420394c8a379ab128aad2a433eca8.gbx",
+      "sha256": "45cada577c9ce8dd5b64569c28f094946ae420394c8a379ab128aad2a433eca8",
       "path": "help-victorinus-apocalypse.gbx",
-      "bytes": 35426,
+      "bytes": 34998,
       "optional": true
     },
     {
@@ -40339,17 +40353,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/ddbe8424e605142bdea6d86a20ac0cec26323331ad60dab8444506921a2a5d7e.gbx",
-      "sha256": "ddbe8424e605142bdea6d86a20ac0cec26323331ad60dab8444506921a2a5d7e",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/29dddff8cac74f420fb6f2995eda28648b982d1faf950de49d9888897c38a191.gbx",
+      "sha256": "29dddff8cac74f420fb6f2995eda28648b982d1faf950de49d9888897c38a191",
       "path": "help-zosimus-narrative.gbx",
-      "bytes": 9532,
+      "bytes": 9581,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/1d1d3f07dd6d6daacd8135173286ccfdd18c93ad5db8160445fba63cc1c3e9e1.gbx",
-      "sha256": "1d1d3f07dd6d6daacd8135173286ccfdd18c93ad5db8160445fba63cc1c3e9e1",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/81493bbaf4ec8bf6681f682af5ee1184913d5ce55a05c3665b3918711dfbce89.gbx",
+      "sha256": "81493bbaf4ec8bf6681f682af5ee1184913d5ce55a05c3665b3918711dfbce89",
       "path": "help-zosimus-testament-abraham.gbx",
-      "bytes": 23265,
+      "bytes": 23279,
       "optional": true
     },
     {
@@ -40500,17 +40514,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/a5e954ae884ee2f83e266d39c7e75df0d92fab866b7f877eaf61af028307e528.gbx",
-      "sha256": "a5e954ae884ee2f83e266d39c7e75df0d92fab866b7f877eaf61af028307e528",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/66e0eb0d73db10301fbe8b51e34b649b7ab693c5e940a07818968f18b2c83d4b.gbx",
+      "sha256": "66e0eb0d73db10301fbe8b51e34b649b7ab693c5e940a07818968f18b2c83d4b",
       "path": "idx-embed.fathers-more.00.gbx",
-      "bytes": 26687031,
+      "bytes": 26688433,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/76b5e5c7277dc6b1e7f4176de540522a6862d5c29466363759d6f7fb8369a99d.gbx",
-      "sha256": "76b5e5c7277dc6b1e7f4176de540522a6862d5c29466363759d6f7fb8369a99d",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/115d278508a919157e5bd3018509ba0c418192fac0cb544014262d09379a904c.gbx",
+      "sha256": "115d278508a919157e5bd3018509ba0c418192fac0cb544014262d09379a904c",
       "path": "idx-embed.fathers-more.01.gbx",
-      "bytes": 26516350,
+      "bytes": 26526404,
       "optional": true
     },
     {
@@ -40689,17 +40703,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/b209c3f2bbd6b1501e07a2efa1e326706c8cb66e4546b3d2cb647f153a27923f.gbx",
-      "sha256": "b209c3f2bbd6b1501e07a2efa1e326706c8cb66e4546b3d2cb647f153a27923f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/cccd0e3cefa67da74170d307c6b38dab1cd211c6b6125c72e8817f02b85cfb80.gbx",
+      "sha256": "cccd0e3cefa67da74170d307c6b38dab1cd211c6b6125c72e8817f02b85cfb80",
       "path": "idx-embed.second-temple-core.00.gbx",
-      "bytes": 209827,
+      "bytes": 290254,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5b854c723f5b7e2360abc8073ed4ecdf871055c5bd7ee18bb4851d1b5071284a.gbx",
-      "sha256": "5b854c723f5b7e2360abc8073ed4ecdf871055c5bd7ee18bb4851d1b5071284a",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/17518d7235e5ca2d23b9d247d326343df0c30ab7e957e212fafb95bb03d59aeb.gbx",
+      "sha256": "17518d7235e5ca2d23b9d247d326343df0c30ab7e957e212fafb95bb03d59aeb",
       "path": "idx-embed.second-temple-more.00.gbx",
-      "bytes": 4693122,
+      "bytes": 4692602,
       "optional": true
     },
     {
@@ -40913,17 +40927,17 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/9a729fff957aa19fa321db778acfb5fb577a629a94ff7f32ce179af3e22d318b.gbx",
-      "sha256": "9a729fff957aa19fa321db778acfb5fb577a629a94ff7f32ce179af3e22d318b",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/e308438fb12cdcbacb76325464b9a4d29ca3dc31a5f893283e2e7a77e2942238.gbx",
+      "sha256": "e308438fb12cdcbacb76325464b9a4d29ca3dc31a5f893283e2e7a77e2942238",
       "path": "idx-search.fathers-more.1.gbx",
-      "bytes": 6299023,
+      "bytes": 6307768,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/55d61117716118ee0f4100ad82d2b2eb94889c86bebf0d5109cc6eb708d68440.gbx",
-      "sha256": "55d61117716118ee0f4100ad82d2b2eb94889c86bebf0d5109cc6eb708d68440",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/56f0284ffc6c29f699bdd845d74b7d38bab35b22d76d2425f56ccca6dceebdde.gbx",
+      "sha256": "56f0284ffc6c29f699bdd845d74b7d38bab35b22d76d2425f56ccca6dceebdde",
       "path": "idx-search.fathers-more.2.gbx",
-      "bytes": 34840138,
+      "bytes": 34811870,
       "optional": true
     },
     {
@@ -41291,31 +41305,31 @@
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/f2deac576dc9b2b7554ad80d4d9ecf3d82486299291670f71f0618a599ad3b8c.gbx",
-      "sha256": "f2deac576dc9b2b7554ad80d4d9ecf3d82486299291670f71f0618a599ad3b8c",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/2598c6abe218af9cc293bf301968e0e838c6ce2e87c0023f5c19aab8224a657f.gbx",
+      "sha256": "2598c6abe218af9cc293bf301968e0e838c6ce2e87c0023f5c19aab8224a657f",
       "path": "idx-search.second-temple-core.1.gbx",
-      "bytes": 25196,
+      "bytes": 35651,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/662ade9d1fed289617d19d12f4c55c1895e0da75e47a418c0b11172cf0d0a23f.gbx",
-      "sha256": "662ade9d1fed289617d19d12f4c55c1895e0da75e47a418c0b11172cf0d0a23f",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/12feffe049d54f5b3d28979ac33066205758c76d655523b7068230e22385187c.gbx",
+      "sha256": "12feffe049d54f5b3d28979ac33066205758c76d655523b7068230e22385187c",
       "path": "idx-search.second-temple-core.2.gbx",
-      "bytes": 94505,
+      "bytes": 124731,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/77e9c21c56bb1c13757ece740df3cbacb14120fe6e75b5e740795cf2798ee329.gbx",
-      "sha256": "77e9c21c56bb1c13757ece740df3cbacb14120fe6e75b5e740795cf2798ee329",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/2252ea4a127b00418332aa03f45014e3c3338cb45724e56fccfd6d016917cea8.gbx",
+      "sha256": "2252ea4a127b00418332aa03f45014e3c3338cb45724e56fccfd6d016917cea8",
       "path": "idx-search.second-temple-more.1.gbx",
-      "bytes": 613760,
+      "bytes": 613458,
       "optional": true
     },
     {
-      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5c777c71eea2ff62c6aa7f5f78f8b44d55f64a1ebb499f7c0be017b25d586400.gbx",
-      "sha256": "5c777c71eea2ff62c6aa7f5f78f8b44d55f64a1ebb499f7c0be017b25d586400",
+      "url": "https://biblestudy.gifos.app/gifos/offline-bible-study/packs/5fb9cfe7160c97d759c1f028c35cce8043d60775b335c169683591213b38dad9.gbx",
+      "sha256": "5fb9cfe7160c97d759c1f028c35cce8043d60775b335c169683591213b38dad9",
       "path": "idx-search.second-temple-more.2.gbx",
-      "bytes": 3065548,
+      "bytes": 3065547,
       "optional": true
     },
     {
