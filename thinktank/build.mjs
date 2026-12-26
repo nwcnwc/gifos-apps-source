@@ -6,7 +6,7 @@
 // The computer is ours — the original needed a match server.
 //
 // Run:  node apps/thinktank/build.mjs
-import { thinktankIcon, screenshotPng } from './icon.mjs';
+import { thinktankIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -171,9 +171,8 @@ if (!files['style.css'].includes('.cell.hint') && !files['style.css'].includes('
   );
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: thinktankIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'thinktank', 'thinktank.gif');
@@ -181,5 +180,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/thinktank/thinktank.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (Thinktank rules vendored, on-device computer, no network)');
-console.log('wrote apps/thinktank/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

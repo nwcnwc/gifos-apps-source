@@ -41,6 +41,7 @@
   var world = null;       // the owner's 'table' row
   var opponent = null;
   var hadOpponent = false;
+  var taking = false;     // the owner, back from a reload: the table of the game under way is on its way
   var acc = 0;
   var netReady = !ROOM;
   var soundOn = true;
@@ -608,7 +609,7 @@
     var sd = mySide();
     if (!ROOM || !rs || sd < 0) return null;
     var st = rs.seats[1 - sd];
-    if (!st || !st.id || st.here !== 'here') return null;
+    if (!st || !st.id) return null;      // away (a reload, a lost network) is still in the game: the room holds the seat
     return { id: st.id, name: st.name || 'Friend' };
   }
 
@@ -640,14 +641,33 @@
       pendingShot = null;
       pendingPlace = null;
       Game.startNewGame();
+      if (owner && mySide() >= 0) takeTable();
       menuStatus.textContent = '';
     } else if (!want && hadOpponent) {
       hadOpponent = false;
       goMenu();
+      if (owner) window.GifosRound.keep('', null);
       menuStatus.textContent = 'Friend left.';
     }
     setNames();
     setHint();
+  }
+
+  // The owner simulates the table, so the owner keeps it: as it lay when the balls last stood still.
+  function tableMark() { return 'table with ' + (opponent && opponent.id); }
+  function takeTable() {
+    taking = true;
+    window.GifosRound.take(tableMark()).then(function (rec) {
+      taking = false;
+      if (rec && Game.gameWorld && isMp()) setTable(rec);
+    });
+  }
+  function setTable(rec) {
+    applyHost(rec);
+    shotCount = rec.sc | 0;
+    var balls = Game.gameWorld.balls;
+    for (var k = 0; k < balls.length; k++) { balls[k].moving = false; balls[k].velocity = Vector2.zero; }
+    localLock = false;
   }
 
   // The other seat's row: written only by an action (a shot, the white placed), never on a timer.
@@ -663,7 +683,7 @@
   // The owner's table row, written only when the table or the stick changed (20 Hz at most). A look at a still
   // table writes nothing, unless the stored row is of another game (then it is replaced once).
   function publish() {
-    if (!netReady || !isMp() || !owner || mySide() < 0 || !Game.gameWorld) return;
+    if (!netReady || taking || !isMp() || !owner || mySide() < 0 || !Game.gameWorld) return;
     var tables = db('table');
     if (!tables) return;
     acc += DELTA;
@@ -695,6 +715,7 @@
     var first = lastTableSig === null;
     if (sig === lastTableSig) return;
     lastTableSig = sig;
+    if (!rec.moving && !rec.tp) window.GifosRound.keep(tableMark(), rec);
     if (first && (!world || world.sig === sig)) { return; }   // nothing stored, or the same table: no write
     rec.sig = sig;
     rec.n = ++tableN;

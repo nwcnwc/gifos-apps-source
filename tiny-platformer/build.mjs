@@ -1,6 +1,6 @@
 // Pack apps/tiny-platformer/ into site/apps/tiny-platformer/tiny-platformer.gif
 // Run:  node apps/tiny-platformer/build.mjs
-import { tinyPlatformerIcon, screenshotPng } from './icon.mjs';
+import { tinyPlatformerIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -92,9 +92,8 @@ if (!files['vendor/platformer.js'].includes('TINY_LEVEL')) {
   throw new Error('platformer.js must load TINY_LEVEL, not XHR');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: tinyPlatformerIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tiny-platformer', 'tiny-platformer.gif');

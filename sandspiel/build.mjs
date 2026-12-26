@@ -1,5 +1,5 @@
 // Pack apps/sandspiel/ into site/apps/sandspiel/sandspiel.gif
-import { sandspielIcon, screenshotPng } from './icon.mjs';
+import { sandspielIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -252,9 +252,8 @@ for (const [n, s] of Object.entries(files)) {
   console.log('wasm kernel sand / water / paint ok —', kernel.length, 'bytes');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 const bytes = await gif.encode(files, { preview: sandspielIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'sandspiel', 'sandspiel.gif');
 mkdirSync(dirname(out), { recursive: true });

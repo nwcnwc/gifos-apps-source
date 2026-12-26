@@ -1,5 +1,5 @@
 // Pack apps/tiny-yurts/ into site/apps/tiny-yurts/tiny-yurts.gif.
-import { yurtsIcon, screenshotPng } from './icon.mjs';
+import { yurtsIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -99,9 +99,8 @@ for (const [n, s] of Object.entries(files)) {
   if (/^\s*import\s|export\s+\{|import\.meta/m.test(s)) throw new Error(n + ' ESM');
 }
 
-const cover = screenshotPng();
-if (cover[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), cover);
+const cover = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (cover[0] !== 0x89 || cover[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: yurtsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tiny-yurts', 'tiny-yurts.gif');

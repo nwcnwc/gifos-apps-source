@@ -1,5 +1,5 @@
 // Pack apps/rawgraphs/ into site/apps/rawgraphs/rawgraphs.gif.
-import { rawgraphsIcon, screenshotPng } from './icon.mjs';
+import { rawgraphsIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -158,9 +158,8 @@ for (const need of ['alluvial', 'barchart', 'treemap', 'bumpchart', 'beeswarm', 
   if (ids.indexOf(need) < 0) throw new Error('missing chart ' + need);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: rawgraphsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'rawgraphs', 'rawgraphs.gif');

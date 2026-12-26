@@ -45,4 +45,4 @@ The app's owner runs the balls (GifOS hands that on if the owner leaves); the ot
 
 ## What is saved
 
-Whether sound is on stays in this file. Frames, wins, and the table are not.
+Whether sound is on stays in this file. In a game with a friend, a reload brings the table back as it lay when the balls last stood still. Games against the computer are not kept.

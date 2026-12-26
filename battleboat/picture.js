@@ -1,0 +1,2 @@
+// Against the computer, twenty shots into the game.
+module.exports = async (frame, page, ui) => { await frame.click('#cpuBtn'); await ui.wait(800); await frame.click('#scatterBtn'); await ui.wait(400); await frame.click('#startBtn'); await ui.wait(1000); for (let i = 0; i < 20; i++) { const c = frame.locator('#enemyGrid button:not([disabled])'); if (!await c.count()) break; await c.nth((i * 37) % await c.count()).click(); await ui.wait(500); } };

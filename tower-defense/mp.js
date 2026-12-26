@@ -28,6 +28,11 @@
   var lastMap = null;
   var lastPubSig = '';
   var peopleTimer = 0;
+  var settled = false;    // this copy has taken its place in the shared game (the first list with a map in it)
+  var taking = false;
+  var mark = '';
+  var calm = null;        // difficulty before the wave that is running
+  var lastKept = '';
 
   var $ = function (id) { return document.getElementById(id); };
   var now = function () { return Date.now(); };
@@ -154,6 +159,48 @@
     if (map.checkHasWeapon) map.checkHasWeapon();
   }
 
+  // My own money, life, score and wave live only in this copy: kept for a reload.
+  function scene() {
+    var TD = game(), act = TD && TD.stage && TD.stage.current_act;
+    return act && act.current_scene;
+  }
+  function keepMine() {
+    var TD = game(), sc = scene(), map = mainMap();
+    if (!on || !settled || taking || !sc || !map) return;
+    var running = map.monsters.length > 0 && (sc.wave | 0) > 0;
+    if (!running || !calm) calm = { difficulty: TD.difficulty, wave_damage: TD.wave_damage };
+    // the monsters are not kept: a wave that was running comes again
+    var s = { money: TD.money, life: TD.life, score: TD.score, wave: running ? sc.wave - 1 : sc.wave | 0,
+      difficulty: calm.difficulty, wave_damage: calm.wave_damage };
+    var sig = JSON.stringify(s);
+    if (sig === lastKept) return;
+    lastKept = sig;
+    root.GifosRound.keep(mark, s);
+  }
+  function settle(city) {
+    settled = true;
+    taking = true;
+    mark = city.game || 'map';
+    // The map counts my moves; after a reload I count on from there, or they would be taken for old ones.
+    var base = Math.max((city.applied && city.applied[me.id]) || 0, (city.wipeN && city.wipeN[me.id]) || 0);
+    if (base > myN - pending.length) {
+      pending.forEach(function (s, i) { s.n = base + i + 1; });
+      myN = base + pending.length;
+      schedulePublish();
+    }
+    // The towers that stand are the map's, not this fresh copy's.
+    lastPacked = packStr(city.buildings);
+    applyMap(city.buildings);
+    root.GifosRound.take(mark).then(function (s) {
+      taking = false;
+      var TD = game(), sc = scene();
+      if (!s || !on || !sc) return;
+      TD.money = s.money; TD.life = s.life; TD.score = s.score;
+      TD.difficulty = s.difficulty; TD.wave_damage = s.wave_damage;
+      sc.wave = s.wave;
+    });
+  }
+
   function snapshot(extra) {
     var row = {
       id: me.id,
@@ -190,6 +237,7 @@
   function freshMap(hostId) {
     return {
       id: 'map',
+      game: Math.random().toString(36).slice(2, 10),
       host: hostId,
       buildings: packBuildings(),
       seq: 0,
@@ -230,6 +278,7 @@
   function reconcile(C, people) {
     var c = {
       id: 'map',
+      game: C.game,
       host: me.id,
       buildings: (C.buildings && C.buildings.slice) ? C.buildings.slice() : packBuildings(),
       seq: C.seq || 0,
@@ -332,11 +381,17 @@
     var people = live(lastList);
     var city = mapOf(lastList);
     if (!city) {
-      if (isHost()) putMap(freshMap(me.id));
+      if (isHost()) {
+        var fresh = freshMap(me.id);
+        settled = true;
+        mark = fresh.game;
+        putMap(fresh);
+      }
       render();
       return;
     }
     lastMap = city;
+    if (!settled) settle(city);
     if (isHost()) {
       var next = reconcile(city, people);
       if (next) {
@@ -397,6 +452,9 @@
       lastPubSig = '';
       lastPacked = '';
       lastMap = null;
+      settled = false;
+      calm = null;
+      lastKept = '';
       document.body.classList.add('together');
       $('friend-bar').hidden = false;
       if (!subscribed) {
@@ -414,6 +472,7 @@
 
   function leave() {
     on = false;
+    root.GifosRound.keep('', null);
     pending = [];
     document.body.classList.remove('together');
     $('friend-bar').hidden = true;
@@ -492,9 +551,10 @@
   function bootPoll() {
     if (!api) api = root.gifos;
     readRoom().then(function () {
-      if (!on && !autoDone && me.id && (peopleCount() > 1 || !owner)) { autoDone = true; enter(); }
+      if (!on && !autoDone && me.id && mainMap() && (peopleCount() > 1 || !owner)) { autoDone = true; enter(); }
     });
   }
+  setInterval(keepMine, 1000);
   if (PEOPLE && root.gifos) { bootPoll(); peopleTimer = setInterval(bootPoll, PEOPLE_MS); }
 
   $('shareBtn').addEventListener('click', function (e) { e.preventDefault(); enter(); });

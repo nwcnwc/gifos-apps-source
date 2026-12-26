@@ -109,6 +109,7 @@ const files = {
   'style.css': read('style.css'),
   'globals.js': read('globals.js'),
   'menu-stub.js': read('menu-stub.js'),
+  'round.js': read('../shared/round.js'),
   'boot.js': read('boot.js'),
   'COPYING-classic-pool-game.txt': read('vendor/COPYING-classic-pool-game.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),

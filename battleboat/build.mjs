@@ -3,7 +3,7 @@
 // Uses the SAME codec the GifOS desktop and MCP server use (site/js/gifos-gif.js).
 //
 // Run:  node apps/battleboat/build.mjs
-import { battleboatIcon, screenshotPng } from './icon.mjs';
+import { battleboatIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +41,7 @@ const read = (p) => readFileSync(join(dir, p), 'utf8');
 const manifest = JSON.parse(read('manifest.json'));
 const listing = JSON.parse(read('listing.json'));
 
-const SCRIPTS = ['game.js', 'net.js', 'app.js'];
+const SCRIPTS = ['game.js', 'net.js', 'round.js', 'app.js'];
 
 const files = {
   'manifest.json': JSON.stringify(manifest),
@@ -49,6 +49,7 @@ const files = {
   'style.css': read('style.css'),
   'game.js': read('game.js'),
   'net.js': read('net.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-battleboat.txt': read('vendor/COPYING-battleboat.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),
@@ -81,7 +82,7 @@ if (!manifest.capabilities || manifest.capabilities.db !== true || manifest.capa
 }
 if (!Number.isInteger(manifest.minBuild) || manifest.minBuild < 5861) throw new Error('minBuild must be at least 5861 (the first build with gifos.room)');
 if (!manifest.room || !manifest.room.moves || manifest.room.moves.indexOf('shots') < 0) throw new Error('manifest must declare a room block with shots as its moves collection');
-if (!manifest.data.secret || manifest.data.secret.visibility !== 'private') throw new Error('ship positions must stay in a private collection');
+if (!manifest.data.round || manifest.data.round.visibility !== 'private') throw new Error('ship positions must stay in a private collection');
 if (!listing.basedOn || listing.basedOn.blessed !== false) {
   throw new Error('listing.basedOn.blessed must be false — unofficial port');
 }
@@ -132,9 +133,7 @@ for (const [n, s] of Object.entries(files)) {
   if (/<\/script/i.test(s)) throw new Error(n + ' contains </script — cannot inline safely');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath)) writeFileSync(shotPath, screenshotPng());
-const shot = readFileSync(shotPath);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot.png is not a PNG');
 
 const bytes = await gif.encode(files, { preview: battleboatIcon(), accent: manifest.accent });
@@ -143,5 +142,5 @@ mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'battleboat.gif'), bytes);
 console.log('wrote site/apps/battleboat/battleboat.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('kept apps/battleboat/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB (retake with tools/shoot.js)');
+console.log('kept apps/battleboat/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

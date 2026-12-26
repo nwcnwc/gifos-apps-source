@@ -1,0 +1,2 @@
+// A run under way.
+module.exports = async (frame, page, ui) => { await ui.press(/Practice/); await ui.wait(700); const t = await frame.evaluate(() => { const e = [...document.querySelectorAll('div,p')].filter((e) => e.offsetWidth && e.innerText && e.innerText.length > 60 && !e.querySelector('button')).sort((a, b) => a.innerText.length - b.innerText.length)[0]; return e ? e.innerText.replace(/\s+/g, ' ') : ''; }); await page.keyboard.type(t.slice(0, 74), { delay: 70 }); };

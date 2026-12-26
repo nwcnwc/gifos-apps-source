@@ -37,6 +37,6 @@ A friend who arrives mid-round starts a fresh card on that round. They are playi
 
 ## What is saved
 
-The solo game in progress and your best score live in this file. A live table is the room.
+The solo game in progress and your best score live in this file. At a live table your own card and dice stay with you too, so a reload in the middle of a round puts you back where you were (a friend's copy needs a GifOS that keeps them; on an older one they start a fresh card). The others only see your total.
 
 Port of the felt-table [Yahtzee](https://github.com/Alhissar/Yahtzee) by Alhissar.

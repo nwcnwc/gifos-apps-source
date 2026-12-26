@@ -3,7 +3,7 @@
   "appId": "battleboat",
   "name": "Battleboat",
   "shortName": "Battleboat",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 5861,
   "description": "Two devices, one link, no game server. Hide a fleet. Sink theirs.",
   "entry": "index.html",
@@ -16,7 +16,7 @@
     "prefs": {
       "visibility": "private"
     },
-    "secret": {
+    "round": {
       "visibility": "private"
     },
     "players": {
