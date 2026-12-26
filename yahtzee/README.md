@@ -9,8 +9,8 @@ each of you filling your own card. Not a Hasbro product.
 
 ## What it is
 
-Upstream is a felt table of playing-card dice. The JS, CSS and art are the
-original, converted to classic scripts because GifOS drops `type=module`.
+Upstream is a felt table of playing-card dice. The JS and CSS are the
+original (deck and felt are our own, see `art/`), converted to classic scripts because GifOS drops `type=module`.
 Three things changed, all because they have to:
 
 - **Scoring.** Upstream is a French Yams variant (full house 50+sum, Yahtzee
@@ -34,7 +34,7 @@ app.js          boot, art wait, Invite-aware reset
 icon.mjs        dice rolling into a Yahtzee + 1200×720 mid-game cover
 vendor.mjs      rebuilds vendor/ from the pinned Yahtzee commit
 build.mjs       packs the GIF into site/apps/yahtzee/yahtzee.gif
-vendor/         GENERATED. Classic scripts + inlined felt art.
+vendor/         GENERATED. Classic scripts + the inlined deck and felt from art/.
 ```
 
 ## capabilities
