@@ -21,6 +21,7 @@
   var playing = false;
   var pendingMusic = null;
   var wantStart = false;
+  var netReady = !root.Net;
   var origLoadImage = load_image;
   var origAudioPlay = audio_play;
   var origEndFrame = renderer_end_frame;
@@ -98,7 +99,7 @@
   }
 
   function tryStart() {
-    if (!wantStart || playing) return;
+    if (!wantStart || playing || !netReady) return;
     if (typeof _document === 'undefined' || !_document.onclick) return;
     var fn = _document.onclick;
     wantStart = false;
@@ -261,6 +262,12 @@
   root.next_level = function (callback) {
     playing = true;
     if (root.Touch) Touch.setPlay(true);
+    var back = root.Net && Net.back();
+    if (back && !entity_player) {
+      current_level = back.lv - 1;
+      origNext(function () { Net.resume(); if (callback) callback(); });
+      return;
+    }
     origNext(callback);
   };
 
@@ -290,6 +297,8 @@
     paintHud();
     if (!root.Net) return;
     root.Net.init().then(function () {
+      netReady = true;
+      if (root.Net.back()) wantStart = true;   // a reload in the middle of a game: straight back to the floor I was on
       root.Net.onRoster(paintRoster);
       paintRoster(root.Net.roster());
     });
