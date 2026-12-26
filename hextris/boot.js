@@ -80,12 +80,14 @@
   function packBlock(b) { var o = pick(b, BLOCK, {}); o.dist = b.distFromHex / settings.scale; return o; }
   function makeBlock(o) { var b = pick(o, BLOCK, new Block(o.fallingLane, o.color, o.iter)); b.distFromHex = o.dist * settings.scale; return b; }
   HT.dump = function () {
-    var keep = function (b) { return !b.deleted && !b.removed; };
+    // "removed" means gone from the falling ones: every block that has landed carries it, so it says nothing about a stack.
+    var stays = function (b) { return !b.deleted; };
+    var falls = function (b) { return !b.deleted && !b.removed; };
     return {
       score: root.score, hex: pick(MainHex, HEX, {}), wave: pick(waveone, WAVE, {}),
       gen: GEN.filter(function (g) { return waveone.currentFunction === waveone[g]; })[0],
-      lanes: MainHex.blocks.map(function (l) { return l.filter(keep).map(packBlock); }),
-      falling: root.blocks.filter(keep).map(packBlock)
+      lanes: MainHex.blocks.map(function (l) { return l.filter(stays).map(packBlock); }),
+      falling: root.blocks.filter(falls).map(packBlock)
     };
   };
   HT.load = function (k) {
