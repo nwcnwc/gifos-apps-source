@@ -1,0 +1,8 @@
+// Odd Word Out: three word cards on a table, two alike and one that is not. 10 frames of 192, side by side.
+import { writeFileSync } from 'node:fs';
+const N = 10, card = (x, y, r, c1, c2, body) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-31" y="-41" width="62" height="86" rx="11" fill="#0006" transform="translate(0 4)"/><rect x="-31" y="-43" width="62" height="86" rx="11" fill="${c1}" stroke="${c2}" stroke-width="3"/>${body}</g>`;
+const lines = (c) => `<rect x="-19" y="-24" width="38" height="8" rx="4" fill="${c}"/><rect x="-19" y="-8" width="38" height="8" rx="4" fill="${c}" opacity=".75"/><rect x="-19" y="8" width="24" height="8" rx="4" fill="${c}" opacity=".5"/>`;
+let s = ''; for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N, up = 5 * Math.sin(a), t = 7 + 5 * Math.sin(a + .7), wink = i === 6;
+  s += `<svg x="${i * 192}" y="0" width="192" height="192">` + card(48, 104 - up * .3, -12, '#fff7e8', '#e7cfa6', lines('#7d8bb5')) + card(144, 104 - up * .3, 12, '#fff7e8', '#e7cfa6', lines('#7d8bb5'))
+    + card(96, 92 - up, t - 7, '#ff8a4c', '#c9531c', `<path d="M-20 -14 q5 -7 10 0 t10 0 t10 0 t10 0" transform="translate(0 -6)" fill="none" stroke="#fff3e6" stroke-width="7" stroke-linecap="round"/><path d="M-20 -14 q5 -7 10 0 t10 0 t10 0" transform="translate(0 12)" fill="none" stroke="#fff3e6" stroke-width="7" stroke-linecap="round" opacity=".8"/><circle cx="0" cy="22" r="${wink ? 7 : 5}" fill="#fff3e6"/>`) + '</svg>'; }
+writeFileSync(process.argv[2], `<svg xmlns="http://www.w3.org/2000/svg" width="${192 * N}" height="192" viewBox="0 0 ${192 * N} 192">${s}</svg>`);

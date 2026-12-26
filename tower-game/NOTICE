@@ -15,6 +15,10 @@ or blessed by iamkun or BMQB. The GifOS signature on the GIF is integrity of
 the bytes, not authorship, and not a claim that upstream accepted this listing.
 Bugs go to GifOS, not upstream.
 
+The game's text font is a cut-down copy of Fredoka Bold, Copyright 2016 The
+Fredoka Project Authors (https://github.com/hafontia/Fredoka-One), SIL Open
+Font License 1.1. The licence is in font/OFL.txt (packed inside the App GIF).
+
 Port surface (boot.js, mp.js, the GifOS packing, this NOTICE addendum):
 Copyright 2026 GifOS contributors.
 

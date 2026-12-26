@@ -1,2 +1,2 @@
-// Inside the house.
-module.exports = async (frame, page, ui) => { for (let i = 0; i < 12; i++) { await ui.tap(600, 600); await ui.wait(1500); } };
+// Through the door and the opening scene, into the first room.
+module.exports = async (frame, page, ui) => { await ui.wait(5000); await frame.getByText('Enter', { exact: true }).click(); await ui.wait(25000); };

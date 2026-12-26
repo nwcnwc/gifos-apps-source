@@ -58,3 +58,15 @@ Earn money on legitimate success. Block attacks. Failed requests and leaked atta
 ## What is saved
 
 Your last run (when you Save, or when you leave the board), campaign stars, trophies, sound on/off, language, and toolbar tab stay in this copy of the app. Download a save file if you want a spare. Architecture PNG export is a snapshot, not a live share.
+
+## Music
+
+The menu music:
+
+```text
+"Bit Shift" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+```
+
+The in-game music and the clicks are this port's own.

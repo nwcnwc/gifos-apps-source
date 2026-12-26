@@ -33,9 +33,9 @@
     bind('startImg', 'main-index-start.png');
     bind('overImg', 'main-modal-over.png');
     bind('againImg', 'main-modal-again-b.png');
-    if (A['wenxue.woff']) {
+    if (A['tower-font.woff']) {
       var s = document.createElement('style');
-      s.textContent = '@font-face{font-family:wenxue;src:url("' + A['wenxue.woff'] + '") format("woff");font-weight:normal;font-style:normal;}';
+      s.textContent = '@font-face{font-family:towerfont;src:url("' + A['tower-font.woff'] + '") format("woff");font-weight:normal;font-style:normal;}';
       document.head.appendChild(s);
     }
     // Sky, not the original brick wallpaper: on a wide GifOS window the brick
@@ -201,6 +201,8 @@
   }
 
   function boot() {
+    // In a meeting the owner's window is opened before it has a size. The engine keeps the size it starts with, so wait for a real one.
+    if (window.innerWidth < 120 || window.innerHeight < 120) { window.addEventListener('resize', function () { requestAnimationFrame(boot); }, { once: true }); return; }
     size();
     setImgs();
     if (typeof root.TowerGame !== 'function') {

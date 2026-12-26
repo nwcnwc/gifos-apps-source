@@ -39,3 +39,5 @@ Press **Invite** in the bar above the app and send the link. Two or more people 
 Your best score stays in the file. A run in progress does not. The race lives only while the link is open.
 
 An unofficial port of [Tower Building Game](https://github.com/iamkun/tower_game). This copy adds the race.
+
+The number font is Fredoka by The Fredoka Project Authors, under the SIL Open Font License 1.1.
