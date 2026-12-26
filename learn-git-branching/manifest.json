@@ -3,7 +3,7 @@
   "appId": "learn-git-branching",
   "name": "Learn Git Branching",
   "shortName": "Git",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [61, 159, 216],
@@ -13,6 +13,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "save": { "visibility": "private" },
     "players": { "visibility": "read-write" }
   },

@@ -463,6 +463,7 @@ async function client(opts) {
   };
   if (gifos) sb.gifos = gifos;
   sb.window = sb; sb.globalThis = sb; sb.self = sb;
+  sb.GifosRound = { keep() {}, take: () => Promise.resolve(null) };
   vm.createContext(sb);
   vm.runInContext(NETWORK, sb, { filename: 'network.js' });
   vm.runInContext(MAZE, sb, { filename: 'maze.js' });
@@ -611,7 +612,7 @@ async function client(opts) {
   const refs = doc.querySelectorAll('[src]').map((n) => n.getAttribute('src'))
     .concat(doc.querySelectorAll('[href]').map((n) => n.getAttribute('href')));
   check('every script and stylesheet the page loads is a file in the app',
-    refs.length >= 4 && refs.every((r) => !/^[a-z]+:|^\/\//i.test(r) && fs.existsSync(path.join(APP, r))), refs);
+    refs.length >= 4 && refs.every((r) => !/^[a-z]+:|^\/\//i.test(r) && fs.existsSync(path.join(APP, r === 'round.js' ? '../shared/round.js' : r))), refs);
   check('nothing the app did touched the network (fetch, XHR, WebSocket)', NET.length === 0, NET);
   // TEXT-CHECK: "never the network" covers every code path, not only the ones
   // driven above, so the shipped app.js and maze.js are also scanned.

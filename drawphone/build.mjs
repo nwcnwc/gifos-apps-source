@@ -5,7 +5,7 @@
 // Upstream is a Node + socket.io room. This copy has no game server.
 //
 // Run:  node apps/drawphone/build.mjs
-import { drawphoneIcon, screenshotPng } from './icon.mjs';
+import { drawphoneIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +61,7 @@ const files = {
   'words.js': read('words.js'),
   'game.js': read('game.js'),
   'draw.js': read('draw.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-drawphone.txt': read('vendor/COPYING-drawphone.txt'),
 };
@@ -210,10 +211,6 @@ if (!files['COPYING-drawphone.txt'].includes('Tanner Krewson')) {
   );
 }
 
-const shot = screenshotPng();
-if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
-
 const bytes = await gif.encode(files, { preview: drawphoneIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'drawphone', 'drawphone.gif');
 mkdirSync(dirname(out), { recursive: true });
@@ -224,5 +221,4 @@ writeFileSync(out, bytes);
 }
 console.log('wrote site/apps/drawphone/drawphone.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (Node room ripped out, no network)');
-console.log('wrote apps/drawphone/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

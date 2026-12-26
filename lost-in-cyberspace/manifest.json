@@ -3,7 +3,7 @@
   "appId": "lost-in-cyberspace",
   "name": "Lost in Cyberspace",
   "shortName": "Cyberspace",
-  "version": "1.3",
+  "version": "1.4",
   "minBuild": 5861,
   "description": "A two-player co-op maze. One of you is lost in the network. The other reads the map. Access codes are the maze.",
   "entry": "index.html",
@@ -13,6 +13,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "save": { "visibility": "private" },
     "room": { "visibility": "read-write" }
   },
