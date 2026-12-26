@@ -37,6 +37,10 @@
   var world = null, worldAt = 0;
   var opponent = null;
   var hadOpponent = false;
+  var lastOpp = null;     // the last person I played: when he comes back we go on
+  var back = null;        // the match I was running before my own reload
+  var BACK_MS = 120000;
+  var firstRows = null;
   var acc = 0;
   var pong = null;
   var actx = null;
@@ -424,7 +428,10 @@
     var want = isMp();
     if (want && !hadOpponent) {
       hadOpponent = true;
-      if (owner) {
+      if (owner && back && back.who && back.who.indexOf(opponent.id) >= 0) takeBack();
+      else if (owner && lastOpp === opponent.id) {
+        if (pong.playing) { pong.leftPaddle.setAuto(false); pong.rightPaddle.setAuto(false); }
+      } else if (owner) {
         pong.scores = [0, 0];
         pong.menu.winner = null;
         if (pong.playing) {
@@ -437,9 +444,34 @@
       hadOpponent = false;
       if (owner && pong.playing) armCpu(pong);   // an empty seat: the CPU stands in
     }
+    if (opponent) { lastOpp = opponent.id; back = null; }
     setNames();
     setHint();
     layoutPads();
+  }
+
+  // My reload in the middle of a match: score, ball and direction stand in the world row.
+  function takeBack() {
+    if (back.playing && !pong.playing) pong.startDoublePlayer();
+    pong.scores = [back.sl | 0, back.sr | 0];
+    pong.menu.winner = back.playing ? null : back.win;
+    lastScores = [pong.scores[0], pong.scores[1]];
+    if (back.playing) {
+      pong.ball.setpos(back.bx, back.by);
+      pong.ball.setdir(back.bdx, back.bdy);
+      lastDx = pong.ball.dx;
+    }
+  }
+
+  // My own row from before a reload: where my paddle stood, and how often I asked for a serve.
+  function takeMine() {
+    if (!firstRows || !rs || !rs.me || mySide() < 0) return;
+    var r = firstRows[rs.me.id];
+    firstRows = null;
+    if (!r) return;
+    goN = Math.max(goN, r.go | 0);
+    var p = myPaddle();
+    if (r.y != null) p.setpos(p.x, clamp(r.y, p.minY, p.maxY));
   }
 
   // My paddle row: only while I am seated with somebody to play, only when it changed (or to ask for a serve).
@@ -479,6 +511,8 @@
     else if (wasPlaying) wasPlaying = false;
     else return;
     w.n = ++worldN;
+    w.t = now();
+    w.who = [me.id, opponent.id];
     worlds.put(w).catch(function () {});
   }
 
@@ -502,6 +536,7 @@
     if (s && s.me) { me.id = s.me.id; me.name = s.me.name || 'You'; }
     // Opening the game is asking to play, once; the room seats me, lines me up, or asks the host.
     if (!joined && s && s.me && s.me.role === 'watcher') { joined = true; gifos.room.join().catch(function () {}); }
+    takeMine();
     readOwner();
     refresh();
   }
@@ -511,9 +546,23 @@
     var ready = api.info ? api.info().then(function (i) { owner = !!(i && i.owner); }).catch(function () {}) : Promise.resolve();
     ready.then(function () {
       netReady = true;
-      db('paddles').subscribe(ingestPaddles);
       db('world').subscribe(ingestWorld);
-      gifos.room.subscribe(onRoom);
+      var rowsIn = new Promise(function (ok) {
+        db('paddles').subscribe(function (list) {
+          if (!rs && !firstRows) {
+            firstRows = {};
+            (list || []).forEach(function (p) { if (p && p.id) firstRows[p.id] = p; });
+          }
+          ingestPaddles(list);
+          ok();
+        });
+        setTimeout(ok, 1500);
+      });
+      var worldIn = db('world').get('world').then(function (w) {
+        if (w && w.t && now() - w.t < BACK_MS) { back = w; worldN = w.n | 0; }
+      }).catch(function () {});
+      // The room last: who is here decides whether this is a new match or the one from before a reload.
+      Promise.all([rowsIn, worldIn]).then(function () { gifos.room.subscribe(onRoom); });
       setNames();
       layoutPads();
     });

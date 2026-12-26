@@ -40,6 +40,8 @@
   var game = null;
   var wantPlay = 0;
   var seated = true;
+  var STALE_MS = 120000;   // left longer ago than this it was no reload
+  var looked = false;      // the host writes no world before it has looked at the one it left
 
   function db(n) { return api.db(n); }
   function now() { return Date.now(); }
@@ -98,7 +100,7 @@
     api = root.gifos;
     if (!api || !api.db) return Promise.resolve({ owner: true, others: 0 });
     if (!PEOPLE) return Promise.resolve({ owner: true, others: 0 });
-    return readRoom().then(function () {
+    return readRoom().then(takeBack).then(function () {
       if (!me.id) return { owner: owner, others: 0 };
       var settled = false;
       return new Promise(function (resolve) {
@@ -121,6 +123,17 @@
     }).catch(function () {
       return { owner: true, others: 0 };
     });
+  }
+
+  // The host reloaded in the middle of a game: the wall, the score and the lives come back, and the ball is served again.
+  function takeBack() {
+    if (!owner) { looked = true; return; }
+    return db('world').get('world').then(function (rec) {
+      if (rec && rec.st === 'game' && rec.li > 0 && now() - rec.t < STALE_MS && game && game.is('menu')) {
+        applyWorld(rec);
+        game.ball.reset({ launch: true });
+      }
+    }).catch(function () {}).then(function () { looked = true; });
   }
 
   function ingestPlayers(list) {
@@ -259,7 +272,7 @@
   }
 
   function publishWorld(force) {
-    if (!api || !me.id || !owner || !PEOPLE) return;
+    if (!api || !me.id || !owner || !PEOPLE || !looked) return;
     var g = game;
     if (!g || !g.ball) return;
     var t = now();

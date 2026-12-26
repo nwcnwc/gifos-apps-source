@@ -961,7 +961,7 @@
         if (Game.hudNote) {
           Text.renderText(Game.hudNote, 16, Game.canvasWidth / 2, Game.canvasHeight / 2 + 36, 'center');
         }
-        if (KEY_STATUS.space || root.gameStart) {
+        if (KEY_STATUS.space || root.gameStart || Game.back) {
           KEY_STATUS.space = false;
           root.gameStart = false;
           this.state = 'start';
@@ -977,7 +977,15 @@
         Game.score = 0;
         Game.lives = 2;
         Game.totalAsteroids = 2;
-        if (!Game.roomy || Game.isHost) Game.spawnAsteroids();
+        // GifOS: a reload in the middle of a game takes up score, lives and rocks where they were (boot.js)
+        var back = Game.back;
+        Game.back = null;
+        if (back) { Game.score = back.score; Game.lives = back.lives; }
+        if (back && back.world && back.world.rocks && back.world.rocks.length) {
+          Game.totalAsteroids = back.world.wave || 2;
+          Game.importRocks(back.world.rocks);
+          Game.importAlien(back.world.alien || null);
+        } else if (!Game.roomy || Game.isHost) Game.spawnAsteroids();
         Game.nextBigAlienTime = Date.now() + 30000 + (30000 * Math.random());
         this.state = 'spawn_ship';
         if (Game.hooks && Game.hooks.onStart) Game.hooks.onStart();

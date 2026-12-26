@@ -101,7 +101,7 @@
     G.hooks.onFire = function () {
       if (root.Net) root.Net.publish(true);
     };
-    G.hooks.onDied = function () {};
+    G.hooks.onDied = function () { if (root.Net) root.Net.publish(true); };
     G.hooks.claimRock = function (rid) {
       if (root.Net) root.Net.claimRock(rid);
     };
@@ -160,6 +160,8 @@
         });
         paintRoster(root.Net.roster());
       }
+      var back = room.back, mine = back && back.mine;
+      if (mine && mine.lives >= 0 && mine.lives <= 2) G.back = { score: mine.score, lives: mine.lives, world: G.isHost ? back.world : null };
       G.start();
     }).catch(function () { G.start(); });
   }

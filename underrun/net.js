@@ -45,6 +45,8 @@
   var onRoster = null;
   var onLevel = null;
   var kills = 0;
+  var BACK_MS = 120000;
+  var back = null;   // my own row from before a reload: floor, place, health and the computers I rebooted
 
   function db(n) { return api.db(n); }
   function now() { return Date.now(); }
@@ -103,6 +105,7 @@
         };
         setTimeout(done, 2500);
         db('players').subscribe(function (list) {
+          if (!settled) keep(list || []);
           ingest(list || []);
           done();
         });
@@ -112,6 +115,34 @@
       return { others: 0 };
     });
   }
+
+  function keep(list) {
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || p.id !== me.id || !p.t || now() - p.t > BACK_MS || !(p.lv > 0) || !p.co) continue;
+      back = p;
+      kills = p.kills | 0;
+      seq = p.q | 0;
+      cpuClaims = (p.cpus || []).slice();
+    }
+  }
+
+  // The floor has just been built again: put me where I was, and the computers I had rebooted back on.
+  function resume() {
+    var p = back, i;
+    back = null;
+    if (!p || !entity_player) return;
+    entity_player.x = p.x; entity_player.z = p.z;
+    if (p.h > 0) entity_player.h = p.h;
+    camera_x = -p.x; camera_z = -p.z - 100;
+    for (i = 0; i < cpuClaims.length; i++) {
+      if (cpuClaims[i].l !== (current_level | 0)) continue;
+      seenCpu[cpuKey(cpuClaims[i])] = now();
+      honorCpu(cpuClaims[i].x, cpuClaims[i].z);
+    }
+  }
+
+  function cpuKey(c) { return (c.l | 0) + ':' + (c.x | 0) + ',' + (c.z | 0); }
 
   function ingest(list) {
     var t = now(), seen = {}, names = peopleNames();
@@ -161,8 +192,8 @@
     if (!p.cpus || !p.cpus.length) return;
     for (var i = 0; i < p.cpus.length; i++) {
       var cl = p.cpus[i];
-      if (!cl) continue;
-      var key = (cl.x | 0) + ',' + (cl.z | 0);
+      if (!cl || !entity_player || cl.l !== (current_level | 0)) continue;   // a computer on another floor waits until I am there
+      var key = cpuKey(cl);
       if (seenCpu[key]) continue;
       seenCpu[key] = now();
       honorCpu(cl.x, cl.z);
@@ -202,10 +233,10 @@
 
   function claimCpu(x, z) {
     if (!api || !me.id || !PEOPLE || honoring) return;
-    var key = (x | 0) + ',' + (z | 0);
+    var claim = { x: r1(x), z: r1(z), l: current_level | 0 }, key = cpuKey(claim);
     if (seenCpu[key]) return;
     seenCpu[key] = now();
-    cpuClaims.push({ x: r1(x), z: r1(z) });
+    cpuClaims.push(claim);
     if (cpuClaims.length > 12) cpuClaims.shift();
     publish(true);
   }
@@ -224,7 +255,9 @@
       lv: current_level | 0,
       kills: kills,
       shots: shots.slice(),
-      cpus: cpuClaims.slice()
+      cpus: cpuClaims.slice(),
+      q: seq,
+      co: peopleCount() > 1 ? 1 : 0   // in company: after a reload I do not see the others at once
     };
     var sig = JSON.stringify(row);
     if (!force && sig === lastPubSig) return;
@@ -298,6 +331,8 @@
     publish: publish,
     shot: shot,
     claimCpu: claimCpu,
+    back: function () { return back; },
+    resume: resume,
     addKill: addKill,
     draw: draw,
     nearest: nearest,

@@ -382,6 +382,7 @@
     var go = function () {
       origInit();
       install();
+      if (root.Net && Net.resume) Net.resume();
     };
     var jobs = [];
     if (root.Boot && Boot.load) jobs.push(withTimeout(Boot.load(), 1500));

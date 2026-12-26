@@ -24,6 +24,8 @@
   var NEEDS_NEWER = 'Radius Raid needs a newer GifOS to play with friends. Reload the page to update. Solo works on this device.';
   var HIT_RING = 10;
   var CLAIM_TTL = 12000;
+  var BACK_MS = 120000;
+  var back = null;
 
   var api = null;
   var me = { id: null, name: 'Pilot' };
@@ -98,7 +100,7 @@
       if (!me.id) return null;
       var settled = false;
       return new Promise(function (resolve) {
-        var done = function (list) { if (!settled) { settled = true; resolve(list || []); } };
+        var done = function (list) { if (!settled) { settled = true; keep(list || []); resolve(list || []); } };
         setTimeout(function () { done([]); }, 2500);
         db('players').subscribe(function (list) {
           ingest(list || []);
@@ -107,6 +109,52 @@
         setInterval(readRoom, PEOPLE_MS);
       });
     }).catch(function () { return null; });
+  }
+
+  // My own row from before a reload in the middle of a fight with somebody.
+  function keep(list) {
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (!p || p.id !== me.id) continue;
+      seq = p.q | 0;
+      if (p.playing && p.t && now() - p.t < BACK_MS && p.co) back = p;
+    }
+  }
+
+  // After the game has been set up: the ship, the score, and for the one who runs the arena the enemies too.
+  function resume() {
+    var p = back, i;
+    back = null;
+    if (!p || !root.$ || !$.reset) return false;
+    $.reset();
+    $.levelPops.length = 0;
+    $.hero.x = p.x; $.hero.y = p.y; $.hero.direction = p.dir || 0;
+    $.hero.life = p.life > 0 ? p.life : 1;
+    $.score = p.sc | 0;
+    if (p.en) {
+      var L = $.level, defs = $.definitions.levels, d = defs[Math.min(p.lv | 0, defs.length - 1)];
+      L.current = p.lv | 0; L.kills = p.kk | 0; L.killsToLevel = p.kt || d.killsToLevel;
+      L.distribution = d.distribution; L.distributionCount = d.distribution.length;
+      $.levelDiffOffset = Math.max(0, L.current + 1 - $.levelCount);
+      $.tick = p.tk | 0;
+      var top = 0;
+      for (i = 0; i < p.en.length; i++) {
+        var s = p.en[i];
+        if (!$.definitions.enemies[s[1]]) continue;
+        var e = $.spawnEnemy(s[1]);
+        e.index = s[0]; e.x = s[2]; e.y = s[3]; e.life = (s[4] || 10) / 10; e.radius = s[5] || e.radius; e.hue = s[6];
+        if (e.direction != null) e.direction = s[7] || 0;
+        $.enemies.push(e);
+        top = Math.max(top, s[0] + 1);
+      }
+      $.indexGlobal = Math.max($.indexGlobal, top);
+      for (i = 0; i < (p.pu || []).length; i++) {
+        var r = p.pu[i], u = $.definitions.powerups[r[0]];
+        if (u) $.powerups.push(new $.Powerup({ type: r[0], x: r[1], y: r[2], title: u.title, hue: u.hue, saturation: u.saturation, lightness: u.lightness }));
+      }
+    }
+    $.setState('play');
+    return true;
   }
 
   function ingest(list) {
@@ -225,7 +273,7 @@
     if (!root.$ || !$.enemies) return out;
     for (var i = 0; i < $.enemies.length; i++) {
       var e = $.enemies[i];
-      out.push([e.index, e.type | 0, e.x | 0, e.y | 0, Math.round(e.life * 10), e.radius | 0, e.hue | 0]);
+      out.push([e.index, e.type | 0, e.x | 0, e.y | 0, Math.round(e.life * 10), e.radius | 0, e.hue | 0, r1(e.direction || 0)]);
     }
     return out;
   }
@@ -332,7 +380,8 @@
       id: me.id,
       x: r1($.hero.x), y: r1($.hero.y), dir: r1($.hero.direction || 0),
       life: r1($.hero.life), fire: $.hero.weapon && $.hero.weapon.fireFlag > 0 ? 1 : 0,
-      sc: $.score | 0, playing: playing ? 1 : 0, sim: sim && playing ? 1 : 0
+      sc: $.score | 0, playing: playing ? 1 : 0, sim: sim && playing ? 1 : 0, q: seq,
+      co: peopleCount() > 1 ? 1 : 0   // in company: after a reload I do not see the others at once
     };
     if (sim && playing) {
       row.en = packEnemies();
@@ -415,6 +464,7 @@
     tick: tick,
     publish: publish,
     setPlaying: setPlaying,
+    resume: resume,
     claimHit: claimHit,
     claimGrab: claimGrab,
     applySnapshot: applySnapshot,

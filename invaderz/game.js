@@ -354,8 +354,9 @@ var canvas, c, w, h, dt, player, lives, invaders, generation, lastUpdate;
     };
   }
 
-  function importWorld(rec) {
-    if (!rec || sim) return;
+  // back: the host takes up the game he left by a reload
+  function importWorld(rec, back) {
+    if (!rec || (sim && !back)) return;
     if ((rec.gen | 0) === 1 && generation > 1) {
       kills = 0;
       Game.kills = 0;
@@ -474,7 +475,8 @@ var canvas, c, w, h, dt, player, lives, invaders, generation, lastUpdate;
   function start() {
     patchClasses();
     if (sim) {
-      if (!player) restart();
+      if (invaders && !over) { if (!player) spawnCannon(); if (hooks.onStart) hooks.onStart(); }
+      else if (!player) restart();
     } else {
       if (!player) spawnCannon();
       if (!invaders) {
@@ -532,6 +534,11 @@ var canvas, c, w, h, dt, player, lives, invaders, generation, lastUpdate;
     exportWorld: exportWorld,
     importWorld: importWorld,
     honor: honor,
+    beat: function () {
+      var s = generation + ':' + lives + ':';
+      for (var i = 0; invaders && i < invaders.population.length; i++) s += invaders.population[i].isAlive ? 1 : 0;
+      return s;
+    },
     hitTest: hitTest,
     localHit: localHit,
     drawShape: drawShape,
