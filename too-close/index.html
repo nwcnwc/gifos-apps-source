@@ -42,10 +42,11 @@
       <div id="pick" hidden>
         <div class="srcs">
           <button type="button" id="camBtn"><span class="glyph" aria-hidden="true">&#9673;</span><b data-i18n="setup.cam">Take a photo</b></button>
-          <button type="button" id="fileBtn"><span class="glyph" aria-hidden="true">&#9647;</span><b data-i18n="setup.file">Choose a file</b></button>
+          <button type="button" id="fileBtn"><svg class="glyph" viewBox="0 0 26 26" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="20" height="18"/><path d="M4 19l6-7 5 5 3-3 5 5"/><circle cx="17" cy="9" r="1.6"/></svg><b data-i18n="setup.file">Choose a file</b></button>
           <button type="button" id="artBtn"><span class="glyph" aria-hidden="true">&#9998;</span><b data-i18n="setup.art">Use a drawing</b></button>
         </div>
         <input type="file" id="fileIn" accept="image/*" tabindex="-1" aria-hidden="true">
+        <p id="camOff" data-i18n="setup.camOff"></p>
         <ul id="tips"></ul>
         <p id="idea"><span data-i18n="setup.idea">Stuck? Try this:</span> <b id="hintText"></b> <button type="button" class="link" id="hintBtn" data-i18n="setup.another">Another idea</button></p>
       </div>
@@ -61,6 +62,7 @@
         <form id="nameForm" autocomplete="off">
           <p id="called" hidden></p>
           <input id="name1" type="text" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-i18n-placeholder="setup.name1">
+          <p id="sameLine" hidden></p>
           <input id="name2" type="text" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-i18n-placeholder="setup.name2">
           <div class="btns">
             <button type="button" class="ghost" id="frameBack" data-i18n="setup.back">Back</button>

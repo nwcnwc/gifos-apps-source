@@ -65,6 +65,34 @@
       return out && out.length <= IMG_MAX ? out : null;
     };
   }
+  // How much there is to see in a part of a picture: 0 for a bare wall.
+  function detail(d, W, x0, y0, w) {
+    var x, y, i, n = 0, e = 0;
+    for (y = y0; y < y0 + w - 1; y++) for (x = x0; x < x0 + w - 1; x++) { i = y * W + x; e += Math.abs(d[i] - d[i + 1]) + Math.abs(d[i] - d[i + W]); n++; }
+    return n ? e / n : 0;
+  }
+  function greys(cv) {
+    var W = 100, s = document.createElement('canvas'), c, d, out = [], i;
+    s.width = s.height = W; c = s.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, W, W); d = c.getImageData(0, 0, W, W).data;
+    for (i = 0; i < d.length; i += 4) out.push(d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+    return out;
+  }
+  // The close-up starts where there is most to see, rather in the middle than at the edge (the player can move it).
+  function busiest(cv) {
+    var d = greys(cv), best = -1, at = { x: 0.5, y: 0.5 }, x, y, v, fx, fy;
+    for (y = 8; y <= 74; y += 6) for (x = 8; x <= 74; x += 6) {
+      fx = (x + 9) / 100; fy = (y + 9) / 100;
+      v = detail(d, 100, x, y, 18) * (1 - 0.7 * Math.hypot(fx - 0.5, fy - 0.5));
+      if (v > best) { best = v; at = { x: fx, y: fy }; }
+    }
+    return at;
+  }
+  // Nothing at all to see in the first two steps, although the picture has something: that is no close-up.
+  function bare(pic) {
+    if (pic.kind !== 'img') return false;
+    var d = greys(pic.cv), r = TC.cropRect(2, pic.fx, pic.fy);
+    return detail(d, 100, Math.round(r.x * 100), Math.round(r.y * 100), Math.max(4, Math.round(r.w * 100))) < 0.6 && detail(d, 100, 0, 0, 100) >= 1.5;
+  }
   // A photo or file: centre square, at most SRC_MAX wide, kept in memory only.
   function takeImage(blob) {
     var rd = new FileReader();
@@ -77,7 +105,8 @@
         if (!(s >= 32)) { UI.toast(T('setup.badFile'), 'bad'); return; }
         cv.width = cv.height = w;
         cv.getContext('2d').drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, w, w);
-        ui.pic = { kind: 'img', cv: cv, fx: 0.5, fy: 0.5 };
+        var sp = busiest(cv);
+        ui.pic = { kind: 'img', cv: cv, fx: sp.x, fy: sp.y };
         ui.stage = 'frame'; ui.frameSig = '';
         $('name1').value = ''; $('name2').value = '';
         play('pop'); render();
@@ -173,6 +202,7 @@
     else if (b.phase === 'setup' || ui.adding) renderSetup();
     else if (b.phase === 'over') renderOver();
     else renderTurn(canAdd);
+    UI.top(ui.screen + ui.stage + b.phase + (b.turn ? b.turn.key : ''), [$('lobby'), $('setup'), $('over'), $('playCol'), $('feed')]);
     strip();
   }
   function strip() {
@@ -257,11 +287,17 @@
       }
       $('name1').hidden = $('name2').hidden = pic.kind === 'art';
       $('called').hidden = pic.kind !== 'art';
+      sameLine();
       if (pic.kind === 'art') text($('called'), T('setup.called', { name: pic.names[0] }) + (pic.names.length > 1 ? ' ' + T('setup.also', { names: pic.names.slice(1).join(', ') }) : ''));
     }
     void i;
   }
 
+  // "cup" for a mug: what the game takes as right besides the name typed.
+  function sameLine() {
+    var l = ui.pic && ui.pic.kind !== 'art' ? TC.sameNames($('name1').value) : [];
+    $('sameLine').hidden = !l.length; text($('sameLine'), l.length ? T('setup.also', { names: l.join(', ') }) : '');
+  }
   function ladderHtml(t, look) {
     var out = '', s, mine = null;
     t.hits.forEach(function (h) { if (h.id === me) mine = h.s; });
@@ -302,7 +338,8 @@
     last = keeper.guesses.length ? keeper.guesses[keeper.guesses.length - 1] : null;
     var mineLine = '';
     if (look) {
-      if (mineTurn) { setNow(T('turn.now.owner')); mineLine = (keeper.photo ? T('turn.yours', { name: keeper.photo.names[0] }) + ' \u00b7 ' : '') + T('own.stake', { n: TC.OWNER_PTS * t.hits.filter(function (h) { return h.s >= TC.OWNER_FROM; }).length }); }
+      if (!mineTurn && !ownerHere(owner)) setNow(T('turn.now.asleep', { name: name(owner) }));
+      else if (mineTurn) { setNow(T('turn.now.owner')); mineLine = (keeper.photo ? T('turn.yours', { name: keeper.photo.names[0] }) + ' \u00b7 ' : '') + T('own.stake', { n: TC.OWNER_PTS * t.hits.filter(function (h) { return h.s >= TC.OWNER_FROM; }).length }); }
       else if (why === 'watch') setNow(view.seated ? T('turn.now.late') : T('party.youWatch'));
       else if (why === 'got') { setNow(T('turn.now.got'), 'good'); mineLine = '\u2713 ' + T('turn.gotPts', { n: ptsOf(t, me) }); once('hit' + t.key, function () { play('good'); }); }
       else if (why === 'key') setNow(T('turn.now.key'));
@@ -321,7 +358,7 @@
       else if (t.foul) { setNow(T(t.foul === 'commit' ? 'res.foul.commit' : 'res.foul.noreveal'), 'bad'); $('answer').hidden = true; }
       else if (!t.done || !t.rv) { setNow(T('res.now.wait')); $('answer').hidden = true; }
       else {
-        setNow(mineTurn && t.miss.length ? T('res.now.owner') : T('res.now', { name: t.rv.names[0] }));
+        setNow(mineTurn && t.miss.some(function (m) { return TC.countable(t, m); }) ? T('res.now.owner') : T('res.now', { name: t.rv.names[0] }));
         $('answer').hidden = false;
         text($('answerName'), t.rv.names[0]);
         text($('answerAlso'), t.rv.names.length > 1 ? T('res.also', { names: t.rv.names.slice(1).join(', ') }) : '');
@@ -363,13 +400,13 @@
     html($('feed'), lines.join(''));
     // the owner may count a miss with a tap; everyone else just reads them
     function missHtml(m) {
-      return mineTurn
+      return mineTurn && TC.countable(t, m)
         ? '<li><button type="button" class="count" data-to="' + esc(m.id) + '" data-n="' + m.n + '">' + esc(T('res.count', { text: m.text, name: name(m.id) })) + '</button></li>'
         : '<li class="miss">' + (m.near ? '\u2248 ' : '\u2717 ') + esc(T('feed.miss', { name: name(m.id), text: m.text })) + '</li>';
     }
     html($('near'), near.map(missHtml).join(''));
-    var open = ui.more === t.key;
-    $('moreBtn').hidden = !rest.length; $('others').hidden = !rest.length || !open;
+    var open = ui.more === t.key || (mineTurn && !look);      // the owner sees every guess at once: one of them may be another right word
+    $('moreBtn').hidden = !rest.length || (mineTurn && !look); $('others').hidden = !rest.length || !open;
     if (rest.length) { text($('moreBtn'), open ? T('res.less') : T(mineTurn ? 'res.moreOwner' : 'res.more', { n: rest.length })); $('moreBtn').setAttribute('aria-expanded', String(open)); }
     html($('others'), open ? rest.map(missHtml).join('') : '');
     UI.chips($('chips'), chipsOf(function (id) { return id === owner ? 'holder' : t.hits.some(function (h) { return h.id === id; }) ? 'good' : ''; }));
@@ -377,6 +414,7 @@
     var two = (view.players || []).filter(function (p) { return p.here && b.players.indexOf(p.id) >= 0; }).length === 2;
     if (two) once('two' + b.gid, function () { UI.toast(T('two.left'), '', 6000); });
   }
+  function ownerHere(id) { return (view.players || []).some(function (p) { return p.id === id && p.here; }); }
   function ptsOf(t, id) { var n = 0; t.hits.forEach(function (h) { if (h.id === id) n = TC.ptsOf(h.s, h.acc); }); return n; }
 
   // ---------------------------------------------------------------- the wall ----
@@ -391,7 +429,7 @@
   // The lines under a picture: whose it was, who had it first, the best wrong guess.
   function story(e) {
     var f = TC.first(e), out = '';
-    if (e.v) out += '<span class="by">' + esc(T('res.owner', { name: name(e.o) })) + '</span><span class="first">' + (f ? '\u2713 ' + esc(T('wall.first', { name: name(f[0]), n: f[1] })) : '\u2717 ' + esc(T('wall.nobody'))) + '</span>';
+    if (e.v) out += '<span class="by">' + esc(T('res.owner', { name: name(e.o) })) + '</span><span class="first">' + (f ? '\u2713 ' + esc(T('wall.first', { name: name(f[0]), n: f[1] })) : '<em>\u2717 ' + esc(T('wall.nobody')) + '</em>') + '</span>';
     else out += '<span class="by">' + (e.g === 'left' || e.g === 'forfeit' ? '' : esc(T('res.owner', { name: name(e.o) })) + ' \u00b7 ') + esc(whyNot(e)) + '</span>';
     if (e.f) out += '<span class="fun">' + esc(T('wall.fun', { name: name(e.f[0]), text: e.f[1] })) + '</span>';
     return out;
@@ -459,7 +497,7 @@
     html($('awards'), aw.map(function (a) {
       var pic = a.k === 'disguise' && (b.log || []).filter(function (e) { return e.v && e.o === a.id; })[0], src = pic ? widest(shown(pic)) : '';
       return '<div class="award">' + (src ? '<img alt="" src="' + src + '">' : '') + '<div><b>' + esc(T(a.k === 'eagle' ? 'award.eagle' : a.k === 'disguise' ? 'award.disguise' : 'award.wild')) + '</b><span>' +
-        esc(T(a.k === 'eagle' ? 'award.eagle.note' : a.k === 'disguise' ? 'award.disguise.note' : 'award.wild.note', { name: name(a.id), n: a.n })) + '</span></div></div>';
+        esc(T(a.k === 'eagle' ? 'award.eagle.note' : a.k === 'disguise' ? 'award.disguise.note' : 'award.wild.note', { name: (a.ids || [a.id]).map(name).join(' & '), n: a.n })) + '</span></div></div>';
     }).join(''));
     $('againBtn').disabled = !view.seated || hereCount() < TC.MIN;
     text($('againBtn'), hereCount() < TC.MIN ? T('party.needs', { n: TC.MIN - hereCount() }) : T('over.again'));
@@ -491,12 +529,15 @@
       ui.pic.fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
       play('tap'); render();
     });
+    $('name1').addEventListener('input', sameLine);
     $('nameForm').addEventListener('submit', function (e) {
       var names;
       e.preventDefault();
       if (!ui.pic) return;
       names = ui.pic.kind === 'art' ? ui.pic.names : TC.cleanNames([$('name1').value, $('name2').value]);
       if (!names || (ui.pic.kind !== 'art' && !TC.cleanText($('name1').value))) { UI.toast(T('setup.needName'), 'bad'); $('name1').focus(); return; }
+      if (bare(ui.pic)) { UI.toast(T('setup.bare'), 'bad', 6000); return; }
+      if (ui.pic.kind !== 'art') names = TC.cleanNames(names.concat(TC.sameNames(names[0])));
       if (!offer(ui.pic, names)) UI.toast(T('setup.notNow'), 'bad');
       render();
     });

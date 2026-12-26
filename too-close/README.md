@@ -22,24 +22,26 @@ Build: `node too-close/build.mjs`. Test: `node too-close/test.js`.
 ## Rules
 
 1. Setup (2 minutes): each player gives one picture (a photo, a file or a built-in drawing), taps where
-   the close-up starts and types its name plus, if they like, one other accepted name.
+   the close-up starts (the game proposes the busiest spot, and refuses one with nothing to see) and types its name
+   plus, if they like, another word for it. For everyday things the game adds the other names by itself: mug, cup.
+   When only one player is still choosing, no more than 45 s are left.
 2. One turn per picture, 45 s: five steps of 9 s, from a tenth of the picture to the whole of it.
    The others type guesses. The match forgives typing slips, capitals, articles and plurals.
-3. The result shows the points first, then the near misses. The owner can count one with a tap; every other
-   wrong guess waits behind a button. The clock keeps running.
+3. The result shows the points first, then the near misses. The owner sees every guess and
+   can count one of them: a near miss, or one of the last two steps. For the others the rest waits behind a button. The clock keeps running.
 4. Guessers score 5/4/3/2/1 by step. The owner scores 2 for each guesser who needed step 3 or later. A miss the
    owner counted is worth half its step, rounded up, and nothing to the owner.
 5. The final screen has the winner, then the wall: every picture with its name, its owner, who had it first and
    the best wrong guess (the one made when most of the picture was in view). A tap plays the zoom again.
    A turn that was lost has a tile that says why. The next game clears the wall.
 
-One guess goes out every 1.2 s. A guess typed sooner waits and goes out by itself; it keeps the step it was
+One guess goes out every 2.5 s. A guess typed sooner waits and goes out by itself; it keeps the step it was
 typed on. The rules keep the same pace: a player can have at most three guesses more on the board than one every
-1.2 s since the look began. So ten in the first step, and forty in the whole look.
+2.5 s since the look began. So six in the first step, and 21 in the whole look.
 
 A late joiner watches the picture on show, guesses from the next one, and may add a picture, which goes
 last. A guesser who leaves is no longer waited for. If the owner of the picture on show leaves, is away
-for 15 seconds or restarts their device, the turn ends and nobody scores. The game goes on with two
+for 15 seconds or restarts their device, the turn ends and nobody scores; until then the picture and the points wait. The game goes on with two
 players and ends when one is left. A device that restarts loses its picture (it was only in memory) and
 plays on as a guesser; the player can add another picture, unless theirs was the one on show.
 
@@ -129,7 +131,7 @@ Play with people you trust: the device that keeps the score has to be believed f
   owner when it is listed at step 3 or later.
 - A guesser can let a program type, at the pace above. A guess may hold one word too many, so ten guesses in the first step
   can try two names each: enough for about 20 of the 26 built-in drawings. A photo of your own is much safer from that.
-- A guesser can stamp a guess with the step before the one on show for 1.5 seconds after a step opens, the same grace a
+- A guesser can stamp a guess with the step before the one on show for 2.6 seconds after a step opens, the same grace a
   slow connection gets. That is worth one point.
 - Anybody can save the crops they are sent, or read from the shared data which of the others is close, although only the
   owner's screen says so.

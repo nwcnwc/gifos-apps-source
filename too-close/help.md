@@ -7,13 +7,14 @@ widens in five steps. Guess what it is before the others do.
 
 1. **Start** when at least three people are at the table.
 2. **Pick your picture.** Take a photo, choose a file, or use one of the built-in drawings. Tap the spot
-   where the close-up should start and type what it is. A second name helps ("mug", "cup").
+   where the close-up should start and type what it is. **Turn your meeting camera off first**, or everyone sees what you hold up. Another word for it helps;
+   for everyday things the game knows it already ("cup" for "mug").
    You have two minutes. If time runs out you are given a drawing.
 3. **One picture at a time.** The picture starts extremely close and widens every 9 seconds, five steps
-   in 45 seconds. Type as many guesses as you like; one goes out about every second. Typing slips, capitals, "a" and "the", and plurals
+   in 45 seconds. Type as many guesses as you like; one goes out every two or three seconds. Typing slips, capitals, "a" and "the", and plurals
    do not matter.
-4. **The result.** The whole picture, its name and the points. The owner can tap a near miss to count it, or
-   open the other guesses and count one of those ("cup" for "mug").
+4. **The result.** The whole picture, its name and the points. The owner can count one guess as right:
+   a near miss, or one made when most of the picture was in view.
 5. **The wall.** The final screen shows every picture again, with who got it first and the best wrong guess.
    Tap one to see it zoom out once more.
 

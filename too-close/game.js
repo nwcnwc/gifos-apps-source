@@ -18,7 +18,7 @@
   TC.RESULT_MS = 14000;
   TC.VOID_MS = 5000;
   TC.OBJECT_MS = 10000;       // however late a name is shown, this long is left to correct the list
-  TC.GRACE_MS = 1500;         // a guess made on the step before still counts for it this long after the next opens
+  TC.GRACE_MS = 2600;         // a guess made on the step before still counts for it this long after the next opens
   TC.PTS = [5, 4, 3, 2, 1];
   TC.OWNER_PTS = 2; TC.OWNER_FROM = 3;
   // A miss the owner counts is worth half its step, rounded up, and nothing to the owner: so a friend cannot be
@@ -27,7 +27,8 @@
   TC.SCALES = [0.1, 0.18, 0.32, 0.58, 1];   // the side of the crop at each step, as a part of the whole picture
   TC.MISS_KEEP = 3;           // wrong guesses kept on the board for each guesser
   TC.TEXT_MAX = 32;
-  TC.REST_MS = 1200;          // between two guesses of one player
+  TC.REST_MS = 2500;          // between two guesses of one player: thinking pays, typing at random does not
+  TC.LAST_MS = 45000;         // when only one player is still choosing a picture, no more than this is left
   TC.BURST = 3;               // and this many more may arrive bunched up, on a slow connection
   TC.AFTER_MS = 4000;         // an owner's copy answers a guess again when the board still shows none after this long
 
@@ -132,6 +133,16 @@
     return out.length ? out : null;
   };
 
+  // The other everyday names of a thing ("mug": "cup"), for whoever names a photo. The whole name counts, or its last word.
+  TC.sameNames = function (name) {
+    var all = (root.PARTY_CONTENT && root.PARTY_CONTENT.same) || [], k = TC.key(name), w = TC.words(name), last = w[w.length - 1], out = [];
+    if (!k) return out;
+    all.forEach(function (g) {
+      if (!g.some(function (x) { var y = TC.key(x); return y === k || (w.length > 1 && y === last); })) return;
+      g.forEach(function (x) { if (TC.key(x) !== k && out.indexOf(x) < 0) out.push(x); });
+    });
+    return out.slice(0, 5);
+  };
   // ---------------------------------------------------------------- guesses ----
   // A guess is put on the board as a salted commitment the moment it arrives, so its step is fixed by the board and
   // not by the owner's answer. If the owner's answer is wrong, the guesser opens the commitment after the reveal and
@@ -147,6 +158,9 @@
   TC.entry = function (t, id, n) { var l = (t && t.g && t.g[id]) || [], i; for (i = 0; i < l.length; i++) if (l[i][0] === n) return l[i]; return null; };
   // How many guesses one player can have made by now: the pace the screen allows, so a program types no faster.
   TC.pace = function (step, msLeft) { return TC.BURST + Math.floor(Math.max(0, step * TC.STEP_MS - msLeft) / TC.REST_MS); };
+
+  // One guess a picture may be counted by its owner: a near miss, or one made when most of the picture was in view.
+  TC.countable = function (t, m) { return !(t.hits || []).some(function (h) { return h.acc; }) && !!(m.near || m.s >= TC.STEPS - 1); };
 
   // ---------------------------------------------------------------- points ----
   function some(l) { return !!(l && l.length); }
@@ -316,7 +330,10 @@
         if (b.phase === 'setup') {
           if (b.players.indexOf(from) < 0) { if (b.players.length >= TC.MAX) return b; b.players.push(from); b.scores[from] = 0; names(b, ctx); }
           b.ready[from] = ev.c;
-          return allReady(b, ctx) ? begin(b, ctx) : b;
+          if (allReady(b, ctx)) return begin(b, ctx);
+          i = live(b, ctx).filter(function (id) { return !b.ready[id]; });
+          if (i.length === 1 && i[0] !== from && live(b, ctx).length > 2 && ctx.msLeft > TC.LAST_MS && b.clock.id === 'setup' + b.gid) clock(b, 'setup' + b.gid + 'l', TC.LAST_MS);
+          return b;
         }
         // later: a late joiner, or someone who missed the setup, adds a picture to the end of the line
         if ((t && t.owner === from) || b.ready[from] || b.order.indexOf(from) >= 0 || (b.stats[from] && b.stats[from].had)) return b;
@@ -346,6 +363,8 @@
         if (b.phase === 'setup') return begin(b, ctx);
         if (!t) return b;
         if (b.phase === 'look') {
+          // the owner's device is asleep: nobody can be told whether they are right, so the points wait too
+          if (hereIds(ctx).indexOf(t.owner) < 0) { t.waits = (t.waits | 0) + 1; clock(b, 'look' + t.key + '.' + t.step + 'w' + t.waits, 2000); return b; }
           if (t.step >= TC.STEPS) return endLook(b, ctx, 'time');
           t.step++;
           clock(b, 'look' + t.key + '.' + t.step, TC.STEP_MS);
@@ -398,6 +417,7 @@
         if (from !== t.owner || b.phase !== 'result' || !t.ok || t.gone) return b;
         for (i = 0; i < t.miss.length; i++) if (t.miss[i].id === ev.to && t.miss[i].n === ev.n) break;
         if (i >= t.miss.length || t.hits.some(function (h) { return h.id === ev.to; })) return b;
+        if (!TC.countable(t, t.miss[i])) return b;
         t.hits.push({ id: ev.to, s: t.miss[i].s, acc: 1, text: t.miss[i].text });
         t.miss = t.miss.filter(function (x) { return x.id !== ev.to; });
         if (t.fun && t.fun.id === ev.to && t.fun.n === ev.n) t.fun = funniest(t.miss);   // it was right after all
@@ -443,6 +463,7 @@
       var hs = {};
       if (!e || ks[e.k] || os[e.o]) { bad = true; return; }
       ks[e.k] = os[e.o] = 1;
+      if ((e.h || []).filter(function (x) { return x[2]; }).length > 1) bad = true;      // one counted miss a picture
       (e.h || []).forEach(function (x) { if (hs[x[0]] || x[0] === e.o || b.players.indexOf(x[0]) < 0 || !(x[1] >= 1 && x[1] <= TC.STEPS)) bad = true; hs[x[0]] = 1; });
       if (e && e.v) add(TC.score({ owner: e.o, ok: true, hits: (e.h || []).map(function (x) { return { id: x[0], s: x[1], acc: x[2] }; }), protest: e.p ? [1] : [] }));
     });
@@ -472,7 +493,8 @@
     return out;
   };
 
-  // Final standing and the awards: [{ k: 'eagle' | 'disguise' | 'wild', id }], two at most.
+  // Final standing and the awards: [{ k: 'eagle' | 'disguise' | 'wild', id, ids, n }], two at most. ids: everybody who had as many.
+  // Master of Disguise: the picture that was recognized last (nobody before step 3).
   TC.standing = function (b) { return Party.scores.rank(b.scores || {}, b.players || []); };
   TC.awards = function (b) {
     var out = [];
@@ -481,9 +503,13 @@
       (b.players || []).forEach(function (id) { var v = (b.stats[id] && b.stats[id][field]) | 0; if (v > n) { n = v; top = id; } });
       return top;
     }
+    var hide = null, late = 2;
+    (b.log || []).forEach(function (e) { var f = e && e.v && TC.first(e); if (f && !f[2] && f[1] > late) { late = f[1]; hide = e.o; } });
     [['eagle', 'fast'], ['disguise', 'own'], ['wild', 'miss']].forEach(function (a) {
-      var id = best(a[1]);
-      if (id && out.length < 2) out.push({ k: a[0], id: id, n: b.stats[id][a[1]] });
+      var id = a[0] === 'disguise' ? hide : best(a[1]), n;
+      if (!id || out.length >= 2) return;
+      n = a[0] === 'disguise' ? late : b.stats[id][a[1]];
+      out.push({ k: a[0], id: id, n: n, ids: a[0] === 'disguise' ? [id] : b.players.filter(function (x) { return ((b.stats[x] && b.stats[x][a[1]]) | 0) === n; }) });
     });
     return out;
   };

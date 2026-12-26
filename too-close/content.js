@@ -14,7 +14,7 @@ window.PARTY_CONTENT = {
     { id: 'tip-ordinary', text: 'Ordinary beats rare. The close-up does the work.' }
   ],
   hints: [
-    { id: 'h-zip', text: 'Something with a zip' },
+    { id: 'h-zip', text: 'Something with a zipper' },
     { id: 'h-bristles', text: 'Something with bristles' },
     { id: 'h-holes', text: 'Something full of holes' },
     { id: 'h-buttons', text: 'Something with buttons' },
@@ -51,9 +51,21 @@ window.PARTY_CONTENT = {
     { id: 'h-round', text: 'Something perfectly round' },
     { id: 'h-bumpy', text: 'Something bumpy' },
     { id: 'h-seethrough', text: 'Something see-through' },
-    { id: 'h-twocolour', text: 'Something with exactly two colours' },
+    { id: 'h-twocolour', text: 'Something with exactly two colors' },
     { id: 'h-grid', text: 'Something with a grid or mesh' },
     { id: 'h-music', text: 'Something that makes music' }
+  ],
+  // same[]: everyday things with more than one name. Whoever names a photo one of these gets the others as right answers too.
+  same: [
+    ['mug', 'cup', 'tea cup', 'coffee cup'], ['glass', 'tumbler', 'drinking glass'], ['couch', 'sofa', 'settee'], ['remote', 'remote control', 'tv remote', 'clicker'],
+    ['phone', 'cell phone', 'mobile phone', 'smartphone', 'mobile'], ['trash can', 'garbage can', 'bin', 'wastebasket'], ['sneaker', 'trainer', 'running shoe', 'shoe'],
+    ['flashlight', 'torch'], ['faucet', 'tap'], ['eraser', 'rubber'], ['sweater', 'jumper', 'pullover'], ['glasses', 'spectacles', 'eyeglasses', 'specs'],
+    ['clothespin', 'clothes peg', 'peg'], ['teddy bear', 'teddy', 'stuffed animal', 'soft toy', 'plush toy'], ['frying pan', 'pan', 'skillet'], ['pot', 'saucepan', 'cooking pot'],
+    ['notebook', 'notepad'], ['pen', 'ballpoint pen', 'biro'], ['keyring', 'key chain', 'keys'], ['pillow', 'cushion'], ['candy', 'sweet'], ['cookie', 'biscuit'],
+    ['hairbrush', 'brush'], ['toothbrush', 'brush'], ['lamp', 'light'], ['can opener', 'tin opener'], ['plate', 'dish'], ['bowl', 'dish'], ['hat', 'cap'],
+    ['zipper', 'zip'], ['band-aid', 'plaster', 'bandage'], ['tape', 'sticky tape', 'scotch tape'], ['screwdriver', 'screw driver'], ['wrench', 'spanner'],
+    ['computer mouse', 'mouse'], ['headphones', 'headset', 'earphones'], ['kettle', 'tea kettle'], ['vacuum cleaner', 'vacuum', 'hoover'], ['pants', 'trousers', 'jeans'],
+    ['rug', 'carpet', 'mat'], ['doorknob', 'door handle'], ['garden hose', 'hose', 'hosepipe'], ['corkscrew', 'bottle opener'], ['dish sponge', 'sponge'], ['purse', 'handbag', 'bag']
   ],
   objects: [
     { id: 'o-key', name: 'key', also: ['door key', 'house key'], draw: 'the teeth' },
@@ -61,7 +73,7 @@ window.PARTY_CONTENT = {
     { id: 'o-umbrella', name: 'umbrella', also: ['brolly', 'parasol'], draw: 'a rib tip and panel seam' },
     { id: 'o-bicycle', name: 'bicycle', also: ['bike', 'cycle', 'pushbike'], draw: 'spokes and chain' },
     { id: 'o-scissors', name: 'scissors', also: ['pair of scissors', 'scissor'], draw: 'the pivot screw' },
-    { id: 'o-peg', name: 'clothes peg', also: ['peg', 'clothespin', 'clothes pin', 'washing peg'], draw: 'the spring' },
+    { id: 'o-peg', name: 'clothespin', also: ['clothes peg', 'peg', 'clothes pin', 'washing peg'], draw: 'the spring' },
     { id: 'o-toothbrush', name: 'toothbrush', also: ['tooth brush', 'brush'], draw: 'the bristles' },
     { id: 'o-fork', name: 'fork', also: ['table fork', 'dinner fork'], draw: 'the gaps between the prongs' },
     { id: 'o-mug', name: 'mug', also: ['cup', 'coffee mug', 'tea cup', 'teacup'], draw: 'where handle meets side' },
@@ -79,7 +91,7 @@ window.PARTY_CONTENT = {
     { id: 'o-guitar', name: 'guitar', also: ['acoustic guitar'], draw: 'strings over the sound hole' },
     { id: 'o-whisk', name: 'whisk', also: ['egg whisk', 'balloon whisk', 'egg beater'], draw: 'the crossing wires' },
     { id: 'o-glasses', name: 'glasses', also: ['spectacles', 'eyeglasses', 'specs', 'reading glasses'], draw: 'the hinge' },
-    { id: 'o-torch', name: 'torch', also: ['flashlight', 'flash light', 'hand torch'], draw: 'the lens and reflector rings' },
+    { id: 'o-torch', name: 'flashlight', also: ['torch', 'flash light', 'hand torch'], draw: 'the lens and reflector rings' },
     { id: 'o-kite', name: 'kite', also: ['diamond kite'], draw: 'the tail bows' },
     { id: 'o-button', name: 'button', also: ['shirt button', 'coat button'], draw: 'the four holes and thread' }
   ]

@@ -137,7 +137,12 @@ const revealAt = (sim, id) => sim.wire.findIndex((w) => w.row.id === 'in:' + id 
   ok(sim.wire.every((w) => !/"t":"want"/.test(w.row.d)) && sim.bot('c').pics[fin.log[0].k].at.join() === '0.25,0.75', 'and nobody had to ask for one; the spot where the close-up started is known too');
   ok(fin.log.map((e) => e.n).join() === 'teapot,toothbrush,bicycle,umbrella' && fin.log[0].f.join() === 'd,spaceship,1' && TC.first(fin.log[0]).join() === 'b,1', 'the board keeps the name, the best wrong guess and who had it first, for each picture', fin.log[0]);
   const aw = TC.awards(fin), rank = TC.standing(fin);
-  ok(aw.length === 2 && aw[0].k === 'eagle' && aw[1].k === 'disguise' && rank[0].rank === 1 && rank.length === 4, 'the final screen has a standing and two awards', aw);
+  ok(aw.length === 2 && aw[0].k === 'eagle' && rank[0].rank === 1 && rank.length === 4, 'the final screen has a standing and two awards', aw);
+  { const L = (o, s) => ({ k: '1.' + o, o, v: 1, h: [[o === 'x' ? 'y' : 'x', s]] }), S = (f) => ({ fast: f, own: 0, miss: 0 }), A = (log, x, y) => TC.awards({ players: ['x', 'y'], stats: { x: S(x), y: S(y) }, log });
+    ok(A([L('x', 4), L('y', 1)], 2, 2).map((a) => a.k + ':' + a.ids.join('') + ':' + a.n).join() === 'eagle:xy:2,disguise:x:4', 'as many early hits: both are named; the disguise goes to the picture that was recognized last');
+    ok(!A([L('x', 1), L('y', 2)], 0, 0).length, 'and to nobody when every picture was recognized at once');
+    ok(TC.sameNames('Red mug').includes('cup') && TC.sameNames('sofa').includes('couch') && !TC.sameNames('striped blanket').length && TC.match(['mug'].concat(TC.sameNames('mug')), 'Cup') === 'hit', 'a cup is right for a mug, without the owner thinking of it');
+    const T = { hits: [], miss: [] }; ok(TC.countable(T, { s: 5 }) && TC.countable(T, { s: 1, near: 1 }) && !TC.countable(T, { s: 3 }) && !TC.countable({ hits: [{ id: 'x', s: 5, acc: 1 }] }, { s: 5, near: 1 }), 'an owner may count one guess: a near one, or one of the last two steps'); }
   sim.bots.offer = {}; sim.p('d').send({ t: 'start' }); sim.until(() => all(sim, (b) => b.phase === 'setup'));
   ok(sim.board('a').gid === 2 && sim.board('a').scores.a === 0 && !sim.bot('a').hasPhoto() && Object.keys(sim.board('a').ready).length === 0 && ['a', 'b', 'c', 'd'].every((id) => Object.keys(sim.bot(id).pics).length === 0), 'Play again starts a fresh game with new pictures, and clears the wall');
 }
@@ -299,7 +304,7 @@ const revealAt = (sim, id) => sim.wire.findIndex((w) => w.row.id === 'in:' + id 
   sim.bots.offer = { a: 1, b: 1, c: 1 }; sim.until(() => sim.board('a').phase === 'look');
   const b = sim.bot('b'), sent = () => b.guesses.map((g) => g.text).join();
   ok(b.say('fence') && b.say('prison bars') && b.say('comb') && sent() === 'fence' && b.queue.length === 2, 'three guesses typed at once: one goes out, two wait, none is refused', [sent(), b.queue]);
-  sim.step(1400);
+  sim.step(2700);
   ok(sent() === 'fence,prison bars', 'the second goes out by itself when the rest is over', sent());
   sim.until(() => sim.board('a').turn.miss.length === 3, 60);
   ok(sim.board('a').turn.miss.map((m) => m.text).join() === 'fence,prison bars,comb', 'all three reach the board in order', sim.board('a').turn.miss);
@@ -443,7 +448,7 @@ function look1(ids) {
   b.put('live', 'g:b', { key: sim.key, list }, { fast: true }); sim.step(2500);
   ok(names.length >= 26 && sim.board('c').turn.g.b.length <= 5 && sim.board('c').turn.hits.length === 0, 'the whole list of built-in names in one go: only the first few are taken', [names.length, sim.board('c').turn.g.b.length]);
 }
-ok(TC.pace(1, TC.STEP_MS) === 3 && TC.pace(1, 0) === 10 && TC.pace(5, 0) === 40, 'how many guesses one player can make: 3 at once, 10 in the first step, 40 in the whole look');
+ok(TC.pace(1, TC.STEP_MS) === 3 && TC.pace(1, 0) === 6 && TC.pace(5, 0) === 21, 'how many guesses one player can make: 3 at once, 6 in the first step, 21 in the whole look');
 { // the words sent to the owner are not the ones on the board
   const sim = look1(), b = sim.p('b'), k = Party.util.randId(16);
   b.put('live', 'g:b', { key: sim.key, list: [{ n: 5, b: b.seal('a', { g: 'teapot', k }, 192) }] }, { fast: true });

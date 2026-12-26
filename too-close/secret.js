@@ -306,8 +306,10 @@
   };
   // The owner counts a near miss as right.
   A.accept = function (id, n) {
-    var b = this.board(), t = b && b.turn;
+    var b = this.board(), t = b && b.turn, m;
     if (!t || !this.isOwner() || b.phase !== 'result' || !t.ok) return false;
+    m = t.miss.filter(function (x) { return x.id === id && x.n === n; })[0];
+    if (!m || !TC.countable(t, m)) return false;
     this.p.send({ t: 'accept', key: t.key, to: id, n: n });
     return true;
   };
