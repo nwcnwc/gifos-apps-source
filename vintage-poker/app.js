@@ -344,6 +344,7 @@
       d.id = s.id; d.name = s.name; d.stack = s.stack; d.bet = s.bet;
       d.folded = !!s.folded; d.allIn = !!s.allIn; d.sittingOut = !!s.sittingOut;
       d.lastAction = s.lastAction; d.isBot = !!s.isBot;
+      d.contrib = s.contrib || 0; d.acted = !!s.acted;
       d.hand = (s.hand || []).map(function (c) { return c && c.r ? PK.cloneCard(c) : { r: 0, s: 's' }; });
     });
     return t;
@@ -357,7 +358,9 @@
       $('lobbyEmpty').hidden = false;
       return;
     }
-    table = table ? hydrate(PK.publicTable(table, null, true)) : PK.newTable();
+    // Back from a reload between two hands I have no table of my own: the last hand's, in the room, has everybody's stack.
+    var last = tableRec(_items);
+    table = hydrate(table ? PK.publicTable(table, null, true) : last && last.t);
     var stacks = {};
     table.seats.forEach(function (s) { if (s.id) stacks[s.id] = s.stack; });
     table.seats = PK.newTable().seats;

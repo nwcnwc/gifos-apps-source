@@ -512,6 +512,7 @@
           i: s.i, id: s.id, name: s.name, stack: s.stack, bet: s.bet,
           folded: s.folded, allIn: s.allIn, sittingOut: s.sittingOut,
           lastAction: s.lastAction, isBot: s.isBot,
+          contrib: s.contrib, acted: s.acted,      // what each has put in decides the pots: the owner takes a hand up again from here
           hand: (show && s.hand) ? s.hand.map(cloneCard) : (s.hand && s.hand.length ? [{}, {}] : [])
         };
       })

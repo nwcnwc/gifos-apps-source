@@ -24,4 +24,4 @@ Up to six seats. Close the tab and your seat goes empty.
 
 ## What is saved
 
-Your chip pile comes back with this copy of the app. A live table lives in the room while people are connected.
+Your chip pile comes back with this copy of the app. A live table lives in the room while people are connected, with everybody's chips and the hand being played.

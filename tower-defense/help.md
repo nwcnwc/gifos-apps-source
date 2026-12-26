@@ -38,6 +38,6 @@ Money from kills. Score climbs as you hold. Life falls when something gets throu
 
 ## What is saved
 
-Best wave and score stay on this device. The live map is not. Restarting a shared game clears the towers.
+Best wave and score stay on this device. In a shared game a reload brings back your money, life, score and wave; the wave that was running starts again. Restarting a shared game clears the towers.
 
 An unofficial port of [HTML5 Tower Defense](https://github.com/oldj/html5-tower-defense). This copy adds the shared map.

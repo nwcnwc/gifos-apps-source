@@ -42,6 +42,7 @@
   }
 
   var Store = {
+    snapshot: snapshot,
     getBest: function () { return mem.bestScore || 0; },
     setBest: function (score) {
       var n = +score || 0;

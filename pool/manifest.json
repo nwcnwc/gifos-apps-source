@@ -3,7 +3,7 @@
   "appId": "pool",
   "name": "Pool",
   "shortName": "Pool",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [46, 150, 78],
@@ -12,6 +12,9 @@
     "multiplayer": true
   },
   "data": {
+    "round": {
+      "visibility": "private"
+    },
     "prefs": {
       "visibility": "private"
     },

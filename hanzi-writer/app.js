@@ -327,9 +327,7 @@
     opts = opts || {};
     if ($('homeErr')) $('homeErr').hidden = true;
     G.friend = !!opts.friend;
-    G.ready = false;
-    G.doneAt = 0;
-    G.charDone = false;
+    if (!G.friend) { G.ready = false; G.doneAt = 0; G.charDone = false; }
     G.watching = false;
     if (opts.one && hasChar(opts.one)) {
       G.deck = [opts.one];
@@ -349,14 +347,13 @@
       G.i = 0; G.score = 0; G.doneN = 0; G.wrong = 0;
       G.friend = false;
     } else if (G.friend && match && match.deck && match.deck.length) {
-      G.i = 0; G.score = 0; G.doneN = 0; G.wrong = 0;
-      applyMatch(match);
+      applyMatch(match);      // zeroes my score only if this is another deck than the one I am in
     } else {
       G.deck = buildDeck(G.level, opts.seed);
       G.i = 0; G.score = 0; G.doneN = 0; G.wrong = 0;
     }
     show('quiz');
-    startQuizOn(currentChar());
+    if (!(G.friend && G.charDone)) startQuizOn(currentChar());
     saveSoon();
     publishMe();
     render();
@@ -764,9 +761,34 @@
     }
   }
 
+  // My score in the round under way, for a reload. Which character is up is in the match everybody shares.
+  function markOf(m) { return m && m.seed ? m.seed + '/' + (m.round || 1) : ''; }
+  function keepRound() {
+    if (!markOf(match)) return;
+    window.GifosRound.keep(markOf(match), {
+      i: G.i, charDone: G.charDone, score: G.score, doneN: G.doneN, wrong: G.wrong, doneAt: G.doneAt, ready: G.ready
+    });
+  }
+  function takeRound() {
+    var mark = markOf(match);
+    if (!mark) return;
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !G.friend || markOf(match) !== mark) return;
+      G.score = k.score; G.doneN = k.doneN; G.wrong = k.wrong; G.doneAt = k.doneAt; G.ready = k.ready;
+      if (k.charDone && k.i === G.i) {      // drawn already: it does not count twice, I wait for the others
+        G.charDone = true;
+        if (writer) { try { writer.cancelQuiz(); writer.showCharacter({ duration: 0 }); } catch (e) {} }
+        $('nextBtn').hidden = false;
+      }
+      publishMe();
+      render();      // on to the next one only when the others' rows are in (onPlayers)
+    });
+  }
+
   function publishMe() {
     if (!PEOPLE || !playersDb || !me.id || me.id === 'local') return;
     if (!G.friend) return;
+    keepRound();
     var tgt = targetOf();
     var done = !!G.doneAt || (G.score >= tgt);
     var row = {
@@ -852,6 +874,7 @@
         show('quiz');
         startQuizOn(currentChar());
       }
+      takeRound();
     } else if (idx !== G.i && G.friend) {
       G.i = idx;
       G.charDone = false;
@@ -1013,8 +1036,9 @@
     var pPrefs = prefsDb ? prefsDb.getAll() : Promise.resolve([]);
     pPrefs.then(function (rows) {
       restorePrefs(rows);
-      return readRoom();
-    }).then(function () {
+      // The match first: the owner coming back to a round under way must not deal a new one over it.
+      return matchDb ? matchDb.get('m').then(function (m) { if (m && m.deck) match = m; }, function () {}) : null;
+    }).then(readRoom).then(function () {
       render();
       if (playersDb) playersDb.subscribe(function (list) { ingestPlayers(list || []); });
       if (matchDb) matchDb.subscribe(function (list) { ingestMatch(list || []); });
