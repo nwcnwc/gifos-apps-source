@@ -1,6 +1,6 @@
 // Pack apps/digitaljs/ into site/apps/digitaljs/digitaljs.gif
 // Offline and deterministic. Run: node apps/digitaljs/build.mjs
-import { digitaljsIcon, screenshotPng } from './icon.mjs';
+import { digitaljsIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -118,9 +118,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: digitaljsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'digitaljs', 'digitaljs.gif');

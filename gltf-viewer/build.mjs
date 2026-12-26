@@ -7,7 +7,7 @@
 // from the pinned three.js and is run only when the pin moves.
 //
 // Run:  node apps/gltf-viewer/build.mjs
-import { gltfViewerIcon, screenshotPng } from './icon.mjs';
+import { gltfViewerIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -205,9 +205,8 @@ if (files['viewer.js'].includes('unpkg') || files['app.js'].includes('unpkg')) {
   console.log('GLB magic + inline-gltf + Draco refuse ok');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: gltfViewerIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'gltf-viewer', 'gltf-viewer.gif');

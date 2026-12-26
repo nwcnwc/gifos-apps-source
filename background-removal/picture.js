@@ -1,0 +1,2 @@
+// The sample, cut out.
+module.exports = async (frame, page, ui) => { await ui.press(/Try a sample/); await frame.waitForFunction(() => !document.getElementById('savePng').disabled && /Cut in/.test(document.body.innerText), null, { polling: 1000, timeout: 170000 }); await ui.wait(800); await frame.evaluate(() => document.getElementById('view').scrollIntoView({ block: 'center' })); await ui.wait(500); };

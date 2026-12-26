@@ -7,7 +7,7 @@
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/contrast-ratio/build.mjs
-import { contrastRatioIcon, screenshotPng } from './icon.mjs';
+import { contrastRatioIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -200,9 +200,8 @@ if (!files['COPYING-contrast-ratio.txt'].includes('Lea Verou')) {
   console.log('WCAG contrast checks ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: contrastRatioIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'contrast-ratio', 'contrast-ratio.gif');

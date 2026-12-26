@@ -1,5 +1,5 @@
 // Pack apps/hexahedral/ into site/apps/hexahedral/hexahedral.gif.
-import { hexahedralIcon, screenshotPng } from './icon.mjs';
+import { hexahedralIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -104,8 +104,7 @@ for (const [n, s] of Object.entries(files)) {
   console.log('hexahedral 30 jam levels ok');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 const bytes = await gif.encode(files, { preview: hexahedralIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'hexahedral', 'hexahedral.gif');
 mkdirSync(dirname(out), { recursive: true });

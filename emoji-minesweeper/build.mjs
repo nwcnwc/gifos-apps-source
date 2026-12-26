@@ -3,7 +3,7 @@
 // Uses the SAME codec the GifOS desktop and MCP server use (site/js/gifos-gif.js).
 //
 // Run:  node apps/emoji-minesweeper/build.mjs
-import { minesIcon, screenshotPng } from './icon.mjs';
+import { minesIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -92,9 +92,8 @@ for (const [n, s] of Object.entries(files)) {
   if (/<\/script/i.test(s)) throw new Error(n + ' contains </script — cannot inline safely');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: minesIcon(), accent: manifest.accent });
 const outDir = join(dir, '..', '..', 'gifos-app', 'apps', 'emoji-minesweeper');
@@ -102,5 +101,5 @@ mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'emoji-minesweeper.gif'), bytes);
 console.log('wrote site/apps/emoji-minesweeper/emoji-minesweeper.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('wrote apps/emoji-minesweeper/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

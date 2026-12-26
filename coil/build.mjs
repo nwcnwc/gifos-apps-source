@@ -1,4 +1,4 @@
-import { coilIcon, screenshotPng } from './icon.mjs';
+import { coilIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -56,8 +56,7 @@ if (!read('vendor/coil.js').includes('CoilCore.pointInPoly')) throw new Error('v
 for (const [n, s] of Object.entries(files)) {
   if (n.endsWith('.js') && /<\/script/i.test(s)) throw new Error(n + ' </script');
 }
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 const bytes = await gif.encode(files, { preview: coilIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'coil', 'coil.gif');
 mkdirSync(dirname(out), { recursive: true });

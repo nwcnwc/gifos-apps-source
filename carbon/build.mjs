@@ -1,5 +1,5 @@
 // Pack apps/carbon/ into site/apps/carbon/carbon.gif.
-import { carbonIcon, screenshotPng } from './icon.mjs';
+import { carbonIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -146,9 +146,8 @@ if (/googleapis|gstatic|cdnjs|jsdelivr|font-hack/.test(css + html)) {
 }
 if (!files['COPYING-carbon.txt'].includes('Copyright (c) 2022 Carbon')) throw new Error('COPYING');
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: carbonIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'carbon', 'carbon.gif');

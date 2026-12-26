@@ -7,7 +7,7 @@
 // canvas-tetris commit and is run only when the pin moves.
 //
 // Run:  node apps/falling-blocks/build.mjs
-import { fallingBlocksIcon, screenshotPng } from './icon.mjs';
+import { fallingBlocksIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -110,8 +110,7 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: fallingBlocksIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'falling-blocks', 'falling-blocks.gif');
