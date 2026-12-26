@@ -4,10 +4,11 @@ upstream: https://github.com/jakesgordon/javascript-delta
 commit:   ef19b22f9afe7f6054dae3fbf7dc8a4510725c88
 license:  MIT (COPYING.txt) for the code.
 
-NOT copied: sounds/title.* and sounds/game.* (Rob Hubbard SID recordings).
-Shoot/explode are hooked to window.DeltaSfx (synthesized in sfx.js), never the SID.
+NOT copied: images/* and sounds/*. The pictures are ours, drawn by art/draw.mjs
+(4 times as fine: the sprite draws in delta.js read their places times 4).
+Shoot/explode are hooked to window.DeltaSfx (synthesized in sfx.js).
 
 sha256:
-  delta.js     52f397d8f31a9faef07c75c3d5a58eac8eae147247acbe5875655e06dd42c85a
+  delta.js     7eec2b06878d57a6ee2b78c974b305c6694e08219c1bc6b4fdb1f0f67a025556
   game.js      8a27031b0b1adc4828a375596c1a976c9393fc2070573fe678b7689bae7d9cfa
   COPYING.txt  bb0da05207f56f11085de44778dac0eccf0b362e2f210f1447734585d3a95f0f

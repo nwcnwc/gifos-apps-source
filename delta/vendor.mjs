@@ -1,6 +1,7 @@
 /*
  * vendor.mjs — rebuild vendor/ from the pinned javascript-delta commit.
- * Title/game music is a SID recording and is NOT copied. SFX stubs in boot.
+ * Its pictures and its recorded music and sounds are NOT copied: the pictures are
+ * ours (art/draw.mjs), the sounds are made in sfx.js.
  *
  *   node apps/delta/vendor.mjs
  *   DELTA_SRC=/path/to/checkout node apps/delta/vendor.mjs
@@ -34,13 +35,14 @@ copyFileSync(join(src, 'js', 'vendor.js'), join(out, 'vendor.js'));
 copyFileSync(join(src, 'js', 'game.js'), join(out, 'game.js'));
 copyFileSync(join(src, 'css', 'normalize.css'), join(out, 'normalize.css'));
 
-const MIME = { '.png': 'image/png', '.gif': 'image/gif' };
+const MIME = { '.png': 'image/png', '.svg': 'image/svg+xml' };
 function dataUrl(abs) {
   return 'data:' + (MIME[extname(abs)] || 'application/octet-stream') + ';base64,' + readFileSync(abs).toString('base64');
 }
-const IMAGES = ['images/sprites.png', 'images/aliens.png', 'images/rocks.png', 'images/bullets.png', 'images/life.png', 'images/mute.png', 'images/booting.gif'];
+const IMAGES = ['sprites.png', 'aliens.png', 'rocks.png', 'bullets.png', 'life.png', 'mute.png', 'booting.svg'];
+const ART = 4;   // our sheets are this much finer than the places in cfg.sprites
 const assets = {};
-for (const p of IMAGES) assets[p] = dataUrl(join(src, p));
+for (const p of IMAGES) assets['images/' + p] = dataUrl(join(dir, 'art', p));
 writeFileSync(join(out, 'assets.js'), 'window.DELTA_ASSETS = ' + JSON.stringify(assets) + ';\n');
 
 function A(p) { return '(window.DELTA_ASSETS && window.DELTA_ASSETS[' + JSON.stringify(p) + '])'; }
@@ -55,6 +57,12 @@ dj = dj.replace('{ id: "sprites", url: "images/sprites.png" }', '{ id: "sprites"
 dj = dj.replace('{ id: "aliens",  url: "images/aliens.png"  }', '{ id: "aliens",  url: ' + A('images/aliens.png') + ' }');
 dj = dj.replace('{ id: "rocks",   url: "images/rocks.png"   }', '{ id: "rocks",   url: ' + A('images/rocks.png') + ' }');
 dj = dj.replace('{ id: "bullets", url: "images/bullets.png" }', '{ id: "bullets", url: ' + A('images/bullets.png') + ' }');
+const frames = /drawImage\((this\.images\.\w+), frame\.x,( +)frame\.y,( +)frame\.w,( +)frame\.h,/g;
+if ((dj.match(frames) || []).length !== 5) throw new Error('the five sprite draws moved');
+dj = dj.replace(frames, (m, img) => 'drawImage(' + img + ', ' + ['x', 'y', 'w', 'h'].map((k) => 'frame.' + k + '*' + ART).join(', ') + ',');
+const rocks = 'rock.n * 65, rock.top ? 0 : 32, 64, 32,';
+if (!dj.includes(rocks)) throw new Error('the rock draw moved');
+dj = dj.replace(rocks, `rock.n * 65*${ART}, rock.top ? 0 : 32*${ART}, 64*${ART}, 32*${ART},`);
 dj = dj.replace(/sounds:\s*\[[\s\S]*?\],\s*\n\s*state:/, 'sounds: [],\n\n    state:');
 dj = dj.replace(
   `reset: function(sounds) {
@@ -88,8 +96,9 @@ upstream: ${UPSTREAM.replace(/\.git$/, '')}
 commit:   ${PIN}
 license:  MIT (COPYING.txt) for the code.
 
-NOT copied: sounds/title.* and sounds/game.* (Rob Hubbard SID recordings).
-Shoot/explode are hooked to window.DeltaSfx (synthesized in sfx.js), never the SID.
+NOT copied: images/* and sounds/*. The pictures are ours, drawn by art/draw.mjs
+(${ART} times as fine: the sprite draws in delta.js read their places times ${ART}).
+Shoot/explode are hooked to window.DeltaSfx (synthesized in sfx.js).
 
 sha256:
   delta.js     ${sha('delta.js')}

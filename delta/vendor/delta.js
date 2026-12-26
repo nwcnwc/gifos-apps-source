@@ -789,13 +789,13 @@ Delta = function() {
            frame = sprite.frames[player.anim.frame];
 
       if (!player.dead) {
-        this.ctx.drawImage(this.images.sprites, frame.x, frame.y, frame.w, frame.h,
+        this.ctx.drawImage(this.images.sprites, frame.x*4, frame.y*4, frame.w*4, frame.h*4,
                                                 player.x + (dt * player.dx), player.y + (dt * player.dy), player.w, player.h);
 
         if (player.movingUp || player.movingDown || player.movingLeft || player.movingRight) {
           sprite = player.thrust.sprite;
           frame  = sprite.frames[player.thrust.anim.frame];
-          this.ctx.drawImage(this.images.sprites, frame.x, frame.y, frame.w, frame.h,
+          this.ctx.drawImage(this.images.sprites, frame.x*4, frame.y*4, frame.w*4, frame.h*4,
                                                   player.x + (dt * player.dx) - player.w, player.y + (dt * player.dy), player.w, player.h);
         }
       }
@@ -809,7 +809,7 @@ Delta = function() {
         if (!alien.pending && !alien.escaped && !alien.dead) {
           sprite = alien.sprite;
           frame  = sprite.frames[alien.anim.frame];
-          this.ctx.drawImage(this.images.aliens, frame.x, frame.y, frame.w, frame.h,
+          this.ctx.drawImage(this.images.aliens, frame.x*4, frame.y*4, frame.w*4, frame.h*4,
                                                  alien.x + (dt * alien.dx), alien.y + (dt * alien.dy), alien.w, alien.h);
         }
       }
@@ -820,7 +820,7 @@ Delta = function() {
       for(n = 0, max = rocks.rocks.length ; n < max ; n++) {
         rock = rocks.rocks[n];
         if (rock.enabled) {
-          this.ctx.drawImage(this.images.rocks, rock.n * 65, rock.top ? 0 : 32, 64, 32,
+          this.ctx.drawImage(this.images.rocks, rock.n * 65*4, rock.top ? 0 : 32*4, 64*4, 32*4,
                                                 rock.x + (dt * rock.dx), rock.y, rock.w, rock.h);
 
         }
@@ -833,7 +833,7 @@ Delta = function() {
         bullet = bullets.pool.store[n];
         sprite = bullet.sprite;
         frame  = sprite.frames[bullet.anim.frame];
-        this.ctx.drawImage(this.images.bullets, frame.x,  frame.y,  frame.w,     frame.h,
+        this.ctx.drawImage(this.images.bullets, frame.x*4, frame.y*4, frame.w*4, frame.h*4,
                                                 bullet.x + (dt * bullet.speed), bullet.y, bullet.size, bullet.size);
       }
     },
@@ -845,7 +845,7 @@ Delta = function() {
         if (!fx.defer) {
           sprite = fx.sprite;
           frame  = sprite.frames[fx.anim.frame];
-          this.ctx.drawImage(this.images.sprites, frame.x, frame.y, frame.w, frame.h,
+          this.ctx.drawImage(this.images.sprites, frame.x*4, frame.y*4, frame.w*4, frame.h*4,
                                                   fx.x - fx.w/2, fx.y - fx.h/2, fx.w, fx.h);
         }
       }
