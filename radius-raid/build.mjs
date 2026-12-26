@@ -64,7 +64,7 @@ const VENDOR = [
   'vendor/js/button.js',
   'vendor/js/game.js',
 ];
-const OURS = ['boot.js', 'touch.js', 'net.js', 'wrap.js'];
+const OURS = ['boot.js', 'touch.js', 'leader.js', 'net.js', 'wrap.js'];
 
 for (const f of VENDOR) {
   if (!existsSync(join(dir, f))) {
@@ -78,7 +78,7 @@ const files = {
   'style.css': read('style.css'),
   'COPYING-radius-raid.txt': read('vendor/COPYING-radius-raid.txt'),
 };
-for (const s of OURS) files[s] = read(s);
+for (const s of OURS) files[s] = read(s === 'leader.js' ? '../shared/leader.js' : s);
 for (const s of VENDOR) files[s] = read(s);
 if (!existsSync(join(dir, 'help.md'))) throw new Error('help.md is missing');
 files['help.md'] = read('help.md');

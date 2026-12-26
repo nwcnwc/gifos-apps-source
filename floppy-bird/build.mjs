@@ -80,6 +80,7 @@ const SCRIPTS = [
   'vendor/buzz.min.js',
   'vendor/assets.js',
   'vendor/main.js',
+  'leader.js',
   'mp.js',
 ];
 
@@ -87,6 +88,7 @@ const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
   'style.css': read('style.css'),
+  'leader.js': read('../shared/leader.js'),
   'mp.js': read('mp.js'),
   'vendor/jquery.min.js': read('vendor/jquery.min.js'),
   'vendor/jquery.transit.min.js': read('vendor/jquery.transit.min.js'),

@@ -170,7 +170,7 @@
       others[p.id] = {
         id: p.id, name: names[p.id] || p.name || 'Pilot',
         x: p.x, y: p.y, dir: p.dir || 0, life: p.life == null ? 1 : p.life,
-        fire: !!p.fire, score: p.sc || 0, playing: !!p.playing, sim: !!p.sim,
+        fire: !!p.fire, score: p.sc || 0, playing: !!p.playing, sim: !!p.sim, host: p.host,
         en: p.en, pu: p.pu, lv: p.lv, kk: p.kk, kt: p.kt, tk: p.tk,
         stamp: p.t, t: t, fill: tintFor(p.id),
         prev: cur ? { x: cur.x, y: cur.y, dir: cur.dir, t: cur.t } : null
@@ -183,19 +183,10 @@
   }
 
   function elect() {
-    // Prefer the app owner when they are sim+playing; else lowest id.
-    var hostId = null;
-    if (owner && playing && sim) hostId = me.id;
-    for (var id in others) {
-      var o = others[id];
-      if (!o.sim || !o.playing) continue;
-      if (owner && id === me.id) { hostId = me.id; break; }
-      if (!hostId || id < hostId) hostId = id;
-    }
-    if (!hostId && playing && sim) hostId = me.id;
-    if (playing && sim && owner) hostId = me.id;
-    else if (playing && sim && (!hostId || me.id < hostId)) hostId = me.id;
-    lastHostId = hostId;
+    var run = playing && sim ? [{ id: me.id, host: root.GifosLeader.mark(owner) }] : [];
+    for (var id in others) if (others[id].sim && others[id].playing) run.push(others[id]);
+    var lead = root.GifosLeader.pick(run, me.id, owner);
+    lastHostId = lead ? lead.id : null;
   }
 
   function hostRow() {
@@ -378,6 +369,7 @@
     if (!force && t - lastPublished < 1000 / PUBLISH_HZ) return;
     var row = {
       id: me.id,
+      host: root.GifosLeader.mark(owner),
       x: r1($.hero.x), y: r1($.hero.y), dir: r1($.hero.direction || 0),
       life: r1($.hero.life), fire: $.hero.weapon && $.hero.weapon.fireFlag > 0 ? 1 : 0,
       sc: $.score | 0, playing: playing ? 1 : 0, sim: sim && playing ? 1 : 0, q: seq,
