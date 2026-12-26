@@ -282,8 +282,12 @@
     room = api.db('room');
     // Reloaded in the middle of a race? Then my row still names it. Read before I write a new one over it.
     room.get(me.id).catch(function () { return null; }).then(function (was) {
-      entering = false;
-      start(was && was.seed != null && now() - was.at < 3600000 ? was : null);
+      // The game is made on the first drawn frame; the room can be quicker, and a kept round needs a board to go on.
+      (function ready() {
+        if (!root.G2048.game) { setTimeout(ready, 30); return; }
+        entering = false;
+        start(was && was.seed != null && now() - was.at < 3600000 ? was : null);
+      })();
     });
   }
 
