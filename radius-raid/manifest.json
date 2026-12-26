@@ -3,7 +3,7 @@
   "appId": "radius-raid",
   "name": "Radius Raid",
   "shortName": "Raid",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [0, 220, 255],

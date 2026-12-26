@@ -3,7 +3,7 @@
   "appId": "floppy-bird",
   "name": "Floppy Bird",
   "shortName": "Floppy",
-  "version": "1.4",
+  "version": "1.4.1",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [

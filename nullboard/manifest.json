@@ -3,7 +3,7 @@
   "appId": "nullboard",
   "name": "Nullboard",
   "shortName": "Nullboard",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minBuild": 5861,
   "description": "A compact kanban. The board is the file.",
   "entry": "index.html",
