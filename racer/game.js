@@ -1,5 +1,5 @@
 /*
- * Racer — the v4 Outrun loop, extracted from Jake Gordon's v4.final.html.
+ * Racer — the v4 loop, extracted from Jake Gordon's v4.final.html.
  *
  * Same road, same projection, same traffic. Hooks this port adds, without
  * forking the renderer:
@@ -174,8 +174,10 @@
     for (n = 0; n < remotes.length; n++) {
       car = remotes[n];
       if (!car) continue;
-      var dz = Math.abs(((car.z - (position + playerZ)) + trackLength) % trackLength);
-      if (dz > segmentLength * 2 && (trackLength - dz) > segmentLength * 2) continue;
+      // Only a car in FRONT of me. Side by side or behind it does not hold me: on the start line
+      // everybody stands still at the same place, and each would stop the other for good.
+      var dz = ((car.z - (position + playerZ)) + trackLength) % trackLength;
+      if (dz < 1 || dz > segmentLength * 2) continue;
       carW = (car.sprite ? car.sprite.w : SPRITES.PLAYER_STRAIGHT.w) * SPRITES.SCALE;
       if (speed > (car.speed || 0) && Util.overlap(playerX, playerW, car.offset, carW, 0.8)) {
         speed = (car.speed || 0) * ((car.speed || 0) / Math.max(speed, 1));
@@ -577,9 +579,9 @@
     if (width !== cap || height !== nh) reset({ width: cap, height: nh });
   }
 
-  function startLine() {
+  function startLine(x) {
     position = 0;
-    playerX = 0;
+    playerX = x || 0;
     speed = 0;
     currentLapTime = 0;
     lastLapTime = null;

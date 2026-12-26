@@ -24,6 +24,7 @@
   var roomPeople = [];
   var roomKey = '';
   var raceRec = null;
+  var lastPlayers = [];
   var myFinish = null;
   var myRaceAt = 0;
   var lastPublished = 0;
@@ -79,7 +80,8 @@
         roomKey = key;
         var names = peopleNames(), id;
         for (id in others) if (!names[id]) delete others[id];
-        if (onRoster) onRoster(roster());
+        // Somebody new: their row may have come before their name did, and a car that stands still does not send it again.
+        ingestPlayers(lastPlayers);
       }
     }, function () {});
   }
@@ -106,6 +108,7 @@
   }
 
   function ingestPlayers(list) {
+    lastPlayers = list;
     var t = now(), seen = {}, names = peopleNames();
     for (var i = 0; i < list.length; i++) {
       var p = list[i];
@@ -218,6 +221,12 @@
     return list;
   }
 
+  // My place across the road on the start line: everybody sorts the same list and takes their own.
+  function lane() {
+    var ids = Object.keys(peopleNames()).sort();
+    return ids.length < 2 ? 0 : [-0.5, 0.5, 0, -0.8, 0.8, -0.25, 0.25][Math.max(0, ids.indexOf(me.id)) % 7];
+  }
+
   function startRace() {
     if (!PEOPLE || !owner) return Promise.resolve(false);
     var r = db('race');
@@ -272,6 +281,7 @@
     ghosts: ghosts,
     count: count,
     roster: roster,
+    lane: lane,
     startRace: startRace,
     markFinished: markFinished,
     raceState: raceState,
