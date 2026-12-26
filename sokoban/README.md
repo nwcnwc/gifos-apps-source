@@ -6,8 +6,8 @@ first to park every box wins.
 
 An unofficial port of **[sokoban](https://github.com/klevze/sokoban)** by
 klevze (MIT). The original is Vite modules, a tileset and Firebase. This copy
-rebuilds the same fifty warehouses as classic scripts so they run in the
-sandbox, including on a phone.
+rebuilds the game as classic scripts so it runs in the sandbox, including on a
+phone. The fifty warehouses are this copy's own.
 
 ![screenshot](screenshot.png)
 
@@ -20,8 +20,9 @@ touch.js        swipe the floor + a pad on first touch
 app.js          canvas, keys, private save
 icon.mjs        procedural crate icon + 1200×720 cover
 build.mjs       packs the GIF into site/apps/sokoban/sokoban.gif
-vendor.mjs      rebuilds vendor/ from the pinned klevze/sokoban commit
-vendor/         fifty compacted warehouses + MIT notice (packed inside the GIF)
+make-levels.py  makes the fifty warehouses
+solutions.json  one solution for each; build.mjs replays them all
+vendor/         the warehouses + MIT notice (packed inside the GIF)
 ```
 
 ## What changed from upstream
@@ -29,12 +30,15 @@ vendor/         fifty compacted warehouses + MIT notice (packed inside the GIF)
 - **Classic scripts.** Upstream is Vite `import` modules. GifOS inlines
   `<script src>` and drops `type=module`, so this tree is ordinary IIFE
   JavaScript. The warehouses travel inside the GIF. Nothing is fetched.
+- **Own warehouses.** `make-levels.py` starts each room solved and pulls the
+  boxes backwards, so every room can be solved. A save made with the earlier
+  rooms is left aside.
 - **No Firebase, no editor, no i18n, no service worker, no music.** A finger
   can push. Undo and restart are on the bar.
 - **Save.** Upstream wrote `localStorage` (and a cloud account). A GifOS app
   cannot. The room in progress goes into a private `save` collection, on this
   device, inside the app.
-- **Race.** Solo is the original (your own warehouse, your own moves). Send
+- **Race.** Solo is the classic puzzle (your own warehouse, your own moves). Send
   **Invite** from the GifOS menu and both players get the same room. Live
   move counts ride on each player's own row. Nobody writes anybody else's.
 
@@ -66,7 +70,7 @@ No `network`, no `wasm`. Classic JS.
 ## Building
 
 ```bash
-node apps/sokoban/vendor.mjs   # only when moving the pin (needs net)
+python3 apps/sokoban/make-levels.py   # only to make the warehouses again
 node apps/sokoban/build.mjs    # -> site/apps/sokoban/sokoban.gif
 ```
 

@@ -2,8 +2,8 @@
 // Uses the SAME codec the GifOS desktop uses (site/js/gifos-gif.js).
 //
 // Offline and deterministic. The Vite original is not shipped — this is a
-// classic-script rewrite of the same fifty warehouses. vendor.mjs is the
-// only networked step, and it is run only when the pin moves.
+// classic-script rewrite of the engine with fifty warehouses of our own,
+// made by make-levels.py.
 //
 // Run:  node apps/sokoban/build.mjs
 import { sokobanIcon } from './icon.mjs';
@@ -43,7 +43,7 @@ const gif = globalThis.GifOS.gif;
 const read = (p) => readFileSync(join(dir, p), 'utf8');
 
 if (!existsSync(join(dir, 'vendor', 'levels.json'))) {
-  throw new Error('vendor/levels.json is missing — run node apps/sokoban/vendor.mjs first (it needs the network).');
+  throw new Error('vendor/levels.json is missing — run python3 apps/sokoban/make-levels.py first.');
 }
 
 const rawLevels = JSON.parse(read('vendor/levels.json'));
@@ -74,7 +74,20 @@ if (!SK || !SK.levels || SK.levels.length !== 50) {
   throw new Error('levels did not load');
 }
 const first = SK.loadLevel(1);
-if (!first || first.total !== 6) throw new Error('level 1 should have 6 boxes');
+// Every warehouse must be solvable by the game's own rules: replay each solution.
+const solutions = JSON.parse(read('solutions.json'));
+if (solutions.length !== 50) throw new Error('expected 50 solutions');
+const DIRS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+for (let i = 0; i < 50; i++) {
+  const s = SK.loadLevel(i + 1);
+  if (s.solved || SK.boxesOnGoal(s.map) !== 0) throw new Error('level ' + (i + 1) + ' starts with a box home');
+  for (const c of solutions[i]) {
+    const [dx, dy] = DIRS[c.toLowerCase()];
+    const did = SK.tryMove(s, dx, dy);
+    if (did !== (c === c.toLowerCase() ? 'step' : 'push')) throw new Error('level ' + (i + 1) + ' solution breaks');
+  }
+  if (!s.solved) throw new Error('level ' + (i + 1) + ' is not solved by its solution');
+}
 const startMap = first.map;
 if (SK.tryMove(first, 0, 0) !== false) throw new Error('a zero move must fail');
 if (first.map !== startMap || first.moves !== 0 || first.history.length) {
