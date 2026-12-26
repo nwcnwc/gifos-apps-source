@@ -3,7 +3,7 @@
   "appId": "delta",
   "name": "Delta",
   "shortName": "Delta",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [160, 160, 255],
