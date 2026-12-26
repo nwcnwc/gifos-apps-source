@@ -316,6 +316,11 @@
     wireBack();
     wireMe();
     wireLaunch();
+    // For the room kit's document checks: one change, made as the editor makes it, and which of them are here.
+    root.__tiddlywiki = {
+      edit: function (m) { $tw.wiki.addTiddler(new $tw.Tiddler($tw.wiki.getCreationFields(), { title: m, text: m }, $tw.wiki.getModificationFields())); },
+      marks: function () { return $tw.wiki.filterTiddlers('[prefix[kit]]'); }
+    };
   }
 
   function bootWiki(rows) {

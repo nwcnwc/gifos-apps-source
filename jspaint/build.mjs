@@ -7,7 +7,7 @@
 // pinned upstream and is run only when the pin moves.
 //
 // Run:  node apps/jspaint/build.mjs
-import { jspaintIcon, screenshotPng } from './icon.mjs';
+import { jspaintIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -90,8 +90,7 @@ for (const [n, s] of [['libs.js', files['vendor/libs.js']], ['core.js', files['v
   if (/<\/script/i.test(s)) throw new Error(n + ' contains </script — cannot inline safely; escape it in vendor.mjs.');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: jspaintIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'jspaint', 'jspaint.gif');

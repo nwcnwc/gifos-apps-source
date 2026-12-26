@@ -3,7 +3,7 @@
   "appId": "tiddlywiki",
   "name": "TiddlyWiki",
   "shortName": "Wiki",
-  "version": "5.4.1.3",
+  "version": "5.4.1.4",
   "minBuild": 947,
   "entry": "index.html",
   "accent": [216, 148, 72],
@@ -11,6 +11,7 @@
     "db": true,
     "multiplayer": true
   },
+  "document": ["tiddlers"],
   "data": {
     "tiddlers": {
       "visibility": "read-write"

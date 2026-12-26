@@ -1587,6 +1587,9 @@
       root.__AUDIO__.start().catch(function () {});
     }
     afterPaint(function () {
+      // The press on Play is not a trigger pull. After a very quick click the pointer lock can swallow the release,
+      // and the gun then fired its whole magazine by itself.
+      engine.input._pendingDown.clear();
       engine.start();
       revealWhenDrawing();
     });

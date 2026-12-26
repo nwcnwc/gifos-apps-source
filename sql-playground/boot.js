@@ -348,6 +348,21 @@
     }
   }
 
+  // The database is its owner's: a friend queries and changes it, only the owner puts another one in its place.
+  function mayReplace() {
+    if (!root.SqlPlayMp || !root.SqlPlayMp.guest) return true;
+    setStatus('Only the owner can replace this database.', true);
+    return false;
+  }
+  function startOver() { if (mayReplace()) newDb(); }
+
+  // For the room kit's document checks: one change, which of them are here, and what the New button does.
+  root['__sql-playground'] = {
+    edit: function (m) { var out = execSql('CREATE TABLE "' + m + '"(n);', { silent: true }); if (!out || !out.ok) throw new Error((out && out.error) || 'no database'); },
+    marks: function () { return db ? E.schema(db).map(function (t) { return t.name; }).filter(function (n) { return /^kit/.test(n); }) : []; },
+    reset: startOver
+  };
+
   function newDb() {
     if (!sqlMod) return;
     useDb(new sqlMod.Database(), 'database.sqlite', false);
@@ -438,13 +453,13 @@
       if (!sql) { setStatus('Type a SQL statement first.', true); return; }
       execSql(sql, { silent: true });
     });
-    $('sampleBtn').addEventListener('click', function () { loadSample(true); });
-    $('newBtn').addEventListener('click', function () { newDb(); });
+    $('sampleBtn').addEventListener('click', function () { if (mayReplace()) loadSample(true); });
+    $('newBtn').addEventListener('click', startOver);
     $('saveBtn').addEventListener('click', function () { saveFile(); });
     $('file').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = '';
-      openFile(f);
+      if (mayReplace()) openFile(f);
     });
     $('sql').addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

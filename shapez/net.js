@@ -332,7 +332,13 @@
     onRoster: function (fn) { onRoster = fn; }
   };
 
+  // For the room kit's document checks: belt number N on a corner of the floor of its own.
+  function markCell(m) { var n = +m.slice(3); return [12 + (n % 10), 12 + Math.floor(n / 10)]; }
+
   root['__shapez'] = {
+    edit: function (m) { var c = markCell(m); game.place(c[0], c[1], 'belt', 0, me.id); putCell(c[0], c[1], 'belt', 0); },
+    marks: function () { var out = []; for (var n = 1; n < 100; n++) { var c = markCell('kit' + n); if (game && game.cell(c[0], c[1])) out.push('kit' + n); } return out; },
+    reset: function () { root.SZUI.startOver(); },
     state: function () {
       if (!PEOPLE) return null;
       if (game) return { level: game.level | 0, delivered: game.delivered | 0, seed: game.seed || '' };

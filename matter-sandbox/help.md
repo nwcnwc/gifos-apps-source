@@ -20,7 +20,7 @@ Alone, this is the original toy box. The pile lives **in this file**. Close it, 
 
 Press **Share the room**, then press **Invite** in the bar **above** the app and send the link. Invite is not inside this page.
 
-A friend who opens the link lands in the **same pile**. They drop, grab, and sling too. The person who opened the app first runs the physics; everyone else’s hands still work.
+A friend who opens the link lands in the **same pile**. They drop, grab, and sling too. The person who opened the app first runs the physics; everyone else’s hands still work. Gravity a friend picks lasts for the meeting, and only the owner can reset the pile.
 
 ## What is saved
 

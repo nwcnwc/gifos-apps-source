@@ -1,0 +1,2 @@
+// Out on the street against the garrison. Needs GPU=1.
+module.exports = async (frame, page, ui) => { await page.getByRole('button', { name: 'Share', exact: true }).click({ timeout: 9000 }).catch(() => {}); await frame.waitForFunction(() => !document.getElementById('gate-go').disabled, null, { polling: 1000, timeout: 120000 }); await frame.click('#gate-go'); await ui.wait(6000); await ui.hold('w', 1500); await ui.wait(1500); };

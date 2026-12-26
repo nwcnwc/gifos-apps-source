@@ -22,10 +22,10 @@ There are **three** puzzles in this file:
 
 ## A friend
 
-Press **Invite** in the bar above the app. Everyone fills the **same** grid. Letters you type show up for them.
+Press **Invite** in the bar above the app. Everyone fills the **same** grid, the one its owner has open. Letters you type show up for them. The owner picks the puzzle and can reset it.
 
 ## What is saved
 
-Your letters stay in the file, per puzzle. Close it and come back: the same squares are still filled.
+Your letters stay in the file, per puzzle. Close it and come back: the same squares are still filled. After a meeting you keep the grid you filled together; a letter of yours is never replaced by a friend's in your file.
 
 Unofficial port of [crosswords-js](https://github.com/dwmkerr/crosswords-js) by Dave Kerr.
