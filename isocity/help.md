@@ -26,4 +26,4 @@ Invite is not a button inside this game. **Solo** (or the back gesture) leaves t
 
 ## What is saved
 
-The city lives in this file. Close it, come back, the streets are where you left them. In a meeting, what a friend places on your map is not saved by itself. When you place a tile yourself, the map on your screen is saved, theirs included.
+The city lives in this file. Close it, come back, the streets are where you left them. In a meeting, what a friend places on your map is not saved by itself. When you place a tile yourself, the map on your screen is saved, theirs included. A reload in the middle of a meeting changes nothing: the city goes on with everybody's tiles.
