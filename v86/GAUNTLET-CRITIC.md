@@ -30,7 +30,7 @@ Hero (680×409 on the listing) is a phosphor CRT that sells “DOS PC in a GIF.�
 
 ### Listing copy — OURS
 
-Tagline is the reason in one line. Description leads with copy.sh’s network fetch vs this file, then DIR / nasm / vim / floppy-as-save / Sleep-when-it-fits. Every claim I could press was true (DIR, `copy hello.com zzz.com` survived reload, Sleep wrote an 806 KB snapshot, no remote BIOS). “Unofficial port” pill is present. License fact is a copyright mash that leads with the FSF’s license-document copyright and names BSD-2-Clause only — the floppy is GPL, SeaBIOS is LGPL; those are in the GIF, not in the fact.
+Tagline is the reason in one line. Description leads with copy.sh’s network fetch vs this file, then DIR / nasm / floppy-as-save / Sleep-when-it-fits. Every claim I could press was true (DIR, `copy hello.com zzz.com` survived reload, Sleep wrote an 806 KB snapshot, no remote BIOS). “Unofficial port” pill is present. License fact is a copyright mash that leads with the FSF’s license-document copyright and names BSD-2-Clause only — the floppy is GPL, SeaBIOS is LGPL; those are in the GIF, not in the fact.
 
 ### FreeDOS boot — same disk, COMP wins the picture
 
@@ -55,6 +55,6 @@ Extra-key row is real: Esc, F1–F10, Ctrl/Alt/Shift, arrows, Type… (27 button
 | v86 | BSD-2-Clause | `COPYING-v86.txt` |
 | QEMU floppy bits | MIT | `COPYING-v86-qemu-floppy.txt` |
 | SeaBIOS / VGA BIOS | LGPL-3 | `COPYING-seabios.txt` + `COPYING-gpl-3.0.txt`; source URL not packed |
-| FreeDOS Ripcord floppy | GPL-2 | `COPYING-freedos.txt`; image packed; source archive not |
+| FreeDOS floppy | GPL-2 | `COPYING-freedos.txt`; image packed; source archive not |
 
 No Windows, no macOS, no commercial ROM. copy.sh’s front door is an OS zoo that includes those. The listing’s “No Windows, no macOS” line is true of this build.

@@ -14,10 +14,12 @@ draws one.
 index.html          the original shell, no CDN, no analytics
 style.css           race HUD, phone fill
 mp.js               prefs, seeded pipes, ghosts, the race
-icon.mjs            procedural icon + 1200×720 cover
+art/                our pictures, sounds and the script that draws them
+make-sounds.py      makes the five sounds
+icon.mjs            the moving icon, from art/icon.json
 vendor.mjs          rebuilds vendor/* from the pin. The only net step.
 build.mjs           packs the GIF into site/apps/floppy-bird/floppy-bird.gif
-vendor/             GENERATED. Pinned upstream js/css/png/ogg. Never edit.
+vendor/             GENERATED. Pinned upstream js/css, our pictures. Never edit.
 COPYING.txt         Apache-2.0 (Floppy Bird's)
 NOTICE              unofficial-port addendum + bundled MIT notices
 ```
@@ -64,7 +66,7 @@ is owned elsewhere.
 Apache-2.0, Nebez Briefkani. The notice is packed **inside the GIF** as
 `COPYING.txt` and `NOTICE` as well as living here, because a copy of this
 app that someone was handed is a distribution of that work. Art and sound
-are from Dong Nguyen / .GEARS — see NOTICE. jQuery, jQuery Transit and Buzz
+are our own; upstream's are not shipped, see NOTICE. jQuery, jQuery Transit and Buzz
 are MIT, attributed in NOTICE. No upstream PR: this is an unofficial port.
 
 Who is here comes from gifos.people(). The app owner hosts the pipe seed; GifOS hands that on when they leave. An older GifOS shows a needs-newer line — solo still works.

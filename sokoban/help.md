@@ -35,7 +35,7 @@ Moves and pushes are the record for that clear — fewer is better, but any clea
 
 ## Solo vs a friend
 
-On your own it is the original puzzle. Pick a level from the list whenever you like.
+On your own it is the classic puzzle. Pick a level from the list whenever you like.
 
 **Play a friend**, then **Invite** in the bar **above** the app (not inside it). You both get the **same warehouse**. Each of you pushes on your own floor — you do not see their boxes, only their **move counts** as they go. **First to park every box wins.** If two people finish in the same moment, fewer moves wins the tie, then fewer pushes.
 

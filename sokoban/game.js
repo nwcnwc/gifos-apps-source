@@ -1,9 +1,9 @@
 /*
- * Sokoban engine — classic-script port of klevze/sokoban's fifty warehouses.
+ * Sokoban engine — classic-script port of klevze/sokoban, with fifty warehouses of its own.
  *
  * Upstream is Vite modules, a tileset, Firebase and a service worker. GifOS
  * inlines <script src> and drops type=module, so this file is ordinary IIFE
- * JavaScript. The puzzles are the original Tiled maps, compacted.
+ * JavaScript. The puzzles are made by make-levels.py.
  *
  * Map alphabet: ' ' void, '#' wall, '-' floor, '.' goal, '@' keeper,
  * '+' keeper on goal, '$' box, '*' box on goal.

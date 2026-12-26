@@ -8,7 +8,7 @@
  *   node apps/skifree/vendor.mjs
  *   SKI_SRC=/path/to/checkout node apps/skifree/vendor.mjs
  *
- * WHAT IT PRODUCES. The original sprite sheets as PNGs (a srcdoc iframe has no
+ * WHAT IT PRODUCES. Our own sprite sheets as PNGs (a srcdoc iframe has no
  * relative files, so index.html holds hidden <img> tags the runtime rewrites
  * to data URLs), the MIT notice, and the engine as ONE classic IIFE. Upstream
  * is ESM + esbuild; GifOS drops type=module, so import/export cannot ship.
@@ -34,7 +34,7 @@ const SPRITES = ['sprite-characters.png', 'skifree-objects.png'];
 const ENGINE = [
   { file: 'js/lib/constants.js', banner: 'constants' },
   { file: 'js/lib/guid.js', banner: 'guid' },
-  { file: 'js/lib/sprite.js', banner: 'sprite', replace: [['GUID()', 'guid()']] },
+  { file: 'js/lib/sprite.js', banner: 'sprite', replace: [['GUID()', 'guid()'], ['fr[0], fr[1], fr[2], fr[3], this.canvasX', 'fr[0] * 4, fr[1] * 4, fr[2] * 4, fr[3] * 4, this.canvasX']] },
   { file: 'js/lib/spriteArray.js', banner: 'spriteArray' },
   { file: 'js/lib/camera.js', banner: 'camera' },
   { file: 'js/lib/skier.js', banner: 'skier' },
@@ -61,11 +61,10 @@ if (at !== PIN) throw new Error('checkout is at ' + at + ', not the pin ' + PIN 
 
 mkdirSync(vendor, { recursive: true });
 
-for (const name of SPRITES) {
-  const from = join(src, name);
-  if (!existsSync(from)) throw new Error('missing sprite ' + name);
-  copyFileSync(from, join(vendor, name));
-}
+// Upstream's sheets hold the 1991 game's figures and are NOT copied. Ours are
+// drawn by art/draw.mjs: the same places on the sheet, 4 times as fine.
+copyFileSync(join(dir, 'art', 'characters.png'), join(vendor, 'sprite-characters.png'));
+copyFileSync(join(dir, 'art', 'objects.png'), join(vendor, 'skifree-objects.png'));
 
 function stripImports(s) {
   // import X from 'y';
@@ -144,7 +143,8 @@ date:     2026-02-23
 license:  MIT (COPYING.txt)
 
 Classic IIFE of js/lib/*.js + js/spriteInfo.js (ESM import/export stripped,
-GUID() → guid()). Sprites copied as PNGs; index.html holds hidden <img> so
+GUID() → guid()). Sprite sheets are our own drawings (art/draw.mjs), 4 times
+as fine, so the one drawImage reads its places times 4; index.html holds hidden <img> so
 the GifOS runtime can rewrite src to a data URL inside a srcdoc iframe.
 
 NOT copied:

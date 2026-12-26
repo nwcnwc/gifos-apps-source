@@ -9,6 +9,7 @@
   var solvedSet = {};
   var saveDb = null;
   var saveTimer = 0;
+  var SET = 2;   // which fifty warehouses; a save from another set does not fit these
   var anim = null;
   var animRaf = 0;
   var lastPaint = 0;
@@ -209,7 +210,7 @@
     saveTimer = setTimeout(function () {
       saveTimer = 0;
       // During a race the save keeps your own warehouse; only the list of solved ones grows.
-      saveDb.put(Object.assign({ id: 'save' }, own || current(), { solved: solvedSet })).catch(function () {});
+      saveDb.put(Object.assign({ id: 'save', set: SET }, own || current(), { solved: solvedSet })).catch(function () {});
     }, 200);
   }
 
@@ -342,6 +343,7 @@
       return;
     }
     goLevel(this.value);
+    this.blur();   // or the arrow keys go on changing the list instead of moving the keeper
   });
   $('undoBtn').addEventListener('click', undo);
   $('resetBtn').addEventListener('click', resetLevel);
@@ -388,6 +390,7 @@
 
   function boot(row) {
     var startId = 1;
+    if (row && row.set !== SET) row = null;
     if (row && row.solved) solvedSet = row.solved;
     if (row && row.level && SK.byId(row.level)) startId = row.level;
     if (row && row.map && SK.byId(startId)) {

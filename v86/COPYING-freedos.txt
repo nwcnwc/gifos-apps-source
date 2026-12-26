@@ -1,4 +1,4 @@
-The 720K floppy image (vendor/freedos722.img) is a FreeDOS Ripcord boot disk.
+The 720K floppy image (vendor/freedos722.img) holds FreeDOS programs.
 FreeDOS is a trademark of Jim Hall. Kernel and most utilities are GNU GPL v2.
 See https://www.freedos.org and the README on the floppy itself.
 

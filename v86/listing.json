@@ -1,6 +1,6 @@
 {
   "tagline": "A PC inside a GIF — FreeDOS boots offline, and the floppy is the save.",
-  "description": "copy.sh/v86 needs the network for BIOS and disks. This copy does not: SeaBIOS, the VGA BIOS, and a 720K FreeDOS floppy ride inside the file, so it boots on a plane.\n\nIt is a real x86 PC (Pentium-class, 16 MB RAM) running FreeDOS. Type DIR. Assemble HELLO.ASM with nasm, edit with vim. Files you write on the floppy stay in the icon — close it, open it, the disk is still yours. Sleep keeps the running machine too, when the snapshot fits.\n\nThe floppy is the FreeDOS Ripcord boot disk with free tools; licences are in Help. No Windows, no macOS, no remote BIOS fetch. An unofficial port of v86 by copy.",
+  "description": "copy.sh/v86 needs the network for BIOS and disks. This copy does not: SeaBIOS, the VGA BIOS, and a 720K FreeDOS floppy ride inside the file, so it boots on a plane.\n\nIt is a real x86 PC (Pentium-class, 16 MB RAM) running FreeDOS. Type DIR. Assemble HELLO.ASM with nasm, edit with edit. Files you write on the floppy stay in the icon — close it, open it, the disk is still yours. Sleep keeps the running machine too, when the snapshot fits.\n\nThe floppy holds FreeDOS and free tools; licences are in Help. No Windows, no macOS, no remote BIOS fetch. An unofficial port of v86 by copy.",
   "author": {
     "name": "copy / v86 contributors",
     "url": "https://github.com/copy/v86"

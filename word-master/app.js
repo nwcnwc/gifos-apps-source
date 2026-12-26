@@ -503,6 +503,7 @@
       note.textContent = 'Same secret word. Guess counts only — not the letters.';
     }
     el.appendChild(note);
+    if (openModal === 'end') showEnd();   // the box must not go on waiting for a game that is over
   }
 
   function render() {
@@ -610,7 +611,8 @@
       G.guessesInStreak = by.stats.guessesInStreak || 0;
       if (typeof by.stats.firstTime === 'boolean') G.firstTime = by.stats.firstTime;
     }
-    if (by.solo && by.solo.answer) {
+    // A game saved with a secret the lists no longer hold could not be won.
+    if (by.solo && by.solo.answer && words[String(by.solo.answer).toLowerCase()]) {
       G.answer = String(by.solo.answer).toUpperCase();
       G.gameState = by.solo.gameState || 'playing';
       if (Array.isArray(by.solo.board)) G.board = by.solo.board;
