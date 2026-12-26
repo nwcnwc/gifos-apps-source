@@ -69,4 +69,4 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 ```
 
-The in-game music is this port's own.
+The in-game music and the clicks are this port's own.
