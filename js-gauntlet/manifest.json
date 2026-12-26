@@ -3,7 +3,7 @@
   "appId": "js-gauntlet",
   "name": "Dungeon Party",
   "shortName": "Dungeon",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [
