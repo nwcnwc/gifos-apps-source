@@ -156,6 +156,7 @@ const files = {
   'vendor/css/game.css': gameCss,
   'COPYING-the-house.txt': read('vendor/COPYING-the-house.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),
+  'OFL-silkscreen.txt': read('OFL-silkscreen.txt'),
 };
 for (const s of SCRIPTS) {
   if (s === 'fonts.js' || s === 'assets-index.js' || s === 'rooms.js') continue;
