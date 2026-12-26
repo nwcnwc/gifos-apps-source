@@ -3,7 +3,7 @@
   "appId": "tower-game",
   "name": "Tower Game",
   "shortName": "Tower",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minBuild": 5861,
   "description": "Race a friend from one link. Tap to drop each floor. No server.",
   "entry": "index.html",

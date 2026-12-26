@@ -40,7 +40,7 @@ html { font-size: 17.6vh; }
 
 .loading { background: #f05a50; color: #fff; display: flex; align-items: center; justify-content: center; }
 .loading .main { width: 70%; }
-.loading .title { font-size: .3rem; font-family: wenxue, Arial, sans-serif; }
+.loading .title { font-size: .3rem; font-family: towerfont, Arial, sans-serif; }
 .loading .text { font-size: .15rem; margin-top: .08rem; }
 .loading .bar {
   height: .12rem; width: 100%;
@@ -105,7 +105,7 @@ html { font-size: 17.6vh; }
   font-size: .42rem;
   color: #ff735c;
   text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;
-  font-family: wenxue, Arial, sans-serif;
+  font-family: towerfont, Arial, sans-serif;
 }
 .tip { font-size: 15px; color: #9b724e; margin: .08rem 0 .12rem; }
 .again-btn { width: 72%; margin: 0 auto; }
