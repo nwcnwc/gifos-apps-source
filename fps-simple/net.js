@@ -44,7 +44,7 @@
   var api = null;             // window.gifos, or null when opened outside GifOS
   var me = { id: null, name: 'Player' };
   var others = {};            // id -> interpolation record
-  var seq = 0;                // my hit-claim sequence, monotonic within a session
+  var seq = Date.now();                // my hit-claim sequence, monotonic within a session
   var pendingHits = [];       // claims I have made recently, riding on my row
   var appliedClaims = {};     // "shooterId:seq" -> when we applied it
   var appliedTotal = 0;       // how many DISTINCT claims we have ever accepted
@@ -55,6 +55,25 @@
   var lastPublished = 0;
   var self = { hp: 100, k: 0, d: 0, alive: true, spawn: 0, lastKilledBy: null, killAck: {} };
   var started = false;
+  // Who is in the room, from GifOS. A row stays behind when its player leaves; only people who are here are drawn, counted and can hurt.
+  var PEOPLE = !!(root.gifos && root.gifos.people);
+  var PEOPLE_MS = 2000;
+  var names = {};
+  var rows = [];
+
+  function readRoom() {
+    return api.people().then(function (list) {
+      var next = {}, mine = null;
+      (list || []).forEach(function (p) {
+        if (!p || !p.id || p.here === 'gone') return;
+        next[p.id] = p.name || 'Player';
+        if (p.me) mine = p;
+      });
+      if (mine) { me.id = mine.id; me.name = mine.name || 'Player'; }
+      names = next;
+      ingest(rows);
+    }, function () {});
+  }
 
   function db(n) { return api.db(n); }
   function now() { return Date.now(); }
@@ -81,16 +100,18 @@
   function init() {
     api = root.gifos;
     if (!api || !api.db) return Promise.resolve(null);
-    return api.me().then(function (id) {
-      me.id = id && id.id ? id.id : 'local';
-      me.name = (id && id.name) || 'Player';
+    if (!PEOPLE) return Promise.resolve(null);   // an older GifOS: solo against the garrison
+    return readRoom().then(function () {
+      if (!me.id) return null;
       var settled = false;
       return new Promise(function (resolve) {
-        var done = function (list) { if (!settled) { settled = true; resolve(list || []); } };
-        setTimeout(function () { done([]); }, 2500);
+        var done = function () { if (!settled) { settled = true; resolve(Object.keys(names).map(function (id) { return { id: id, name: names[id] }; })); } };
+        setTimeout(done, 2500);
+        setInterval(readRoom, PEOPLE_MS);
         db('players').subscribe(function (list) {
-          ingest(list || []);
-          done(list || []);
+          rows = list || [];
+          ingest(rows);
+          done();
         });
       });
     }).catch(function () { return null; });
@@ -102,6 +123,7 @@
       var p = list[i];
       if (!p || !p.id) continue;
       if (p.id === me.id) { reconcileSelf(p); continue; }
+      if (!names[p.id]) continue;
       seen[p.id] = 1;
       drainClaims(p);
       var cur = others[p.id];
@@ -111,7 +133,7 @@
       // in the host's db). Anyroad paid for this lesson; we inherit it.
       var moved = !cur || cur.x !== p.x || cur.y !== p.y || cur.z !== p.z || cur.stamp !== p.t;
       others[p.id] = {
-        id: p.id, name: p.name || 'Player',
+        id: p.id, name: names[p.id],
         x: p.x, y: p.y, z: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0,
         mv: p.mv || 0, crouch: !!p.cr, alive: p.alive !== false, hp: p.hp == null ? 100 : p.hp,
         k: p.k || 0, d: p.d || 0, spawn: p.sp || 0,
@@ -163,7 +185,8 @@
       var h = p.hits[i];
       if (!h || h.to !== me.id) continue;
       var key = p.id + ':' + h.n;
-      if (appliedClaims[key]) continue;
+      // The claim rides on the row until newer ones push it out, so the key must live as long as it does.
+      if (appliedClaims[key]) { appliedClaims[key] = now(); continue; }
       appliedClaims[key] = now();
       appliedTotal++;
       // A claim that predates my current life is a shot fired at the body I was
