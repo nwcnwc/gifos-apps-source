@@ -268,6 +268,27 @@ function coopBridge(){
 	AAS.bodies = function () { return players; };
 	AAS.bulletList = function () { return bullets; };
 	AAS.addBody = function (p) { guestBodies.push(p); regroup(); };
+	/* What the robots have learned, small enough for one row, and the way back in after a reload. */
+	AAS.brains = function () {
+		return genetics.population.map(e => ({ c: e.color.map(Math.round), b: [0, 1].map(k => [e.brain.layers[k].weights.data, e.brain.layers[k].bias.data].map(d => Array.from(d, v => Math.round(v * 1000) / 1000))) }));
+	};
+	AAS.resume = function (bots, row) {
+		if (!isStarting || !row || !row.ps) return false;
+		const seen = row.ps.filter(p => p.ai);
+		genetics.population.forEach((e, i) => {
+			const s = bots[i], at = seen[i];
+			if (s) { e.color = s.c; s.b.forEach((l, k) => { e.brain.layers[k].weights.data = l[0].slice(); e.brain.layers[k].bias.data = l[1].slice(); }); }
+			if (!at) return;
+			e.pos.x = at.x; e.pos.y = at.y; e.angle = at.a; e.health = at.hp;
+			if (at.d) { e.isDead = true; e.iAnim = 1; }
+		});
+		generation = row.gen || 1;
+		startTime = Date.now();
+		isStarting = false;
+		syncAAS();
+		update();
+		return true;
+	};
 	AAS.dropBody = function (p) {
 		const i = guestBodies.indexOf(p);
 		if (i >= 0) guestBodies.splice(i, 1);
@@ -783,6 +804,7 @@ function bootGame(){
 		   frame — which is the only way the host ever learns it has company —
 		   and the arena appears as soon as the host sends one. Nothing is
 		   simulated here either way, so an early start costs nothing. */
+		if (on && AASCoop.resume()) return;
 		if (on && AASCoop.guest() && isStarting) { isStarting = false; syncAAS(); update(); }
 	});
 	window.AASShowPad = function () { if (window.AAS && AAS.showPad) AAS.showPad(); };
