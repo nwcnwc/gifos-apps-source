@@ -102,13 +102,13 @@ for (const f of JS) {
 }
 
 for (const name of HTML_IMAGES) {
-  copyFileSync(join(src, 'images', name), join(imgOut, name));
+  copyFileSync(join(dir, 'art', name), join(imgOut, name));   // ours, not upstream's
 }
 
 let css = readFileSync(join(src, 'main.css'), 'utf8');
 css = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, _q, rel) => {
   const file = rel.replace(/^\.\//, '');
-  const abs = join(src, file);
+  const abs = join(dir, 'art', file.split('/').pop());   // ours, not upstream's
   return 'url("' + dataUrl(abs) + '")';
 });
 {
@@ -144,6 +144,8 @@ license:  MIT (COPYING-yahtzee.txt)
 Classic scripts converted from js/ (ESM import/export stripped; class Foo
 bound on var Foo so a later classic script can see it):
   ${JS.join('\n  ')}
+
+The pictures (deck, felt) are NOT upstream's: ../art draws them.
 
 NOT copied:
   js/main.js                 — boot is app.js (wait for art, then new Dices/Player)

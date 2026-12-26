@@ -12,6 +12,8 @@ bound on var Foo so a later classic script can see it):
   Player.js
   functions.js
 
+The pictures (deck, felt) are NOT upstream's: ../art draws them.
+
 NOT copied:
   js/main.js                 — boot is app.js (wait for art, then new Dices/Player)
   images/back2.jpg           — unused
@@ -30,7 +32,7 @@ sha256:
   Dices.js  8c1a72abeb4bcfeeedcf273a3fe22894eca52ef9e12e2b7db10c10446bda0466
   Player.js  d6829b8dcd47ea5e8c3c317eca65359086518561a2e8a46d5ffdf60f1619d3cc
   functions.js  8682f81c7570ce5598ce48eb5ac0b43d05feaa1d136bb803d45f6ae986226dfa
-  main.css  00b806f4a6479c5d59182a7aa8f9d784f01eb328ea81189ebe1167cc3cb92bbb
+  main.css  27c673a764f7420a9a250426d66ed95a59c23505d1cd1e9afec78ccf0f91b394
   COPYING-yahtzee.txt  baa07d4ec0de31988b3583cd64d0b110c95cf3adc74b3b36035c2a7bbf1bbbca
 
 The MIT notice travels INSIDE the GIF as COPYING-yahtzee.txt as well as here.
