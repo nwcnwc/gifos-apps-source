@@ -21,6 +21,13 @@
     }
   } catch (e) {}
 
+  // Where the browser forbids fullscreen (GifOS has a button of its own for that), the game's button would do nothing.
+  if (!document.fullscreenEnabled) {
+    Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
+      if (b.textContent === 'Fullscreen') (b.parentElement.children.length === 1 ? b.parentElement : b).style.display = 'none';
+    });
+  }
+
   var rosterEl = document.getElementById('roster');
   var me = { id: 'local', name: 'You' };
   var others = {};

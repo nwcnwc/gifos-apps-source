@@ -12,7 +12,21 @@ function tab(store, o = {}) {
   vm.runInNewContext(SRC, { window: w, Promise, Date: o.Date || Date, JSON, String, setTimeout, clearTimeout });
   return { R: w.GifosRound, writes, leave: () => on.pagehide(), hide: () => { doc.visibilityState = 'hidden'; on['doc:visibilitychange'](); } };
 }
+// copy.js: says "copied" only when the text is on the clipboard.
+const COPY = fs.readFileSync(path.join(__dirname, 'copy.js'), 'utf8');
+function page(o) {
+  const l = {}, clip = { v: null }, body = { n: 0, appendChild() { this.n++; } };
+  const ta = { style: {}, focus() {}, select() {}, setSelectionRange() {}, remove() { body.n--; } };
+  const d = { body, activeElement: null, querySelector: () => null, createElement: () => ta, addEventListener: (t, f) => { l[t] = f; }, removeEventListener: (t) => { delete l[t]; },
+    execCommand: () => { if (o.exec === 'throws') throw new Error('no'); if (o.exec === 'fires') l.copy({ clipboardData: { setData: (t, v) => { clip.v = v; } }, preventDefault() {}, stopImmediatePropagation() {} }); return o.exec !== 'no'; } };
+  const w = { document: d, navigator: o.api ? { clipboard: { writeText: (t) => o.api === 'ok' ? (clip.v = t, Promise.resolve()) : Promise.reject(new Error('refused')) } } : {} };
+  vm.runInNewContext(COPY, { window: w, Promise, String }); return { copy: w.GifosCopy, clip, left: () => body.n + Object.keys(l).length };
+}
 (async () => {
+  let c = page({ exec: 'fires', api: 'refused' }); check('copy: works where only the old way is allowed', await c.copy('a\nb') === true && c.clip.v === 'a\nb' && c.left() === 0, c.clip);
+  c = page({ exec: 'silent', api: 'refused' }); check('copy: "true" without the text having gone is not a copy', await c.copy('x') === false && c.left() === 0);
+  c = page({ exec: 'throws', api: 'ok' }); check('copy: else the new way', await c.copy('x') === true && c.clip.v === 'x' && c.left() === 0);
+  c = page({ exec: 'no' }); check('copy: neither: false, never an error', await c.copy('x') === false); check('copy: nothing to copy: false', await c.copy('') === false);
   let s = new Map(), a = tab(s);
   check('nothing kept: null', await a.R.take('g1') === null);
   a.R.keep('g1', { n: 1 }); a.R.keep('g1', { n: 2 }); a.R.keep('g1', { n: 3 }); await wait(300);

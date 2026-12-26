@@ -90,7 +90,7 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
 const SCRIPTS = [
   'vendor/jquery.min.js', 'vendor/jquery-ui.min.js', 'vendor/jquery.ui.touch-punch.min.js',
   'vendor/papaparse.min.js', 'vendor/pivot.js', 'vendor/export_renderers.js',
-  'vendor/sample.js', 'app.js'
+  'vendor/sample.js', 'copy.js', 'app.js'
 ];
 
 const files = {
@@ -105,6 +105,7 @@ const files = {
   'vendor/pivot.css': read('vendor/pivot.css'),
   'vendor/export_renderers.js': read('vendor/export_renderers.js'),
   'vendor/sample.js': read('vendor/sample.js'),
+  'copy.js': read('../shared/copy.js'),
   'app.js': read('app.js'),
   'COPYING-pivottable.txt': read('vendor/COPYING-pivottable.txt'),
   'COPYING-jquery.txt': read('vendor/COPYING-jquery.txt'),

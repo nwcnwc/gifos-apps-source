@@ -75,6 +75,7 @@ const files = {
   'vendor/jsoneditor.min.js': read('vendor/jsoneditor.min.js'),
   'vendor/jsoneditor.min.css': read('vendor/jsoneditor.min.css'),
   'mp.js': read('mp.js'),
+  'copy.js': read('../shared/copy.js'),
   'app.js': read('app.js'),
   'COPYING-jsoneditor.txt': read('vendor/COPYING-jsoneditor.txt'),
   'NOTICE.txt': read('vendor/NOTICE.txt'),
@@ -86,7 +87,7 @@ const files = {
   files['help.md'] = helpMd;
 }
 const html = files['index.html'];
-for (const s of ['vendor/jsoneditor.min.js', 'mp.js', 'app.js']) {
+for (const s of ['vendor/jsoneditor.min.js', 'mp.js', 'copy.js', 'app.js']) {
   if (!html.includes('src="' + s + '"')) throw new Error('index.html does not load ' + s);
 }
 if (!html.includes('href="vendor/jsoneditor.min.css"')) throw new Error('missing css');

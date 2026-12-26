@@ -32,6 +32,7 @@ function load() {
   sandbox.document = null;
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(APP, 'mp.js'), 'utf8'), sandbox, { filename: 'mp.js' });
+  vm.runInContext(fs.readFileSync(path.join(APP, '../shared/copy.js'), 'utf8'), sandbox, { filename: 'copy.js' });
   vm.runInContext(fs.readFileSync(path.join(APP, 'app.js'), 'utf8'), sandbox, { filename: 'app.js' });
   return sandbox;
 }
@@ -358,6 +359,7 @@ function bootApp(opts) {
   sb.window = sb; sb.globalThis = sb; sb.self = sb;
   vm.createContext(sb);
   vm.runInContext(read('mp.js'), sb, { filename: 'mp.js' });
+  vm.runInContext(read('../shared/copy.js'), sb, { filename: 'copy.js' });
   vm.runInContext(read('app.js'), sb, { filename: 'app.js' });
   const $ = (id) => doc.getElementById(id);
   return { doc, $, sb, net, puts, roomPuts, media, ed: () => editors[0], back: () => backFn && backFn(), room: (list) => subscriber && subscriber(list),

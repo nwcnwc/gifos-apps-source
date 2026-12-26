@@ -103,6 +103,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -117,6 +119,7 @@
     var failed = g ? (g.getVariable('FAILED_COUNT') || 0) : 0;
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       seed: mySeed,
       round: played,
       floors: floors | 0,
