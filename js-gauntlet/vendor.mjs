@@ -3,6 +3,9 @@
  *
  * Music and Premium Beat SFX are licensed only for Jake's original project
  * and are NOT copied. Boot.js stubs AudioFX.
+ * His figures, monsters and things came from an old console game and are NOT
+ * copied either: ours are in art/ (art/draw.mjs). The walls and floors are
+ * surt's CC0 tiles.
  *
  *   node apps/js-gauntlet/vendor.mjs
  *   GAUNTLET_SRC=/path/to/checkout node apps/js-gauntlet/vendor.mjs
@@ -34,14 +37,13 @@ if (!src) {
 const at = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: src, encoding: 'utf8' }).trim();
 if (at !== PIN) throw new Error('checkout is at ' + at + ', not the pin ' + PIN);
 
-mkdirSync(join(out, 'images'), { recursive: true });
-mkdirSync(join(out, 'levels'), { recursive: true });
+mkdirSync(out, { recursive: true });
 copyFileSync(join(src, 'LICENSE'), join(out, 'COPYING.txt'));
 copyFileSync(join(src, 'js', 'vendor.js'), join(out, 'vendor.js'));
 copyFileSync(join(src, 'css', 'normalize.css'), join(out, 'normalize.css'));
 
 const MIME = {
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
 };
 
 function dataUrl(abs) {
@@ -50,25 +52,14 @@ function dataUrl(abs) {
   return 'data:' + mime + ';base64,' + readFileSync(abs).toString('base64');
 }
 
-const IMAGE_FILES = [
-  'images/backgrounds.png',
-  'images/entities.png',
-  // splash.jpg / logo.jpg copy the arcade wordmark — not packed.
-  'images/key.png',
-  'images/potion.png',
-  'images/mute.png',
-  'images/booting.gif',
-];
+const OURS = ['entities.png', 'key.png', 'potion.png', 'mute.png', 'booting.svg'];
 const LEVELS = readdirSync(join(src, 'levels')).filter((n) => n.endsWith('.png') && n !== 'reference.png').sort();
 
 const assets = {};
-for (const p of IMAGE_FILES) {
-  copyFileSync(join(src, p), join(out, p));
-  assets[p] = dataUrl(join(src, p));
-}
+assets['images/backgrounds.png'] = dataUrl(join(src, 'images', 'backgrounds.png'));
+for (const n of OURS) assets['images/' + n] = dataUrl(join(dir, 'art', n));
 for (const n of LEVELS) {
   const p = 'levels/' + n;
-  copyFileSync(join(src, p), join(out, p));
   assets[p] = dataUrl(join(src, p));
 }
 
@@ -277,13 +268,18 @@ commit:   ${PIN}
 date:     2025-06-01
 license:  MIT (COPYING.txt) for the code.
 
+NOT copied, from an old console game by upstream's own account:
+  images/entities.png, key.png, potion.png   ours are in art/ (art/draw.mjs)
+Copied: images/backgrounds.png, walls and floors by surt, CC0
+  (https://opengameart.org/content/gauntlet-like-tiles)
+
 NOT copied (licensed only for the original project, see upstream README):
   sounds/music.*     Lucky Lion Studios
   sounds/*.ogg/mp3   Premium Beat SFX
 Boot.js / the Sounds stub synthesise nothing — the dungeon is silent.
 
 Copied and lightly patched:
-  js/vendor.js, js/game.js, js/gauntlet.js, css, images, level PNGs.
+  js/vendor.js, js/game.js, js/gauntlet.js, css, level PNGs.
 
 Patches in gauntlet.js / game.js:
   - image and level URLs are data URIs (GAUNTLET_ASSETS)

@@ -16,6 +16,7 @@ style.css                  dark shell, phone layout
 boot.js                    gifos.db save, image wiring, Game.run
 net.js                     extra adventurers (host sim, guest snapshot)
 touch.js                   D-pad / FIRE / POTION
+art/                       our pictures and the script that draws them
 vendor.mjs                 pin + data-URI assets, strip licensed audio
 build.mjs                  packs site/apps/js-gauntlet/js-gauntlet.gif
 ```
@@ -48,5 +49,6 @@ Do not run `scripts/build-app-catalog.mjs` from this tree.
 ## Licence
 
 MIT, Jake Gordon, for the code. Notice inside the GIF as `COPYING.txt`.
-Tiles from Ricardo Chirino / OpenGame Art (see upstream README).
+Walls and floors: surt, CC0 (opengameart.org/content/gauntlet-like-tiles).
+Heroes, monsters and things: our own drawings (`art/draw.mjs`).
 Not affiliated with Namco.
