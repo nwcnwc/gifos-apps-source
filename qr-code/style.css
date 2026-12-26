@@ -220,7 +220,6 @@ button.row-del:hover { color: var(--err); }
 body.guest #fields,
 body.guest .kinds,
 body.guest #looks,
-body.guest .actions,
 body.guest #recents { pointer-events: none; opacity: .85; }
 #print-area { display: none; }
 
