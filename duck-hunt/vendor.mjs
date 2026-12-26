@@ -15,7 +15,6 @@
  * marks it installed so i.e(id) resolves without ever touching the network.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -25,17 +24,8 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const UPSTREAM = 'https://github.com/MattSurabian/DuckHunt-JS.git';
 const PIN = '5a28db7442ebc7dc8060342413df24c0319f4190';
 
-// Static assets are copied from the upstream dist verbatim — pin them.
-// duckhunt.js is a BUILD OUTPUT now (see header), so it has no dist pin;
-// the pin for it is the source commit + the committed package-lock.json.
-const PINS = {
-  'sprites.png': '55d1b2ad30e5476bcf34a438c05eb0c14dea4aa336dbd1d53e0ec49330febeeb',
-  'sprites.json': '4b131e6747ff03418a72ac9ebac3ec8dfd82f587b7d9d17e228f1e3455cb67a8',
-  'audio.ogg': 'df182f6ee99e30ca9311cd3d057fd47abcc216fa11b7bff919f798ae9a92f507',
-};
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: 'inherit', timeout: 600000 });
-function sha256(buf) { return createHash('sha256').update(buf).digest('hex'); }
 
 let src = process.env.DUCKHUNT_SRC;
 let tmp = null;
@@ -52,14 +42,6 @@ const dist = join(src, 'dist');
 const vendor = join(dir, 'vendor');
 mkdirSync(vendor, { recursive: true });
 
-const bufs = {};
-for (const name of Object.keys(PINS)) {
-  const buf = readFileSync(join(dist, name));
-  const hex = sha256(buf);
-  if (hex !== PINS[name]) throw new Error(name + ' sha256 ' + hex + ' ≠ pin ' + PINS[name]);
-  bufs[name] = buf;
-  copyFileSync(join(dist, name), join(vendor, name));
-}
 copyFileSync(join(src, 'LICENSE'), join(vendor, 'COPYING-duckhunt.txt'));
 
 // Build at the pin. package-lock.json is committed upstream, so npm ci gives
@@ -163,12 +145,9 @@ js = once(js,
   't.stage.hud.fullscreenLink=""',
   'fsToggle');
 
-// Howler: the ogg sprite becomes a data: URL so nothing is ever fetched.
-const oggUrl = 'data:audio/ogg;base64,' + bufs['audio.ogg'].toString('base64');
-if (!js.includes('"src":["audio.ogg","audio.mp3"]')) {
-  throw new Error('howler src snippet moved — update vendor.mjs');
-}
-js = js.replace('"src":["audio.ogg","audio.mp3"]', '"src":[' + JSON.stringify(oggUrl) + ']');
+// Howler: the sound sheet becomes a data: URL so nothing is ever fetched. pack.mjs puts our own sounds there.
+if (!js.includes('"src":["audio.ogg","audio.mp3"]')) throw new Error('howler src snippet moved — update vendor.mjs');
+js = js.replace('"src":["audio.ogg","audio.mp3"]', '"src":["data:audio/ogg;base64,"]');
 
 // Append the lazy chunks. Each is a jsonp-style self-registration
 // ((self.webpackChunkDuckHunt_JS=...).push([[id],{...}])) — running AFTER
@@ -190,13 +169,7 @@ if (/<\/script/i.test(js)) throw new Error('bundle contains </script — cannot 
 if (!js.includes('DuckHuntStart')) throw new Error('DuckHuntStart patch missing');
 writeFileSync(join(vendor, 'duckhunt.js'), js);
 
-const spritesJson = JSON.parse(bufs['sprites.json'].toString('utf8'));
-const assets = [
-  'window.__DH = window.__DH || {};',
-  'window.__DH.spritesJson = ' + JSON.stringify(spritesJson) + ';',
-  'window.__DH.spritesPngB64 = ' + JSON.stringify(bufs['sprites.png'].toString('base64')) + ';',
-].join('\n');
-writeFileSync(join(vendor, 'assets.js'), assets);
+await import('./pack.mjs');   // our own pictures and sounds
 
 writeFileSync(join(vendor, 'UPSTREAM.txt'),
   'MattSurabian/DuckHunt-JS\n' +
@@ -206,20 +179,15 @@ writeFileSync(join(vendor, 'UPSTREAM.txt'),
   '         the committed upstream dist is missing the pixi.js v8 lazy\n' +
   '         renderer chunks, so we build and inline chunks ' +
   chunkFiles.map((n) => n.replace(/\.js$/, '')).join(' ') + ')\n' +
-  'assets:  dist/sprites.png dist/sprites.json dist/audio.ogg\n' +
-  'sha256:  sprites.png ' + PINS['sprites.png'] + '\n' +
-  '         sprites.json ' + PINS['sprites.json'] + '\n' +
-  '         audio.ogg    ' + PINS['audio.ogg'] + '\n' +
+  'assets:  not taken; the pictures and the sounds are this port\'s own\n' +
   'license: MIT, Copyright (c) 2015 Matt Surabian (COPYING-duckhunt.txt)\n' +
   '\n' +
-  'Vendored playable build (Pixi / Howler / GSAP). Audio is the ogg sprite,\n' +
+  'Vendored playable build (Pixi / Howler / GSAP). The sound sheet is\n' +
   'inlined as a data URL so Howler never fetches. Spritesheet JSON + PNG\n' +
   'are served from a fetch hook (no network). The webpack bundle is patched\n' +
   'to expose DuckHuntStart instead of auto-booting, and its automatic\n' +
   'publicPath runtime falls back to "" instead of throwing (an inlined\n' +
-  'srcdoc script has no src to derive a path from).\n' +
-  'Looks like the NES zapper game — unofficial, same class as floppy-bird.\n'
+  'srcdoc script has no src to derive a path from).\n'
 );
-console.log('wrote vendor/duckhunt.js', (js.length / 1024).toFixed(0), 'KB (main + ' +
-            chunkFiles.length + ' chunks); assets.js', (assets.length / 1024).toFixed(0), 'KB');
+console.log('wrote vendor/duckhunt.js', (js.length / 1024).toFixed(0), 'KB (main + ' + chunkFiles.length + ' chunks)');
 if (tmp) rmSync(tmp, { recursive: true, force: true });

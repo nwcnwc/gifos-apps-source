@@ -1,2 +1,2 @@
-// The first wave.
-module.exports = async (frame, page, ui) => { await ui.press(/^Play/); await ui.wait(2600); };
+// The first wave, both ducks up.
+module.exports = async (frame, page, ui) => { await ui.press(/^Play/); await ui.wait(700); await ui.shot('otter'); await ui.wait(4300); };

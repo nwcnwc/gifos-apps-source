@@ -1,6 +1,6 @@
 # Pond Hunt
 
-Click the ducks before they fly away. Three shots a wave. Miss too many and the dog laughs.
+Click the ducks before they fly away. Three shots a wave. Miss too many and the otter laughs.
 
 This is an unofficial remake based on DuckHunt JS. It is not a cabinet or a licensed console game.
 
@@ -16,7 +16,7 @@ Waves of ducks. Shoot the quota (about six in ten) to go on. Later waves are fas
 
 ## Play with a friend
 
-Press **Invite** in the bar above the app. A friend who opens the link sits their own pond on their device — two zappers, two dogs. Each best score is written onto the pond board.
+Press **Invite** in the bar above the app. A friend who opens the link sits their own pond on their device — two zappers, two otters. Each best score is written onto the pond board.
 
 ## What is saved
 
