@@ -1,4 +1,4 @@
-import { ludoIcon, screenshotPng } from './icon.mjs';
+import { ludoIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -117,9 +117,8 @@ for (const [n, s] of Object.entries(files)) {
   console.log('ludo rules self-test ok');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 const bytes = await gif.encode(files, { preview: ludoIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'ludo', 'ludo.gif');
 mkdirSync(dirname(out), { recursive: true });

@@ -124,22 +124,6 @@ export function monacoCodeIcon() {
   };
 }
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
   B: [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
@@ -220,43 +204,6 @@ const GLYPHS = {
   '2': [0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111],
 };
 
-function putPix(rgba, W, H, x, y, r, g, b) {
-  x = x | 0; y = y | 0;
-  if (x < 0 || y < 0 || x >= W || y >= H) return;
-  const o = (y * W + x) * 4;
-  rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = 255;
-}
-function fillRound(put, x0, y0, x1, y1, r, cr, cg, cb) {
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      if (inRound(x, y, x0, y0, x1, y1, r)) put(x, y, cr, cg, cb);
-    }
-  }
-}
-function drawChar(put, ch, x, y, s, r, g, b) {
-  const gph = GLYPHS[ch] || GLYPHS[' '];
-  for (let row = 0; row < 7; row++) {
-    for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) {
-          for (let dx = 0; dx < s; dx++) put(x + col * s + dx, y + row * s + dy, r, g, b);
-        }
-      }
-    }
-  }
-}
-function drawRuns(put, x, y, s, runs) {
-  let cx = x;
-  for (const run of runs) {
-    const [rr, gg, bb] = run.c;
-    for (const ch of run.t) {
-      drawChar(put, ch, cx, y, s, rr, gg, bb);
-      cx += 6 * s;
-    }
-  }
-  return cx;
-}
-
 const C = {
   kw: [86, 156, 214],
   fn: [220, 220, 170],
@@ -267,100 +214,3 @@ const C = {
   num: [181, 206, 168],
   pun: [212, 212, 212]
 };
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b) => putPix(rgba, W, H, x, y, r, g, b);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 30, 30, 30);
-
-  fillRound(put, 0, 0, W - 1, 40, 0, 50, 50, 51);
-  drawRuns(put, 18, 12, 2, [{ t: 'Monaco Code', c: [220, 220, 220] }]);
-  drawRuns(put, 980, 12, 2, [{ t: 'Find  Format  New', c: [180, 180, 180] }]);
-
-  for (let y = 41; y < H - 28; y++) {
-    for (let x = 0; x < 220; x++) put(x, y, 37, 37, 38);
-  }
-  drawRuns(put, 18, 56, 2, [{ t: 'FILES', c: [140, 140, 140] }]);
-  const side = [
-    { t: 'hello.ts', on: true },
-    { t: 'app.js', on: false },
-    { t: 'data.json', on: false },
-    { t: 'README.md', on: false }
-  ];
-  side.forEach((row, i) => {
-    const y = 92 + i * 36;
-    if (row.on) {
-      for (let yy = y - 8; yy < y + 24; yy++) {
-        for (let x = 0; x < 220; x++) put(x, yy, 55, 55, 61);
-      }
-    }
-    drawRuns(put, 22, y, 2, [{ t: row.t, c: row.on ? [255, 255, 255] : [190, 190, 190] }]);
-  });
-
-  for (let y = 41; y < 76; y++) {
-    for (let x = 220; x < W; x++) put(x, y, 37, 37, 38);
-  }
-  for (let y = 41; y < 76; y++) {
-    for (let x = 220; x < 400; x++) put(x, y, 30, 30, 30);
-  }
-  drawRuns(put, 236, 52, 2, [{ t: 'hello.ts', c: [230, 230, 230] }]);
-  drawRuns(put, 400, 52, 2, [{ t: 'README.md', c: [140, 140, 140] }]);
-
-  const s = 2;
-  const x0 = 268;
-  let y = 100;
-  const gap = 28;
-  const L = [
-    [{ t: '/** Pair-program from one invite. */', c: C.cmt }],
-    [{ t: 'export type ', c: C.kw }, { t: 'Guest ', c: C.typ }, { t: '= { name: string; driving: boolean };', c: C.ink }],
-    [{ t: '', c: C.ink }],
-    [{ t: 'export function ', c: C.kw }, { t: 'greet', c: C.fn }, { t: '(who: ', c: C.ink }, { t: 'Guest', c: C.typ }, { t: '): ', c: C.ink }, { t: 'string', c: C.typ }, { t: ' {', c: C.ink }],
-    [{ t: '  return who.driving', c: C.ink }],
-    [{ t: '    ? ', c: C.ink }, { t: '`${who.name} is typing.`', c: C.str }],
-    [{ t: '    : ', c: C.ink }, { t: '`Waiting for ${who.name}…`;', c: C.str }],
-    [{ t: '}', c: C.ink }],
-    [{ t: '', c: C.ink }],
-    [{ t: 'const ', c: C.kw }, { t: 'you', c: C.fn }, { t: ': ', c: C.ink }, { t: 'Guest', c: C.typ }, { t: ' = { name: ', c: C.ink }, { t: "'you'", c: C.str }, { t: ', driving: true };', c: C.ink }],
-    [{ t: 'console.log(greet(you));', c: C.ink }]
-  ];
-  let lineNo = 1;
-  for (const runs of L) {
-    drawRuns(put, 232, y, 2, [{ t: String(lineNo).padStart(2, ' '), c: [90, 90, 90] }]);
-    if (runs[0].t) drawRuns(put, x0, y, s, runs);
-    y += gap;
-    lineNo++;
-  }
-
-  fillRound(put, 700, 300, 1148, 500, 6, 37, 37, 38);
-  for (let y = 300; y <= 500; y++) put(700, y, 0, 122, 204);
-  drawRuns(put, 720, 320, 2, [{ t: 'greet', c: C.fn }]);
-  drawRuns(put, 720, 356, 2, [{ t: '(who: Guest): string', c: C.ink }]);
-  drawRuns(put, 720, 400, 2, [{ t: 'function greet(who: Guest): string', c: [160, 160, 160] }]);
-  drawRuns(put, 720, 444, 2, [{ t: 'Pair-program from one invite.', c: C.cmt }]);
-
-  for (let yy = 212; yy < 248; yy++) put(455, yy, 241, 76, 76);
-  fillRound(put, 457, 196, 545, 218, 3, 241, 76, 76);
-  drawRuns(put, 465, 200, 2, [{ t: 'Alex', c: [255, 255, 255] }]);
-
-  for (let y = H - 28; y < H; y++) {
-    for (let x = 0; x < W; x++) put(x, y, 0, 122, 204);
-  }
-  drawRuns(put, 16, H - 22, 2, [{ t: 'TypeScript  Ln 11, Col 28', c: [255, 255, 255] }]);
-  drawRuns(put, 780, H - 22, 2, [{ t: 'Alex is in this editor.', c: [255, 255, 255] }]);
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

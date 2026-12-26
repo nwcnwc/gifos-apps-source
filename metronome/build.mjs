@@ -1,5 +1,5 @@
 // Pack apps/metronome/ into site/apps/metronome/metronome.gif
-import { metronomeIcon, screenshotPng } from './icon.mjs';
+import { metronomeIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -171,9 +171,8 @@ if (!files['COPYING-metronome.txt'].includes('Chris Wilson')) {
   console.log('metronome scheduler checks ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: metronomeIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'metronome', 'metronome.gif');

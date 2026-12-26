@@ -1,5 +1,5 @@
 // Pack apps/memory/ into site/apps/memory/memory.gif.
-import { memoryIcon, screenshotPng } from './icon.mjs';
+import { memoryIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -111,9 +111,8 @@ if (!files['COPYING-mnimi.txt'].includes('Sepand Haghighi')) throw new Error('CO
   if (R.tap(G, G.seq[0]).reason !== 'level') throw new Error('clear');
 }
 
-const cover = screenshotPng();
-if (cover[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), cover);
+const cover = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (cover[0] !== 0x89 || cover[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: memoryIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'memory', 'memory.gif');

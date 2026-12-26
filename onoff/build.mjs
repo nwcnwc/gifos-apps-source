@@ -1,4 +1,4 @@
-import { onoffIcon, screenshotPng } from './icon.mjs';
+import { onoffIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -56,8 +56,7 @@ if (!read('boot.js').includes('resumeIndex')) throw new Error('continue missing'
 for (const [n, s] of Object.entries(files)) {
   if (n.endsWith('.js') && /<\/script/i.test(s)) throw new Error(n + ' </script');
 }
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 const bytes = await gif.encode(files, { preview: onoffIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'onoff', 'onoff.gif');
 mkdirSync(dirname(out), { recursive: true });
