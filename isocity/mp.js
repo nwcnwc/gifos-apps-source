@@ -39,6 +39,9 @@
   var base = 0;       // strokes are numbered above anything an earlier visit of this person has sent
   var wiped = 0;
   var meeting = '';   // the owner's mark on the city row; an older meeting's row carries another one
+  var kept = null;        // what a reload brought back (see keepMeeting)
+  var lastKept = '';
+  var gotRows = false;
   var entering = false;
   var pending = [];
   var viewing = null;
@@ -112,6 +115,7 @@
     };
     if (mode === 'compare') {
       row.cells = ownCells();
+      if (lastCity && lastCity.m) row.m = lastCity.m;
     }
     if (wiped) row.wipe = wiped;
     return row;
@@ -291,6 +295,21 @@
     }
   }
 
+  // The owner, for a reload: which meeting this city belongs to, and with whom. The city itself stands in the room.
+  function keepMeeting() {
+    if (!isHost() || !meeting) return;
+    var k = { m: meeting, with: Object.keys(peopleNames()).filter(function (id) { return id !== me.id; }) };
+    if (!k.with.length || JSON.stringify(k) === lastKept) return;
+    lastKept = JSON.stringify(k);
+    root.GifosRound.keep('city', k);
+  }
+  // Comparing: my own city, from my own row if I was building it in this meeting, otherwise my saved one.
+  function comeBack(city) {
+    var mine = lastList.filter(function (p) { return p && p.id === me.id; })[0];
+    if (mine && mine.m && mine.m === city.m && mine.cells) { myCells = mine.cells; applyCity(mine.cells); }
+    else if (root.IsoCity.restoreSave) root.IsoCity.restoreSave();
+  }
+
   function onRoom(list) {
     lastList = list || [];
     if (!on) return;
@@ -298,19 +317,22 @@
     var city = cityOf(lastList);
     if (isHost()) {
       if (!meeting) {
+        if (kept && !gotRows) return;
         if (lastCity && lastCity.m) meeting = lastCity.m;   // handed over in the middle: carry on with the city there is
+        else if (kept && city && city.m === kept.m && kept.with.some(function (id) { return peopleNames()[id]; })) meeting = kept.m;   // back from a reload: the same people are still building it
         else { meeting = me.id + ':' + now(); putCity(freshCity(me.id, mode)); }   // one write: a friend sees the city at once
       }
       if (!city || city.m !== meeting) city = lastCity;
     }
     if (!city) { render(); return; }
     lastCity = city;
+    keepMeeting();
     if (city.mode && city.mode !== mode) {
       mode = city.mode;
       root.IsoCity.mode = mode;
       viewing = mode === 'compare' ? me.id : null;
       lastPacked = '';
-      if (mode === 'compare') { if (root.IsoCity.restoreSave) root.IsoCity.restoreSave(); publish(); }
+      if (mode === 'compare') { comeBack(city); publish(); }
     }
     if (isHost() && mode === 'share') {
       var next = reconcile(city, people);
@@ -376,7 +398,8 @@
     entering = true;
     room = api.db('room');
     // The saved city first: what the owner built must be on the map before it is shared.
-    readRoom().then(function () { return root.IsoCity.ready; }).then(function () {
+    readRoom().then(function () { return root.IsoCity.ready; }).then(function () { return root.GifosRound.take('city'); }).then(function (k) {
+      kept = k;
       entering = false;
       on = true;
       meeting = '';
@@ -401,7 +424,7 @@
       if ($('hint')) $('hint').hidden = true;
       if (!subscribed) {
         subscribed = true;
-        room.subscribe(onRoom);
+        room.subscribe(function (list) { gotRows = true; onRoom(list); });
       } else {
         onRoom(lastList);
       }
@@ -414,6 +437,9 @@
   function leave() {
     if (root.IsoCity.flushSave) root.IsoCity.flushSave();
     on = false;
+    kept = null;
+    lastKept = '';
+    root.GifosRound.keep('', null);
     mode = null;
     viewing = null;
     pending = [];
