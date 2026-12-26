@@ -233,7 +233,7 @@ function render(){
     const sub=document.getElementById('sub');
     if(sub) sub.onclick=function(){
       const v=document.getElementById('inp').value.trim(); if(!v) return;
-      if(meId===subj){ IRL.put({id:'t'+g.round,text:v}); return; }
+      if(meId===subj){ IRL.put({id:'t'+g.round+'_'+meId,text:v}); return; }
       const tr=truthOf(g);
       if(tr!==null&&IRL.norm(v)===IRL.norm(tr)){ alert(T('write.tooClose')); return; }
       IRL.put({id:'f'+g.round+'_'+meId,text:v});

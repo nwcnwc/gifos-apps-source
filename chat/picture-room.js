@@ -1,0 +1,2 @@
+// Three friends planning a Saturday.
+module.exports = { people: ['Ada', 'Ben', 'Mia'], play: async (s, wait) => { const say = async (i, t) => { await s[i].fill('#t', t); await s[i].press('Send'); await wait(900); }; await say(0, 'Boat trip on Saturday, who is in?'); await say(1, 'Me! I bring sandwiches.'); await say(2, 'In. Is the dog allowed?'); await say(0, 'The dog is the captain.'); await s[1].press('😂'); await wait(700); await say(1, 'Ten at the little harbour then.'); await say(2, 'See you there'); await wait(1200); return s[0]; } };

@@ -1,0 +1,3 @@
+// Three people in one round: a few questions are done, one of two players has buzzed. The screen of the one who still thinks.
+module.exports = { people: ['Ada', 'Ben', 'Mia'], play: async (s, wait) => { for (const x of s) await x.frame.locator('#friendBtn').click().catch(() => {}); await wait(2500); await s[0].press('Start the pack'); const pad = (i, n) => s[i].frame.locator('#pads button').nth(n).click({ timeout: 5000 });
+  for (let q = 0; q < 6; q++) { await wait(2000); await pad(1, q % 4); await pad(2, (q + 1 + q % 3) % 4); await wait(1500); await s[0].frame.locator('#nextBtn').click({ timeout: 8000 }); } await wait(1500); await pad(1, 2); await wait(1200); return s[2]; } };
