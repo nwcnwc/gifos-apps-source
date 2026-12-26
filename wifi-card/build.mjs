@@ -106,13 +106,14 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
   if (listingBlob.includes(bad)) throw new Error('listing.json mentions ' + bad + ' — keep it non-technical');
 }
 
-const SCRIPTS = ['vendor/qrcode.js', 'mp.js', 'app.js'];
+const SCRIPTS = ['vendor/qrcode.js', 'leader.js', 'mp.js', 'app.js'];
 
 const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'vendor/qrcode.js': qrBuf.toString('utf8'),
+  'leader.js': read('../shared/leader.js'),
   'mp.js': read('mp.js'),
   'app.js': read('app.js'),
   'COPYING-wifi-card.txt': read('vendor/COPYING-wifi-card.txt'),

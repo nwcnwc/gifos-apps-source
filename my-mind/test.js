@@ -92,6 +92,7 @@ function load(opts) {
   };
   run('ls-stub.js');
   run('app.js');
+  run('../shared/leader.js');
   run('mp.js');
   return { sandbox, save, room };
 }
@@ -158,7 +159,7 @@ function page(opts) {
   };
   box.window = box; box.globalThis = box;
   vm.createContext(box);
-  for (const f of ['ls-stub.js', 'app.js', 'mp.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), box, { filename: f });
+  for (const f of ['ls-stub.js', 'app.js', '../shared/leader.js', 'mp.js']) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), box, { filename: f });
   return { box, doc: box.document, q: (s) => doc.querySelector(s), all: (f) => doc.all(f), el: (t, a) => new El(t, a), back: () => back && back(), gifosCalls };
 }
 
@@ -364,7 +365,7 @@ function flush() {
     const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
     const refs = [];
     html.replace(/<(script|link)\b([^>]*)>/gi, (m, tag, attrs) => { const a = /\b(src|href)=["']([^"']+)["']/.exec(attrs); refs.push({ ref: a ? a[2] : null, module: /type=["']module["']/i.test(attrs) }); return m; });
-    const missing = refs.filter((r) => r.ref && !fs.existsSync(path.join(APP, r.ref)));
+    const missing = refs.filter((r) => r.ref && !fs.existsSync(path.join(APP, r.ref === "leader.js" ? "../shared/leader.js" : r.ref)));
     check('every loaded file ships inside the app (no CDN)', refs.filter((r) => r.ref).length >= 4 && missing.length === 0, missing);
     check('no script is an ES module', refs.every((r) => !r.module));
   }
