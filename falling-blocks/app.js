@@ -389,6 +389,22 @@
     window.addEventListener('blur', inputAllUp);
   }
 
+  // My whole well for my own reload: what lies, what falls, what comes next.
+  FB.dump = function () {
+    return { board: board.map(function (r) { return r.slice(); }), current: current, x: currentX, y: currentY,
+      next: nextId, score: FB.score, lines: FB.lines, over: FB.over };
+  };
+  FB.load = function (k) {
+    for (var y = 0; y < ROWS; ++y) board[y] = k.board[y].slice();
+    current = k.current; currentX = k.x; currentY = k.y; freezed = false;
+    FB.nextId = nextId = k.next;
+    FB.score = k.score; FB.lines = k.lines; FB.over = lose = k.over;
+    if (lose) { clearAllIntervals(); render(); inputAllUp(); banner('Game over', 'lose'); }
+    else restartGravity();
+    noteScore();
+    paintNext();
+  };
+
   FB.packBoard = packBoard;
   FB.packPiece = packPiece;
   FB.paintThem = paintThem;

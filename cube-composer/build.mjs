@@ -95,6 +95,7 @@ const files = {
   'style.css': read('style.css'),
   'COPYING-cube-composer.txt': read('COPYING-cube-composer.txt'),
 };
+files['round.js'] = read('../shared/round.js');
 for (const s of SCRIPTS) files[s] = read(s);
 
 {

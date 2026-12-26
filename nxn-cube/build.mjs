@@ -78,6 +78,7 @@ const files = {
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'vendor/cube.js': cubeJs,
+  'round.js': read('../shared/round.js'),
   'boot.js': boot,
   'help.md': helpMd,
   'COPYING-rubiks-cube.txt': read('vendor/COPYING-rubiks-cube.txt'),

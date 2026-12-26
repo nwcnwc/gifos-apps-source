@@ -253,6 +253,7 @@
     if (!opt.race) saveSoon();
   }
   G.goLevel = goLevel;
+  G.back = function (program) { G.program = program.slice(); render(); };   // my race board after a reload
   G.endRace = function () { goLevel(G.place || G.levelId, { back: true }); };
 
   function resetLevel() {

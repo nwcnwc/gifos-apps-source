@@ -92,7 +92,41 @@
     $('moves').textContent = String(myMoves);
   }
 
+  // My cube in this race, for my own reload: where every sticker is, and which way it faces.
+  function markOf() { return raceRec.seed + '/' + raceRec.order; }
+  function keepRound() {
+    if (!PEOPLE || !raceRec || raceRec.order !== cube.order) return;
+    window.GifosRound.keep(markOf(), {
+      at: cube.cube.data.elements.map(function (e) {
+        return [e.pos.x, e.pos.y, e.pos.z, e.normal.x, e.normal.y, e.normal.z].map(function (v) { return Math.round(v * 2) / 2; });
+      }),
+      moves: myMoves, solved: mySolved, solvedAt: mySolvedAt
+    });
+  }
+  function takeRound() {
+    var mark = markOf();
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !raceRec || markOf() !== mark || myMoves) return;
+      var c = cube.cube;
+      if (k.at.length !== c.data.elements.length) return;
+      c.data.elements.forEach(function (e, i) {
+        var p = k.at[i];
+        e.pos.set(p[0], p[1], p[2]);
+        e.normal.set(p[3], p[4], p[5]);
+      });
+      c.createChildrenByData();
+      cube._moves = myMoves = k.moves;
+      mySolved = k.solved;
+      mySolvedAt = k.solvedAt;
+      cube.render();
+      setStatus(mySolved);
+      publish();
+      paintBoard();
+    });
+  }
+
   function publish() {
+    keepRound();
     if (!PEOPLE || !playersDb || !me.id || me.id === 'local') return;
     if (peopleCount() < 2) return;
     playersDb.put({
@@ -161,6 +195,7 @@
     setStatus(false);
     publish();
     paintBoard();
+    takeRound();
   }
 
   cube.onTurn(function (info) {

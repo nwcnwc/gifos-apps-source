@@ -33,6 +33,7 @@ function fakeDb() {
   const rows = new Map();
   const api = {
     rows,
+    get: (id) => Promise.resolve(rows.has(id) ? JSON.parse(JSON.stringify(rows.get(id))) : null),
     getAll: () => Promise.resolve([...rows.values()].map((r) => JSON.parse(JSON.stringify(r)))),
     put: (rec) => { rows.set(rec.id, JSON.parse(JSON.stringify(rec))); return Promise.resolve(rec); },
     delete: (id) => { rows.delete(id); return Promise.resolve(true); },
@@ -272,7 +273,7 @@ function bootMp() {
   }
   const game = {
     score: 0, won: false, over: false, grid: { eachCell() {} },
-    resetBoard() {}, setup() {}, actuator: { continueGame() {} },
+    resetBoard() {}, setup() {}, serialize: () => ({}), actuator: { continueGame() {} },
   };
   let feed = null;
   const sandbox = {
@@ -287,8 +288,9 @@ function bootMp() {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   sandbox.G2048 = { game };
+  sandbox.GifosRound = { keep() {}, take: () => Promise.resolve(null) };
   sandbox.gifos = {
-    db: () => ({ put: () => Promise.resolve(), delete: () => Promise.resolve(), subscribe: (fn) => { feed = fn; } }),
+    db: () => ({ get: () => Promise.resolve(null), put: () => Promise.resolve(), delete: () => Promise.resolve(), subscribe: (fn) => { feed = fn; } }),
     me: () => Promise.resolve({ id: 'aaa', name: 'You' }),
     info: () => Promise.resolve({ owner: true }),
     // Room roster: who is here (names come from here, not from score rows).
@@ -643,7 +645,7 @@ function gameRows(db) {
       const dom = fakeDom(read('index.html'), { globals: { gifos: { db: () => db, people: () => Promise.resolve([{ id: 't', name: 'T', me: true, here: 'here' }]) } } });
       const srcs = order || dom.scripts.filter((x) => x.src).map((x) => x.src);
       let error = null;
-      try { for (const f of srcs) dom.run(read(f), f); } catch (e) { error = e; }
+      try { for (const f of srcs) dom.run(read(f === 'round.js' ? '../shared/round.js' : f), f); } catch (e) { error = e; }
       await new Promise((r) => setTimeout(r, 20));
       try { dom.frame(16); } catch (e) { error = error || e; }
       const G = dom.win.G2048 || {};
@@ -773,6 +775,8 @@ function gameRows(db) {
     const copy = (dir) => { fs.mkdirSync(path.join(tmp, dir), { recursive: true }); };
     copy('apps'); copy('gifos-app/js');
     fs.cpSync(APP, path.join(tmp, 'apps/2048'), { recursive: true });
+    copy('apps/shared');
+    fs.copyFileSync(path.join(APP, '../shared/round.js'), path.join(tmp, 'apps/shared/round.js'));
     const codec = path.join(__dirname, '..', '..', 'gifos-app', 'js', 'gifos-gif.js');
     fs.copyFileSync(codec, path.join(tmp, 'gifos-app/js/gifos-gif.js'));
     const build = () => cp.spawnSync(process.execPath, [path.join(tmp, 'apps/2048/build.mjs')], { encoding: 'utf8' });

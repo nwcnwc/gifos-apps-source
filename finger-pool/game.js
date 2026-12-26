@@ -349,6 +349,7 @@ var spheres = [], holes = [];
     moving: function () { return moving; },
     holding: function () { return holding; },
     pottedThisShot: function () { return pottedThisShot; },
+    setPotted: function (n) { pottedThisShot = n; },
     shots: function () { return shots; },
     setShots: function (n) { shots = n; },
     seq: function () { return seq; },

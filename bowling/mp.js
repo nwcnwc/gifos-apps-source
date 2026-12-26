@@ -9,6 +9,7 @@
   var ROOM = !!(root.gifos && root.gifos.room && root.gifos.room.subscribe);
   var rs = null;          // the room's word: who is seated, who is here, who I am
   var rows = [];          // everyone's score rows (game data keyed by room id)
+  var read = false;       // they have come: my own old row must be read before I write a new one over it
   var on = false;
   var started = false;
   var joined = false;
@@ -95,6 +96,7 @@
     lastJson = json;
     var n = rec.frames.length, ends = lastCount !== null && n > lastCount && true;
     lastCount = fresh ? 0 : n;
+    rec.t = Date.now();
     (fresh ? api.room.newRound('players', rec) : api.room.move('players', rec, { keep: !ends })).catch(function () {});
   }
 
@@ -128,6 +130,7 @@
     },
     adoptedRound: function () { return adoptedRound(roster()); },
     publish: publish,
+    mine: mine,
     esc: esc,
     inRoom: function () { return !!(on && rs && rs.live); },
     needsNewer: needsNewer,
@@ -137,8 +140,17 @@
     onList: null
   };
 
+  // My game as my row still has it, after a reload or when a friend was away for a moment. Older than an hour it is another evening.
+  function mine() {
+    var r = null;
+    rows.forEach(function (x) { if (x && x.id === me().id) r = x; });
+    if (!r || !r.lane || (r.round || 1) !== round || !(Date.now() - r.t < 3600000)) return null;
+    lastCount = r.frames.length;
+    return r;
+  }
+
   function changed() {
-    if (!on || !rs) return;
+    if (!on || !rs || !read) return;
     if (!joined && rs.me && rs.me.role === 'watcher') { joined = true; root.gifos.room.join().catch(function () {}); }
     passIfDone();
     if (Mp.onList) Mp.onList(roster(), !!rs.live);
@@ -152,7 +164,7 @@
     if (started) return;
     started = true;
     room = api.db('players');
-    room.subscribe(function (list) { rows = list || []; changed(); });
+    room.subscribe(function (list) { rows = list || []; read = true; changed(); });
     api.room.subscribe(function (st) { rs = st; changed(); });
   }
 

@@ -63,6 +63,7 @@ const files = {
   'style.css': read('style.css'),
   'COPYING-canvas-tetris.txt': read('vendor/COPYING-canvas-tetris.txt'),
 };
+files['round.js'] = read('../shared/round.js');
 for (const s of SCRIPTS) files[s] = read(s);
 
 {

@@ -86,6 +86,7 @@ const files = {
   'view.js': read('view.js'),
   'rules.js': read('rules.js'),
   'net.js': read('net.js'),
+  'round.js': read('../shared/round.js'),
   'boot.js': read('boot.js'),
   'COPYING-catch-the-cat.txt': read('vendor/COPYING-catch-the-cat.txt'),
   'COPYING-phaser.txt': read('vendor/COPYING-phaser.txt'),

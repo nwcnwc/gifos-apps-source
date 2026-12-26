@@ -345,6 +345,12 @@
     G.reset();
     adoptedSeq = -1;
     shotOpen = false;
+    var was = Mp.mine();
+    if (was) {
+      G.applyPack(was.table);   // if a friend has shot since, his table comes over it
+      G.setShots(was.shots); G.setSeq(was.seq); G.setScore(was.score); G.setPotted(was.potted || 0);
+      shotOpen = !!was.moving;  // a shot under way rolls on and is counted when it comes to rest
+    }
     hideMenu();
     mpStarted = true;
     Mp.enter(G);

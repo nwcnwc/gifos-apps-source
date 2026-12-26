@@ -69,6 +69,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -80,6 +82,7 @@
     var g = root.SKGame;
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       levelId: myLevel || (g && g.levelId),
       round: round,
       moves: g ? g.moves : 0,
@@ -93,6 +96,7 @@
 
   function publish() {
     if (!on || !room || !me.id || !PEOPLE) return;
+    if (usedLevel && root.SKGame) root.GifosRound.keep(usedRound + '/' + usedLevel, { g: root.SKGame.now(), solvedAt: solvedAt });   // for my own reload
     var row = snapshot();
     var sig = JSON.stringify(row);
     if (sig === lastPubSig) return;
@@ -109,6 +113,13 @@
     solvedAt = 0;
     if (root.SKGame) root.SKGame.goLevel(levelId, { race: true, fresh: true });
     publish();
+    root.GifosRound.take(r + '/' + levelId).then(function (k) {
+      if (!k || !on || usedRound !== r || usedLevel !== levelId || !root.SKGame || root.SKGame.moves) return;
+      solvedAt = k.solvedAt || 0;
+      root.SKGame.back(k.g);
+      publish();
+      render();
+    });
   }
 
   function verdict(players) {

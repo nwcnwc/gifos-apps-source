@@ -387,6 +387,14 @@
     mode = 'mp';
     if (!keepRound) {
       game.reset();
+      var was = Mp.mine();
+      if (was) {
+        game.frames = was.frames.map(function (f) { return f.slice(); });
+        game.cur = was.cur.slice();
+        game.applyPack(was.lane);
+        // a ball that was rolling rolls on: it counts against the pins that stood when it was thrown
+        game.standAtThrow = game.cur.reduce(function (n, k) { return n - k || 10; }, 10);
+      }
     }
     hideMenu();
     mpStarted = true;

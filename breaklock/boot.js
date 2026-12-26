@@ -261,10 +261,18 @@
     G.count = 0;
     G.attempts = [];
     applySecret(suite, difficulty);
+    // after a reload: my own row still has the attempts I made at this very lock
+    var was = Net.mine();
+    if (was && was.role === 'crack' && !was.cracked && was.round === G.round && (was.attempts || []).every(function (a) {
+      var m = G.secret.compare(Pattern.fromSuite(a.s));
+      return m[0] === a.g && m[1] === a.w && a.g < difficulty;
+    })) G.attempts = (was.attempts || []).map(function (a) { return { s: a.s.slice(), g: a.g, w: a.w }; });
+    G.count = G.attempts.length;
     lock.setEnabled(true);
     lock.setCallback(onAttempt);
     historyClear(helperFor(difficulty));
-    setCounter(0);
+    G.attempts.forEach(function (a) { historyStack(buildAttemptSVG(Pattern.fromSuite(a.s), [a.g, a.w, difficulty - a.g - a.w])); });
+    setCounter(G.count);
     lockCaption('Crack the lock they set.');
     show('game');
     publishMe();
@@ -382,6 +390,7 @@
     if (G.role === 'crack' && won && versusOn()) {
       var snap = matchSnapshot();
       snap.state = 'over';
+      snap.count = G.count;   // the setter's screen may not have my last row yet
       snap.winnerId = meId();
       snap.winnerName = (Net.me() && Net.me().name) || 'You';
       publishMatch(snap);
@@ -414,6 +423,7 @@
     if (G.role === 'watch') {
       var m = Net.match && Net.match();
       if (m && m.winnerId) {
+        count = m.count || count;
         details = (m.winnerName || 'They') + ' cracked it in ' + count +
           (count === 1 ? ' attempt.' : ' attempts.');
       } else if (!won) {
@@ -550,7 +560,7 @@
       return;
     }
     var m = Net.match();
-    if (!m) return;
+    if (!m || !Net.read()) return;
     // the setter's seat went to somebody else (or nobody): the lock is void, the round ends with no winner
     if ((m.state === 'setting' || m.state === 'playing') && m.setterId && m.setterId !== meId() && !Net.isHeld(m.setterId) && Net.seated()) {
       var vk = m.round + ':' + m.state;
