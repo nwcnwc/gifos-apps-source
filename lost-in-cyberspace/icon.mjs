@@ -72,20 +72,6 @@ const GLYPHS = {
   'F': [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b10000],
 };
 
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
 function frameIndices(pal, f) {
   const rgba = new Float32Array(RW * RW * 4);
   const t = f / (FRAMES - 1);
@@ -139,93 +125,4 @@ export function cyberspaceIcon() {
     flat[i * 3] = pal[i][0] | 0; flat[i * 3 + 1] = pal[i][1] | 0; flat[i * 3 + 2] = pal[i][2] | 0;
   }
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
-}
-
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  const fill = (x0, y0, x1, y1, r, g, b) => {
-    x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0);
-    x1 = Math.min(W, x1 | 0); y1 = Math.min(H, y1 | 0);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) put(x, y, r, g, b);
-  };
-  fill(0, 0, W, H, 2, 8, 10);
-  // first-person corridor on the left
-  for (let y = 0; y < H; y++) {
-    const t = y / H;
-    const ceil = t < 0.42;
-    const k = ceil ? t / 0.42 : (t - 0.42) / 0.58;
-    const r = ceil ? 2 + k * 6 : 4 + k * 40;
-    const g = ceil ? 8 + k * 20 : 20 + k * 90;
-    const b = ceil ? 10 + k * 18 : 18 + k * 70;
-    fill(0, y, 620, y + 1, r, g, b);
-  }
-  const farL = 170, farR = 450, horizon = 250, floorY = 560;
-  fill(farL, horizon, farR, floorY, 8, 70, 62);
-  // door ahead
-  fill(260, 330, 360, 560, 2, 8, 10);
-  for (let y = 330; y < 560; y++) {
-    put(260, y, 200, 255, 244); put(360, y, 200, 255, 244);
-  }
-  for (let x = 260; x < 360; x++) {
-    put(x, 330, 200, 255, 244); put(x, 560, 200, 255, 244);
-  }
-  drawText(put, 278, 430, 'DOOR', 3, 17, 255, 204);
-  // left side door
-  fill(20, 380, 110, 620, 2, 8, 10);
-  drawText(put, 40, 40, '04:12  N  2,1', 3, 17, 255, 204);
-  drawText(put, 40, 620, '> ACCESS CODE', 2, 200, 255, 244);
-  drawText(put, 40, 660, '  0XC16F8', 3, 17, 255, 204);
-
-  // nmap grid on the right — mid-scan, three layers in
-  drawText(put, 640, 36, 'NMAP', 3, 17, 255, 204);
-  const gx = 640, gy = 90, cell = 56, gap = 8;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    const x0 = gx + c * (cell + gap), y0 = gy + r * (cell + gap);
-    const trap = (c + r * 3) % 11 === 0;
-    const tgt = c === 6 && r === 5;
-    const here = c === 2 && r === 1;
-    let rgb = trap ? [180, 40, 50] : ((c < 4 ? r < 4 : r >= 4) ? [10, 90, 78] : [10, 50, 100]);
-    if (tgt) rgb = [255, 204, 51];
-    if (here) rgb = [17, 255, 204];
-    fill(x0, y0, x0 + cell, y0 + cell, rgb[0], rgb[1], rgb[2]);
-    if (c < 7 && (c === 1 || c === 4)) fill(x0 + cell, y0 + cell / 2 - 2, x0 + cell + gap, y0 + cell / 2 + 2, 8, 90, 80);
-  }
-  drawText(put, 640, 660, 'TARGET  6,5', 3, 255, 204, 51);
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
 }

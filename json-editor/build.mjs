@@ -1,5 +1,5 @@
 // Pack apps/json-editor/ into site/apps/json-editor/json-editor.gif.
-import { jsonEditorIcon, screenshotPng } from './icon.mjs';
+import { jsonEditorIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -117,9 +117,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: jsonEditorIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'json-editor', 'json-editor.gif');

@@ -5,7 +5,7 @@
 // Offline and deterministic: everything it reads is committed.
 //
 // Run:  node apps/primitive/build.mjs
-import { primitiveIcon, screenshotPng } from './icon.mjs';
+import { primitiveIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -238,9 +238,8 @@ if (!files['vendor/primitive.js'].includes('Optimizer.prototype.stop')) {
   console.log('engine + preset checks ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: primitiveIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'primitive', 'primitive.gif');

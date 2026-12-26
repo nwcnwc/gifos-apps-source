@@ -41,16 +41,6 @@ function nearest(pal, r, g, b) {
   }
   return bi;
 }
-function hsl(h, s, l) {
-  s /= 100; l /= 100;
-  const a = s * Math.min(l, 1 - l);
-  const f = (n) => {
-    const k = (n + h / 30) % 12;
-    return Math.round(255 * (l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)));
-  };
-  return [f(0), f(8), f(4)];
-}
-
 const DYES = [MAG, CYAN, GOLD, VIO, INK];
 
 function kaleid(x, y, t, sides) {
@@ -108,30 +98,6 @@ export function hydraIcon() {
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
 }
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
-function rr(put, x0, y0, x1, y1, rad, r, g, b, a) {
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    const cx = Math.min(Math.max(x, x0 + rad), x1 - rad - 1);
-    const cy = Math.min(Math.max(y, y0 + rad), y1 - rad - 1);
-    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) put(x, y, r, g, b, a);
-  }
-}
-
 const GLYPHS = {
   A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
   C: [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
@@ -159,72 +125,3 @@ const GLYPHS = {
   8: [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
   9: [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b01110],
 };
-
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-
-  const t = 0.42;
-  const sides = 5;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const cx = W * 0.52, cy = H * 0.46;
-    let dx = (x - cx) / (H * 0.48), dy = (y - cy) / (H * 0.48);
-    let rad = Math.hypot(dx, dy);
-    let a = Math.atan2(dy, dx);
-    const pi = Math.PI * 2;
-    a = ((a % (pi / sides)) + pi / sides) % (pi / sides);
-    a = Math.abs(a - pi / sides / 2);
-    const px = rad * Math.cos(a) + t;
-    const hue = (px * 90 + t * 80 + rad * 40) % 360;
-    const band = Math.sin(px * 16 + t * 8) * 0.5 + 0.5;
-    const c = hsl(hue, 68, 18 + band * 38);
-    put(x, y, c[0], c[1], c[2]);
-  }
-
-  // recipe overlay on the picture — the original's livecoding surface
-  const lines = [
-    [48, 72, 'osc(18, 0.1, 0.9)', 214, 255, 232],
-    [48, 120, '  .kaleid(5)', 214, 255, 232],
-    [48, 168, '  .color(0.9, 0.3, 0.6)', 255, 211, 106],
-    [48, 216, '  .out()', 232, 90, 160]
-  ];
-  for (const L of lines) {
-    drawText(put, L[0] + 2, L[1] + 2, L[2], 5, 0, 0, 0);
-    drawText(put, L[0], L[1], L[2], 5, L[3], L[4], L[5]);
-  }
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

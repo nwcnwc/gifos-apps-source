@@ -5,7 +5,7 @@
 // ocr-worker.js become window.OCR_WORKER_SRC, and the wasm is packed under
 // .assets/tesseract-core.wasm. English is an optional asset pin.
 // Same CompressionStream polyfill as PDF Reader.
-import { pdfReadAloudIcon, screenshotPng } from './icon.mjs';
+import { pdfReadAloudIcon } from './icon.mjs';
 import { samplePdfBytes } from './sample.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -261,9 +261,8 @@ if (!files['COPYING-pdfjs.txt'].includes('Apache License')) {
   throw new Error('COPYING-pdfjs.txt is not the Apache-2.0 notice');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: pdfReadAloudIcon(), accent: manifest.accent });
 const out = join(dirname(codec), '..', 'apps', 'pdf-read-aloud', 'pdf-read-aloud.gif');

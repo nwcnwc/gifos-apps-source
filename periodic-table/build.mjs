@@ -6,7 +6,7 @@
 // Ununennium is 119 — we vendor Oganesson as 118.
 //
 // Run:  node apps/periodic-table/build.mjs
-import { periodicTableIcon, screenshotPng } from './icon.mjs';
+import { periodicTableIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -186,14 +186,8 @@ for (const [n, s] of Object.entries(files)) {
   );
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-const shotPath = join(dir, 'screenshot.png');
-if (process.env.PT_SHOT === '1' || !existsSync(shotPath)) {
-  writeFileSync(shotPath, shot);
-} else {
-  console.log('kept apps/periodic-table/screenshot.png (PT_SHOT=1 to regenerate the procedural cover)');
-}
 
 const bytes = await gif.encode(files, { preview: periodicTableIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'periodic-table', 'periodic-table.gif');

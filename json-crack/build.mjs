@@ -5,7 +5,7 @@
 // Offline and deterministic: everything it reads is committed.
 //
 // Run:  node apps/json-crack/build.mjs
-import { jsonCrackIcon, screenshotPng } from './icon.mjs';
+import { jsonCrackIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -187,9 +187,8 @@ if (!files['COPYING-jsoncrack.txt'].includes('Apache License')) {
   console.log('JSON graph node rule + collapse ok — nodes', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: jsonCrackIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'json-crack', 'json-crack.gif');

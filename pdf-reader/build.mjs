@@ -2,7 +2,7 @@
 // pdf.js 2.16 legacy rides IN the GIF. The worker source becomes
 // window.PDF_WORKER_SRC (app mints a blob: Worker). Sample PDF becomes
 // window.SAMPLE_PDF_B64. Same CompressionStream polyfill as asteroids.
-import { pdfReaderIcon, screenshotPng } from './icon.mjs';
+import { pdfReaderIcon } from './icon.mjs';
 import { samplePdfBytes } from './sample.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -182,9 +182,8 @@ if (!files['COPYING-pdfjs.txt'].includes('Apache License')) {
   throw new Error('COPYING-pdfjs.txt is not the Apache-2.0 notice');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: pdfReaderIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'pdf-reader', 'pdf-reader.gif');
