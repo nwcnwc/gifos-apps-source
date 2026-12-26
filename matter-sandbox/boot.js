@@ -9,6 +9,7 @@
 
   var saveDb = null;
   var saveTimer = 0;
+  var ownGrav = null;   // the gravity the owner picked; a friend's lasts for the meeting
   var ui = null;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -20,12 +21,14 @@
 
   function persistNow() {
     if (!saveDb || !root.MSPhysics) return;
+    if (ui && !ui.isOwner()) return;   // a friend's pile is the owner's: nothing of it is kept here
     if (saveTimer) {
       clearTimeout(saveTimer);
       saveTimer = 0;
     }
     var scene = root.MSPhysics.exportScene();
-    saveDb.put({ id: 'scene', scene: scene, grav: root.MSPhysics.gravity() }).catch(function () {});
+    if (ownGrav != null) scene.g = ownGrav;
+    saveDb.put({ id: 'scene', scene: scene, grav: scene.g }).catch(function () {});
     root.MSPhysics.markClean();
   }
 
@@ -83,6 +86,7 @@
       owner: owner !== false,
       scene: scene,
       onAction: function (a) {
+        if (a.op === 'grav') ownGrav = a.g;
         persist();
         if (root.MSNet) root.MSNet.onAction(a);
       },
@@ -92,6 +96,7 @@
       }
     });
     root.MSUI = ui;
+    ownGrav = root.MSPhysics.gravity();
 
     // A timer armed on hide never runs — write now so close keeps the pile.
     root.addEventListener('pagehide', flushSave);

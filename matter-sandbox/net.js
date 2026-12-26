@@ -23,7 +23,7 @@
   var others = {};
   var lastWorld = 0;
   var lastPub = 0;
-  var cmdN = 0;
+  var cmdN = Date.now();   // goes on upwards after a reload, or the owner would take a new command for an old one
   var applied = {};
   var pending = null;
   var drag = null;
@@ -91,8 +91,11 @@
     root.MSPhysics.applyPoses(rec.scene);
   }
 
+  var seenRows = false;
   function honor(p) {
-    if (!owner || !p || p.id === me.id) return;
+    if (!p || p.id === me.id) return;
+    // Another copy ran these, or they lie here from before I opened: done already.
+    if (!owner || !seenRows) { if (p.cmd && p.cmd.n != null) applied[p.id + ':' + p.cmd.n] = now(); return; }
     if (p.cmd && p.cmd.n != null) {
       var key = p.id + ':' + p.cmd.n;
       if (!applied[key]) {
@@ -103,7 +106,6 @@
         else if (c.op === 'ball') Phys.addBall(c.x, c.y);
         else if (c.op === 'ragdoll') Phys.addRagdoll(c.x, c.y);
         else if (c.op === 'stack') Phys.addStack(c.x, c.y);
-        else if (c.op === 'reset') Phys.resetArena();
         else if (c.op === 'grav' && typeof c.g === 'number') {
           Phys.setGravity(c.g);
           if (root.MSUI) root.MSUI.setGravity(c.g, true);
@@ -137,6 +139,7 @@
       };
       honor(p);
     }
+    if (roomRead) seenRows = true;
     for (var id in prev) {
       if (!seen[id]) root.MSPhysics.setRemoteDrag(id, null);
     }
@@ -258,7 +261,9 @@
       var info = r[1] || {};
       var key = JSON.stringify(ppl.map(function (p) { return [p.id, p.name, p.here]; })) + (info.owner ? '|o' : '');
       roomPeople = ppl;
+      var was = owner;
       owner = !!info.owner;
+      if (roomRead && owner !== was && root.MSUI) root.MSUI.setOwner(owner);   // handed the pile: this copy runs it from here
       roomRead = true;
       var mine = null, i;
       for (i = 0; i < ppl.length; i++) if (ppl[i].me) mine = ppl[i];
