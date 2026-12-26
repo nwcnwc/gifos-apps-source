@@ -3,7 +3,7 @@
   "appId": "the-house",
   "name": "The House",
   "shortName": "House",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "minBuild": 1206,
   "description": "You're in a strange house. Click to look around. Find the way out.",
   "entry": "index.html",
