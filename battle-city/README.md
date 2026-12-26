@@ -9,20 +9,21 @@ This is a **canvas remake**, not a wrap of the React tree. Upstream is
 **[feichao93/battle-city](https://github.com/feichao93/battle-city)**
 (MIT): a React/Redux/Saga webpack app. GifOS's runtime inlines `<script src>`
 and drops `type="module"`, so that tree cannot run inside a GIF. The 35
-stages and the SFX ride as-is; the tanks and tiles are redrawn to match
-their colour schemes; two-player is a second device over `gifos.db`.
+stages, the tiles, the crates and the sounds are this port's own;
+two-player is a second device over `gifos.db`.
 
 ```
 index.html          canvas, the hidden SFX tags, the on-screen pad
 style.css           pad / fire button
-stages.js           the 35 stages, generated from vendor/stages
+stages.js           our own 35 stages, written by art/stages.py
 game.js             sim + draw (classic IIFE)
 net.js              room seats, pose/fire, the owner's world snapshot
 sound.js            plays the inlined <audio> tags
 boot.js             input, owner/guest loop, title
 icon.mjs            yellow-tank icon + 1200×720 cover
-vendor/sound        feichao93's OGG SFX
-vendor/stages       feichao93's stage JSON
+art/stages.py       draws the stages; art/weigh.mjs times how long the
+                    undefended eagle stands in each, so none is hopeless
+make-sounds.py      makes vendor/sound from plain waves and noise
 build.mjs           packs site/apps/battle-city/battle-city.gif
 ```
 

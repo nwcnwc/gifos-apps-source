@@ -1,5 +1,4 @@
 import { duckHuntIcon } from './icon.mjs';
-import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -38,9 +37,6 @@ for (const need of ['vendor/duckhunt.js', 'vendor/assets.js', 'vendor/COPYING-du
   if (!existsSync(join(dir, need))) throw new Error(need + ' missing — run vendor.mjs');
 }
 
-const PNG_SHA = '55d1b2ad30e5476bcf34a438c05eb0c14dea4aa336dbd1d53e0ec49330febeeb';
-const pngHex = createHash('sha256').update(readFileSync(join(dir, 'vendor', 'sprites.png'))).digest('hex');
-if (pngHex !== PNG_SHA) throw new Error('sprites.png sha256 ' + pngHex + ' ≠ pin');
 
 const files = {
   'manifest.json': JSON.stringify(manifest),

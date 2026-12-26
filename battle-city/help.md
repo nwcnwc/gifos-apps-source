@@ -25,12 +25,12 @@ Bricks chip. Steel bounces ordinary shots — only a fully upgraded gun breaks i
 
 Four kinds of enemy: basic, fast, power, armour (armour takes four hits). A flashing red one is carrying a prize. Pick it up:
 
-- **Star** — upgrades your gun (four steps). After the last step, extra stars are points.
-- **Helmet** — brief shield
-- **Grenade** — every enemy on screen blows up
-- **Timer** — freezes the bots
-- **Shovel** — steels the walls around the eagle for a while
-- **Tank** — an extra life
+- **Arrows** — upgrade your gun (four steps). After the last step, more arrows are points.
+- **Shield** — nothing can hurt you for a moment
+- **Bomb** — every enemy on screen blows up
+- **Hourglass** — the enemies stand still for a while
+- **Wall** — steel around the eagle for a while
+- **Heart** — an extra life
 
 You start with three lives. Another life every 10,000 points. Friendly fire from the green tank freezes you for a moment; it does not kill you. If the eagle breaks, the game is over.
 

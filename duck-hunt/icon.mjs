@@ -2,7 +2,7 @@ import { deflateSync } from 'node:zlib';
 const OUT = 128, SS = 3, RW = OUT * SS, FRAMES = 12;
 const SKY = [100, 176, 255], GRASS = [56, 160, 64], DARK = [20, 80, 28];
 const DUCK = [232, 176, 48], BEAK = [220, 80, 32], WHITE = [250, 250, 250];
-const DOG = [196, 140, 72], NOSE = [32, 24, 16], TREE = [36, 100, 44];
+const DOG = [122, 78, 51], NOSE = [32, 24, 16], TREE = [36, 100, 44];
 function mix(a, b, t) { return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
 function inCard(x, y, m, r) {
   const lo=m, hi=OUT-m;

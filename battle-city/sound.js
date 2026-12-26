@@ -1,4 +1,4 @@
-/* SFX from feichao93/battle-city. Hidden <audio> tags in index.html are
+/* Our own sounds (make-sounds.py). Hidden <audio> tags in index.html are
    rewritten to data: URLs by the GifOS runtime, so we play those. */
 (function (root) {
   'use strict';
