@@ -5,7 +5,7 @@
 // Offline and deterministic: everything it reads is committed.
 //
 // Run:  node apps/matter-sandbox/build.mjs
-import { matterSandboxIcon, screenshotPng } from './icon.mjs';
+import { matterSandboxIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -377,33 +377,6 @@ async function settle() {
     throw new Error('pagehide reopen restored ' + dN + ', want ' + c1);
   }
   console.log('persist/reopen ok —', n0, '->', n1, 'bodies survived close');
-}
-
-{
-  const sandbox = loadPhysics();
-  const P = sandbox.MSPhysics;
-  P.create();
-  P.resetArena();
-  P.addRagdoll(280, 140);
-  const M = sandbox.Matter;
-  for (let i = 0; i < 55; i++) M.Engine.update(P.engine(), 1000 / 60);
-  const s = P.findSling();
-  if (s && s.elastic) M.Composite.remove(P.engine().world, s.elastic);
-  if (s && s.rock) {
-    M.Body.setPosition(s.rock, { x: 390, y: 360 });
-    M.Body.setVelocity(s.rock, { x: 14, y: 6 });
-    M.Body.setAngularVelocity(s.rock, 0.25);
-  }
-  for (let i = 0; i < 10; i++) M.Engine.update(P.engine(), 1000 / 60);
-  const scene = {
-    bodies: P.snapshotBodies(),
-    constraints: P.snapshotConstraints(),
-    gravity: P.gravity()
-  };
-  if (scene.bodies.length < 20) throw new Error('cover scene is too empty');
-  const shot = screenshotPng(scene);
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  writeFileSync(join(dir, 'screenshot.png'), shot);
 }
 
 const bytes = await gif.encode(files, { preview: matterSandboxIcon(), accent: manifest.accent });

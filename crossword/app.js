@@ -29,7 +29,6 @@
   var clueTextEl = document.getElementById('clueText');
   var ctrl = null;
   var me = { id: 'local', name: 'You' };
-  var started = false;
   var applying = false;
   var saveTimer = 0;
   var currentId = (puzzles[0] && (puzzles[0].id || 'heart')) || 'heart';
@@ -91,18 +90,70 @@
     applying = false;
   }
 
+  // ---- letters: mine, the room's, the save ----
+  // The room holds one row per square, so two people who type in different squares never touch each other's letters.
+  // `mine` is what I put in; `shown` is what the grid held when I last looked, to find what was typed since.
+  // The save is my letters, and a friend's only where I have none: a friend's change never takes a letter of mine.
+  var mine = {}, shown = {}, sent = {}, roomRows = {};
+  var PEOPLE = !!(api && api.people), PEOPLE_MS = 2000, SENT_MS = 8000;
+  var people = [], owner = true, inRoom = false, pushedFor = '';
+  var loading = false, haveRows = false;   // a puzzle on its way in; the room's rows have been read once
+
+  function key(k) { return currentId + '|' + k; }
+  function putSquare(k, ch) {
+    sent[key(k)] = { ch: ch, t: Date.now() };
+    roomDb.put({ id: key(k), ch: ch, by: me.id }).catch(function () {});
+  }
+
   function persist() {
-    if (applying || !saveDb) return;
-    var cells = snapshot();
+    if (applying || loading || !ctrl) return;
+    var cells = snapshot(), k;
+    for (k in cells) {
+      if (cells[k] === (shown[k] || '')) continue;
+      if (cells[k]) mine[k] = cells[k]; else delete mine[k];
+      if (inRoom) putSquare(k, cells[k]);
+    }
+    shown = cells;
+    save();
+  }
+  function save() {
+    // a friend's grid is the owner's: a copy that only joined keeps nothing of it
+    if (!saveDb || !ctrl || (inRoom && !owner)) return;
+    var cells = {}, k;
+    for (k in shown) cells[k] = mine[k] || shown[k];
     saveDb.put({ id: 'progress', puzzle: currentId, cells: cells }).catch(function () {});
     saveDb.put({ id: currentId, puzzle: currentId, cells: cells }).catch(function () {});
-    if (started && roomDb && me.id && me.id !== 'local') {
-      roomDb.put({ id: me.id, name: me.name, puzzle: currentId, cells: cells, t: Date.now() }).catch(function () {});
-    }
   }
   function scheduleSave() {
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(persist, 280);
+    saveTimer = setTimeout(persist, 40);
+  }
+
+  function takeRoom() {
+    if (!inRoom || loading || !ctrl) return;
+    if (!owner && roomRows.puzzle && roomRows.puzzle.puzzle !== currentId && byId[roomRows.puzzle.puzzle]) { selectPuzzle(roomRows.puzzle.puzzle, {}, true); return; }
+    persist();   // what I typed a moment ago is mine before the room's letters come in
+    var next = {}, k, row, was, any = false;
+    for (k in shown) {
+      row = roomRows[key(k)]; was = sent[key(k)];
+      if (!row) continue;
+      if (was && (row.ch === was.ch || Date.now() - was.t > SENT_MS)) was = sent[key(k)] = null;
+      if (was || (row.ch || '') === shown[k]) continue;
+      next[k] = row.ch || ''; any = true;
+    }
+    if (!any) return;
+    applyCells(next);
+    shown = snapshot();
+    save();
+    paintClue();
+  }
+
+  // The owner's grid is the one everybody fills. It goes to the room when the owner meets somebody, or picks another puzzle.
+  function pushMine() {
+    if (!inRoom || !owner || loading || !haveRows || !ctrl || pushedFor === currentId) return;
+    pushedFor = currentId;
+    if (!roomRows.puzzle || roomRows.puzzle.puzzle !== currentId) roomDb.put({ id: 'puzzle', puzzle: currentId }).catch(function () {});
+    for (var k in shown) { var row = roomRows[key(k)]; if ((row ? row.ch || '' : '') !== shown[k]) putSquare(k, shown[k]); }
   }
 
   function paintClue() {
@@ -234,13 +285,20 @@
   function selectPuzzle(id, cells, fromSave) {
     var def = puzzleOf(id);
     if (!def) return;
-    if (ctrl && id !== currentId && !fromSave) persist();
+    if (inRoom && !owner && !fromSave) { statusEl.textContent = 'The owner of this grid picks the puzzle.'; return; }
+    if (ctrl && !fromSave) persist();
+    loading = true;
     currentId = def.id || id;
     buildPicker();
     var title = (def.source && def.source.title) || def.title || 'Crossword';
     statusEl.textContent = title;
     var go = function (saved) {
+      loading = false;
       bootController(def, saved || cells || null);
+      shown = snapshot(); mine = {};
+      if (owner) for (var k in shown) if (shown[k]) mine[k] = shown[k];
+      if (!fromSave) save();
+      pushMine(); takeRoom();
     };
     if (cells) go(cells);
     else if (saveDb) {
@@ -267,7 +325,8 @@
     if (ctrl) { ctrl.revealCurrentCell(); scheduleSave(); }
   });
   document.getElementById('reset').addEventListener('click', function () {
-    if (ctrl) { ctrl.resetCrossword(); scheduleSave(); paintClue(); }
+    if (inRoom && !owner) { statusEl.textContent = 'Only the owner of this grid can reset it.'; return; }
+    if (ctrl) { ctrl.resetCrossword(); mine = {}; scheduleSave(); paintClue(); }
   });
 
   if (kbEl) {
@@ -296,22 +355,37 @@
 
   if (api && api.onBack) api.onBack(function () { return true; });
 
+  function readRoom() {
+    return Promise.all([api.people(), api.info ? api.info() : {}]).then(function (r) {
+      people = (r[0] || []).filter(function (p) { return p && p.id && p.here !== 'gone'; });
+      var others = 0, i;
+      for (i = 0; i < people.length; i++) { if (people[i].me) { me.id = people[i].id; me.name = people[i].name || 'You'; } else others++; }
+      var was = inRoom, wasOwner = owner;
+      owner = !(r[1] && r[1].owner === false);
+      inRoom = others > 0 || !owner;
+      if (inRoom && owner && !(was && wasOwner)) { pushedFor = ''; pushMine(); }
+      if (inRoom && !was) takeRoom();
+      if (inRoom !== was || owner !== wasOwner) statusEl.textContent = !inRoom ? 'On your own again. Your letters are saved.' : owner ? 'A friend is here. You fill the same grid.' : 'You fill your friend\u2019s grid together.';
+    }, function () {});
+  }
+
   function bootNet() {
     if (!api || !roomDb) return Promise.resolve();
-    return api.me().then(function (id) {
-      me.id = (id && id.id) || 'local';
-      me.name = (id && id.name) || 'You';
-      if (me.id === 'local') return;
-      started = true;
+    if (!PEOPLE) { statusEl.textContent = 'Crossword needs a newer GifOS to fill a grid with friends. Reload the page to update.'; return Promise.resolve(); }
+    return readRoom().then(function () {
       roomDb.subscribe(function (list) {
-        (list || []).forEach(function (p) {
-          if (!p || p.id === me.id || !p.cells) return;
-          if (p.puzzle && p.puzzle !== currentId) return;
-          applyCells(p.cells);
-        });
+        roomRows = {};
+        (list || []).forEach(function (p) { if (p && p.id && (p.ch != null || p.puzzle && !p.cells)) roomRows[p.id] = p; });
+        haveRows = true;
+        pushMine();
+        takeRoom();
       });
-    }).catch(function () {});
+      setInterval(readRoom, PEOPLE_MS);
+    });
   }
+  function flush() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; persist(); } }
+  if (root.addEventListener) root.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
 
   var load = saveDb
     ? saveDb.get('progress').then(function (row) {
@@ -326,6 +400,13 @@
     }).catch(function () { selectPuzzle(currentId); })
     : Promise.resolve(selectPuzzle(currentId));
   load.then(bootNet);
+
+  // For the room kit: the shared grid only.
+  root.__crossword = {
+    state: function () { var o = {}, k; if (roomRows.puzzle) for (k in roomRows) if (roomRows[k].ch) o[k] = roomRows[k].ch; return { grid: JSON.stringify(Object.keys(o).sort().map(function (k) { return k + o[k]; })) }; },
+    people: function () { return people.map(function (p) { return p.id; }); },
+    amHost: function () { return owner && inRoom; }
+  };
 
   root.CrosswordApp = {
     puzzles: puzzles,

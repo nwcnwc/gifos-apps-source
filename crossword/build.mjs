@@ -1,5 +1,5 @@
 // Pack apps/crossword/ into site/apps/crossword/crossword.gif.
-import { crosswordIcon, screenshotPng } from './icon.mjs';
+import { crosswordIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -45,7 +45,7 @@ const libBuf = readFileSync(join(dir, 'vendor', 'crosswords.js'));
 const hex = createHash('sha256').update(libBuf).digest('hex');
 if (hex !== PIN) throw new Error('vendor/crosswords.js sha256 ' + hex + ' ≠ pin ' + PIN);
 
-if (manifest.minBuild !== 947) throw new Error('minBuild');
+if (manifest.minBuild !== 5861) throw new Error('minBuild');
 if (manifest.appId !== 'crossword') throw new Error('appId');
 if (!manifest.capabilities.db || !manifest.capabilities.multiplayer) throw new Error('db+mp');
 if (manifest.capabilities.network) throw new Error('no network');
@@ -149,9 +149,8 @@ for (const [n, s] of Object.entries(files)) {
   if (/^\s*import\s|export\s+\{|import\.meta/m.test(s)) throw new Error(n + ' ESM');
 }
 
-const cover = screenshotPng();
+const cover = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (cover[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), cover);
 
 const bytes = await gif.encode(files, { preview: crosswordIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'crossword', 'crossword.gif');

@@ -113,7 +113,8 @@
   }
 
   function resetArena(silent) {
-    if (owner) P.resetArena();
+    if (!owner) { setHint('Only the owner of this pile can reset it.'); return; }
+    P.resetArena();
     paused = false;
     paintTools();
     setHint(HINTS[tool]);
