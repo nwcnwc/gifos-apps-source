@@ -284,7 +284,12 @@ function appCase() {
       startRecording: function () { return Promise.resolve({ ok: true }); },
       stopRecording: function () { return Promise.resolve({ ok: true }); },
       getRecording: function () { return Promise.resolve({}); },
-      sendChat: function (id, text) { calls.chat.push({ id: id, text: text }); return Promise.resolve({ ok: true }); },
+      // Like GifOS: the bot's own line comes back as a chat event, then the call resolves.
+      sendChat: function (id, text) {
+        calls.chat.push({ id: id, text: text });
+        subs.ch.forEach(function (cb) { cb({ type: 'chat', meetingId: id, by: 'harbor-maple', text: text, at: Date.now(), self: true }); });
+        return Promise.resolve({ ok: true });
+      },
       transcribe: function (id, on) { calls.cc.push([id, !!on]); return Promise.resolve({ ok: true, cc: !!on }); },
       sendXfer: function () { return Promise.resolve({}); },
       speak: function (id, audio) {
@@ -342,7 +347,24 @@ function appCase() {
       return Bot.chatFile(id).then(function (chat) {
         return Bot.transcript(id).then(function (spoken) {
           check('the bot chat is saved in the chat file', chat.lines.some(function (l) { return l.by === 'harbor-maple' && l.text === 'hello in chat'; }) && chat.text.indexOf('harbor-maple: hello in chat') >= 0 && chat.name.indexOf('chat-') === 0, JSON.stringify(chat.lines));
+          check('one say is one line in the chat file', chat.lines.filter(function (l) { return l.text === 'hello in chat'; }).length === 1, JSON.stringify(chat.lines));
           check('chat is not a spoken line', !spoken.lines.some(function (l) { return l.text === 'hello in chat'; }));
+        });
+      }).then(function () {
+        // The same person says the same words again: that is a second line. The very same line once more is not.
+        const ask = function (at) { subs.ch.forEach(function (cb) { cb({ type: 'chat', meetingId: id, by: 'Ada', text: 'yes', at: at }); }); };
+        ask(1000); ask(9000); ask(9000);
+        return Bot.chatFile(id).then(function (chat) {
+          const yes = chat.lines.filter(function (l) { return l.by === 'Ada' && l.text === 'yes'; });
+          check('the same words twice are two lines, a line that comes in again is not a third', yes.length === 2 && yes[0].at === 1000 && yes[1].at === 9000, JSON.stringify(yes));
+          // the same command to the bot, twice, and the second one delivered twice
+          const before = calls.aiChat.length;
+          const tell = function (at) { subs.ch.forEach(function (cb) { cb({ type: 'chat', meetingId: id, by: 'Ada', text: 'harbor-maple, what is GifOS?', at: at }); }); };
+          const wait = function () { return new Promise(function (res) { let n = 0; const t = setInterval(function () { if ((!Bot.status().thinking || !Bot.status().thinking.length) && ++n > 5) { clearInterval(t); res(); } }, 30); }); };
+          tell(20000);
+          return wait().then(function () { tell(30000); return wait(); }).then(function () { tell(30000); return wait(); }).then(function () {
+            check('a question asked again is answered again, a line that comes in again is not', calls.aiChat.length - before === 2, String(calls.aiChat.length - before));
+          });
         });
       }).then(function () {
         held = {};

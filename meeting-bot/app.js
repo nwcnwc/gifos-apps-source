@@ -429,18 +429,16 @@
       return state.aiReady;
     }, function () { return state.aiReady; });
   }
+  // Every line said is a line, also when somebody says the same words again. Only the very same line (speaker, words
+  // and the second it was written) coming in once more, as after the meeting page joined again, is not a new one.
   function keepChat(id, line) {
     if (!id || !line) return null;
     var by = line.by || '';
     var text = line.text || '';
     var at = line.at || Date.now();
     var lines = state.chats[id] = state.chats[id] || [];
-    var norm = BotVoice.norm(text);
-    if (norm) {
-      var start = Math.max(0, lines.length - 20);
-      for (var i = lines.length - 1; i >= start; i--) {
-        if (lines[i].by === by && BotVoice.norm(lines[i].text) === norm) return null;
-      }
+    for (var i = lines.length - 1; line.at && i >= 0; i--) {
+      if (lines[i].at === line.at && lines[i].by === by && lines[i].text === text) return null;
     }
     var row = { by: by, text: text, at: at };
     lines.push(row);
@@ -665,7 +663,7 @@
       var body = String(text == null ? '' : text).slice(0, 2000);
       if (!body.trim()) return Promise.reject(new Error('Nothing to say.'));
       return gifos.meet.sendChat(id, body).then(function () {
-        keepChat(id, { by: state.name, text: body.trim(), at: Date.now(), self: true });
+        // The chat file gets this line from GifOS, which hands a bot its own lines back (onChat, self).
         noteCommand('say', 'chat');
         paint();
         return { id: id, sent: true };
@@ -1060,7 +1058,7 @@
     if (!adminEvent(ev)) {
       if (BotProto.looksLikeCommand(text) || BotProto.decode(text)) noteIgnored();
       if (ev && ev.meetingId && state.meetings[ev.meetingId] && !state.meetings[ev.meetingId].control) {
-        if (text && !BotProto.decode(text)) keepChat(ev.meetingId, { by: ev.by || '', text: text, at: ev.at || Date.now(), self: !!ev.self });
+        if (text && !BotProto.decode(text) && !keepChat(ev.meetingId, { by: ev.by || '', text: text, at: ev.at, self: !!ev.self })) return;
         maybeReply(ev.meetingId, { by: ev.by || '', text: text, self: ev.self, bot: ev.bot, me: ev.me });
         paint();
       }
