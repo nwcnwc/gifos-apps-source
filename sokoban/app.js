@@ -343,6 +343,7 @@
       return;
     }
     goLevel(this.value);
+    this.blur();   // or the arrow keys go on changing the list instead of moving the keeper
   });
   $('undoBtn').addEventListener('click', undo);
   $('resetBtn').addEventListener('click', resetLevel);
