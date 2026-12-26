@@ -39,6 +39,7 @@ body.touch #delta {
   pointer-events: none;
 }
 #scoreboard .lives { padding-left: 0.4em; }
+#scoreboard .lives img { width: 32px; height: 16px; vertical-align: middle; }
 #scoreboard .score { right: 0.4em; }
 #best {
   position: absolute;

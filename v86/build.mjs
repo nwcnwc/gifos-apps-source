@@ -40,7 +40,7 @@ const PINS = {
   'vendor/v86.wasm': { sha: '6121632f6d657d03f2286341ed87edcafd4945fa65ae765b4c7fd0bf2554a9c7', bytes: 2101621 },
   'vendor/seabios.bin': { sha: '73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98', bytes: 131072 },
   'vendor/vgabios.bin': { sha: 'a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880', bytes: 36352 },
-  'vendor/freedos722.img': { sha: '8ecc7604d4c17c16e136d219a92e64747196d9ae044690e90be9ca0468b1ff12', bytes: 737280 },
+  'vendor/freedos722.img': { sha: 'aa605c29f4e09de7b661ec94d3b4b043c30d8ff23999869641e85a71ca585707', bytes: 737280 },
 };
 
 for (const [p, pin] of Object.entries(PINS)) {
@@ -98,6 +98,9 @@ const files = {
   'COPYING-seabios.txt': read('COPYING-seabios.txt'),
   'COPYING-gpl-3.0.txt': read('COPYING-gpl-3.0.txt'),
   'COPYING-freedos.txt': read('COPYING-freedos.txt'),
+  'COPYING-nasm.txt': read('COPYING-nasm.txt'),
+  'COPYING-vim.txt': read('COPYING-vim.txt'),
+  'COPYING-debug.txt': read('COPYING-debug.txt'),
 };
 
 for (const [n, s] of Object.entries(files)) {

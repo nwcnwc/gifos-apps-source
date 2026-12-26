@@ -1,6 +1,6 @@
 # Delta
 
-A sideways shoot-em-up in the style of the C64 game Delta. Stay alive. Shoot the formations. Rocks will try to crush you.
+A sideways shoot-em-up in the style of the C64 game Delta. Stay alive. Shoot the formations. Walls of ice will try to crush you.
 
 ## Objective
 

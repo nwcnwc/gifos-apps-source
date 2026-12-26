@@ -24,6 +24,8 @@
   var TYPES = ['WARRIOR', 'VALKYRIE', 'WIZARD', 'ELF'];
   var joining = false;
   var nuked = {};
+  var STALE_MS = 120000;   // a dungeon this old is not the one the friends are standing in
+  var back = null;         // who was in it, by id, when this host reloaded
 
   function now() { return Date.now(); }
   function db(n) { return api && api.db ? api.db(n) : null; }
@@ -83,7 +85,7 @@
     }
     if (!owner && world && world.p) {
       for (i = 0; i < world.p.length; i++) {
-        t = world.p[i] && world.p[i].t;
+        t = world.p[i] && world.p[i].id !== me.id && world.p[i].t;
         if (t && have.indexOf(t) < 0) have.push(t);
       }
     }
@@ -96,6 +98,33 @@
       if (have.indexOf(TYPES[i]) < 0) return TYPES[i];
     }
     return null;
+  }
+
+  function myRow() {
+    var p = (world && world.p) || [], i;
+    for (i = 0; i < p.length; i++) if (p[i] && p[i].id === me.id) return p[i];
+    return null;
+  }
+
+  // The host's page reloaded while friends are in the dungeon: open the same
+  // level again, everyone with the health, score and flasks they had.
+  function resume() {
+    var g = root.game, mine = myRow(), T = root.GAUNTLET_TYPES, alive = false, i;
+    if (!owner || back || !g || g.current !== 'menu' || !mine || !T || !T[mine.t] || !g.start) return;
+    if (peopleCount() < 2 || !(now() - world.at < STALE_MS)) return;
+    back = {};
+    for (i = 0; i < world.p.length; i++) { back[world.p[i].id] = world.p[i]; if (!world.p[i].dead) alive = true; }
+    if (!alive) return;
+    worldSeq = world.seq | 0;
+    status('');
+    g.start(T[mine.t], world.n);
+  }
+
+  function giveBack(p, id) {
+    var row = back && back[id];
+    if (!row) return;
+    delete back[id];
+    p.health = row.h; p.score = row.s; p.keys = row.k; p.potions = row.o; p.dead = !!row.dead;
   }
 
   function paintTaken() {
@@ -125,6 +154,7 @@
     p.slot = slot;
     p.join(root.GAUNTLET_TYPES[typeName]);
     if (g.map) p.onStartLevel(g.map);
+    if (owner) giveBack(p, id);
     g.party.push(p);
     return p;
   }
@@ -167,6 +197,7 @@
     var t = now();
     if (t - lastPub < 80) return;
     lastPub = t;
+    giveBack(g.player, me.id);
     ensureParty(g);
     var d = db('world');
     if (!d) return;
@@ -189,7 +220,7 @@
     }
     worldSeq = (worldSeq | 0) + 1;
     d.put({
-      id: 'world', n: g.map.nlevel, p: plist, e: ents, seq: worldSeq
+      id: 'world', n: g.map.nlevel, p: plist, e: ents, seq: worldSeq, at: t
     }).catch(function () {});
   }
 
@@ -258,7 +289,8 @@
     if (!g || !world) return;
     if (g.current !== 'menu') return;
     var T = root.GAUNTLET_TYPES;
-    var t = freeType();
+    var mine = myRow();
+    var t = (mine && mine.t) || freeType();   // back after a reload: the class the host still has me as
     if (!t || !T || !T[t] || !g.start) {
       status('Watching — all four classes are taken.');
       return;
@@ -311,6 +343,7 @@
     for (var i = 0; i < rows.length; i++) {
       if (rows[i] && rows[i].id === 'world') world = rows[i];
     }
+    resume();
     maybeJoin();
   }
 
@@ -343,6 +376,7 @@
         if (handed) status('');
         else if (!owner) status('Waiting for the host to start the dungeon.');
         paintTaken();
+        resume();
       }
     }, function () {});
   }

@@ -15,7 +15,7 @@ You cannot fire and walk at the same time.
 
 ## Rules
 
-Health ticks down on its own. Food and potions on the floor restore it; poison hurts. Ghosts, demons, grunts, wizards and Death pour from generators — destroy the generator or they keep coming. Keys open doors. The exit is a flashing tile.
+Health ticks down on its own. Food and potions on the floor restore it; poison hurts. Ghosts, demons, grunts, wizards and Death pour from generators — destroy the generator or they keep coming. Keys open doors. The exit is the blue shaft with an arrow.
 
 Warrior hits hard and walks slow. Elf is the opposite. Valkyrie and wizard sit in between; wizard and elf shoot faster.
 
@@ -25,7 +25,7 @@ A potion spends one flask and hurts every monster near you.
 
 Who is here comes from gifos.people(). The app owner hosts the dungeon; GifOS hands that on when they leave. An older GifOS shows a needs-newer line — solo still works.
 
-Press **Invite** in the bar **above** the app and send the link. There is no in-app share button. A friend who opens it takes a free class and walks into **your** dungeon. Up to four classes. The person who opened the app runs the monsters; everyone else walks and shoots in that same room.
+Press **Invite** in the bar **above** the app and send the link. There is no in-app share button. A friend who opens it takes a free class and walks into **your** dungeon. Up to four classes. The person who opened the app runs the monsters; everyone else walks and shoots in that same room. If that person's page reloads, the level starts again for everybody, with the health, score and potions they had.
 
 When every adventurer is down, the run is over.
 

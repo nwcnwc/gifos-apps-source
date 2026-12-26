@@ -31,7 +31,7 @@
   function wire() {
     var A = root.DELTA_ASSETS || {};
     var boot = document.getElementById('booting');
-    if (boot && A['images/booting.gif']) boot.src = A['images/booting.gif'];
+    if (boot && A['images/booting.svg']) boot.src = A['images/booting.svg'];
     var lives = document.querySelectorAll('#scoreboard .lives img');
     for (var i = 0; i < lives.length; i++) {
       if (A['images/life.png']) lives[i].src = A['images/life.png'];
