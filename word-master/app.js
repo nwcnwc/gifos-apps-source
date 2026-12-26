@@ -503,6 +503,7 @@
       note.textContent = 'Same secret word. Guess counts only — not the letters.';
     }
     el.appendChild(note);
+    if (openModal === 'end') showEnd();   // the box must not go on waiting for a game that is over
   }
 
   function render() {

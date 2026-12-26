@@ -124,7 +124,6 @@ aside
 asked
 askew
 aspen
-asses
 asset
 atlas
 atoms
@@ -250,7 +249,6 @@ birch
 birds
 birth
 bison
-bitch
 bites
 blabs
 black
@@ -305,7 +303,6 @@ bonds
 boned
 bones
 bonus
-booby
 booed
 books
 booms
@@ -500,7 +497,6 @@ chill
 chime
 chimp
 china
-chink
 chins
 chips
 chirp
@@ -573,7 +569,6 @@ coals
 coast
 coats
 cobra
-cocks
 cocky
 cocoa
 coded
@@ -1444,7 +1439,6 @@ hoped
 hopes
 horde
 horns
-horny
 horse
 hosed
 hoses
@@ -2025,7 +2019,6 @@ oozes
 opals
 opens
 opera
-opium
 opted
 optic
 orals
@@ -2120,7 +2113,6 @@ pelts
 penal
 pence
 pends
-penis
 penny
 peons
 peony
@@ -2279,7 +2271,6 @@ purge
 purrs
 purse
 pushy
-pussy
 putts
 putty
 pyres
@@ -2292,7 +2283,6 @@ quart
 quash
 quays
 queen
-queer
 quell
 query
 quest
@@ -2332,8 +2322,6 @@ ranch
 range
 ranks
 rants
-raped
-rapes
 rapid
 rared
 rarer
@@ -2556,7 +2544,6 @@ seems
 seeps
 seize
 sells
-semen
 sends
 sense
 serum
@@ -2721,7 +2708,6 @@ slung
 slunk
 slurs
 slush
-sluts
 slyly
 smack
 small
@@ -3365,7 +3351,6 @@ whisk
 white
 whole
 whoop
-whore
 whose
 wicks
 widen
