@@ -52,7 +52,8 @@ for k in range(35):
     c = []
     while len(c) < 12:
         seed += 1
-        if ok(make(seed, k)): c.append(stage(k, seed))
+        g = make(seed, k)
+        if ok(g) and sum(m[0] == 'T' for r in g for m in r) <= 3 * k: c.append(stage(k, seed))      # little steel at first
     t = json.loads(subprocess.run(['node', os.path.join(here, 'weigh.mjs')], input=json.dumps(c), capture_output=True, text=True, check=True).stdout)
     want = 19 - 7 * k / 34; n = min(range(12), key=lambda i: abs(t[i] - want)); c[n]['stands'] = round(t[n]); out.append(c[n])
 print('the eagle stands', [s['stands'] for s in out], 'seconds')
