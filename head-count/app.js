@@ -4,8 +4,6 @@
 //
 // Shared rows this app writes (each person writes only their own):
 //   table  key / intents / the board (party-kit)
-//   stage  'mid:<id>' the id this person has in the meeting, so the table can ask the meeting to put the
-//          storyteller on the Stage
 // Kept in the file (private): the sound switch, and which statements this device showed tonight.
 (function () {
   'use strict';
@@ -15,7 +13,6 @@
   var party = null, keeper = null, view = null, b = null, me = null, ring = null, paintSeat = null;
   var saveDb = null, prefs = { id: 'prefs', muted: false }, seen = { id: 'seen', at: {} }, saveLoaded = false;
   var mem = { screen: '', now: '', once: {}, rstage: -1, seenSent: false, html: {}, lastTick: -1, overGid: -1, step: null, menu: null, own: null, ownText: '' };
-  var stage = { on: false, me: '', staged: [], want: '|', pub: '', since: 0 };
 
   function name(id) {
     var i, ps = (view && view.players) || [];
@@ -118,8 +115,9 @@
     else if (b.phase === 'short') { show('short'); renderShort(); }
     else if (b.phase === 'void') { show('void'); renderVoid(); }
     else { show('play'); renderPlay(); }
-    renderBar(); renderAlarm(); noteSeen(); sendSeen(); stageWant();
+    renderBar(); renderAlarm(); noteSeen(); sendSeen();
     if (paintSeat) paintSeat();
+    UI.top(mem.screen + (b ? b.phase + b.key + (b.qi | 0) : ''), [document.querySelector('main')]);
     sheets(); mini();
   }
   function renderBar() {
@@ -142,7 +140,7 @@
     return '<button type="button" data-do="' + what + '"' + (cls ? ' class="' + cls + '"' : '') + (pressed == null ? '' : ' aria-pressed="' + pressed + '"') + (off ? ' disabled' : '') + '>' + label + '</button>';
   }
   function miniGuess() {
-    var max = keeper.answered(), mine = keeper.g, i, s = '', st;
+    var max = keeper.size(), mine = keeper.g, i, s = '', st;
     if (max <= 7) {
       for (i = 0; i <= max; i++) s += doBtn('n:' + i, String(i), 'n', mine === i);
       return '<div class="mrow">' + s + '</div>';
@@ -171,7 +169,7 @@
     } else if (ph === 'reveal') {
       up = reveal(); rs = up.s;
       n = rs ? r.count : up.up;
-      act = '<b class="mcount">' + n + '</b><span class="mnote">' + (r.count || !rs ? esc(names(r.yes.slice(0, n))) : esc(T('rev.count', { n: 0 }))) + (rs >= 2 ? '<br>' + esc(spotOn(r)) : '') + '</span>';
+      act = '<b class="mcount">' + n + '</b><span class="mnote">' + (r.count || !rs ? esc(names(r.yes.slice(0, n))) : esc(T('rev.count', { n: 0 }))) + (rs >= 2 ? '<br>' + esc(spotOn(r)) + (b.scores[me] != null ? '<br>' + esc(T('strip.score', { n: b.scores[me] | 0 })) : '') : '') + '</span>';
     } else if (ph === 'pick' && d) {
       var c = r.yes.filter(function (id) { return has(b.players, id) && id !== me; }), my = b.votes[me];
       act = '<div class="mrow picks" style="--mc:' + (c.length <= 4 ? Math.max(1, c.length) : Math.ceil(c.length / 2)) + '">' + c.map(function (id) {
@@ -180,7 +178,7 @@
       top = my ? T('pick.done') : T('pick.ask');
     } else if (ph === 'story' && d) {
       act = b.teller === me ? doBtn('pass', esc(T('story.pass')), '') + doBtn('done', esc(T('story.done')), 'pri')
-        : '<span class="mnote">' + esc(stageLine()) + '</span>' + doBtn('more', esc(b.more ? T('story.moreDone') : T('story.more')), 'pri', null, b.more);
+        : '<span class="mnote">' + esc(findLine()) + '</span>' + doBtn('more', esc(b.more ? T('story.moreDone') : T('story.more')), 'pri', null, b.more);
       if (b.teller === me) top = T('story.yours');
     } else if (ph === 'void') {
       quote = false; say = b.clock ? T('void.soon') : T('void.wait');
@@ -194,6 +192,8 @@
       act = '<span class="mnote">' + esc(T('strip.full')) + '</span>' + (view.seated ? doBtn('start', esc(T('over.again')), 'pri', null, $('againBtn').disabled) : doBtn('sit', esc(T('party.sit')), 'pri'));
     } else if (!d && (ph === 'answer' || ph === 'guess')) act = '<span class="mnote">' + esc(T('faces.late')) + '</span>';
     if ($('miniTop').firstChild.textContent !== top) $('miniTop').firstChild.textContent = top;
+    var rd = playing() ? b.round + '/' + b.rounds : '';
+    if ($('miniRound').textContent !== rd) $('miniRound').textContent = rd;
     var sec = clockOn() ? String(Math.ceil(party.msLeft() / 1000)) : '';
     if ($('miniSec').textContent !== sec) $('miniSec').textContent = sec;
     $('miniSec').className = sec && +sec <= 5 ? 'low' : '';
@@ -308,10 +308,10 @@
     setNow(mine === null ? T('ans.now') : T('ans.done'));
   }
   function actGuess(d) {
-    var tk = keeper.taken(), mine = keeper.g, inn = tk.g !== null && tk.g === mine, i, s = '', max = keeper.answered(), size = keeper.size();
+    var tk = keeper.taken(), mine = keeper.g, inn = tk.g !== null && tk.g === mine, i, s = '', max = keeper.size(), ans = keeper.answered();
     // full screen on a phone covers the videos: say where the faces are, and that the numbers are there too
     var faces = '<p class="faces">' + esc(T(d && phoneFull() ? 'guess.facesFull' : 'guess.faces')) + '</p>';
-    var of = max < size ? '<p class="note" id="ofNote">' + esc(T('guess.of', { a: max, n: size })) + '</p>' : '';
+    var of = ans < max ? '<p class="note" id="ofNote">' + esc(T('guess.of', { a: ans, n: max })) + '</p>' : '';
     if (!d) { html($('act'), faces + '<p class="wait">' + esc(T('guess.others')) + '</p>' + (view.seated ? lateNote() : '')); setNow(watchLine()); return; }
     for (i = 0; i <= max; i++) s += '<button type="button" class="num" data-n="' + i + '" aria-pressed="' + (mine === i) + '">' + i + '</button>';
     html($('act'), faces + '<div id="nums" role="group" aria-label="' + esc(T('guess.label')) + '" style="--nc:' + rowOf(max + 1, 7) + '">' + s + '</div>' + of +
@@ -354,13 +354,8 @@
     }).join('') + '</div>');
     setNow(!d ? watchLine() : my ? T('pick.done') : T('pick.now'));
   }
-  function stageLine() {
-    var row = party.get('stage', 'mid:' + b.teller), mid = row && row.m, nm = name(b.teller), mine = b.teller === me;
-    if (stage.on && mid && has(stage.staged, mid)) return mine ? T('story.stageMineOn') : T('story.stageOn', { name: nm });
-    if (stage.on && Date.now() - stage.since < 5000) return '';
-    if (mine) return T('story.stageMine');
-    return T(stage.on ? 'story.stageNo' : 'story.stageOff', { name: nm });
-  }
+  // Everybody tells it from their own picture: the game says where to look.
+  function findLine() { return b.teller === me ? T('story.mineHow') : T('story.find', { name: name(b.teller) }); }
   function actStory(d) {
     var mine = b.teller === me, nm = name(b.teller), n = (b.tally && b.tally[b.teller]) | 0, btns;
     if (mine) btns = '<button type="button" class="ghost" id="passBtn">' + esc(T('story.pass')) + '</button><button type="button" class="big" id="doneBtn">' + esc(T('story.done')) + '</button>';
@@ -369,7 +364,7 @@
     html($('act'), '<div id="floor"><div class="spotlight">' + headSvg('yes') + '</div><div class="floorText"><h2 id="tellerName">' + esc(nm) + '</h2>' +
       '<p id="floorLine">' + esc(mine ? T('story.yours') : T('story.has')) + '</p>' +
       (n > 0 ? '<p id="voteLine">' + esc(T('story.votes', { n: n })) + '</p>' : '') +
-      '<p id="stageLine">' + esc(stageLine()) + '</p></div></div><div class="btns">' + btns + '</div>');
+      '<p id="findLine">' + esc(findLine()) + '</p></div></div><div class="btns">' + btns + '</div>');
     setNow(mine ? T('story.nowMine') : d ? T('story.now', { name: nm }) : watchLine());
     once('story' + b.key + b.qi, function () { play(mine ? 'win' : 'pop'); });
   }
@@ -396,7 +391,7 @@
     html($('awards'), aw.map(function (a) {
       return '<div class="award a-' + a.k + '"><svg viewBox="0 0 48 60" aria-hidden="true"><g class="chalk"><circle cx="24" cy="20" r="15"/><path class="rays" d="M24 1v5M24 34v5M5 20h5M38 20h5M10 6l4 4M34 30l4 4M38 6l-4 4M14 30l-4 4"/><path d="M16 36l-5 20 13-9 13 9-5-20"/>' +
         '<path class="mark" d="' + (a.k === 'mind' ? 'M16 20c3-6 13-6 16 0c-3 6-13 6-16 0zM24 18v4' : a.k === 'horse' ? 'M24 11l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z' : 'M17 20l5 5 10-11') + '"/></g></svg>' +
-        '<div><b>' + esc(T('award.' + a.k)) + '</b><span class="nm">' + esc(name(a.id)) + '</span><i>' + esc(T('award.' + a.k + '.why', { n: a.n })) + '</i></div></div>';
+        '<div><b>' + esc(T('award.' + a.k)) + '</b><span class="nm">' + esc(names(a.ids || [a.id])) + '</span><i>' + esc(T('award.' + a.k + '.why', { n: a.n })) + '</i></div></div>';
     }).join(''));
     html($('moments'), HC.moments(b).map(function (m) {
       var why = m.k === 'only' ? T('moment.only', { name: name(m.id), a: m.a }) : m.k === 'story' ? T('moment.story', { name: name(m.id), n: m.v }) : T('moment.wild', { name: name(m.id), g: m.g, c: m.c });
@@ -446,7 +441,7 @@
     if (!b || e.ctrlKey || e.metaKey || e.altKey || !dealt()) return;
     var k = (e.key || '').toLowerCase();
     if (b.phase === 'answer' && (k === 'y' || k === 'n')) answer(k === 'y');
-    else if (b.phase === 'guess' && /^[0-9]$/.test(k) && +k <= keeper.answered()) guess(+k);
+    else if (b.phase === 'guess' && /^[0-9]$/.test(k) && +k <= keeper.size()) guess(+k);
   }
   // The menu lies at the bottom, over the heads, and lets every tap beside it through: it never holds up a button that a
   // clock is running on. It goes away with Escape, with a tap anywhere else, and when the game moves on.
@@ -510,29 +505,6 @@
     ownList(); input.focus();
   }
 
-  // ---------------------------------------------------------------- the Stage ----
-  // The meeting decides who stands on its Stage; this app may ask for one person. Each copy tells the
-  // table its own meeting id, and every copy asks for the same person: the one with the floor.
-  function stagePoll() {
-    var g = window.gifos;
-    if (!g || !g.stage || !g.stage.state || !party || !party.ok) return;
-    g.stage.state().then(stageTake).catch(function () { stage.on = false; });
-  }
-  function stageTake(st) {
-    var was = stage.on + '|' + stage.staged.join();
-    stage.on = !!(st && st.on); stage.me = (st && st.me) || ''; stage.staged = (st && st.staged) || [];
-    if (stage.on && stage.me && stage.pub !== stage.me && view && view.seated) { stage.pub = stage.me; party.put('stage', party.rowId('mid'), { m: stage.me }); }
-    if (was !== stage.on + '|' + stage.staged.join() && b && b.phase === 'story') render();
-  }
-  function stageWant() {
-    var g = window.gifos, on = !!(b && b.phase === 'story' && b.teller), row = on ? party.get('stage', 'mid:' + b.teller) : null;
-    var mid = row && typeof row.m === 'string' ? row.m.slice(0, 80) : '', key = (on ? b.key + ':' + b.qi : '') + '|' + mid;
-    if (key === stage.want) return;
-    stage.want = key; stage.since = Date.now();
-    if (!g || !g.stage || !g.stage.want) return;
-    g.stage.want(mid ? [mid] : []).then(stageTake).catch(function () {});
-  }
-
   // ---------------------------------------------------------------- statements shown tonight ----
   function noteSeen() {
     if (!b || !playing() || b.s == null || b.s < 0 || b.phase === 'short' || b.phase === 'void' || seen.at[b.s] || !saveLoaded) return;
@@ -573,7 +545,6 @@
     if (on && b.phase === 'guess' && UI.isStrip() && st && st.key === b.key && st.moved && st.v !== keeper.g && left < 1500 && left > 0) guess(st.v);
     if (b && b.phase === 'reveal' && revealSig() !== mem.rstage) render();
     else if (keeper && !!keeper.warn !== !$('alarm').hidden) render();
-    else if (b && b.phase === 'story' && mem.screen === 'play') { var sl = $('stageLine'), tx = stageLine(); if (sl && sl.textContent !== tx) render(); }
     mini();
   }
   function wire() {
@@ -600,11 +571,11 @@
   var ready = (window.gifos && window.gifos.i18n && window.gifos.i18n.load) ? window.gifos.i18n.load().catch(function () {}) : Promise.resolve();
   ready.then(function () {
     Party.applyI18n(document);
-    party = Party.start({ game: HC.game, main: 'table', side: ['stage'], onChange: function () { if (ring) render(); }, mine: function () { return keeper ? keeper.mine() : null; } });
+    party = Party.start({ game: HC.game, main: 'table', onChange: function () { if (ring) render(); }, mine: function () { return keeper ? keeper.mine() : null; } });
     keeper = new HC.Keeper(party);
     wire();
     loadSaved();
     render();
-    if (party.ok) { setInterval(loop, 200); setInterval(stagePoll, 3000); stagePoll(); }
+    if (party.ok) { setInterval(loop, 200); }
   });
 })();

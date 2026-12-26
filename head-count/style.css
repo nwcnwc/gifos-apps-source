@@ -182,8 +182,8 @@ section { min-height: 100%; }
 .floorText { min-width: 0; }
 #tellerName { margin: 0; font: 700 30px/1.05 Georgia, serif; color: var(--yes); overflow-wrap: anywhere; }
 #floorLine { margin: 0; font-size: 18px; font-weight: 800; }
-#voteLine, #stageLine { margin: 2px 0 0; font-size: 14px; color: var(--dim); }
-#stageLine { min-height: 19px; }
+#voteLine, #findLine { margin: 2px 0 0; font-size: 14px; color: var(--dim); }
+#findLine { min-height: 19px; }
 #side { padding-top: 6px; border-top: 2px dashed var(--faint); }
 
 /* ---- next to nobody answered ---- */
@@ -350,13 +350,31 @@ html.pk-strip-on #mini.two.bad { gap: 0; padding-bottom: 1px; } #mini.two.bad #m
   #tally { max-height: 190px; } #tallyBox { min-height: 200px; } #countNum b { font-size: 150px; } #countNum span { font-size: 22px; } #spotLine { font-size: 22px; }
   .num { height: 76px; font-size: 34px; }
   .spotlight { width: 170px; height: 170px; } .spotlight svg { width: 120px; height: 137px; }
-  #tellerName { font-size: 52px; } #floorLine { font-size: 26px; } #voteLine, #stageLine { font-size: 17px; }
+  #tellerName { font-size: 52px; } #floorLine { font-size: 26px; } #voteLine, #findLine { font-size: 17px; }
   #now { font-size: 19px; }
 }
 @media (min-width: 820px) and (max-height: 699px) {
   #hero { max-height: 130px; } #stmt { font-size: 28px; padding: 14px 18px; } .ans { min-height: 110px; } #countNum b { font-size: 90px; } #tally { max-height: 110px; } #tallyBox { min-height: 110px; }
   .heads { --hs: 60px; gap: 6px 0; } .many .heads { --hs: 48px; } .cand { min-height: 90px; } #mainCol { gap: 10px; }
 }
+/* ---- a phone on its side: the statement and the buttons on the left, the people small on the right, all of it in view ---- */
+@media (min-width: 600px) and (max-height: 480px) {
+  #app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 6px; }
+  #bar { padding: 3px 4px 3px 8px; gap: 4px; } #barTitle { font-size: 13px; letter-spacing: .06em; } #ring { width: 40px; height: 40px; }
+  #now { align-self: center; margin: 3px 10px 3px 0; font-size: 15px; } #alarm, main { grid-column: 1 / 3; } main { grid-row: 3; padding: 2px 12px 6px; }
+  #lobby { flex-direction: row; align-items: center; gap: 16px; } #pitch { flex: 1; } #table { flex: 1.2; padding: 4px 8px 0; gap: 2px; } #hero { max-height: 84px; } #pitchLine { font-size: 17px; } #steps { display: none; } #faces { font-size: 13px; } #startBtn { min-height: 44px; } #lobbyHeads { --hs: 34px; } .links .link { min-height: 40px; }
+  #play { flex-direction: row; gap: 14px; align-items: center; } #mainCol { flex: 1.5; gap: 6px; min-width: 0; } #side { flex: 1; padding: 0 0 0 10px; border-top: 0; border-left: 2px dashed var(--faint); min-width: 0; }
+  #side .heads, .many #side .heads { --hs: 42px; gap: 2px 0; } .head { padding: 0; } .head .bd, .head .gu { line-height: 16px; min-height: 16px; }
+  #stmt, .many #stmt { font-size: 20px; padding: 7px 12px 9px; } #app[data-phase="pick"] #stmt, #app[data-phase="story"] #stmt, #app[data-phase="reveal"] #stmt { font-size: 15px; padding: 3px 10px; }
+  #act { min-height: 0; } .ans, .many .ans { min-height: 88px; font-size: 24px; } .ans .g { font-size: 30px; } .faces { font-size: 15px; margin-bottom: 4px; } .num { height: 48px; font-size: 24px; }
+  #tally { max-height: 64px; } #tallyBox { min-height: 70px; flex-wrap: nowrap; } #countNum b { font-size: 56px; } #spotLine { margin: 2px 0 0; font-size: 15px; }
+  .ask { font-size: 17px; margin-bottom: 4px; } .cand, .many .cand { min-height: 72px; padding: 2px 6px; } .cand svg, .many .cand svg { width: 32px; height: 36px; }
+  .spotlight { width: 64px; height: 64px; } .spotlight svg { width: 46px; height: 52px; } #tellerName { font-size: 24px; } #floorLine { font-size: 16px; } .btns { margin-top: 6px; } .btns .big, .btns .ghost { min-height: 46px; }
+  #over { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 6px 14px; max-width: none; }
+  #over #standings { grid-column: 1; grid-row: 1; } #over #awards { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; align-content: start; } #over .btns { grid-column: 1 / 3; grid-row: 2; position: static; margin: 0; padding: 4px; border-top: 0; flex-wrap: nowrap; } #over #moments { grid-column: 1 / 3; grid-row: 3; }
+  #standings li, #standings li.first { min-height: 30px; padding: 0 8px; } #standings svg { width: 20px; height: 23px; } #standings .nm, #standings li.first .nm { font-size: 15px; } #standings .sc { font-size: 18px; } .award { padding: 2px 8px; } .award svg { width: 26px; height: 32px; } .award .nm { font-size: 16px; }
+}
+#miniRound { font-size: 13px; opacity: .8; } #miniRound:empty { display: none; }
 html[data-compact] body { font-size: max(var(--tmin), calc(16px * var(--gifos-scale, 1))); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

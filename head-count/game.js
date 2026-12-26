@@ -14,6 +14,12 @@
   var HC = root.HC || (root.HC = {});
   HC.MIN = 3; HC.MAX = 12; HC.ROUNDS = 7; HC.BEST = 4;
   HC.FREE = 20;                       // the lists of shown statements that devices send never leave fewer than this
+  HC.first = function () {            // the statements that make the best stories, as places in the list
+    var f = (root.PARTY_CONTENT && root.PARTY_CONTENT.first) || [], on = {}, out = [];
+    f.forEach(function (id) { on[id] = 1; });
+    HC.statements().forEach(function (s, i) { if (on[s.id]) out.push(i); });
+    return out;
+  };
   HC.MIN_ANS = 2;                     // fewer answers than this and there is nothing to guess
   HC.OWN_MAX = 90; HC.OWN_EACH = 3; HC.OWN_ALL = 24;   // the table's own statements: letters, per person, in all
   HC.MS = { void: 5000, answer: 12000, guess: 15000, open: 5000, reveal: 9000, pick: 10000, story: 20000, more: 15000 };
@@ -36,12 +42,10 @@
   // What a player commits to. The round and the player are part of it, so a commitment copied from
   // someone else, or from an earlier round, opens to nothing.
   HC.value = function (kind, key, id, v) { return [String(key), String(id), kind, v]; };
-  // Points for a guess. n: how many people answered. With 3 or 4 answers only the exact count scores:
-  // one off would be nearly every number there is.
-  HC.points = function (n, guess, count) {
+  // Points for a guess: the exact count 3, one off 1.
+  HC.points = function (guess, count) {
     if (guess == null) return 0;
     var d = Math.abs(guess - count);
-    if (n <= 4) return d === 0 ? 2 : 0;
     return d === 0 ? 3 : d === 1 ? 1 : 0;
   };
   function isGuess(g) { return typeof g === 'number' && g === Math.floor(g) && g >= 0 && g <= HC.MAX; }
@@ -77,7 +81,7 @@
       var c = ok[id];
       r.g[id] = c.g;
       // no answer, no points: never given, never shown, or one that did not fit
-      r.pts[id] = (few || c.bad || c.a === null) ? 0 : HC.points(r.a, c.g, r.count);
+      r.pts[id] = (few || c.bad || c.a === null) ? 0 : HC.points(c.g, r.count);
     });
     return r;
   };
@@ -118,7 +122,7 @@
     return out;
   };
 
-  // ---- awards for the final screen: [{ k: 'mind' | 'horse' | 'yes', id, n }], two at most ----
+  // ---- awards for the final screen: [{ k: 'mind' | 'horse' | 'yes', id, ids, n }], two at most. ids: everybody who had as many ----
   HC.awards = function (b) {
     var order = Object.keys(b.scores || {}), st = b.st || {}, out = [];
     function best(f) {
@@ -127,12 +131,12 @@
         var v = (st[id] && st[id][f]) | 0;
         if (v > n || (v === n && v > 0 && top && (b.scores[id] | 0) > (b.scores[top] | 0))) { top = id; n = v; }
       });
-      return top ? { id: top, n: n } : null;
+      return top ? { id: top, ids: order.filter(function (id) { return ((st[id] && st[id][f]) | 0) === n; }), n: n } : null;
     }
     var mind = best('x'), horse = best('v'), yes = best('y');
-    if (mind) out.push({ k: 'mind', id: mind.id, n: mind.n });
-    if (horse) out.push({ k: 'horse', id: horse.id, n: horse.n });
-    else if (yes) out.push({ k: 'yes', id: yes.id, n: yes.n });
+    if (mind) out.push({ k: 'mind', id: mind.id, ids: mind.ids, n: mind.n });
+    if (horse) out.push({ k: 'horse', id: horse.id, ids: horse.ids, n: horse.n });
+    else if (yes) out.push({ k: 'yes', id: yes.id, ids: yes.ids, n: yes.n });
     return out;
   };
 
@@ -171,6 +175,8 @@
     } else {
       free = HC.maskFree(b.used, all.length);
       if (!free.length) { b.used = ''; free = HC.maskFree('', all.length); }
+      var good = HC.first().filter(function (x) { return has(free, x); });
+      if (good.length) free = good;
       i = free.length ? free[draw(free.length)] : 0;
       b.s = i; b.used = HC.maskSet(b.used, i);
     }

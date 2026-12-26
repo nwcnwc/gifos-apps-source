@@ -24,11 +24,11 @@ test.js        node tests: points, openings, whole games on a simulated table, l
 
 1. **Answer, 12 s.** Each player taps Yes or No about themselves.
 2. **Guess, 15 s.** Each player taps how many said Yes, themselves included. The screen says: look at
-   their faces, do not say your answer. If somebody did not answer it says so ("4 of 5 answered"), and the
-   numbers stop there. A tap in the last second or two can reach the scorekeeper too late on a slow connection; it is then
+   their faces, do not say your answer. If somebody did not answer it says so ("4 of 5 answered"); the
+   numbers always go up to the number of players. A tap in the last second or two can reach the scorekeeper too late on a slow connection; it is then
    not counted, and that player's screen says so.
 3. **The count.** The hands go up one by one while the tally is chalked; then what each person guessed, and
-   the points. Five or more answers: exact 3, one off 1. Two to four answers: only the exact count scores, 2.
+   the points: exact 3, one off 1.
    A player without an answer can still guess, but gets no points; the screen says so before they guess.
 4. **The story.** The table taps whose Yes surprised them most (10 s; nobody can pick themselves).
    That person has the floor for 20 s. "Rather not" passes it to the next most picked. "One more?"
@@ -163,7 +163,6 @@ Head Count is a game of faces, so the first item is the game itself:
 - **Pretending to be someone.** Before a player's first key is seen, or while their device is away,
   another device can claim their seat. Everyone sees a line, and the real device complains when it is
   back.
-- **The Stage.** A player can say no to the Stage or step off it; the game shows where to look instead.
 
 ## Known gaps
 
@@ -180,9 +179,8 @@ Head Count is a game of faces, so the first item is the game itself:
 
 ## Capabilities
 
-`db` (the shared table, a shared `stage` collection that holds each player's meeting id, and a private
-`save` collection for the sound switch and the statements shown tonight), `multiplayer`, and `stage`
-(to ask the meeting to put the storyteller on its Stage; each person is asked once and can say no).
+`db` (the shared table, and a private `save` collection for the sound switch and the statements shown tonight)
+and `multiplayer`. The storyteller stays in their own picture: the game asks for no Stage.
 No camera, no microphone, no network. `minBuild` 5861 (`gifos.room`).
 
 ## Building and testing

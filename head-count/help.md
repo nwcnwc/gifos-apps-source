@@ -12,7 +12,7 @@ Before the start anyone can tap **Add your own statement** and write up to three
 
 ## A round
 
-1. **Answer (12 seconds).** A statement appears, for example "I have fallen asleep in a cinema." Tap **Yes** or **No** about yourself. Nobody sees your answer until the count. You can change it while the time runs.
+1. **Answer (12 seconds).** A statement appears, for example "I have fallen asleep in a movie theater." Tap **Yes** or **No** about yourself. Nobody sees your answer until the count. You can change it while the time runs.
 2. **Guess (15 seconds).** Tap how many people said Yes, yourself included. Look at the faces. Do not say your own answer. Do not wait for the last second: a guess that arrives too late does not count, and your screen says so.
 3. **The count.** The hands go up one by one while the marks are chalked. Then you see what everybody guessed, and the points.
 4. **The story.** Everyone taps whose Yes surprised them most. That person has the floor for 20 seconds. They can tap **Rather not** and the floor passes to the next person. Anyone else can tap **One more?** once to add 15 seconds.
@@ -21,8 +21,7 @@ If nobody said Yes there is no story and the next round starts.
 
 ## Points
 
-- Five answers or more: the exact count scores 3, one off scores 1.
-- Two to four answers: only the exact count scores, 2 points.
+- The exact count scores 3, one off scores 1.
 - Fewer than two answers: the round does not count and comes again with a new statement.
 - No answer, no points: if your answer is missing or was not shown in time, you can still guess, but you score nothing in that round.
 
@@ -35,7 +34,7 @@ After seven rounds you see the final score, two awards and the best moments of y
 - **Leaving:** the round goes on without you. If only two players are left, the game waits for a third or you can end it and see the score.
 - **Reloading:** a guest who reloads the page can take a minute or longer until they are back in the game. The meeting needs that time.
 - **The person who shared the game has to stay in the meeting.** When they leave the meeting, or reload its page, the game closes for everyone. They can tap **Watch instead** to stop playing and stay.
-- **The Stage:** in a meeting the storyteller is put on the Stage if they agree. The first time, the meeting asks each person once. Where there is no Stage, the game says so and the story is told from the person's own picture.
+- **Where to look:** the story is told from the person's own picture, and the game says whose.
 - **Scores** are kept on one player's device. If that player leaves, the next player's device carries on in the middle of the round. The menu says whose it is.
 - **Fair play:** nobody can read your answer or your guess before your own device opens it. The other devices count along and show a warning if the points do not fit, if a sealed answer or guess was changed, if somebody counts who was not in the round, or if a round was opened and then not counted. A device that was tampered with and keeps the score can still pick the next statement, end a step early, leave somebody out, or answer for a player who gave no answer. Play with people you trust: the device that keeps the score has to be believed for the rest.
 - **Sound** can be switched off with the speaker button.

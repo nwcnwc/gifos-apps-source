@@ -30,9 +30,13 @@ function ok(cond, what, detail) {
 
 // ---------------------------------------------------------------- points ----
 {
-  ok(HC.points(5, 3, 3) === 3 && HC.points(5, 2, 3) === 1 && HC.points(5, 4, 3) === 1 && HC.points(5, 1, 3) === 0, 'five or more: exact 3, one off 1, else 0');
-  ok(HC.points(4, 2, 2) === 2 && HC.points(4, 1, 2) === 0 && HC.points(3, 0, 0) === 2 && HC.points(3, 1, 0) === 0, 'three or four players: only the exact count scores, 2');
-  ok(HC.points(6, null, 3) === 0, 'no guess, no points');
+  ok(HC.points(3, 3) === 3 && HC.points(2, 3) === 1 && HC.points(4, 3) === 1 && HC.points(1, 3) === 0 && HC.points(0, 0) === 3, 'the exact count 3, one off 1, else 0, with any number of players');
+  ok(HC.points(null, 3) === 0, 'no guess, no points');
+  { const F = HC.first(), all = HC.statements(); ok(F.length === window.PARTY_CONTENT.first.length && F.length >= 40 && F.every((i) => all[i]), 'every statement on the list of the best is in the pack', F.length);
+    const ctx = { players: ['a', 'b', 'c'].map((id) => ({ id, name: id, here: true })), seated: () => true, name: (id) => id, rand: Math.random, msLeft: 0 }; let b = HC.game.init(), late = 0;
+    for (let i = 0; i < F.length; i++) { b.phase = 'lobby'; b = HC.game.reduce(b, { t: 'start', from: 'a' }, ctx); if (!F.includes(b.s)) late++; }
+    b.phase = 'lobby'; b = HC.game.reduce(b, { t: 'start', from: 'a' }, ctx); ok(late === 0 && !F.includes(b.s), 'the best statements are dealt first, then the others', [late, b.s]);
+    ok(HC.awards({ scores: { a: 5, b: 5 }, st: { a: { x: 4 }, b: { x: 4 } } })[0].ids.join() === 'a,b', 'two with as many exact guesses share the award'); }
   const key = '1.1', mk = (kind, id, v) => { const c = S.commitValue(HC.value(kind, key, id, v)); return { c: c.c, salt: c.salt }; };
   const a = mk('a', 'ann', 1), g = mk('g', 'ann', 2);
   ok(JSON.stringify(HC.checkOpen(key, 'ann', a.c, g.c, { a: 1, as: a.salt, g: 2, gs: g.salt })) === JSON.stringify({ a: 1, g: 2, bad: false }), 'an honest opening fits');
@@ -44,10 +48,10 @@ function ok(cond, what, detail) {
   const b = mk('a', 'bob', 0), bg = mk('g', 'bob', 1), c = mk('a', 'cy', 1), cg = mk('g', 'cy', 2);
   const r = HC.tally(key, ['ann', 'bob', 'cy'], { ann: a.c, bob: b.c, cy: c.c }, { ann: g.c, bob: bg.c, cy: cg.c },
     { ann: { a: 1, as: a.salt, g: 2, gs: g.salt }, bob: { a: 0, as: b.salt, g: 1, gs: bg.salt }, cy: { a: 1, as: c.salt, g: 2, gs: cg.salt } });
-  ok(r.count === 2 && r.yes.join() === 'ann,cy' && r.no.join() === 'bob' && r.pts.ann === 2 && r.pts.bob === 0 && r.pts.cy === 2, 'the tally: count, who said Yes, points', r);
+  ok(r.count === 2 && r.yes.join() === 'ann,cy' && r.no.join() === 'bob' && r.pts.ann === 3 && r.pts.bob === 1 && r.pts.cy === 3, 'the tally: count, who said Yes, points', r);
   const r2 = HC.tally(key, ['ann', 'bob', 'cy'], { ann: a.c, bob: b.c, cy: c.c }, { ann: g.c, bob: bg.c, cy: cg.c },
     { ann: { a: 1, as: a.salt, g: 2, gs: g.salt }, bob: { a: 0, as: b.salt, g: 1, gs: bg.salt } });
-  ok(r2.count === 1 && r2.none.join() === 'cy' && r2.pts.cy === 0 && r2.pts.bob === 2, 'a player who never opens counts as no answer and scores nothing', r2);
+  ok(r2.count === 1 && r2.none.join() === 'cy' && r2.pts.cy === 0 && r2.pts.bob === 3, 'a player who never opens counts as no answer and scores nothing', r2);
   ok(HC.maskSet('', 3) === '0001' && HC.maskOr('0100', '1') === '1100' && HC.maskFree('101', 4).join() === '1,3', 'the list of shown statements');
 }
 
@@ -165,7 +169,7 @@ function publicBeforeOpening(sim, from) {
   sim.at('a', 3, 'reveal'); sim.settle();
   const r3 = sim.board('b').res;
   ok(r3.n === 5 && r3.count === 2 && r3.yes.join() === 'a,b' && r3.none.join() === 'e,f' && r3.bad.join() === 'f', 'the leaver is not counted; the changed answer is refused and shown as such', r3);
-  ok(r3.a === 4 && r3.pts.f === 0 && r3.g.e === 2 && r3.pts.e === 0 && r3.pts.a === 2 && r3.pts.c === 0, 'five play but only four answered, so only the exact count scores; a refused opening scores nothing; a player without an answer may still guess, but scores nothing even with the exact count', r3.pts);
+  ok(r3.a === 4 && r3.pts.f === 0 && r3.g.e === 2 && r3.pts.e === 0 && r3.pts.a === 3 && r3.pts.c === 1, 'five play and four answered: exact 3, one off 1; a refused opening scores nothing; a player without an answer may still guess, but scores nothing even with the exact count', r3.pts);
   ok(all(sim, (b, id) => !sim.k(id).warn) && same(sim), 'every copy still agrees with the board');
 
   // round 4: the scorekeeper leaves in the middle of the round
@@ -179,7 +183,7 @@ function publicBeforeOpening(sim, from) {
   sim.plan['1.4'] = { b: { g: 2 }, c: { g: 3 }, e: { g: 2 }, f: { a: 0, g: 1 } };
   sim.at('b', 4, 'reveal'); sim.settle();
   const r4 = sim.board('c').res;
-  ok(r4.n === 4 && r4.count === 2 && r4.yes.join() === 'b,e' && r4.pts.b === 2 && r4.pts.c === 0 && r4.pts.e === 2, 'four left: only the exact count scores', r4);
+  ok(r4.n === 4 && r4.count === 2 && r4.yes.join() === 'b,e' && r4.pts.b === 3 && r4.pts.c === 1 && r4.pts.e === 3, 'four left: the same points as with more', r4);
   ok(all(sim, (b, id) => !sim.k(id).warn), 'no copy lost its count over the change of scorekeeper');
 
   // the person with the floor leaves; the next one is away too long
@@ -202,7 +206,7 @@ function publicBeforeOpening(sim, from) {
   ok(fin.round === 7 && fin.awards.length === 2 && fin.awards[0].k === 'mind' && fin.awards[1].k === 'horse' && fin.awards[1].id === 'a', 'the final score is the same on every copy, with two awards', fin.awards);
   ok(seen.size === 3 && new Set([...seen].map((x) => x.split(':')[1])).size === 3 && HC.maskFree(fin.used, 200).length === 200 - 7, 'no statement came twice', [...seen]);
   ok(all(sim, (b, id) => !sim.k(id).warn), 'no copy ever disagreed with the board');
-  ok(fin.scores.a === 8 && fin.scores.d === 0 && fin.scores.b === 8 && fin.names.a === 'a', 'people who left keep their points and their names on the final board', fin.scores);
+  ok(fin.scores.a === 9 && fin.scores.d === 0 && fin.scores.b === 10 && fin.names.a === 'a', 'people who left keep their points and their names on the final board', fin.scores);
   sim.p('f').send({ t: 'start' });
   ok(sim.at('c', 1, 'answer') && sim.board('c').gid === 2 && Object.values(sim.board('c').scores).every((x) => x === 0) && HC.maskFree(sim.board('c').used, 200).length === 200 - 8,
     'Play again: a new game from zero, and the statements of the last game do not come back');
@@ -219,7 +223,7 @@ function publicBeforeOpening(sim, from) {
   sim.p('b').send({ t: 'start' });
   sim.at('a', 1, 'reveal'); sim.settle();
   ok(sim.board('a').s >= N - 20, 'statements a device has shown tonight are not dealt again', sim.board('a').s);
-  ok(sim.board('c').res.pts.a === 2 && sim.board('c').res.pts.b === 0 && sim.board('c').res.pts.c === 2, 'three players: only the exact count scores (2), one off scores nothing', sim.board('c').res.pts);
+  ok(sim.board('c').res.pts.a === 3 && sim.board('c').res.pts.b === 1 && sim.board('c').res.pts.c === 3, 'three players: exact 3, one off 1', sim.board('c').res.pts);
   sim.vote = false;
   ok(sim.at('a', 1, 'pick') && sim.until(() => sim.board('a').phase === 'story', 200) && sim.board('a').teller === 'a' && sim.board('a').tally.a === 0, 'nobody picks in 10 s: the floor goes to a Yes anyway');
   sim.vote = true;
@@ -236,7 +240,7 @@ function publicBeforeOpening(sim, from) {
   sim.plan['1.2'] = { a: { g: 2 }, b: { g: 1 } };
   sim.at('a', 2, 'reveal'); sim.settle();
   const r = sim.board('a').res;
-  ok(r.none.includes('c') && r.pts.c === 0 && !r.bad.includes('c') && r.count === 2 && r.pts.a === 2, 'its answer counts as no answer, the others score as usual', r);
+  ok(r.none.includes('c') && r.pts.c === 0 && !r.bad.includes('c') && r.count === 2 && r.pts.a === 3, 'its answer counts as no answer, the others score as usual', r);
   ok(!sim.k('a').warn && !sim.k('b').warn && !sim.k('c').warn, 'and nobody is accused of anything');
 
   // falling to two in the middle of a round
@@ -276,7 +280,7 @@ function publicBeforeOpening(sim, from) {
   sim.p('e').send({ t: 'go' });
   ok(sim.at('a', 1, 'reveal') && sim.settle(), 'anyone can say go on');
   const r = sim.board('b').res;
-  ok(r.n === 5 && r.a === 3 && r.count === 2 && r.none.join() === 'd,e' && r.pts.a === 2 && r.pts.c === 2 && r.pts.b === 0 && r.pts.d === 0, 'three of five answered: the board says three, and one off scores nothing', r);
+  ok(r.n === 5 && r.a === 3 && r.count === 2 && r.none.join() === 'd,e' && r.pts.a === 3 && r.pts.c === 3 && r.pts.b === 1 && r.pts.d === 0, 'three of five answered: the board says three; who did not answer scores nothing', r);
   ok(all(sim, (b, id) => !sim.k(id).warn), 'every copy agrees');
   // a round that comes again in the last round is still played
   for (let n = 2; n <= 6; n++) sim.plan['1.' + (n + 2)] = { a: { a: 0, g: 0 }, b: { a: 0, g: 0 }, c: { a: 0, g: 0 }, d: { a: 0, g: 0 }, e: { a: 0, g: 0 } };
@@ -325,7 +329,7 @@ function publicBeforeOpening(sim, from) {
   for (let i = 0; i < T; i++) {
     const p = 0.1 + 0.8 * rnd(), ans = Array.from({ length: N }, () => (rnd() < p ? 1 : 0)), c = ans.reduce((x, y) => x + y, 0);
     const read = ans.reduce((x, y, j) => x + (j === 0 || rnd() < 0.75 ? y : 1 - y), 0);
-    sum.reader += HC.points(N, read, c); sum.random += HC.points(N, Math.floor(rnd() * (N + 1)), c); sum.order += HC.points(N, i % (N + 1), c);
+    sum.reader += HC.points(read, c); sum.random += HC.points(Math.floor(rnd() * (N + 1)), c); sum.order += HC.points(i % (N + 1), c);
   }
   const per = Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, Math.round(v / 200 * 10) / 10]));
   console.log('points in 20 rounds: ' + JSON.stringify(per));
@@ -358,7 +362,7 @@ function publicBeforeOpening(sim, from) {
   const r = sim.board('c').res;
   ok(r.bad.includes('d') && r.none.includes('d') && r.pts.d === 0, 'a copied commitment with a copied opening: refused, shown, no points', r);
   ok(r.none.includes('b') && r.pts.b === 0 && !r.bad.includes('b') && sim.t - tO <= 6500 && sim.t - tO >= 4500, 'a player who refuses to open: no answer, no points, and the table waits 5 s for them', [r.none, sim.t - tO]);
-  ok(r.count === 1 && r.pts.a === 2 && r.pts.c === 2, 'the honest players score on the count that was shown', r.pts);
+  ok(r.count === 1 && r.pts.a === 3 && r.pts.c === 3, 'the honest players score on the count that was shown', r.pts);
   ok(!sim.k('a').warn && !sim.k('c').warn, 'the honest copies agree with the board');
 
   // round 2: a guess or an answer that arrives late, or for another round, is not taken
@@ -399,7 +403,7 @@ function publicBeforeOpening(sim, from) {
   sim.plan['1.1'] = { a: { a: 1, g: 2 }, b: { a: 1, g: 1 }, c: { a: 0, g: 3 }, d: { g: 2 } };
   sim.p('a').send({ t: 'start' }); sim.at('a', 1, 'reveal'); sim.settle();
   const x = sim.board('b');
-  ok(x.res.g.d === 2 && x.res.count === 2 && x.scores.d === 0 && x.scores.a === 2 && x.st.d.x === 0, 'at the table too: no points, and it is no exact guess for the award', [x.res, x.st]);
+  ok(x.res.g.d === 2 && x.res.count === 2 && x.scores.d === 0 && x.scores.a === 3 && x.st.d.x === 0, 'at the table too: no points, and it is no exact guess for the award', [x.res, x.st]);
   ok(all(sim, (q, id) => !sim.k(id).warn), 'every copy agrees');
 }
 
@@ -449,7 +453,7 @@ function crooked(names, cheat, play) {
       s.plan['1.1'] = { a: { a: 0, g: what === 'g' ? 0 : 4 }, b: { a: 1, g: 1 }, c: { a: 1, g: 1 }, d: { a: 1, g: 1 } };
       s.at('b', 1, 'reveal'); s.settle();
     });
-    ok(sim.board('b').res && sim.board('b').res.pts.a === 2 && honest.every((id) => sim.k(id).warn === 'swap'),
+    ok(sim.board('b').res && sim.board('b').res.pts.a === 3 && honest.every((id) => sim.k(id).warn === 'swap'),
       'a scorekeeper reads the openings and then changes its own ' + (what === 'g' ? 'guess' : 'answer') + ': every other copy warns its player', [sim.board('b').res && sim.board('b').res.pts, honest.map((id) => sim.k(id).warn)]);
   }
 }
@@ -530,7 +534,7 @@ for (const name of ['table', 'round', 'game']) {
   away('c');
   sim.plan['1.1'] = { a: { g: 3 }, b: { g: 2 }, d: { g: 3 } };
   sim.at('a', 1, 'reveal'); sim.settle();
-  ok(sim.board('a').res.count === 3 && sim.board('a').res.pts.c === 2 && all(sim, (q, id) => !sim.k(id).warn), 'the same while guessing: the round is scored as if nothing had happened, and nobody is accused', [sim.board('a').res, Object.keys(sim.tables).map((id) => sim.k(id).warn)]);
+  ok(sim.board('a').res.count === 3 && sim.board('a').res.pts.c === 3 && all(sim, (q, id) => !sim.k(id).warn), 'the same while guessing: the round is scored as if nothing had happened, and nobody is accused', [sim.board('a').res, Object.keys(sim.tables).map((id) => sim.k(id).warn)]);
 }
 
 // ---------------------------------------------------------------- only the players a round was dealt to count in it ----
@@ -592,7 +596,8 @@ for (const how of ['calls it void', 'just deals the next one', 'says that player
   { const tc = sim.p('c'), send = tc.send; tc.send = function (e) { if (e.t !== 'open') send.call(this, e); }; }      // c's copy is modified: it never opens
   sim.until(() => { const b = sim.board('c'); return b.phase === 'open' && b.open.a && b.open.b; }, 200);
   sim.leave('c');
-  ok(sim.until(() => sim.board('b').phase !== 'open', 100) && sim.board('b').phase === 'reveal' && sim.board('b').res.count === 2 && sim.board('b').scores.a === 2, 'three at the table and one leaves while the answers are opened: the round is counted all the same', [sim.board('b').phase, sim.board('b').scores]);
+  ok(sim.until(() => sim.board('b').phase !== 'open', 100) && sim.board('b').phase === 'reveal' && sim.board('b').res.count === 2 && sim.board('b').scores.a > 0, 'three at the table and one leaves while the answers are opened: the round is counted all the same', [sim.board('b').phase, sim.board('b').scores]);
+  ok(sim.board('b').scores.a === 3, 'and the exact guess gets its 3 points', sim.board('b').scores);
   ok(sim.until(() => sim.board('b').phase === 'short', 200) && !sim.board('b').redo && sim.settle(), 'then the game waits for a third');
   sim.join('f');
   ok(sim.until(() => sim.board('a').phase === 'answer', 300) && sim.board('a').round === 2 && all(sim, (q, id) => !sim.k(id).warn), 'and goes on with the next round, not with the same one; nobody is accused', [sim.board('a').round, Object.keys(sim.tables).map((id) => sim.k(id).warn)]);
@@ -644,7 +649,7 @@ for (const how of ['calls it void', 'just deals the next one', 'says that player
   const tap = sim.until(() => { const v = sim.p('c').view(); return v.board.phase === 'guess' && v.msLeft < 1000; }, 600) && sim.k('c').guess(2);
   sim.until(() => all(sim, (b) => !!b.res), 200);
   const r = sim.board('c').res;
-  ok(tap && r && r.count === 2 && r.g.c === null && r.pts.c === 0 && r.pts.a === 2 && !r.bad.length, 'a guess that arrives after the time is over is not counted; the answer given before is', r);
+  ok(tap && r && r.count === 2 && r.g.c === null && r.pts.c === 0 && r.pts.a === 3 && !r.bad.length, 'a guess that arrives after the time is over is not counted; the answer given before is', r);
   ok(!!sim.k('c').late && sim.k('c').late() && !sim.k('a').late() && !sim.k('b').late(), 'that player is told that the guess came too late, not that there was none; nobody else is');
   ok(all(sim, (b, id) => !sim.k(id).warn), 'and nobody is accused', Object.keys(sim.tables).map((id) => sim.k(id).warn));
 }
