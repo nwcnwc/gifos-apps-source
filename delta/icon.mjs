@@ -133,13 +133,6 @@ export function deltaIcon() {
   for (let i=0;i<pal.length&&i<CT;i++){ flat[i*3]=pal[i][0]|0; flat[i*3+1]=pal[i][1]|0; flat[i*3+2]=pal[i][2]|0; }
   return { width:OUT, height:OUT, palette:flat, numColors:CT, minCodeSize:6, frames, delayCs:8, transparentIndex:0 };
 }
-function crc(buf){ let c=~0; for(let i=0;i<buf.length;i++){ c^=buf[i]; for(let k=0;k<8;k++) c=(c>>>1)^(0xedb88320&-(c&1)); } return (~c)>>>0; }
-function pngChunk(tag, data){
-  const t=Buffer.from(tag), len=Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body=Buffer.concat([t,data]), c=Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   'A': [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
   'B': [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
@@ -161,89 +154,3 @@ const GLYPHS = {
   '4': [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
   '8': [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
 };
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-export function screenshotPng() {
-  const W=1200, H=720, rgba=Buffer.alloc(W*H*4,0);
-  const put=(x,y,r,g,b)=>{ x=x|0;y=y|0; if(x<0||y<0||x>=W||y>=H)return; const o=(y*W+x)*4; rgba[o]=r;rgba[o+1]=g;rgba[o+2]=b;rgba[o+3]=255; };
-  const fill=(x0,y0,x1,y1,r,g,b)=>{ x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0); for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++) put(x,y,r,g,b); };
-  fill(0,0,W,H,5,6,16);
-  for (let i=0;i<220;i++) {
-    const x = (i*97)%W, y = (i*53)%H;
-    const b = 70 + (i%5)*18;
-    put(x, y, b, b+10, b+40);
-  }
-  for (let i=0;i<40;i++) {
-    const x = (i*173)%W, y = (i*91)%H;
-    fill(x, y, x+2, y+2, 180, 190, 220);
-  }
-  // HUD
-  drawText(put, 24, 18, 'LIVES', 3, 128, 128, 128);
-  fill(140, 18, 188, 42, 200, 210, 255);
-  fill(198, 18, 246, 42, 200, 210, 255);
-  fill(256, 18, 304, 42, 200, 210, 255);
-  drawText(put, 860, 18, 'SCORE', 3, 128, 128, 128);
-  drawText(put, 1020, 18, '08420', 3, 200, 210, 255);
-  drawText(put, 1020, 48, 'BEST  12000', 2, 128, 128, 176);
-
-  // rock
-  for (let y=0;y<90;y++) for (let x=0;x<220;x++) {
-    const nx = x/220-0.5, ny = y/90-0.5;
-    if (nx*nx*1.8 + ny*ny < 0.22) {
-      const shade = (x+y)%9===0 ? ROCKD : ROCK;
-      put(640+x, 520+y, shade[0], shade[1], shade[2]);
-    }
-  }
-
-  // ship
-  const sx=110, sy=330;
-  for (let i=0;i<56;i++) {
-    const t = i/56;
-    const y0 = sy + (0.5-t)*28;
-    const nose = 18 + t*70;
-    fill(sx, y0|0, sx+nose, (y0+2)|0, SHIP[0], SHIP[1], SHIP[2]);
-  }
-  fill(sx-18, sy+10, sx, sy+18, THRUST[0], THRUST[1], THRUST[2]);
-  fill(sx-28, sy+12, sx-10, sy+16, SPARK[0], SPARK[1], SPARK[2]);
-  fill(sx+8, sy+8, sx+18, sy+20, 80, 200, 255);
-
-  // laser
-  fill(200, 342, 620, 350, SPARK[0], SPARK[1], SPARK[2]);
-  fill(620, 340, 640, 352, 255, 255, 255);
-
-  // aliens in a delta / loop
-  const aliens = [
-    [720, 160], [780, 210], [840, 160], [900, 210], [960, 160],
-    [750, 280], [820, 320], [890, 280],
-    [700, 400], [770, 430],
-  ];
-  aliens.forEach(([ax, ay], i) => {
-    const c = i % 2 ? ALIEN2 : ALIEN;
-    for (let y=0;y<34;y++) for (let x=0;x<34;x++) {
-      const dx = (x-17)/17, dy = (y-17)/17;
-      if (dx*dx + dy*dy < 0.92) put(ax+x, ay+y, c[0], c[1], c[2]);
-    }
-    fill(ax+10, ay+12, ax+14, ay+16, 20, 8, 24);
-    fill(ax+20, ay+12, ax+24, ay+16, 20, 8, 24);
-  });
-  // explosion on one
-  fill(888, 200, 920, 232, 255, 255, 180);
-  fill(896, 208, 912, 224, 255, 140, 60);
-
-  const raw=Buffer.alloc((W*4+1)*H);
-  for(let y=0;y<H;y++){ raw[y*(W*4+1)]=0; rgba.copy(raw, y*(W*4+1)+1, y*W*4, (y+1)*W*4); }
-  const ihdr=Buffer.alloc(13); ihdr.writeUInt32BE(W,0); ihdr.writeUInt32BE(H,4); ihdr[8]=8;ihdr[9]=6;
-  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', deflateSync(raw,{level:9})), pngChunk('IEND', Buffer.alloc(0))]);
-}

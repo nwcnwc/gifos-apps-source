@@ -26,7 +26,7 @@ You need **two people** before **Start calling** works. **Whoever sent the invit
 
 If you would rather someone else called, tap **give the ball** beside their name in the room. They call from then on, and **take the ball back** on your own name returns it. Only the person who sent the invite can move the ball, and only between rounds — nobody can take it off you mid-round. If the person holding it leaves, it comes back to you.
 
-Each phone derives its own card from the round. **Your daubs stay on this device.** A bingo claim is checked against your card and the numbers that were actually called — the claimed line must be fully called, so you cannot fake a line, though a stray mis-daub elsewhere on your card will not spoil an honest one. A verified bingo sets off fireworks on **every** screen.
+Each phone derives its own card from the round. Your daubs ride in your own row of the room, so a reload brings them back. A bingo claim is checked against your card and the numbers that were actually called — the claimed line must be fully called, so you cannot fake a line, though a stray mis-daub elsewhere on your card will not spoil an honest one. A verified bingo sets off fireworks on **every** screen.
 
 Every phone **speaks each call** as it arrives, and shows it only **after** its own voice has finished — the host's screen included. Call out loud in a meeting if you want the real voice around the app. **Auto** on the host still speaks and draws.
 
@@ -34,4 +34,4 @@ The **←** button in a friend game **leaves the room**. To sit in the lobby wit
 
 ## What is saved
 
-A solo round is only in this tab — close it and it is gone. In a friend game your daubs stay with this copy of the app; the calls live in the room.
+A solo round is kept in the app until it ends or you leave it with **←**: open the app again and press **Continue your game**. In a friend game the calls and everyone's daubs live in the room, so anyone can reload and go on as long as one of you is still there.

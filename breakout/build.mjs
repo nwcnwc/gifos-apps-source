@@ -7,7 +7,7 @@
 // pinned javascript-breakout commit and is run only when the pin moves.
 //
 // Run:  node apps/breakout/build.mjs
-import { breakoutIcon, screenshotPng } from './icon.mjs';
+import { breakoutIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -96,8 +96,7 @@ if (manifest.minBuild < 5861) {
 }
 if (manifest.appId !== 'breakout') throw new Error('manifest.appId must be breakout');
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: breakoutIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'breakout', 'breakout.gif');

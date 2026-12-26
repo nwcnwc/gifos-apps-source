@@ -98,22 +98,6 @@ export function epubReaderIcon() {
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
 }
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [15, 16, 16, 16, 16, 16, 15],
   D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16],
@@ -129,86 +113,3 @@ const GLYPHS = {
   0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 6, 8, 16, 31],
   3: [30, 1, 1, 14, 1, 1, 30], 4: [2, 6, 10, 18, 31, 2, 2]
 };
-
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of str.toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 5; col++) {
-        if (gph[row] & (1 << (4 - col))) {
-          for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-        }
-      }
-    }
-    cx += 6 * s;
-  }
-}
-function fillRect(put, x, y, w, h, r, g, b) {
-  for (let yy = y | 0; yy < y + h; yy++) for (let xx = x | 0; xx < x + w; xx++) put(xx, yy, r, g, b);
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) put(x, y, 12, 12, 18);
-  fillRect(put, 0, 0, W, 56, 20, 20, 26);
-  drawText(put, 24, 18, 'OPEN', 3, 232, 232, 236);
-  drawText(put, 140, 18, 'CONTENTS', 3, 196, 122, 48);
-  drawText(put, 380, 18, '2 / 4', 3, 180, 180, 188);
-  drawText(put, 820, 18, 'POINT', 3, 196, 122, 48);
-  drawText(put, 1000, 18, 'FIND', 3, 180, 180, 188);
-  fillRect(put, 0, 56, 260, H - 56, 22, 22, 30);
-  drawText(put, 24, 76, 'CONTENTS', 2, 154, 160, 166);
-  const toc = ['TITLE', 'FOLDING A BOAT', 'THE WATER', 'WHY IT STAYS UP'];
-  for (let i = 0; i < toc.length; i++) {
-    if (i === 2) fillRect(put, 12, 118 + i * 44, 236, 36, 42, 42, 52);
-    drawText(put, 24, 126 + i * 44, toc[i], 2, 232, 232, 236);
-  }
-  const px = 280, py = 72, pw = 880, ph = 600;
-  fillRect(put, px, py, pw, ph, 244, 239, 228);
-  drawText(put, px + 48, py + 36, 'THE WATER', 5, 32, 24, 18);
-  drawText(put, px + 48, py + 92, 'A BASIN, A GUTTER, A SLOW RIVER IF YOU HAVE ONE.', 2, 90, 70, 50);
-  const body = [
-    'A PAPER BOAT IS A FAIR-WEATHER SAILOR. STILL WATER',
-    'IS KIND. MOVING WATER IS A LESSON. PLACE THE BOAT',
-    'ON A BASIN FIRST, WHERE YOU CAN SEE THE WATERLINE.',
-    'IF THE SIDES DRINK, THE CREASES WERE NOT SHARP.',
-    'ON A GUTTER AFTER RAIN THE BOAT WILL TRAVEL FARTHER',
-    'THAN YOU EXPECT. THE CURRENT IS THE ENGINE. A STICK',
-    'IS A RUDDER, NOT A MOTOR. ONE TAP ON THE STERN.',
-    'WHY IT GLIDES: FOUR FORCES, SAME AS ANY HULL.'
-  ];
-  for (let i = 0; i < body.length; i++) {
-    const y = py + 150 + i * 44;
-    if (i === 7) fillRect(put, px + 40, y - 8, 640, 36, 255, 214, 10);
-    drawText(put, px + 48, y, body[i], 2, 40, 32, 26);
-  }
-  const ptrX = px + 700, ptrY = py + 150 + 7 * 44 + 10;
-  for (let yy = -10; yy <= 10; yy++) {
-    for (let xx = -10; xx <= 10; xx++) {
-      if (xx * xx + yy * yy <= 64) put(ptrX + xx, ptrY + yy, 196, 122, 48);
-    }
-  }
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0))
-  ]);
-}

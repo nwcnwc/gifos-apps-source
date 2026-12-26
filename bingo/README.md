@@ -47,12 +47,12 @@ in `app.js`; a blocked or absent voice falls back to showing it directly).
 
 | capability | why |
 |---|---|
-| `db` | Your daubs (`card`, private) and the public room (`room`, read-write). |
+| `db` | The solo round under way (`card`, private) and the public room (`room`, read-write). |
 | `multiplayer` | The room. The invite is the room. |
 
 No `wasm`. No `network`. `minBuild` is **947**.
 
-Private collections are per-player: the host cannot write your card for you.
+In a room each player's daubs are in their own row, which is what a reload reads back.
 Each device derives its own card from the round seed the host published.
 
 ## Building

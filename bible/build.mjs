@@ -16,7 +16,7 @@
 // new hash cannot drift from the manifest that pins it.
 //
 // Run: node apps/bible/build.mjs
-import { bibleIcon, backupIcon, screenshotPng } from './icon.mjs';
+import { bibleIcon, backupIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -192,8 +192,8 @@ for (const id of BUILTIN) {
   if (b.slice(0, 4).toString() !== 'GBP2') throw new Error(id + ' is not a GBP2 pack');
 }
 
-const shot = screenshotPng();
-if (shot && shot[0] === 0x89) writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 // The backup host: this same animation stamped DATA BACKUP, packed as a file
 // so the running app can wrap an export around it (js/backup.js). gif.encode

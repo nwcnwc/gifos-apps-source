@@ -1,5 +1,5 @@
 // Pack apps/hanzi-writer/ into site/apps/hanzi-writer/hanzi-writer.gif.
-import { hanziWriterIcon, screenshotPng } from './icon.mjs';
+import { hanziWriterIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -144,10 +144,9 @@ if (!files['ARPHICPL.TXT'].includes('ARPHIC PUBLIC LICENSE')) {
   if (Q.lexOf('好').h !== 1) throw new Error('好 should be HSK 1');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 if (shot.length < 1000) throw new Error('screenshot png looks empty');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: hanziWriterIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'hanzi-writer', 'hanzi-writer.gif');
@@ -155,5 +154,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/hanzi-writer/hanzi-writer.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (HSK 1–3 vendored, no network)');
-console.log('wrote apps/hanzi-writer/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');
