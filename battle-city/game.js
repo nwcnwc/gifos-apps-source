@@ -1,5 +1,5 @@
 /* Eagle Defense — canvas sim + draw. Classic script, no modules.
-   Stages and SFX from feichao93/battle-city (MIT). Host ticks; guests paint. */
+   Rules after feichao93/battle-city (MIT); stages, tiles and sounds are our own. Host ticks; guests paint. */
 (function (root) {
   'use strict';
 
@@ -19,17 +19,16 @@
     silver: { a: '#FFFFFF', b: '#ADADAD', c: '#00424A' },
     red: { a: '#FFFFFF', b: '#B53121', c: '#5A007B' }
   };
+  // What a falling crate gives, as a white sign on a coloured crate: a heart (one more tank), arrows (a better gun), a bomb
+  // (everything on the field goes up), an hourglass (they stand still), a shield, and a wall (steel around the eagle).
   var PUP_BMP = {
-    tank: [' wwwwwwwwwwwwwg ','w             wb','w bbbbbbbbbbbbwb','w bbbbbwgg bbbwb','w bwwwwgggb bbwb','w b    gggb bbwb','w bbbwggbbgb bwb','w bbwgggggbb bwb','w bgbg      g wb','w bggwwwwgggb wb','w b w w w wbg wb','w bb ggggggg bwb','w bbb       bbwb','gwwwwwwwwwwwwwwg',' bbbbbbbbbbbbbb ','                '],
-    star: [' wwwwwwwwwwwwwg ','w             wb','w bbbbbw bbbbbwb','w bbbbwwg bbbbwb','w bbbbwwg bbbbwb','w wwwwwggwwww wb','w bgggwgwggg  wb','w bbgwwwwgg  wwb','w bbwwggwwg bbwb','w bgwgg ggwg bwb','w bwgg   ggw bwb','w bg   bb  g bwb','w b  bbbbbb  bwb','gwwwwwwwwwwwwwgb',' bbbbbbbbbbbbbb ','                '],
-    grenade: [' wwwwwwwwwwwwwg ','w             wb','w bbbwwwgg bbbwb','w bbbwgb  g bbwb','w bbwgggb  g bwb','w bwgbwgbg g bwb','w bg g  g  g bwb','w bwgbwgbg g bwb','w bg g  g  g bwb','w bwgbwgbg g bwb','w bbgb  g bbbbwb','w bbbwgg bbbbbwb','w bbb   bbbbbbwb','gwwwwwwwwwwwwwgb',' bbbbbbbbbbbbbb ','                '],
-    timer: [' wwwwwwwwwwwwwg ','w             wb','w bbbbwgwg bbbwb','w bbbbg   wg bwb','w bbbgggg    bwb','w bbgwwwwg bbbwb','w bgwwbwwwg bbwb','w bgwwbwwwg bbwb','w bgwwwbwwg bbwb','w b gwwwwg bbbwb','w bb gggg bbbbwb','w bbb    bbbbbwb','w bbbbbbbbbbbbwb','gwwwwwwwwwwwwwgb',' bbbbbbbbbbbbbb ','                '],
-    helmet: [' wwwwwwwwwwwwwg ','w             wb','w bbbbbbbbbbbbwb','w bbbbbbbbbbbbwb','w bbbwwwgg bbbwb','w bbwwggggg bbwb','w bbwgggggg bbwb','w bbggggggg bbwb','w bgggggggg bbwb','w b     gggg bwb','w bbbbbb     bwb','w bbbbbbbbbbbbwb','w bbbbbbbbbbbbwb','gwwwwwwwwwwwwwgb',' bbbbbbbbbbbbbb ','                '],
-    shovel: [' wwwwwwwwwwwwwg ','w             wb','w bbbbbbbbwbbbwb','w bbbbbbbbwgbbwb','w bbbbbbbbgggbwb','w bbbbbbbw   bwb','w bbbwbbw bbbbwb','w bbwwgw bbbbbwb','w bwwgbw bbbbbwb','w bwgbggg bbbbwb','w bggggg bbbbbwb','w bgggg bbbbbbwb','w b    bbbbbbbwb','gwwwwwwwwwwwwwgb',' bbbbbbbbbbbbbb ','                ']
+    tank:    ['#C2355B', '          ', ' xxx  xxx ', 'xxxxxxxxxx', 'xxxxxxxxxx', 'xxxxxxxxxx', ' xxxxxxxx ', '  xxxxxx  ', '   xxxx   ', '    xx    ', '          '],
+    star:    ['#C27A12', '    xx    ', '   xxxx   ', '  xx  xx  ', ' xx    xx ', 'xx  xx  xx', '   xxxx   ', '  xx  xx  ', ' xx    xx ', 'xx      xx', '          '],
+    grenade: ['#45464F', '      xx x', '     x  x ', '    x  x x', '  xxxx    ', ' xxxxxx   ', 'xx xxxxx  ', 'x xxxxxx  ', 'xxxxxxxx  ', ' xxxxxx   ', '  xxxx    '],
+    timer:   ['#2D6FB7', 'xxxxxxxxxx', ' x      x ', ' xx xx xx ', '  xxxxxx  ', '   xxxx   ', '    xx    ', '   x  x   ', '  x xx x  ', ' x xxxx x ', 'xxxxxxxxxx'],
+    helmet:  ['#1F8A70', 'xxxx  xxxx', 'x  xxxx  x', 'x xxxx   x', 'x xxxx   x', 'x xxxx   x', ' x xxx  x ', ' x xxx  x ', '  x xx x  ', '   xxxx   ', '    xx    '],
+    shovel:  ['#7A4FB0', 'xxxx xxxxx', 'xxxx xxxxx', '          ', 'xx xxxxx x', 'xx xxxxx x', '          ', 'xxxx xxxxx', 'xxxx xxxxx', '          ', 'xx xxxxx x']
   };
-  var PUP_COL = { ' ': null, w: '#FFFFFF', g: '#ADADAD', b: '#00424A' };
-  var FOREST = ['dbbbcbad','bbcacaca','bbbccaaa','cbbaabca','bbacaaac','bcbaaaaa','aaaaacaa','daacaaad'];
-  var FOREST_COL = { a: '#8CD600', b: '#005208', c: '#084A00', d: null };
 
   function moveSpeed(t) {
     if (t.side === 'player') return 0.045;
@@ -663,52 +662,56 @@
   }
 
   function drawBrick(ctx, x, y, odd) {
-    ctx.fillStyle = '#636363'; ctx.fillRect(x, y, 4, 4);
-    ctx.fillStyle = '#6B0800'; ctx.fillRect(x + (odd ? 0 : 1), y, odd ? 4 : 3, 3);
-    ctx.fillStyle = '#9C4A00'; ctx.fillRect(x + (odd ? 0 : 2), y + 1, odd ? 4 : 2, 2);
+    ctx.fillStyle = '#3A2320'; ctx.fillRect(x, y, 4, 4);
+    ctx.fillStyle = odd ? '#C0603A' : '#A94E30'; ctx.fillRect(x, y, odd ? 4 : 3, 3);
+    ctx.fillStyle = odd ? '#DB8257' : '#C76B45'; ctx.fillRect(x, y, odd ? 4 : 3, 1);
   }
   function drawSteel(ctx, x, y) {
-    ctx.fillStyle = '#ADADAD'; ctx.fillRect(x, y, 8, 8);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x + 2, y + 2, 4, 4);
-    ctx.fillStyle = '#636363'; ctx.fillRect(x + 6, y + 1, 2, 6); ctx.fillRect(x + 1, y + 6, 6, 2);
+    ctx.fillStyle = '#5B6673'; ctx.fillRect(x, y, 8, 8);
+    ctx.fillStyle = '#8D9AA8'; ctx.fillRect(x, y, 7, 7);
+    ctx.fillStyle = '#B9C4CF'; ctx.fillRect(x, y, 7, 1); ctx.fillRect(x, y, 1, 7);
+    ctx.fillStyle = '#4A5460';
+    ctx.fillRect(x + 1, y + 1, 1, 1); ctx.fillRect(x + 5, y + 1, 1, 1); ctx.fillRect(x + 1, y + 5, 1, 1); ctx.fillRect(x + 5, y + 5, 1, 1);
+    ctx.fillStyle = '#A4B0BC'; ctx.fillRect(x + 3, y + 3, 1, 1);
   }
   function drawRiver(ctx, x, y, t) {
-    var sh = ((t / 240) | 0) % 2;
-    ctx.fillStyle = '#4242FF'; ctx.fillRect(x, y, 16, 16);
-    ctx.fillStyle = '#B5EFEF';
-    var pts = sh ? [[7,0],[1,1],[2,2],[3,3],[6,3],[7,4],[3,5],[2,6],[4,6],[0,7]] : [[5,0],[0,2],[1,3],[4,3],[3,4],[5,4],[1,6],[2,7],[6,7]];
-    for (var q = 0; q < 4; q++) {
-      var ox = (q % 2) * 8, oy = (q < 2 ? 0 : 8);
-      for (var i = 0; i < pts.length; i++) ctx.fillRect(x + ox + pts[i][0], y + oy + pts[i][1], 1, 1);
+    var sh = ((t / 260) | 0) % 4;
+    ctx.fillStyle = '#1C5FA8'; ctx.fillRect(x, y, 16, 16);
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 2; c++) {
+      var wx = (c * 8 + (r % 2 ? 4 : 0) + sh * (r % 2 ? 1 : 3)) % 16, wy = r * 4 + 1;
+      ctx.fillStyle = '#6FB4E6'; ctx.fillRect(x + wx, y + wy, Math.min(3, 16 - wx), 1);
+      ctx.fillStyle = '#2F7CC4'; ctx.fillRect(x + wx, y + wy + 1, Math.min(4, 16 - wx), 1);
     }
   }
   function drawSnow(ctx, x, y) {
-    ctx.fillStyle = '#ADADAD'; ctx.fillRect(x, y, 16, 16);
-    ctx.fillStyle = '#fff';
-    for (var i = 0; i < 8; i++) ctx.fillRect(x + i, y + 7 - i, 1, 1);
-    ctx.fillRect(x + 8, y, 1, 1); ctx.fillRect(x + 3, y, 1, 1);
+    ctx.fillStyle = '#D5E6F0'; ctx.fillRect(x, y, 16, 16);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x + 2, y + 3, 5, 1); ctx.fillRect(x + 9, y + 10, 5, 1); ctx.fillRect(x + 11, y + 4, 2, 1);
+    ctx.fillStyle = '#A9C6D8'; ctx.fillRect(x + 3, y + 4, 3, 1); ctx.fillRect(x + 10, y + 11, 3, 1); ctx.fillRect(x + 4, y + 13, 2, 1);
   }
+  // Four round crowns to a tile, lit from the top left, with gaps to see a tank through.
   function drawForest(ctx, x, y) {
     for (var q = 0; q < 4; q++) {
-      var ox = (q % 2) * 8, oy = (q < 2 ? 0 : 8);
-      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-        var ch = FOREST[r].charAt(c), col = FOREST_COL[ch];
-        if (col) { ctx.fillStyle = col; ctx.fillRect(x + ox + c, y + oy + r, 1, 1); }
-      }
+      var ox = x + (q % 2) * 8, oy = y + (q < 2 ? 0 : 8);
+      ctx.fillStyle = '#1F5B2A'; ctx.fillRect(ox + 1, oy, 6, 8); ctx.fillRect(ox, oy + 1, 8, 6);
+      ctx.fillStyle = '#358A3F'; ctx.fillRect(ox + 1, oy + 1, 5, 5);
+      ctx.fillStyle = '#6CBF55'; ctx.fillRect(ox + 2, oy + 1, 2, 1); ctx.fillRect(ox + 1, oy + 3, 1, 1); ctx.fillRect(ox + 4, oy + 3, 1, 1);
     }
   }
+  var EAGLE = ['    ww    ', '   wwko   ', 'g  gww   g', 'gg gggg gg', 'gggggggggg', 'gggdggdggg', ' gddggddg ', '  d gg d  ', '    dd    ', '   d  d   '];
   function drawEagle(ctx, x, y, broken) {
+    ctx.fillStyle = '#2B3340'; ctx.fillRect(x + 1, y + 1, 14, 14);
     if (broken) {
-      ctx.fillStyle = '#9C4A00'; ctx.fillRect(x + 2, y + 6, 4, 8);
-      ctx.fillStyle = '#636363'; ctx.fillRect(x + 6, y + 4, 8, 8);
+      ctx.fillStyle = '#6E6A66'; ctx.fillRect(x + 2, y + 9, 12, 5); ctx.fillRect(x + 4, y + 6, 4, 3); ctx.fillRect(x + 10, y + 7, 2, 2);
+      ctx.fillStyle = '#E07B2E'; ctx.fillRect(x + 6, y + 4, 2, 3); ctx.fillRect(x + 10, y + 5, 1, 2);
       return;
     }
-    ctx.fillStyle = '#636363';
-    ctx.fillRect(x + 6, y + 2, 4, 2); ctx.fillRect(x + 4, y + 4, 8, 3);
-    ctx.fillRect(x + 2, y + 7, 12, 4); ctx.fillRect(x + 5, y + 11, 6, 4);
-    ctx.fillRect(x + 1, y + 8, 2, 3); ctx.fillRect(x + 13, y + 8, 2, 3);
-    ctx.fillStyle = '#6B0800';
-    [[8,3],[3,6],[4,7],[6,8],[9,8],[11,7],[12,6]].forEach(function (p) { ctx.fillRect(x + p[0], y + p[1], 1, 1); });
+    drawSign(ctx, x + 3, y + 3, EAGLE, { w: '#F4F1E6', k: '#1A1A1A', o: '#F08A24', g: '#E2B23C', d: '#A87418' });
+  }
+  function drawSign(ctx, x, y, rows, col) {
+    for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) {
+      var k = col[rows[r].charAt(c)];
+      if (k) { ctx.fillStyle = k; ctx.fillRect(x + c, y + r, 1, 1); }
+    }
   }
   function drawTank(ctx, tank, time) {
     if (!tank.alive || !tank.visible) return;
@@ -768,14 +771,13 @@
     if (!pup) return;
     if (((pup.blink / 120) | 0) % 2) return;
     var bmp = PUP_BMP[pup.kind]; if (!bmp) return;
-    for (var r = 0; r < bmp.length; r++) for (var c = 0; c < bmp[r].length; c++) {
-      var col = PUP_COL[bmp[r].charAt(c)];
-      if (col) { ctx.fillStyle = col; ctx.fillRect(pup.x + c, pup.y + r, 1, 1); }
-    }
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(pup.x + 1, pup.y, 14, 16); ctx.fillRect(pup.x, pup.y + 1, 16, 14);
+    ctx.fillStyle = bmp[0]; ctx.fillRect(pup.x + 1, pup.y + 1, 14, 14);
+    drawSign(ctx, pup.x + 3, pup.y + 3, bmp.slice(1), { x: '#FFFFFF' });
   }
 
   function drawField(ctx, g) {
-    ctx.fillStyle = '#757575'; ctx.fillRect(0, 0, 256, 240);
+    ctx.fillStyle = '#2E3743'; ctx.fillRect(0, 0, 256, 240);
     ctx.save();
     ctx.translate(B, B);
     ctx.beginPath(); ctx.rect(0, 0, SIZE, SIZE); ctx.clip();
@@ -804,7 +806,7 @@
     /* HUD */
     var remain = (g.remain && g.remain.length) || g.remainN || 0;
     var hx = SIZE + 1.5 * B, hy = 1.5 * B;
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#E8E2D0';
     for (i = 0; i < remain; i++) {
       var bx = hx + 8 * (i % 2), by = hy + 8 * ((i / 2) | 0);
       ctx.fillRect(bx + 1, by + 1, 1, 6); ctx.fillRect(bx + 6, by + 1, 1, 6);
@@ -812,19 +814,18 @@
     }
     var p1 = playerOf(g, 0) || { lives: 0 };
     var p2 = playerOf(g, 1);
-    drawText(ctx, hx, hy + 6 * B, '1P', 1, '#000');
-    drawText(ctx, hx + 8, hy + 6 * B + 10, String(p1.lives), 1, '#000');
+    drawText(ctx, hx, hy + 6 * B, '1P', 1, '#E8E2D0');
+    drawText(ctx, hx + 8, hy + 6 * B + 10, String(p1.lives), 1, '#E8E2D0');
     if (g.twoPlayer) {
-      drawText(ctx, hx, hy + 8 * B, '2P', 1, '#000');
-      drawText(ctx, hx + 8, hy + 8 * B + 10, String(p2 ? p2.lives : 0), 1, '#000');
+      drawText(ctx, hx, hy + 8 * B, '2P', 1, '#E8E2D0');
+      drawText(ctx, hx + 8, hy + 8 * B + 10, String(p2 ? p2.lives : 0), 1, '#E8E2D0');
     }
-    drawText(ctx, hx, 13 * B, 'ST', 1, '#000');
-    drawText(ctx, hx, 13 * B + 10, String(g.stageIndex + 1), 1, '#000');
+    drawText(ctx, hx, 13 * B, 'ST', 1, '#E8E2D0');
+    drawText(ctx, hx, 13 * B + 10, String(g.stageIndex + 1), 1, '#E8E2D0');
   }
 
   function drawTitle(ctx, g) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 240);
-    var bricks = [[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]]; /* unused */
     drawText(ctx, 28, 36, 'EAGLE', 4, '#E79C21');
     drawText(ctx, 44, 72, 'GUARD', 4, '#E79C21');
     var items = g.menu;
@@ -840,7 +841,7 @@
   }
 
   function drawStageCurtain(ctx, g) {
-    ctx.fillStyle = '#757575'; ctx.fillRect(0, 0, 256, 240);
+    ctx.fillStyle = '#2E3743'; ctx.fillRect(0, 0, 256, 240);
     ctx.fillStyle = '#000';
     var h = (g.curtain || 1) * 120;
     ctx.fillRect(0, 0, 256, h);
