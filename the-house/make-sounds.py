@@ -93,6 +93,11 @@ def loudness(x, rms, top=0.9):
     return x
 
 
+def air(sec, rng, lo, hi, fn):
+    """Moving air between two pitches: what a small speaker can give of a deep sound."""
+    return shape(level(highpass(lowpass(noise(sec, rng), hi), lo), 1.0), fn)
+
+
 def drone(sec, rng, freqs, wind=0.3, breath=0.11):
     out = silence(sec)
     for n, f in enumerate(freqs):
@@ -116,13 +121,15 @@ def clack(rng):
 
 def pluck(sec, f, rng):
     size = int(RATE / f)
-    ring = [rng.uniform(-1, 1) for _ in range(size)]
+    ring = lowpass(lowpass(noise((size + 0.5) / RATE, rng), 500), 700)
+    mean = sum(ring) / size
+    ring = [v - mean for v in ring]     # else the string hums around an offset
     out = []
     for i in range(int(sec * RATE)):
         v = ring[i % size]
         ring[i % size] = 0.498 * (v + ring[(i + 1) % size])
         out.append(v)
-    return fade(out, 0.002, 0.08)
+    return fade(out, 0.012, 0.08)
 
 
 def scrape(sec, rng, f, sweep, rough):
@@ -143,6 +150,8 @@ def absorbing(sec, rng):
     swirl = shape(tone(sec, lambda t: 110 + 24 * t + 30 * math.sin(TAU * (0.3 + 0.12 * t) * t)),
                   lambda t: (t / sec) ** 1.5)
     add(out, swirl, 0, 0.45)
+    add(out, air(sec, rng, 900, 5000, lambda t: (t / sec) * (0.6 + 0.4 * math.sin(TAU * 0.5 * t))), 0, 0.9)
+    add(out, shape(tone(sec, lambda t: 1500 + 400 * math.sin(TAU * 0.21 * t)), lambda t: (t / sec) ** 2), 0, 0.12)
     return fade(out, 2.0, 1.2)
 
 
@@ -153,6 +162,7 @@ def beep(sec, rng):
 def darkness(sec, rng):
     out = decay(tone(sec, lambda t: 85 - 30 * t), 2.2, 0.05)
     add(out, decay(rumble(sec, rng, 260), 2.0, 0.2), 0, 0.8)
+    add(out, air(sec, rng, 600, 2600, lambda t: math.sin(math.pi * t / sec) ** 2), 0, 0.9)
     return fade(out, 0.02, 0.2)
 
 
@@ -186,7 +196,9 @@ def explosion(sec, rng):
 
 
 def footstep(sec, rng):
-    return fade(thud(rng, 110, 22, 0.8, sec), 0.002, 0.08)
+    out = thud(rng, 110, 22, 0.8, sec)
+    add(out, decay(air(sec, rng, 300, 1800, lambda t: 1.0), 26, 0.01), 0.02, 1.0)
+    return fade(out, 0.002, 0.08)
 
 
 def picture_snow(sec, rng):
@@ -216,7 +228,8 @@ def scene_corridor(sec, rng):
         at += gap
         gap = max(0.7, gap * 0.92)
     swell = shape(tone(sec, lambda t: 466 + 6 * t), lambda t: (t / sec) ** 3)
-    add(out, swell, 0, 0.22)
+    add(out, swell, 0, 0.35)
+    add(out, air(sec, rng, 350, 1600, lambda t: 0.4 + 0.3 * math.sin(TAU * 0.13 * t)), 0, 1.1)
     return fade(out, 2.0, 1.5)
 
 
@@ -225,18 +238,19 @@ def screech(sec, rng):
 
 
 def screech2(sec, rng):
-    return scrape(sec, rng, 1900, -700, 47)
+    return scrape(sec, rng, 760, -260, 47)
 
 
 def sliding_door(sec, rng):
     out = shape(rumble(sec, rng, 1400), lambda t: 0.7 + 0.3 * square(TAU * 38 * t))
+    add(out, air(sec, rng, 1500, 7000, lambda t: 0.8), 0, 0.9)
     out = fade(out, 0.05, 0.08)
     add(out, thud(rng, 130, 30, 0.6, 0.12), sec - 0.13, 1.0)
     return out
 
 
 def string(sec, rng):
-    return pluck(sec, 196, rng)
+    return pluck(sec, 98, rng)
 
 
 def teleport(sec, rng):
@@ -249,6 +263,7 @@ def teleport(sec, rng):
 def ride(sec, rng, gap, hum):
     out = silence(sec)
     add(out, rumble(sec, rng, 240), 0, 0.6)
+    add(out, air(sec, rng, 300, 1500, lambda t: 0.7 + 0.3 * math.sin(TAU * 0.4 * t)), 0, 0.8)
     add(out, tone(sec, hum), 0, 0.12)
     at = 0.1
     while at < sec - 0.5:
@@ -271,6 +286,7 @@ def train_ambient(sec, rng):
 def train_start(sec, rng):
     out = silence(sec)
     add(out, shape(rumble(sec, rng, 240), lambda t: 0.15 + 0.85 * t / sec), 0, 0.6)
+    add(out, air(sec, rng, 500, 4000, lambda t: 0.2 + 0.8 * t / sec), 0, 0.9)
     add(out, shape(tone(sec, lambda t: 40 + 52 * t / sec), lambda t: t / sec), 0, 0.18)
     add(out, decay(highpass(noise(1.4, rng), 2200), 2.4, 0.05), 0, 0.35)
     at, gap = 1.6, 2.1
@@ -283,38 +299,40 @@ def train_start(sec, rng):
 
 
 def void(sec, rng):
-    return fade(drone(sec, rng, [65.4, 98.3, 131.9], 0.45, 0.4), 1.2, 1.5)
+    out = drone(sec, rng, [65.4, 98.3, 131.9], 0.45, 0.4)
+    add(out, air(sec, rng, 300, 1400, lambda t: math.sin(math.pi * t / sec)), 0, 0.5)
+    return fade(out, 1.2, 1.5)
 
 
 def wrong(sec, rng):
-    out = tone(sec, 147, square)
-    add(out, tone(sec, 156, square), 0, 0.8)
-    return fade(lowpass(out, 2200), 0.006, 0.05)
+    out = tone(sec, 415, square)
+    add(out, tone(sec, 440, square), 0, 0.8)
+    return fade(lowpass(out, 4000), 0.006, 0.05)
 
 
 # name: (builder, seconds, loudness). Loudness is the RMS level (1.0 = full
-# scale) the game was mixed around.
+# scale); soundcheck'd so that the ear hears each about as loud as the game expects.
 SOUNDS = {
-    'absorbing': (absorbing, 22.13, 0.053),
+    'absorbing': (absorbing, 22.13, 0.075),
     'beep': (beep, 0.157, 0.270),
-    'darkness': (darkness, 1.49, 0.014),
-    'darkness_retract': (darkness_retract, 10.04, 0.178),
-    'ekg': (ekg, 10.05, 0.104),
-    'explosion': (explosion, 9.01, 0.049),
-    'footstep': (footstep, 0.425, 0.008),
+    'darkness': (darkness, 1.49, 0.02),
+    'darkness_retract': (darkness_retract, 10.04, 0.22),
+    'ekg': (ekg, 10.05, 0.13),
+    'explosion': (explosion, 9.01, 0.069),
+    'footstep': (footstep, 0.425, 0.011),
     'picture_snow': (picture_snow, 23.98, 0.106),
     'scary': (scary, 0.877, 0.162),
-    'scene_corridor': (scene_corridor, 17.95, 0.067),
-    'screech': (screech, 0.98, 0.021),
+    'scene_corridor': (scene_corridor, 17.95, 0.095),
+    'screech': (screech, 0.98, 0.029),
     'screech2': (screech2, 1.096, 0.169),
-    'sliding_door': (sliding_door, 0.49, 0.023),
+    'sliding_door': (sliding_door, 0.49, 0.033),
     'string': (string, 0.504, 0.218),
-    'teleport': (teleport, 1.01, 0.213),
-    'train': (train, 15.70, 0.031),
-    'train_ambient': (train_ambient, 16.05, 0.005),
-    'train_start': (train_start, 14.19, 0.115),
-    'void': (void, 5.49, 0.026),
-    'wrong': (wrong, 0.607, 0.207),
+    'teleport': (teleport, 1.01, 0.028),
+    'train': (train, 15.70, 0.043),
+    'train_ambient': (train_ambient, 16.05, 0.0014),
+    'train_start': (train_start, 14.19, 0.15),
+    'void': (void, 5.49, 0.037),
+    'wrong': (wrong, 0.607, 0.27),
 }
 
 
@@ -325,7 +343,7 @@ def main():
         for name in names:
             build, sec, rms = SOUNDS[name]
             # A plucked string's sharp edges swell when packed as mp3: more headroom.
-            data = loudness(build(sec, random.Random(name)), rms, 0.7 if name == 'string' else 0.9)
+            data = loudness(build(sec, random.Random(name)), rms, 0.6 if name == 'string' else 0.9)
             path = os.path.join(tmp, name + '.wav')
             with wave.open(path, 'wb') as w:
                 w.setnchannels(1)
