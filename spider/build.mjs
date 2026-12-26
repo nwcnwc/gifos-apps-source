@@ -1,5 +1,5 @@
 // Pack apps/spider/ into site/apps/spider/spider.gif.
-import { spiderIcon, screenshotPng } from './icon.mjs';
+import { spiderIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -114,8 +114,6 @@ for (const [n, s] of Object.entries(files)) {
   console.log('spider deal: 54 on table, 50 in stock');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath) || process.env.REWRITE_SHOT) writeFileSync(shotPath, screenshotPng());
 const bytes = await gif.encode(files, { preview: spiderIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'spider', 'spider.gif');
 mkdirSync(dirname(out), { recursive: true });
