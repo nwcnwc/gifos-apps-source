@@ -13,9 +13,10 @@ style.css       serika-dark variables; themes swap the variables
 engine.js       word gen, punctuation, quotes, key handling, WPM / acc
 net.js          race — each racer writes their own row; host writes the seed
 app.js          UI, history, themes, command line
-vendor/data.js  english + english 1k + 82 quotes, pinned from upstream
+vendor/data.js  english + english 1k from upstream; 82 public domain quotes
 vendor/COPYING.txt  GNU GPL-3.0 (rides inside the GIF)
 icon.mjs        caret typing "the lazy", then 87 wpm
+tools/quotes.py cuts the quotes out of public domain books
 tools/shoot.js  Playwright mid-test screenshot.png (real window)
 build.mjs       packs site/apps/monkeytype/monkeytype.gif + cover.jpg
 ```
@@ -23,8 +24,8 @@ build.mjs       packs site/apps/monkeytype/monkeytype.gif + cover.jpg
 ## Why this can run as a GifOS app
 
 Upstream is an account site with hundreds of languages, webfonts, and a
-backend. The sandbox has no network and no localStorage. Word lists and a
-quote subset ride in the GIF. History is a private collection. A race is the
+backend. The sandbox has no network and no localStorage. Word lists and
+quotes ride in the GIF. History is a private collection. A race is the
 same seed on every client, live rows in `players`.
 
 ## capabilities
@@ -47,5 +48,11 @@ node apps/monkeytype/build.mjs        # -> site/apps/monkeytype/{monkeytype.gif,
 ## Licence
 
 GPL-3.0, Miodec / monkeytype contributors. The notice is packed **inside the
-GIF** as `COPYING.txt`. Word lists and quotes are from the pinned upstream
+GIF** as `COPYING.txt`. Word lists are from the pinned upstream
 commit in `vendor/UPSTREAM.txt`.
+
+## Quotes
+
+Every quote is from a book first published before 1931 by an author who died
+before 1955, cut from the Project Gutenberg text. Each one in `vendor/data.js`
+carries its `author`, `work` and `link`.
