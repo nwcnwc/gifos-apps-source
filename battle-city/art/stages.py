@@ -2,7 +2,7 @@
 """Draws our own 35 stages and writes ../stages.js. Every stage is a few shapes mirrored left to right (or turned half round), the
 materials get harder as the stages go on, and each is checked: the four starting places are free and lead to the eagle.
     python3 art/stages.py [sheet.png]"""
-import json, os, random, sys
+import json, os, random, subprocess, sys
 N = 13; MIR = {'B5': 'Ba', 'Ba': 'B5', 'T5': 'Ta', 'Ta': 'T5'}; FLIP = {'B3': 'Bc', 'Bc': 'B3', 'T3': 'Tc', 'Tc': 'T3'}
 HOME = {(11, 5): 'B8', (11, 6): 'Bc', (11, 7): 'B4', (12, 5): 'Ba', (12, 6): 'E', (12, 7): 'B5'}
 FREE = {(0, 0), (0, 6), (0, 12), (12, 4), (12, 8), (11, 4), (11, 8), (1, 0), (1, 12), (1, 6), (12, 3), (12, 9), (12, 2), (12, 10)}
@@ -44,16 +44,18 @@ def bots(k):
     n = {'armor': k * 8 // 34 + (k % 3 == 2), 'power': min(7, k // 4), 'fast': 2 + (k * 3) % 5}; rest = 20 - sum(n.values()); order = [('basic', rest)] + [(t, n[t]) for t in (('fast', 'power', 'armor') if k % 2 == 0 else ('armor', 'fast', 'power'))]
     if k % 4 == 3: order = order[1:] + order[:1]
     return ['%d*%s' % (c, t) for t, c in order if c > 0]
-out = []; seed = 27000
-SKIP = set(json.loads(os.environ.get('SKIP', '[]')))
-for k in range(35):
-    while True:
-        seed += 1
-        if seed in SKIP: continue
-        g = make(seed, k)
-        if ok(g): break
-    out.append({'name': str(k + 1), 'difficulty': 1 + k * 3 // 34, 'map': [''.join('%-3s' % c for c in r) for r in g], 'bots': bots(k), 'seed': seed})
+def stage(k, seed): return {'name': str(k + 1), 'difficulty': 1 + k * 3 // 34, 'map': [''.join('%-3s' % c for c in r) for r in make(seed, k)], 'bots': bots(k), 'seed': seed}
 here = os.path.dirname(os.path.abspath(__file__))
+# Of twelve candidates for every stage the one is taken whose eagle, undefended, stands nearest to the time wanted: 24 seconds at first, 14 at the end.
+out = []; seed = 27000
+for k in range(35):
+    c = []
+    while len(c) < 12:
+        seed += 1
+        if ok(make(seed, k)): c.append(stage(k, seed))
+    t = json.loads(subprocess.run(['node', os.path.join(here, 'weigh.mjs')], input=json.dumps(c), capture_output=True, text=True, check=True).stdout)
+    want = 24 - 10 * k / 34; n = min(range(12), key=lambda i: abs(t[i] - want)); c[n]['stands'] = round(t[n]); out.append(c[n])
+print('the eagle stands', [s['stands'] for s in out], 'seconds')
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw
     S = 12; im = Image.new('RGB', (7 * (13 * S + 14), 5 * (13 * S + 26)), '#333'); d = ImageDraw.Draw(im); COL = dict(B='#b5582a', T='#c8ccd2', R='#2f6fd0', F='#3b8f3a', S='#e6eef5', E='#ffd34d')
@@ -67,5 +69,5 @@ if len(sys.argv) > 1:
                 for q in range(4):
                     if bits >> q & 1 or v[0] in 'RFSE': d.rectangle((x0 + c * S + (q & 1) * S // 2, y0 + r * S + (q >> 1) * S // 2, x0 + c * S + (q & 1) * S // 2 + S // 2 - 1, y0 + r * S + (q >> 1) * S // 2 + S // 2 - 1), fill=COL[v[0]])
     im.save(sys.argv[1])
-for s in out: del s['seed']
+for s in out: del s['seed'], s['stands']
 open(os.path.join(here, '..', 'stages.js'), 'w').write('/* Our own 35 stages, drawn by art/stages.py; change them there. */\n(function(root){\n\'use strict\';\nroot.BC_STAGES = ' + json.dumps(out, separators=(',', ':')) + ';\n})(typeof globalThis !== \'undefined\' ? globalThis : this);\n')
