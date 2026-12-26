@@ -30,4 +30,4 @@ First to find it wins. If you both get there, fewer guesses wins; a tie on guess
 
 Dark mode, difficulty, streaks, and the solo game in progress live in this file. A live match is the room, not the file.
 
-Unofficial port of [Word Master](https://github.com/octokatherine/word-master) by octokatherine.
+Unofficial port of [Word Master](https://github.com/octokatherine/word-master) by octokatherine. The word lists come from [SCOWL](http://wordlist.aspell.net/), Copyright 2000-2018 by Kevin Atkinson; its notice travels with the app.
