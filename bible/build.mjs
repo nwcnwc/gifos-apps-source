@@ -124,7 +124,7 @@ const manifest = JSON.parse(read('manifest.json'));
 }
 
 // ---- the walls ----------------------------------------------------------
-const SCRIPTS = ['js/container.js', 'js/pack.js', 'js/render.js', 'js/library.js', 'js/refs.js',
+const SCRIPTS = ['copy.js', 'js/container.js', 'js/pack.js', 'js/render.js', 'js/library.js', 'js/refs.js',
                  'js/versify.js', 'js/store.js', 'js/catalog.js',
                  'js/packs-builtin.js', 'js/packs-sealed.js', 'js/helps.js', 'js/lexicon.js',
                  'js/apparatus.js', 'js/reader.js', 'js/reader2.js',
@@ -135,7 +135,7 @@ const files = {
   'index.html': read('index.html'),
   'style.css': read('style.css'),
 };
-for (const s of SCRIPTS) files[s] = read(s);
+for (const s of SCRIPTS) files[s] = read(s === 'copy.js' ? '../shared/copy.js' : s);
 {
   const helpMd = read('help.md');
   if (helpMd.trim().length < 400) throw new Error('help.md is too short — OS Help needs a real guide');
