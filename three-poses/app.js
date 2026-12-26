@@ -44,6 +44,7 @@
     if (!party.ok) { show('lobby'); setNow(T('party.needsNewer')); $('startBtn').hidden = true; return; }
     if (!b) { show('lobby'); renderLobby(); bar(); strip(); return; }
     keeper.step();
+    UI.top((b.phase === 'lobby' || b.phase === 'over' ? b.phase : b.phase + (b.turn ? b.turn.key : '')) + b.gid, [$('lobby'), $('turn'), $('over')]);
     // the menu never stays open into the next step: it would lie over what the clock is running on
     var at = b.phase + '|' + (b.turn ? b.turn.key + b.turn.k : '');
     if (mem.at !== at) { if (mem.at) UI.closeSheet(); mem.at = at; }
@@ -89,7 +90,7 @@
     // "Open full screen" only where that helps: it covers the faces, so not while a guesser has nothing to do but look
     var t = b && b.turn, ready = t && b.phase === 'ready' && t.actor === me && $('goBtn') && !$('goBtn').disabled;
     document.body.classList.toggle('tp-strip-look', !!(t && b.phase !== 'over') || !!(b && b.phase === 'lobby' && $('startBtn').disabled));
-    UI.strip({ choice: ready ? [{ label: T('ready.go'), onTap: function () { keeper.go(); play('tap'); } }] : null, who: mem.who || T('app.name'), todo: mem.todo || mem.now, msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0 });
+    UI.strip({ choice: ready ? [{ label: T('ready.go'), onTap: function () { keeper.go(); play('tap'); } }] : null, who: mem.who || T('app.name'), todo: mem.todo || mem.now, msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0, open: false });
   }
 
   // ---------------------------------------------------------------- the table before a game ----
@@ -108,7 +109,7 @@
       x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $('lapsRow').hidden = !b || !view.seated;
-    $('faces').hidden = !b; $('stageAsk').hidden = !stage.on;
+    $('faces').hidden = !b; $('stageAsk').hidden = small || !stage.on;
     $('english').hidden = Party.lang().indexOf('en') === 0;
     $('startBtn').hidden = false;
     $('startBtn').disabled = !b || !view.seated || need > 0;
@@ -124,7 +125,7 @@
   // ---------------------------------------------------------------- one turn ----
   // The three frames: which pose is on, what a right word is worth there.
   function frames(t, mine) {
-    var s = '', i, set = ART.SETS[(t.no - 1) % ART.SETS.length], ph = b.phase, w = TP.window(b), cls, tag;
+    var s = '', i, ph = b.phase, w = TP.window(b), cls, tag;
     for (i = 1; i <= TP.POSES; i++) {
       cls = 'frame f' + i; tag = '';
       if (i < t.k || (i === t.k && ph !== 'move')) cls += ' on';
@@ -132,7 +133,7 @@
       if (i === t.k && ph === 'hold') { cls += ' live'; tag = T('frame.hold'); }
       else if (i === t.k && ph === 'move') tag = T('frame.next');
       else if (!mine && i === w) tag = T('frame.tap');
-      s += '<div class="' + cls + '"><i class="pts">' + esc(T('frame.pts', { n: TP.worth(i) })) + '</i>' + ART.svg(set[i - 1]) + '<b>' + esc(T('frame.pose', { n: i })) + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</b></div>';
+      s += '<div class="' + cls + '"><i class="pts">' + esc(T('frame.pts', { n: TP.worth(i) })) + '</i><span class="no" aria-hidden="true">' + i + '</span><b>' + esc(T('frame.pose', { n: i })) + (tag ? '<em>' + esc(tag) + '</em>' : '') + '</b></div>';
     }
     return s;
   }
@@ -142,7 +143,7 @@
     var out = '', list = TP.words(t.board), can = !keeper.cannotTap(), i, cls, off;
     for (i = 0; i < list.length; i++) {
       off = has(t.out, i); cls = 'w' + (off ? ' played' : '') + (my === i ? ' mine' : '');
-      out += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (can && !off ? '' : ' disabled') + ' aria-pressed="' + (my === i) + '"' + (off ? ' aria-label="' + esc(T('words.played', { word: list[i] })) + '"' : '') + '>' + (my === i ? '<i>\u2713</i>' : '') + '<span>' + esc(list[i]) + '</span></button>';
+      out += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (can && !off ? '' : ' disabled') + ' aria-pressed="' + (my === i) + '"' + (off ? ' aria-label="' + esc(T('words.played', { word: list[i] })) + '"' : '') + '>' + (my === i ? '<i>\u2713' + (keeper.isSure() ? '\u2713' : '') + ' ' + TP.worth(keeper.since()) + '</i>' : '') + '<span>' + esc(list[i]) + '</span></button>';
     }
     return '<div class="tbar" aria-hidden="true"><i><u id="tb1"></u></i><i><u id="tb2"></u></i><i><u id="tb3"></u></i></div>' + out;
   }
@@ -187,7 +188,7 @@
       else if (ph === 'open') now = T('open.wait');
       else if (!win) now = T('now.watch', { name: who });
       else if (my !== null && slow()) now = T('now.sending');
-      else if (my !== null) now = T('now.kept', { word: list[my], n: TP.worth(n) });
+      else if (my !== null) now = T(keeper.isSure() ? 'now.sure' : 'now.kept', { word: list[my], n: TP.worth(n) });
       else if (keeper.lostTaps()) now = T('now.again');
       else now = T(ph === 'last' ? 'now.lastCall' : 'now.tap', { n: TP.worth(win) });
     } else if (ph === 'show') {
@@ -196,7 +197,7 @@
         esc(T('show.actor', { name: who, n: t.gain ? t.gain[act] | 0 : 0 })) + (t.early ? ' <em>' + esc(T('show.early')) + '</em>' : '') + '</p></div>' + results(t, list);
       if (keeper.warn === 'mine') now = T('warn.mine');
       else if (keeper.warn) now = T('warn.' + keeper.warn);
-      else if (mine) now = right ? T('show.mine', { n: right }) : T('show.mineNone');
+      else if (mine) now = right ? T('show.mine', { n: right }) + ' +' + (got | 0) : T('show.mineNone');
       else if (late) now = lateLine();
       else if (got === null && keeper.choice() !== null) now = T('show.late', { word: said });
       else if (got === null) now = T('show.none', { word: said });
@@ -255,7 +256,7 @@
   // ---------------------------------------------------------------- the final score ----
   function renderOver() {
     var rows = TP.standing(b), top = rows.filter(function (r) { return r.rank === 1; }), here = hereIds().length;
-    var head = b.note === 'few' ? T('over.few') : b.note === 'ended' ? T('over.ended') : '';
+    var head = b.note === 'few' ? T('over.few') : b.note === 'ended' ? (b.endedBy ? T('over.endedBy', { name: name(b.endedBy) }) : T('over.ended')) : '';
     var mineTop = top.some(function (r) { return r.id === me; }) && top[0] && top[0].pts > 0, mo = TP.moments(b);
     var win = !rows.length ? '' : top.length === 1 ? T('over.wins', { name: name(top[0].id) }) : T('over.tie', { names: top.map(function (r) { return name(r.id); }).join(', ') });
     html('winner', ART.svg('cheer') + '<div>' + (head ? '<p class="note">' + esc(head) + '</p>' : '') + '<small>' + esc(T('over.title')) + '</small><h2>' + esc(win) + '</h2></div>');
@@ -271,14 +272,16 @@
       (mo.miss ? moment(1, 'shy', T('moment.miss'), T('moment.miss.line', { who: name(mo.miss.by), name: name(mo.miss.a), word: TP.wordAt(mo.miss.w), wrong: TP.wordAt(mo.miss.m) })) : ''));
     $('over').classList.toggle('many', rows.length > 5);
     $('againBtn').disabled = !view.seated || here < TP.MIN;
-    mem.who = T('over.title'); mem.todo = win;
+    mem.who = win; mem.todo = rows.slice(0, 5).map(function (r) { return name(r.id) + ' ' + r.pts; }).join(' \u00b7 ');
     setNow(!view.seated ? T('party.youWatch') : here < TP.MIN ? T('party.needs', { n: TP.MIN - here }) : mineTop && !b.note ? T(top.length > 1 ? 'over.youTie' : 'over.youWin') : T('over.now'));
     once('ov' + b.gid, function () { if (rows.length && !b.note) { play('win'); Party.confetti({ colors: CONFETTI }); } });
   }
 
   // ---------------------------------------------------------------- the Stage ----
   // The meeting decides who stands on its Stage; this app may ask for one person. Each copy tells the table its own
-  // meeting id, and every copy asks for the same person: the actor, until the taps are closed.
+  // meeting id, and every copy asks for the same person: the actor, until the taps are closed. Not on a phone: the Stage is
+  // no larger there than the picture among the others, and the meeting's question would lie over the words.
+  var small = Math.min(screen.width, screen.height) < 600;
   function stageMid() { var r = b && b.turn && TP.holders(b).length ? party.get('stage', 'mid:' + b.turn.actor) : null; return r && typeof r.m === 'string' ? r.m.slice(0, 80) : ''; }
   function stageLine() {
     var mid = stageMid();
@@ -286,7 +289,7 @@
   }
   function stagePoll() {
     var g = window.gifos;
-    if (!g || !g.stage || !g.stage.state || !party.ok) return;
+    if (small || !g || !g.stage || !g.stage.state || !party.ok) return;
     g.stage.state().then(stageTake).catch(function () { stage.on = false; });
   }
   function stageTake(st) {
@@ -296,6 +299,7 @@
     if (was !== stage.on + '|' + stage.staged.join() && b && b.phase === 'ready') render();
   }
   function stageWant() {
+    if (small) return;
     var g = window.gifos, mid = stageMid(), key = (mid && b.turn ? b.turn.key : '') + '|' + mid;
     // The meeting asks each person once whether this app may put them on the Stage, at the app's first request. So the
     // first request is an empty one, on the first screen: asked in the middle of a turn, it would cover the words.
@@ -359,8 +363,12 @@
     $('lobbyBtn').onclick = function () { party.send({ t: 'lobby' }); };
     $('lapsSeg').addEventListener('click', function (e) { var x = e.target.closest('button'); if (x) { play('tap'); party.send({ t: 'laps', v: +x.getAttribute('data-v') }); } });
     $('words').addEventListener('click', function (e) {
-      var x = e.target.closest('.w'); if (!x || x.disabled) return;
-      if (keeper.tap(+x.getAttribute('data-i'))) { play('tap'); render(); }
+      var x = e.target.closest('.w');
+      if ((!x || x.disabled) && b && b.phase !== 'open' && keeper.cannotTap() === 'phase' && keeper.dealt()) UI.toast(T('words.wait'));
+      if (!x || x.disabled) return;
+      if (keeper.tap(+x.getAttribute('data-i'))) { mem.tapAt = Date.now(); play('tap'); render(); }
+      // the same word again: sure. A double tap by accident is not.
+      else if (+x.getAttribute('data-i') === keeper.choice() && Date.now() - mem.tapAt > 800 && keeper.sure()) { play('good'); render(); }
     });
     $('turn').addEventListener('click', function (e) {
       var x = e.target.closest('button'); if (!x) return;

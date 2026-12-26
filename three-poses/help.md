@@ -4,7 +4,7 @@ A game of frozen poses for a meeting. One player gets a **secret word** and show
 
 ## Who plays
 
-Everyone in the meeting who opens Three Poses sits at the table. Nobody types a name and there is no code; your name is your meeting name. It takes **3 to 12 players** and is best with four or more. With three or four players everyone poses twice, with more everyone poses once. The table can change that before the start.
+Everyone in the meeting who opens Three Poses sits at the table. Nobody types a name and there is no code; your name is your meeting name. It takes **3 to 12 players** and is best with four or more. With three players everyone poses twice, with more everyone poses once. The table can change that before the start.
 
 People who arrive during a turn **watch it** and play from the **next turn**. Someone who leaves never holds the game up. **Watch instead** (on the first screen and in the menu) gives up your seat without closing the game; **Sit down again** takes one back.
 
@@ -18,9 +18,9 @@ Rather not be seen? Keep the camera on, point it at something else, and tap **Wa
 
 ## Your turn to pose
 
-1. **You step onto the Stage**, so everyone sees you large. The meeting asks everyone once, on the first screen, whether the game may do that; you can say no, and then the others look for your picture. When you step up the meeting may open a window that shows your picture: check that it holds you from the waist up, then close it.
-2. **Sit back** until your head, arms and waist are in the picture. Every word can be posed sitting down.
-3. **Not a word, not a sound.** Tap **I'm in the picture**.
+1. On a computer **you step onto the Stage**, so everyone there sees you large. A phone does not do this: its Stage is no larger than the other pictures. The meeting asks everyone once, on the first screen, whether the game may do that; you can say no, and then the others look for your picture. When you step up the meeting may open a window that shows your picture: check that it holds you from the waist up, then close it.
+2. **Pose from the belt up, with your hands close to your face.** Phones cut off the edges of your picture. Every word can be posed sitting down.
+3. **Not a word, not a sound.** Tap **I'm in the picture** within 25 seconds, or the next player poses.
 
 You see your word and have 8 seconds to plan. Then three times: **4 seconds to get into a pose, 8 seconds to hold it**. Do not move while you hold. A rising sound means *freeze*, a falling sound means *move*, and three ticks count down to each, so you do not have to look at the screen.
 
@@ -30,13 +30,15 @@ The game cannot see your camera or hear your microphone. It trusts you to freeze
 
 ## Guessing
 
-Twelve words of one kind are on your screen: sports, animals, jobs. When a pose is held, **tap a word**. You may change your mind until the end; **your last choice carries forward** from pose to pose. What you tapped stays hidden until all three poses are over.
+Twelve words of one kind are on your screen: sports, animals, jobs. When a pose is held, **tap a word**. You may change your mind until the end; **your last choice carries forward** from pose to pose. What you tapped stays hidden until the word comes out.
+
+**Sure? Tap your word again.** When everyone is sure, the word comes out at once and nobody waits for the other poses. Another tap takes it back.
 
 A crossed-out word has already been played tonight. It is not the answer.
 
-On a phone the game in full screen covers the faces. Tap the **shrink button** at the top to see the person who poses: the twelve words come with you.
+On a phone the game in full screen covers the faces. **Leave full screen** to see the person who poses: the twelve words come with you.
 
-On a phone in a meeting the game first shows as a narrow strip. While someone poses, the strip holds the twelve words, so you can watch the faces and tap without opening the game full screen. The thin bar on top is the time of the three poses.
+On a phone in a meeting the game first shows as a narrow strip. While someone poses, the strip holds the twelve words, so you can watch the faces and tap without opening the game full screen. The thin bar on top is the time of the three poses, and the number on your word is what it is worth.
 
 ## The points
 

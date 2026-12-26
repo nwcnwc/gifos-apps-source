@@ -23,12 +23,13 @@ test.js        node tests: the content, the points, whole games on a simulated t
 
 ## The rules
 
-- 3 to 12 players, best with four or more. Three or four players pose twice each, more pose once (the table can choose).
-- **A turn.** The actor gets into the picture and taps **I'm in the picture** (30 s, then the turn starts by itself).
+- 3 to 12 players, best with four or more. Three players pose twice each, more pose once (the table can choose).
+- **A turn.** The actor gets into the picture and taps **I'm in the picture** (who does not within 25 s is skipped).
   They see the word and plan for 8 s while the others read the board. Then three times: 4 s to get into a pose, 8 s to
   hold it. After the third pose there are 4 s for the last taps.
 - **The taps.** A guesser may tap from the moment a pose is held until the next one is held, and change their mind at any
-  time. The last choice carries forward.
+  time. The last choice carries forward. A second tap on the same word says "sure". When every guesser here is sure, the
+  word comes out at once; another tap takes it back. It shows the others that somebody is sure, never of what.
 - **Points.** The right word kept from pose 1, 2 or 3 to the end: 3, 2 or 1. Leaving it and coming back counts from the
   return. The actor: 1 for each guesser who ends on the right word, and 2 more if somebody had it at pose 1, even if that
   person let it go later.
@@ -144,7 +145,8 @@ This holds for a device that was at the table, awake and connected at the time.
 - **A device that loses its line for longer than about 8 s** may carry on the game by itself. When it is back, one of the two
   games gives way, and a device can then show a score warning although nobody cheated.
 - The words are English only. The other four languages say so on the first screen.
-- The game asks the meeting to put the actor on its Stage. The actor can say no, and some meetings have no Stage: then the
+- On a computer the game asks the meeting to put the actor on its Stage; on a phone it does not, because the picture is no
+  larger there and the meeting's question would lie over the words. So an actor on a phone is seen among the others. The actor can say no, and some meetings have no Stage: then the
   others find the actor among the pictures.
 - **A phone in full screen shows the game and no faces.** The game says so to a guesser and names the way back to the strip,
   which holds the twelve words under the pictures.

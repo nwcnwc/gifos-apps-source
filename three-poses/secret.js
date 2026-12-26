@@ -288,6 +288,14 @@
     this.p.send(this.stale(t, v.me) ? { t: 'pick', key: t.key, k: TP.window(v.board), c: a.c, fresh: 1 } : { t: 'pick', key: t.key, k: TP.window(v.board), c: a.c });
     return true;
   };
+  // I am sure of my word: nobody has to wait for me.
+  A.isSure = function () { var t = this.turn(); return !!(t && t.sure && t.sure[this.p.view().me]); };
+  A.sure = function () {
+    var t = this.turn();
+    if (this.cannotTap() || this.choice() === null || !this.heard() || this.isSure()) return false;
+    this.p.send({ t: 'sure', key: t.key });
+    return true;
+  };
   // My choice now (0..11), or null. It is my last tap, whether or not the board has it yet.
   A.choice = function () { var t = this.turn(), l = t && this.taps[t.key]; return l && l.length ? l[l.length - 1].v : null; };
   // Since which pose have I held my choice? 0 when I have none. Taps still on their way count for the pose of now.

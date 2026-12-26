@@ -6,7 +6,8 @@
 //               a commitment before anyone adds randomness, so only the actor's device can work the word out and the
 //               actor cannot choose it.
 //   The picks   a guesser may tap a word from the moment a pose is held until the next pose is held. Each tap travels
-//               as a commitment, so nobody can copy a neighbour. The last choice carries forward to the next pose.
+//               as a commitment, so nobody can copy a neighbour. The last choice carries forward to the next pose. A guesser who is
+//               sure says so (a second tap on the same word); when everyone is, the word comes out at once.
 (function (root) {
   'use strict';
   var Party = root.Party, S = Party.secrets, U = Party.util;
@@ -14,7 +15,7 @@
 
   TP.MIN = 3; TP.MAX = 12;
   TP.POSES = 3;
-  TP.READY_MS = 30000;       // the actor steps up and gets into the picture
+  TP.READY_MS = 25000;       // the actor steps up and gets into the picture; who does not is skipped
   TP.LOOK_MS = 8000;         // the actor reads the word and plans; the others read the board
   TP.MOVE_MS = 4000;         // time to get into a pose
   TP.HOLD_MS = 8000;         // the pose is held: no moving, no talking
@@ -28,7 +29,7 @@
   TP.boards = function () { return (root.PARTY_CONTENT && root.PARTY_CONTENT.boards) || []; };
   TP.words = function (i) { var b = TP.boards()[i]; return b ? b.words.map(function (w) { return w.t; }) : []; };
   TP.wordNo = function (board, i) { return board * 12 + i; };          // one number for every word of every board
-  TP.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : (n <= 4 ? 2 : 1); };
+  TP.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : (n <= 3 ? 2 : 1); };
   // Which pose a tap counts for right now: 1, 2, 3, or 0 when no pose has been seen yet or the taps are closed.
   TP.window = function (b) {
     var t = b && b.turn;
@@ -130,7 +131,7 @@
     var ids = hereIds(ctx).slice(0, TP.MAX);
     if (ids.length < TP.MIN) return b;
     b.gid = (b.gid | 0) + 1;
-    b.players = ids; b.scores = {}; b.held = {}; b.stats = {}; b.no = 0; b.note = null; b.turn = null; b.log = [];
+    b.players = ids; b.scores = {}; b.held = {}; b.stats = {}; b.no = 0; b.note = null; b.endedBy = null; b.turn = null; b.log = [];
     b.laps = TP.lapsFor(ids.length, b.cfg);
     ids.forEach(function (id) { b.scores[id] = 0; b.held[id] = 0; stat(b, id); });
     return openTurn(b, ctx);
@@ -150,7 +151,7 @@
     if (!can.length) return over(b, null);
     b.no = (b.no | 0) + 1;
     b.turn = { no: b.no, key: b.gid + '.' + b.no, actor: Party.rounds.next(b.held, can, last), commit: null, seeds: {}, pub: null,
-      board: null, out: [], k: 0, picks: {}, opened: {}, rv: null, target: null, gain: null, early: false, objected: [], end: null };
+      board: null, out: [], k: 0, picks: {}, sure: {}, opened: {}, rv: null, target: null, gain: null, early: false, objected: [], end: null };
     b.phase = 'ready';
     return clock(b, 'ready', TP.READY_MS);
   }
@@ -197,6 +198,12 @@
     if (!t.rv || !Object.keys(t.picks).every(function (id) { return t.opened[id] || here.indexOf(id) < 0; })) return b;
     return score(b);
   }
+  // Every guesser here is sure: nobody waits for the poses that are left.
+  function maybeSure(b, ctx) {
+    var g = guessers(b, ctx);
+    if (!TP.window(b) || !g.length || !g.every(function (id) { return b.turn.sure[id]; })) return b;
+    b.phase = 'open'; return clock(b, 'open', TP.OPEN_MS);
+  }
   function str(x, min, max) { return typeof x === 'string' && x.length >= min && x.length <= max; }
 
   TP.reduce = function (b, ev, ctx) {
@@ -216,19 +223,20 @@
       case 'lobby':
         if (b.phase === 'over' && ctx.seated(from)) { b.phase = 'lobby'; b.turn = null; delete b.clock; }
         return b;
-      case 'end': return idle || (b.players || []).indexOf(from) < 0 || !ctx.seated(from) ? b : over(b, 'ended');
+      case 'end': return idle || (b.players || []).indexOf(from) < 0 || !ctx.seated(from) ? b : (b.endedBy = from, over(b, 'ended'));
     }
     if (idle || !t) return b;
     if (ev.t === '@people' || ev.t === '@away') {
       names(b, ctx);
       if ((!ctx.seated(t.actor) || (ev.t === '@away' && ev.id === t.actor)) && TP.holders(b).length) return voidTurn(b, 'left');
       if (BEFORE_OPEN.indexOf(b.phase) >= 0 && !guessers(b, ctx).length) return voidTurn(b, 'alone');
-      return b.phase === 'open' ? maybeScore(b, ctx) : b;
+      return b.phase === 'open' ? maybeScore(b, ctx) : maybeSure(b, ctx);
     }
     if (ev.t === '@time') {
       if (BEFORE_OPEN.indexOf(b.phase) >= 0 && !guessers(b, ctx).length) return voidTurn(b, 'alone');
       switch (b.phase) {
-        case 'ready': return t.commit && Object.keys(t.seeds).length ? openLook(b) : voidTurn(b, 'nodeal');
+        // everything was ready and the actor did not press: the next one. A deal that hangs on one guesser's device goes on.
+        case 'ready': return TP.dealDone(t, guessers(b, ctx)) ? voidTurn(b, 'noshow') : t.commit && Object.keys(t.seeds).length ? openLook(b) : voidTurn(b, 'nodeal');
         case 'look': return move(b);
         case 'move': b.phase = 'hold'; return clock(b, 'hold' + t.k + '-', TP.HOLD_MS);
         case 'hold':
@@ -258,8 +266,13 @@
         k = b.phase === 'hold' && w > 1 && ev.k === w - 1 && ctx.msLeft > TP.HOLD_MS - TP.GRACE_MS && !(t.picks[from] && t.picks[from][w]) ? w - 1 : w;
         // fresh: "forget my earlier taps". A page that was reloaded cannot open those any more. It only costs points.
         if (!t.picks[from] || ev.fresh === 1) t.picks[from] = {};
-        t.picks[from][k] = ev.c;
+        t.picks[from][k] = ev.c; delete t.sure[from];
         return b;
+      case 'sure':
+        // "I am sure": it says nothing about the word, and the next tap takes it back
+        if (!TP.window(b) || from === t.actor || !t.picks[from] || !ctx.seated(from)) return b;
+        t.sure[from] = 1;
+        return maybeSure(b, ctx);
       case 'rv':
         if (from !== t.actor || b.phase !== 'open' || t.rv) return b;
         if (!S.checkCommit(t.commit, ev.salt, ev.nonce)) return voidTurn(b, 'badreveal');

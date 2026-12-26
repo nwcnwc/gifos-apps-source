@@ -48,7 +48,7 @@ function ok(cond, what, detail) {
   ok(r.gain.a === undefined && r.gain.actor === 3, 'struck taps count for nobody', r.gain);
   r = P({}, 5);
   ok(r.gain.actor === 0, 'nobody tapped: nobody scores');
-  ok(TP.lapsFor(3, { laps: 0 }) === 2 && TP.lapsFor(4, { laps: 0 }) === 2 && TP.lapsFor(5, { laps: 0 }) === 1 && TP.lapsFor(8, { laps: 2 }) === 2 && TP.lapsFor(3, { laps: 1 }) === 1, 'three or four players pose twice, more pose once, unless the table chose');
+  ok(TP.lapsFor(3, { laps: 0 }) === 2 && TP.lapsFor(4, { laps: 0 }) === 1 && TP.lapsFor(5, { laps: 0 }) === 1 && TP.lapsFor(8, { laps: 2 }) === 2 && TP.lapsFor(3, { laps: 1 }) === 1, 'three players pose twice, more pose once, unless the table chose');
   const n = new Array(12).fill(0); for (let i = 0; i < 3600; i++) n[TP.target('nonce' + i, 'pub', [])]++;
   ok(n.every((x) => x > 210 && x < 390), 'the draw takes each of the twelve words about equally often', n);
   ok([...Array(300).keys()].every((i) => [2, 7].indexOf(TP.target('n' + i, 'p', [2, 7])) < 0), 'a crossed-out word is never drawn');
@@ -143,20 +143,46 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
   ok(sim.board('a').scores.a === 0 && Object.values(sim.board('a').shown).every((n) => n === 1) && Object.keys(sim.board('a').shown).length === 5, 'play again: a fresh score, and a board nobody has seen tonight');
 }
 
+// ---- everybody is sure: nobody waits for the poses that are left ----
+{
+  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000);
+  sim.plan = { a: [], b: [], c: [], d: [] };
+  sim.p('a').send({ t: 'start' }); sim.until(() => sim.phase('b', 'hold'), 400); sim.step(500);
+  const t = sim.board('a').turn, w = sim.bot('a').word().i, wrong = [0, 1, 2].find((i) => i !== w && t.out.indexOf(i) < 0);
+  ok(!sim.bot('b').sure(), 'nobody can be sure without a word');
+  sim.p('b').send({ t: 'sure', key: t.key }); sim.step(400);
+  ok(!sim.board('a').turn.sure.b, 'and a changed copy that says so is refused');
+  sim.bot('b').tap(w); sim.bot('c').tap(wrong); sim.bot('d').tap(w); sim.step(500);
+  sim.bot('b').sure(); sim.bot('c').sure(); sim.p('a').send({ t: 'sure', key: t.key }); sim.step(600);
+  ok(sim.phase('d', 'hold') && Object.keys(sim.board('d').turn.sure).sort().join() === 'b,c', 'two of three are sure: the pose goes on for the third; the actor has no say');
+  sim.bot('c').tap(w); sim.step(500);
+  ok(!sim.board('d').turn.sure.c, 'another word takes it back');
+  sim.bot('c').sure(); sim.bot('d').sure();
+  ok(sim.until(() => sim.phase('d', 'show'), 30) && sim.board('b').turn.k === 1, 'all three are sure: the word comes out at once, after the first pose');
+  const g = sim.board('c').turn.gain;
+  ok(g.a === 5 && g.b === 3 && g.c === 3 && g.d === 3 && ['a', 'b', 'c', 'd'].every((id) => !sim.bot(id).warn && !sim.bot(id).scoreWarn), 'the points are those of pose 1, and no copy raises a false alarm', g);
+  sim.until(() => sim.board('a').turn.no === 2 && sim.phase('a', 'hold'), 400); sim.step(300);
+  const t2 = sim.board('a').turn, x = [0, 1].find((i) => t2.out.indexOf(i) < 0);
+  sim.bot('a').tap(x); sim.bot('c').tap(x); sim.step(400); sim.bot('a').sure(); sim.bot('c').sure(); sim.step(400);
+  const held = sim.phase('a', 'hold'); sim.leave('d');
+  ok(held && sim.until(() => sim.phase('a', 'show'), 30), 'the one who was not sure leaves: the others do not wait any longer');
+}
+
 // ---- the clock: seconds per phase, nobody taps, an actor who never says ready ----
 {
   const sim = room(['a', 'b', 'c']); sim.step(3000);
-  sim.go = false; sim.plan = { b: [], c: [] };
+  sim.go = false; sim.plan = { a: [], b: [], c: [] };
   sim.p('a').send({ t: 'start' });
-  ok(sim.until(() => sim.phase('a', 'look'), 400), 'an actor who never says ready is started by the clock');
+  ok(sim.until(() => sim.phase('a', 'void'), 400) && sim.board('b').turn.end === 'noshow' && sim.until(() => sim.board('b').turn && sim.board('b').turn.no === 2, 100) && sim.board('c').turn.actor === 'b', 'an actor who never says ready is skipped after 25 s: the next player poses', sim.board('b').turn);
+  sim.go = true; sim.until(() => sim.phase('a', 'look'), 100);
   const seen = []; let last = '', since = sim.t;
   for (let i = 0; i < 700 && !sim.phase('a', 'show'); i++) { sim.step(100); const b = sim.board('a'), k = b.phase + (b.turn.k || ''); if (k !== last) { if (last) seen.push([last, Math.round((sim.t - since) / 1000)]); last = k; since = sim.t; } }
   const get = (k) => (seen.find((x) => x[0] === k) || [])[1];
   ok([1, 2, 3].every((k) => get('hold' + k) === 8 && get('move' + k) === 4), 'three poses, each held 8 s, with 4 s to move', seen);
   sim.step(300);
   const t = sim.board('b').turn;
-  ok(t.target != null && t.gain.a === 0 && Object.keys(t.opened).length === 0, 'nobody tapped: the word is shown and nobody scores', t.gain);
-  ok(sim.until(() => sim.board('a').turn && sim.board('a').turn.no === 2, 200) && sim.board('a').turn.actor === 'b', 'then the next player poses');
+  ok(t.target != null && t.gain.b === 0 && Object.keys(t.opened).length === 0, 'nobody tapped: the word is shown and nobody scores', t.gain);
+  ok(sim.until(() => sim.board('a').turn && sim.board('a').turn.no === 3, 200) && sim.board('a').turn.actor === 'c', 'then the next player poses');
 }
 
 // ---- cheats ----
@@ -279,7 +305,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
 {
   const sim = room(['a', 'b', 'c', 'd']); sim.step(3000);
   sim.plan = { b: ['r'], c: ['r'], d: ['w'] };
-  sim.p('a').send({ t: 'start' }); sim.until(() => sim.phase('a', 'hold', 3));
+  sim.p('a').send({ t: 'laps', v: 2 }); sim.p('a').send({ t: 'start' }); sim.until(() => sim.phase('a', 'hold', 3));
   const send = sim.p('b').send.bind(sim.p('b')); let held = null;
   sim.p('b').send = (e) => { if (e.t === 'open') { held = e; return; } return send(e); };
   sim.until(() => sim.phase('a', 'show'), 900);
@@ -297,7 +323,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
 
 // ---- small rules ----
 {
-  const two = room(['a', 'b']); two.step(3000); two.p('a').send({ t: 'start' }); two.step(800);
+  const two = room(['a', 'b']); two.step(3000); two.p('a').send({ t: 'laps', v: 2 }); two.p('a').send({ t: 'start' }); two.step(800);
   ok(two.phase('a', 'lobby'), 'two people cannot start: the game needs three');
   const sim = room(['a', 'b', 'c']); sim.step(3000);
   sim.bot('b').saved = { w: [0, 1, 2, 239], b: Array.from({ length: 20 }, (_, i) => (i === 0 ? 0 : 1)) }; sim.step(1200);
@@ -360,7 +386,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
     }
     return b;
   };
-  sim.step(3000); sim.plan = { a: ['w'], b: ['r'], c: ['r'], d: ['w'] }; sim.p('b').send({ t: 'start' });
+  sim.step(3000); sim.plan = { a: ['w'], b: ['r'], c: ['r'], d: ['w'] }; sim.p('b').send({ t: 'laps', v: 2 }); sim.p('b').send({ t: 'start' });
   const warns = () => ['b', 'c', 'd'].map((id) => sim.bot(id).warn);
   for (let n = 1; n <= 6; n++) {
     sim.until(() => sim.board('b').turn && sim.board('b').turn.no === n && sim.phase('b', 'ready'), 900);
@@ -402,7 +428,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
     const sim = room(['a', 'b', 'c', 'd']); sim.step(3000);
     TP.game.reduce = (b, ev, ctx) => (hold && ev.t === 'open' && ev.from === 'a' && b.turn && b.turn.no === 2 && ev.o[1].v !== b.turn.target ? b : real0(b, ev, ctx));
     sim.plan = { a: ['w'], b: ['r'], c: ['w'], d: ['r'] }; hold = true;
-    sim.p('b').send({ t: 'start' });
+    sim.p('b').send({ t: 'laps', v: 2 }); sim.p('b').send({ t: 'start' });
     sim.until(() => sim.board('b').turn && sim.board('b').turn.no === 2 && sim.phase('b', 'open') && sim.p('a').board.g.turn.rv, 1500);
     const old = sim.board('b').scores.a | 0;
     rename(sim, 'zzzzzz'); swapOwnTap(sim); sim.step(1500); TP.game.reduce = real0;
@@ -505,7 +531,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
 }
 {
   // honest: b's page reloads after it added its value, before the actor is ready, and e arrives after that
-  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.go = false; sim.p('c').send({ t: 'start' });
+  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.go = false; sim.p('c').send({ t: 'laps', v: 2 }); sim.p('c').send({ t: 'start' });
   sim.until(() => sim.board('a').turn && Object.keys(sim.board('a').turn.seeds).length === 3, 60); sim.step(1000); sim.reload('b'); sim.step(3000); sim.join('e'); sim.step(9000);
   const kinds = Object.keys(sim.tables).map((id) => sim.bot(id).alarm.kind).join();
   ok(sim.phase('e', 'ready') && kinds === ',,,,', 'a page that reloads after it added its value, and a player who arrives after that: no copy warns', kinds);
@@ -516,7 +542,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
   const odd = []; let missed = 0;
   for (const [from, to] of [['show', 'look'], ['show', 'hold'], ['void', 'look']]) {
     const sim = room(['a', 'b', 'c', 'd', 'e', 'f']), line = {}; sim.step(12000); sim.plan = { a: ['w', 'r'], b: ['r'], c: ['r'], d: ['w'], e: ['', 'r'], f: ['r'] };
-    sim.p('b').send({ t: 'start' }); sim.until(() => sim.phase('a', from === 'void' ? 'hold' : 'show'), 900); if (from === 'void') sim.leave('a');
+    sim.p('b').send({ t: 'laps', v: 2 }); sim.p('b').send({ t: 'start' }); sim.until(() => sim.phase('a', from === 'void' ? 'hold' : 'show'), 900); if (from === 'void') sim.leave('a');
     sim.until(() => sim.phase('b', from) && sim.p('b').msLeft() < 1500, 900);
     const T = sim.p('c'), seat = sim.seats.find((s) => s.id === 'c'), n = sim.board('b').turn.no;
     line.onRows = T.onRows; line.onRoom = T.onRoom; line.put = T.io.put; T.onRows = T.onRoom = T.io.put = () => {}; seat.here = 'away'; sim.pushRoom();
@@ -567,7 +593,7 @@ const wireText = (sim, to) => sim.wire.slice(0, to).map((w) => w.row.d).join('\n
 }
 {
   // a device that was asleep while a word was shown
-  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.p('a').send({ t: 'start' });
+  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.p('a').send({ t: 'laps', v: 2 }); sim.p('a').send({ t: 'start' });
   sim.until(() => sim.phase('a', 'hold', 3)); sim.freeze('c');
   sim.until(() => sim.board('a').turn.no === 2 && sim.phase('a', 'look'), 900); sim.thaw('c'); sim.step(4000);
   ok(sim.board('c').scores.b === 3 && !sim.bot('c').scoreWarn && !sim.bot('c').warn, 'a device that slept through a reveal goes on from the board and accuses nobody', [sim.board('c').scores, sim.bot('c').scoreWarn]);
