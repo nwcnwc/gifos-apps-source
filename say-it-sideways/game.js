@@ -9,13 +9,15 @@
 //             speak  the speaker says the line in that manner
 //             vote   each listener commits to one manner (a salted hash that names the listener: a copy is worth nothing)
 //             open   the speaker opens the commitment, the listeners open their votes
-//             show   every device checks all of it; a listener who was right gets 1, the speaker 1 per such listener
+//             show   every device checks all of it; a listener who was right gets 1, the first of them 1 more, the speaker 1
+//                    per listener who was right
 //   After the last speaker of a heat
 //             best   everyone who heard it taps who said it best, not themselves (a salted hash again)
 //             bopen  the votes are opened together
-//             encore the most votes: +2, and the line once more in any manner nobody was dealt. A tie shares both.
-//   A manner that was revealed is off the board for the rest of the heat, so the next speaker's manner is
-//   dealt from what is left. No dealer ever knows a manner that is not their own.
+//             encore the most votes: +2, and the line once more in any manner. A tie shares both; when every card has the same
+//                    number of votes nobody gets points for it.
+//   A manner that was revealed leaves the board and a new one takes its place, so the last speaker is as hard to read as the
+//   first. No dealer ever knows a manner that is not their own.
 (function (root) {
   'use strict';
   var Party = root.Party, S = Party.secrets;
@@ -29,6 +31,7 @@
   G.ROUNDS = [2, 4, 6];
   G.MS = { deal: 6000, readyFirst: 9000, ready: 6000, speak: 8000, vote: 12000, open: 5000, show: 7000, void: 4500, best: 10000, encore: 11000 };
   G.BEST = 2;         // points for the best performance of a heat
+  G.FIRST = 1;        // on top for the first listener who was right
   // The screens stop taking picks when the time they show is over; the scorekeeper closes this much later, so a
   // pick made in the last moment still arrives on a slow connection.
   G.GRACE = 2000;
@@ -72,7 +75,8 @@
     if (S.publicValue(t.seeds) !== t.pub) return out;
     out.m = G.card(t, t.rv.nonce);
     if (out.m < 0) return out;
-    ids = (t.ls || []).filter(function (id, i, l) { return id !== t.sp && once(id, i, l); });     // each listener once, never the speaker
+    // each listener once, never the speaker, in the order in which their picks came in
+    ids = (t.vo || []).filter(function (id) { return has(t.ls || [], id); }).concat(t.ls || []).filter(function (id, i, l) { return id !== t.sp && once(id, i, l); });
     for (i = 0; i < ids.length; i++) {
       id = ids[i]; o = t.open && t.open[id];
       if (!o || typeof t.votes[id] !== 'string' || !has(t.live, o.m) || !S.checkValue(t.votes[id], o.s, G.voteValue(t.key, id, o.m))) continue;
@@ -97,20 +101,21 @@
     });
     e.cards.forEach(function (c) { out.n = Math.max(out.n, out.by[c[0]].length); });
     if (out.n) out.win = e.cards.map(function (c) { return c[0]; }).filter(once).filter(function (id) { return out.by[id].length === out.n; });
-    if (out.n) out.entry = [e.key, e.line, e.cards.filter(function (c) { return out.win.indexOf(c[0]) >= 0; }), out.n, out.of, voters];
+    if (out.n) out.entry = [e.key, e.line, e.cards.filter(function (c) { return out.win.indexOf(c[0]) >= 0; }), out.n, out.of, voters, e.cards.length];
     return out;
   };
-  // The score follows from two logs alone. Turns: [turn key, speaker, [listeners who were right], votes opened].
-  // Best performances: [key, line, [[winner, manner]], votes each winner got, votes opened, [who voted]].
+  // The score follows from two logs alone. Turns: [turn key, speaker, [listeners who were right, the first one first], votes opened].
+  // Best performances: [key, line, [[winner, manner]], votes each winner got, votes opened, [who voted], number of cards].
+  G.allTied = function (x) { return x[2].length > 1 && x[2].length === x[6]; };
   G.tally = function (log, ids, bests) {
     var sc = {}, i, j, e;
     (ids || []).forEach(function (id) { sc[id] = 0; });
     for (i = 0; i < (log || []).length; i++) {
       e = log[i];
       sc[e[1]] = (sc[e[1]] || 0) + e[2].length;
-      for (j = 0; j < e[2].length; j++) sc[e[2][j]] = (sc[e[2][j]] || 0) + 1;
+      for (j = 0; j < e[2].length; j++) sc[e[2][j]] = (sc[e[2][j]] || 0) + 1 + (j ? 0 : G.FIRST);
     }
-    (bests || []).forEach(function (x) { x[2].forEach(function (c) { sc[c[0]] = (sc[c[0]] || 0) + G.BEST; }); });
+    (bests || []).forEach(function (x) { if (!G.allTied(x)) x[2].forEach(function (c) { sc[c[0]] = (sc[c[0]] || 0) + G.BEST; }); });
     return sc;
   };
   // Is that turn or vote still being played? Then its line is not in the log yet.
@@ -217,6 +222,22 @@
     });
     return shuffle(out, ctx.rand);
   }
+  // Every manner that was shown leaves the board; one of another sound takes its place.
+  function refill(b, ctx) {
+    var on = {}, was = {};
+    b.board.forEach(function (m) { (has(b.gone, m) ? was : on)[G.manners[m].f] = 1; });
+    b.board = b.board.map(function (m) {
+      var fams, f, list;
+      if (!has(b.gone, m)) return m;
+      fams = shuffle(G.FAMILIES, ctx.rand).filter(function (x) { return !on[x]; });
+      function fresh(x, all) { return G.manners.map(function (q, i) { return i; }).filter(function (i) { return G.manners[i].f === x && !has(b.gone, i) && (all || !has(b.usedM, i)); }); }
+      f = fams.filter(function (x) { return !was[x] && fresh(x).length; })[0] || fams.filter(function (x) { return fresh(x).length; })[0] || fams[0];
+      list = fresh(f); if (!list.length) list = fresh(f, true);
+      m = list[Math.floor(ctx.rand() * list.length)];
+      on[f] = 1; if (!has(b.usedM, m)) b.usedM.push(m);
+      return m;
+    });
+  }
   function setClock(b, name, ms) { b.clock = { id: (b.turn ? b.turn.key : 'g' + b.gid) + ':' + name, ms: ms }; }
   function over(b) { b.phase = 'over'; b.turn = null; b.best = null; delete b.clock; return b; }
   function few(b) { b.phase = 'few'; b.turn = null; b.best = null; b.redo = true; delete b.clock; return b; }
@@ -263,11 +284,12 @@
     for (i = b.at + 1; i < order.length; i++) if (ctx.here(order[i]) && ctx.seated(order[i])) break;
     if (i >= order.length) return toBest(b, ctx);
     sp = order[i];
+    refill(b, ctx);
     b.tn += 1;
     c = b.commits[sp];
     b.turn = { key: b.gid + '.' + b.round + '.' + b.heat + '.' + i + '.' + b.tn, sp: sp, first: b.at < 0, commit: c && !has(b.spent, c) ? c : null, seeds: {}, pub: null,
       live: b.board.filter(function (m) { return !has(b.gone, m); }), ls: act.filter(function (id) { return id !== sp; }),
-      votes: {}, open: {}, rv: null, m: -1, right: [], end: '', done: false };
+      votes: {}, vo: [], open: {}, rv: null, m: -1, right: [], end: '', done: false };
     b.at = i;
     delete b.commits[sp];
     b.phase = 'deal';
@@ -398,7 +420,7 @@
       case 'vote':
         if (!live || b.phase !== 'vote' || ev.key !== t.key || !has(t.ls, from) || !ctx.seated(from) || t.votes[from]) return b;
         if (!sealed(ev.c)) return b;
-        t.votes[from] = ev.c;
+        t.votes[from] = ev.c; t.vo.push(from);
         return voteDone(b, ctx);
       case 'open':
         if (!live || b.phase !== 'open' || ev.key !== t.key || !t.votes[from] || t.open[from]) return b;

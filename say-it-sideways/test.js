@@ -140,10 +140,10 @@ const wireText = (sim, from) => sim.wire.slice(from || 0).map((w) => JSON.string
   ok(secrets === 6, 'only the speaker\'s copy can work out the manner before the reveal', secrets);
   ok(leaks === 0, 'before the reveal no shared row holds the speaker\'s nonce or salt; the reveal gives the manner the speaker saw', leaks);
   ok(early === 0, 'a vote travels as a salted commitment: no row says which manner was picked before the votes are opened', early);
-  ok(JSON.stringify(sizes) === '[5,4,3,5,4,3]', 'a revealed manner leaves the board: the next speaker is dealt from what is left', sizes);
+  ok(JSON.stringify(sizes) === '[5,5,5,5,5,5]', 'a manner that was shown leaves the board and a new one takes its place: every speaker is dealt from five', sizes);
   const want = G.tally(fin.log, [], fin.bests), turnsOnly = G.tally(fin.log, ['a', 'b', 'c']);
-  ok(JSON.stringify(Object.keys(fin.scores).sort().map((k) => fin.scores[k])) === JSON.stringify(Object.keys(fin.scores).sort().map((k) => want[k] || 0)) && turnsOnly.b === 4 && turnsOnly.a === 6 && turnsOnly.c === 6, 'listener 1 if right; speaker 1 per listener who got it (b is never right: 2 x 2 as a speaker; the others 4 as listeners + 2 x 1)', turnsOnly);
-  ok(fin.bests.length === 2 && fin.bests.reduce((n, x) => n + 2 * x[2].length, 0) === Object.values(fin.scores).reduce((x, y) => x + y, 0) - 16, 'each heat has one vote for the best performance, and its winners get 2 each', [fin.bests, fin.scores]);
+  ok(JSON.stringify(Object.keys(fin.scores).sort().map((k) => fin.scores[k])) === JSON.stringify(Object.keys(fin.scores).sort().map((k) => want[k] || 0)) && turnsOnly.b === 4 && turnsOnly.a + turnsOnly.c === 12 + 6, 'listener 1 if right, 1 more for the first; speaker 1 per listener who got it (b is never right: 2 x 2 as a speaker; the others 4 each as listeners + 2 x 1, and one of them was first in each of six turns)', turnsOnly);
+  ok(fin.bests.length === 2 && fin.bests.reduce((n, x) => n + (x[2].length === 3 ? 0 : 2 * x[2].length), 0) === Object.values(fin.scores).reduce((x, y) => x + y, 0) - 22, 'each heat has one vote for the best performance, and its winners get 2 each', [fin.bests, fin.scores]);
   const aw = G.awards(fin);
   ok(aw.ear === null || aw.ear.ids.indexOf('b') < 0, 'awards come from the log', aw);
   ok(sim.warns().length === 0, 'no copy warns in an honest game', sim.warns());
@@ -439,6 +439,24 @@ const wireText = (sim, from) => sim.wire.slice(from || 0).map((w) => JSON.string
   ok(sim.warns().length === 0, 'no copy warns', sim.warns());
 }
 {
+  // the board in a heat of four: always six cards, all of different sound, and no card twice in the heat
+  const ids = ['a', 'b', 'c', 'd'], ctx = { players: ids.map((id) => ({ id, name: id, here: true })), here: () => true, seated: () => true, name: (id) => id, rand: Math.random, msLeft: 0 };
+  let bad = 0, n = 0;
+  for (let g = 0; g < 200; g++) {
+    let b = G.reduce(G.init(), { t: 'start', from: 'a' }, ctx); const seen = [];
+    for (let k = 0; k < 4; k++) {
+      n++; if (b.board.length !== 6 || new Set(b.board.map((m) => G.manners[m].f)).size !== 6 || b.board.some((m) => seen.includes(m)) || !G.dealt(b)) bad++;
+      const m = b.board[g % 6]; seen.push(m); b.gone.push(m); b.told.push([b.turn.sp, m]); b.turn.done = true; b.phase = 'show'; b = G.reduce(b, { t: '@time' }, ctx);
+    }
+  }
+  ok(n === 800 && bad === 0, 'every speaker of a heat has six cards of six different sounds, and none that was shown before', bad);
+  // the first who was right gets one more, whatever the order at the table
+  const c = S.commit(), vote = (key, id, m) => S.commitValue(G.voteValue(key, id, m)), b = G.reduce(G.init(), { t: 'start', from: 'a' }, ctx), t = b.turn;
+  t.commit = c.c; t.seeds = { x: 'r'.repeat(22) }; t.pub = S.publicValue(t.seeds); t.rv = { salt: c.salt, nonce: c.nonce };
+  const m = G.card(t, c.nonce), ls = t.ls.slice().reverse(); ls.forEach((id) => { const v = vote(t.key, id, m); t.votes[id] = v.c; t.open[id] = { m, s: v.salt }; t.vo.push(id); });
+  const j = G.judge(t); ok(j.right.join() === ls.join() && G.tally([j.entry], ids)[ls[0]] === 2 && G.tally([j.entry], ids)[ls[1]] === 1 && G.tally([j.entry], ids)[t.sp] === 3, 'the first right pick counts one more; the order is the one in which the picks came in', j.entry);
+}
+{
   // on the rules alone: a tie, a modified voter, a vote for a stranger, nobody votes, too few cards
   const ids = ['a', 'b', 'c', 'd'], gone = new Set();
   const ctx = { players: ids.map((id) => ({ id, name: id, here: true })), here: (id) => !gone.has(id), seated: (id) => ids.indexOf(id) >= 0 && !gone.has(id), name: (id) => id, rand: Math.random, msLeft: 0 };
@@ -452,6 +470,8 @@ const wireText = (sim, from) => sim.wire.slice(from || 0).map((w) => JSON.string
   ok(G.judgeBest(forged).by.c.length === 0, 'and every copy would leave such a vote out, even if the scorekeeper took it');
   ok(b.best.win.slice().sort().join() === 'a,b' && b.best.n === 1 && b.scores.a === 2 && b.scores.b === 2 && !b.scores.c, 'a tie: both are named and both get 2', [b.best.win, b.scores]);
   ok(b.clock.ms === G.MS.encore, 'there is an encore, with its own time');
+  { const e = ballot(heat(4), { a: 'b', b: 'c', c: 'd', d: 'a' });
+    ok(e.phase === 'encore' && e.best.win.length === 4 && e.best.on && Object.values(e.scores).every((n) => n === 0) && G.audit(e, {}) === '', 'one vote for everybody: no points for anybody, and one encore all together', [e.best.win, e.scores]); }
   b = G.reduce(b, { t: 'bsaid', key: b.best.key, from: 'c' }, ctx); b = G.reduce(b, { t: 'bsaid', key: b.best.key, from: 'a' }, ctx);
   ok(b.phase === 'encore', 'the encore of two waits for the second; nobody else can end it');
   const alone = JSON.parse(JSON.stringify(b));

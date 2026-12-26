@@ -59,6 +59,7 @@
       if (c && !c.by) { if (!v.seated) c.stood = true; if (b.phase !== 'deal') c.by = this.awake.at; }
       this.fixed('turn', t.key, t, ['sp', 'live', 'ls', 'commit', 'pub'], t.seeds, !!(t.rv || Object.keys(t.open).length || this.did['op' + t.key] || this.did['rv' + t.key]));
       this.seals(v, t.key, t.votes, t.open, b.phase === 'open' || t.done || !!t.rv, this.votes[t.key]);
+      if (b.phase === 'open' || t.done) this.order(t.key, t.vo || []);
       if (t.sp === me) this.speakerStep(b, t);
       else if (t.ls.indexOf(me) >= 0 && v.seated) this.listenerStep(b, t);
       if (t.done && this.once('chk' + t.key + '|' + this.past.sk)) this.check(b, t, me);
@@ -214,6 +215,13 @@
     function here(x) { return v.players.some(function (p) { return p.id === x && p.here; }); }
     for (k in votes) if (votes[k] !== was[k]) this.flag('swap');
     if (closed) for (k in was) if (!votes[k] && here(k)) this.flag('swap');
+  };
+
+  // Who was right first gets a point more, and the scorekeeper writes the order. Once the picking is closed it stays.
+  A.order = function (key, vo) {
+    var id = this.past.tb + '|' + key, was = (this.orders || (this.orders = {}))[id];
+    if (was && was.sk === this.past.sk && was.vo.join() !== vo.join()) this.flag('swap');
+    this.orders[id] = { sk: this.past.sk, vo: vo.slice() };
   };
 
   A.speakerStep = function (b, t) {

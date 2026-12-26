@@ -22,15 +22,15 @@ On a phone in a meeting the game first shows as a narrow strip under the faces. 
 2. The speaker, and only the speaker, is shown **one manner** from the board. Get ready, then tap **I am ready**.
 3. The speaker has **8 seconds** to say the line in that manner. Come close to the camera. If your meeting has a Stage, step onto it: the game cannot do that for you. Tap **Done** when you have said it (the button wakes up after a moment, so a double tap cannot end your turn).
 4. Straight after, every listener taps **one manner**. The first tap counts. Nobody sees anyone else's pick until all are opened.
-5. The card is shown at once, with who picked what. A manner that has been shown is crossed off the board for the rest of the heat.
+5. The card is shown at once, with who picked what. A manner that has been shown leaves the board and a new one takes its place.
 
 ## Who said it best?
 
-After the last speaker of a heat everyone gets 10 seconds to tap the best performance of the heat: one card for each speaker, now with the manner they had. You cannot vote for yourself, and nobody sees a vote until all are in. The most votes win **2 points** and an **encore**: the line once more, in any manner that is left on the board. Nobody guesses this time. With a tie everyone on top gets the 2 points, and the encore is said together. If nobody votes, the game simply goes on.
+After the last speaker of a heat everyone gets 10 seconds to tap the best performance of the heat: one card for each speaker, now with the manner they had. You cannot vote for yourself, and nobody sees a vote until all are in. The most votes win **2 points** and an **encore**: the line once more, any way you like. Nobody guesses this time. With a tie everyone on top gets the 2 points, and the encore is said together. If every speaker has the same number of votes, nobody gets points for it. If nobody votes, the game simply goes on.
 
 ## Points
 
-- A listener who picked the right manner gets **1**.
+- A listener who picked the right manner gets **1**. The **first** one who was right gets **1 more**.
 - The speaker gets **1 for every listener** who got it. So speak to be understood.
 - The best performance of a heat gets **2**. So do not play it too safe.
 

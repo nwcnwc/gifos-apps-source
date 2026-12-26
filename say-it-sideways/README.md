@@ -29,7 +29,8 @@ test.js        node tests: content, boards, whole games on a simulated table, le
 ## The rules
 
 - A **heat** is one line, a board of manners and up to four speakers. The board has two more manners
-  than speakers and never two of one family, so every manner on it sounds clearly different.
+  than speakers and never two of one family, so every manner on it sounds clearly different. A manner that
+  was shown leaves the board and a new one takes its place, so the last speaker is as hard to read as the first.
 - Three or four players: one heat a round. Five: four speak and one listens, in turn. Six to eight:
   two heats a round (3+3, 4+3, 4+4), each with its own line and board.
 - A **turn**: the speaker is dealt a manner (about a second), gets ready (6 s, 9 s for the first of a
@@ -39,12 +40,10 @@ test.js        node tests: content, boards, whole games on a simulated table, le
   for 7 s with who picked what.
 - **Who said it best?** After the last speaker of a heat everyone who heard it votes for one of the speakers
   (10 s, plus the same 2 s; sealed until all are in; never for themselves). The most votes get 2 points and an
-  **encore**: up to 11 s to say the line again in any manner still on the board, with nothing to guess. A tie
-  shares both. With no votes, or fewer than two speakers whose turn counted, the game goes on without it.
+  **encore**: up to 11 s to say the line again in any manner, with nothing to guess. A tie
+  shares both; when every speaker has the same number of votes there are no points, only one encore for all. With no votes, or fewer than two speakers whose turn counted, the game goes on without it.
 - "Done" takes no tap in the first 1.5 s, because it stands where "I am ready" stood.
-- A listener who was right gets 1. The speaker gets 1 for every listener who was right.
-- A manner that was shown is off the board for the rest of the heat, so the next speaker is dealt
-  from what is left.
+- A listener who was right gets 1, the first one who was right gets 1 more. The speaker gets 1 for every listener who was right.
 - A game is 2, 4 or 6 rounds. No line comes twice in one night and no manner while a fresh one is left
   in its family: the board remembers, and each device remembers for 18 hours in its own saved file.
 
@@ -120,6 +119,7 @@ the points stay on the table. That person can be asked to tap "Watch instead", o
 
 **Play with people you trust: the device that keeps the score has to be believed for the rest.** For example, it can
 
+- say that its own pick, or a friend's, came first, which is worth one point a turn;
 - choose the line, the manners on the board and who speaks when. Everybody sees them, but nobody can tell a choice from
   a draw;
 - end the picking early, and so learn a manner while others are still thinking, or hold back what somebody sent until the
@@ -148,8 +148,6 @@ show a line when the scorekeeper changes. Two modified devices that hand the sco
 - **Refusing to open.** A speaker whose device does not open the commitment spoils their own turn:
   nobody scores it. A listener who does not open a pick just has no pick.
 - **Ending the game.** Each player who was dealt in can end the game for everyone from the menu.
-- **The last speaker of a heat** is dealt from only three manners, and everyone knows which were shown
-  before. That is how the game is meant to play, not a leak.
 - **The device that shared the game** stores the rows and can drop or delay them: turns stall and end
   on their clocks, or score nothing. It cannot read a manner or a pick from them, or change one.
 - **Pretending to be someone.** Before a player's first key is seen, or while their device is away,

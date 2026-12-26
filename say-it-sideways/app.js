@@ -46,7 +46,7 @@
   // ---------------------------------------------------------------- what this device has shown tonight ----
   function noteSeen() {
     if (!b || !b.turn || b.line < 0 || !G.lines[b.line]) return;
-    var k = b.gid + '.' + b.round + '.' + b.heat, now = Date.now(), id;
+    var k = b.gid + '.' + b.round + '.' + b.heat + '.' + b.board.join(), now = Date.now(), id;
     if (mem.seenKey === k) return;
     mem.seenKey = k;
     seen.l[G.lines[b.line].id] = now;
@@ -70,6 +70,7 @@
     if (!b || b.phase === 'lobby') { show('lobby'); renderLobby(); }
     else if (b.phase === 'over') { show('over'); renderOver(); }
     else { show('play'); renderPlay(); }
+    UI.top(mem.screen + (b ? b.phase + (b.turn ? b.turn.key : '') : ''), [document.querySelector('main')]);
     renderAlarm();
     tidySheet();
     strip();
@@ -107,7 +108,7 @@
       if (!$('againBtn').disabled) choice = [{ label: T('over.again'), onTap: again }];
     } else if (t && ph === 'best') cards = true;
     else if (t && ph === 'encore') {
-      if (b.best.on) who = T(b.best.win.length > 1 ? 'encore.tie' : 'encore.who', { names: names(b.best.win) });
+      if (b.best.on) who = T(allTied(b.best) ? 'encore.all' : b.best.win.length > 1 ? 'encore.tie' : 'encore.who', { names: names(b.best.win) });
       if (duty()) { todo = T('strip.encore', { line: quote(), manner: G.manners[freeManners()[0]].t }); if (keeper.canSay()) choice = [done]; }
     } else if (t && !t.done && t.sp === me) {
       m = keeper.manner();
@@ -120,13 +121,14 @@
     else if (t && !t.done && ph !== 'few') cards = true;
     document.body.classList.toggle('sis-cards', cards);
     document.body.classList.toggle('sis-play', mem.screen === 'play' && ph !== 'few');
-    UI.strip({ who: who, todo: todo, msLeft: on ? shownLeft() : 0, msTotal: on ? shownTotal() : 0, choice: choice });
+    UI.strip({ who: who, todo: todo, msLeft: on ? shownLeft() : 0, msTotal: on ? shownTotal() : 0, choice: choice, open: false });
   }
   // the end of a turn in words: there is no marked card in the strip
   function stripResult(t) {
     if (t.sp === me || t.right.indexOf(me) >= 0 || keeper.lostPick()) return mem.nowText;
     return t.open[me] ? T('strip.wrong', { manner: G.manners[t.open[me].m].t }) : t.ls.indexOf(me) >= 0 ? T('strip.none') : '';
   }
+  function allTied(e) { return e.win.length > 1 && e.win.length === e.cards.length; }      // as many votes for everybody: no points
   function freeManners() { return b.board.filter(function (m) { return b.gone.indexOf(m) < 0; }); }
   function renderAlarm() {
     var w = keeper ? keeper.warn : '', el = $('alarm'), s = '';
@@ -195,6 +197,7 @@
     $('secret').hidden = !secret;
     $('secret').className = ph === 'speak' ? 'live' : '';
     if (secret) {
+      text($('saidBtn'), T(keeper.canSay() ? 'play.said' : 'play.saying'));
       text($('manner'), manner >= 0 ? G.manners[manner].t : T('play.wait'));
       $('goBtn').hidden = ph !== 'ready' || manner < 0;
       $('saidBtn').hidden = ph !== 'speak';
@@ -214,7 +217,7 @@
     else if (t.done) {
       if (t.end !== 'ok') setNow(T('now.end.' + t.end, { name: who }), 'calm');
       else if (mine) { setNow(T('now.show.me', { n: t.right.length }), t.right.length ? 'good' : 'calm'); once('rs' + t.key, function () { play(t.right.length ? 'good' : 'reveal'); }); }
-      else if (t.right.indexOf(me) >= 0) { setNow(T('now.show.right'), 'good'); once('rs' + t.key, function () { play('good'); }); }
+      else if (t.right.indexOf(me) >= 0) { setNow(T(t.right[0] === me ? 'now.show.first' : 'now.show.right'), 'good'); once('rs' + t.key, function () { play('good'); }); }
       else if (t.open[me]) { setNow(T('now.show.wrong'), 'bad'); once('rs' + t.key, function () { play('bad'); }); }
       else { setNow(keeper.lostPick() ? T('now.lostPick') : listening ? T('now.show.none', { name: who }) : T('now.show.other', { name: who }), 'calm'); once('rs' + t.key, function () { play('reveal'); }); }
     } else if (mine) {
@@ -257,10 +260,10 @@
     $('encore').hidden = !e.on;
     if (e.on) {
       $('encore').className = won ? 'live' : '';
-      text($('encoreWho'), T(e.win.length > 1 ? 'encore.tie' : 'encore.who', { names: who }));
+      text($('encoreWho'), T(allTied(e) ? 'encore.all' : e.win.length > 1 ? 'encore.tie' : 'encore.who', { names: who }));
       $('encoreHow').hidden = $('encoreList').hidden = $('encoreBtn').hidden = !won;
-      $('encoreBtn').disabled = !keeper.canSay();
-      html($('encoreList'), freeManners().map(function (m) { return '<span class="free">' + esc(G.manners[m].t) + '</span>'; }).join(''));
+      $('encoreBtn').disabled = !keeper.canSay(); text($('encoreBtn'), T(e.said.indexOf(me) >= 0 || keeper.canSay() ? 'play.said' : 'play.saying'));
+      text($('encoreList'), T('encore.ideas', { list: freeManners().slice(0, 3).map(function (m) { return G.manners[m].t; }).join('; ') }));
     }
     if (!e.win.length) setNow(T('now.best.none'), 'calm');
     else if (!e.on) setNow(T('now.best.gone', { names: who }), 'calm');
@@ -286,7 +289,7 @@
       if (pick === m && !gone) { cls += ' mine'; if (!shown) tags += '<span class="tagline"><span aria-hidden="true">\u2714</span> ' + esc(T('card.yours')) + '</span>'; }
       if (shown) t.ls.forEach(function (id) { if (t.open[id] && t.open[id].m === m) pickers.push(id); });
       if (pickers.length) tags += '<span class="who">' + pickers.map(function (id) {
-        return '<span class="pk' + (isTrue ? ' ok' : ' no') + (id === me ? ' me' : '') + '"><span aria-hidden="true">' + (isTrue ? '\u2713' : '\u2717') + '</span> ' + esc(name(id)) + '</span>';
+        return '<span class="pk' + (isTrue ? ' ok' : ' no') + (id === me ? ' me' : '') + '"><span aria-hidden="true">' + (isTrue ? '\u2713' : '\u2717') + '</span> ' + esc(name(id)) + (isTrue && id === t.right[0] ? ' <b>' + esc(T('card.first')) + '</b>' : '') + '</span>';
       }).join('') + '</span>';
       var off = !can || gone;
       return '<button type="button" class="' + cls + '" data-m="' + m + '"' + (off ? ' aria-disabled="true"' : '') + (pick === m ? ' aria-pressed="true"' : '') +
@@ -401,7 +404,7 @@
     });
     window.addEventListener('resize', render);
     if (window.gifos && gifos.onBack) gifos.onBack(function () { UI.closeSheet(); });
-    if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function () { Party.applyI18n(document); $('board').__h = null; $('best').__h = null; $('encoreList').__h = null; $('order').__h = null; $('standings').__h = null; $('awards').__h = null; render(); });
+    if (window.gifos && gifos.onLocaleChange) gifos.onLocaleChange(function () { Party.applyI18n(document); $('board').__h = null; $('best').__h = null; $('order').__h = null; $('standings').__h = null; $('awards').__h = null; render(); });
   }
   function loadSaved() {
     try { saveDb = window.gifos ? gifos.db('save') : null; } catch (e) { saveDb = null; }
