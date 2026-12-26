@@ -264,6 +264,12 @@ const PATCHES = [
     why: 'About Paint must never fetch jspaint.app news',
   },
   {
+    file: 'src/sessions.js',
+    find: /apiKey: "[^"]+"/,
+    replace: () => 'apiKey: ""',
+    why: 'no Firebase here, so upstream\'s key does not travel in the bundle',
+  },
+  {
     file: 'src/menus.js',
     find: /window\.location = "https:\/\/98\.js\.org\/";/,
     replace: () => 'try { window.close(); } catch (_e) { /* stay put */ }',
@@ -384,6 +390,10 @@ import './help.js';
 import './simulate-random-gestures.js';
 import './menus.js';
 import './speech-recognition.js';
+import { init_webgl_stuff } from './image-manipulation.js';
+// The tools of THIS bundle draw with this bundle's copy of image-manipulation.js; app.js sets up only its own.
+// Without this Line, Curve and Polygon throw and draw nothing.
+init_webgl_stuff();
 window.get_theme = get_theme;
 window.set_theme = set_theme;
 `);
