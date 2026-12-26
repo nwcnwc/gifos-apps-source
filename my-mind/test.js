@@ -388,7 +388,7 @@ function flush() {
     check('the icon map grows: the last frame has more bubbles than the first', last.n > first.n * 1.5 && last.colors > first.colors, { first, last });
     // The cover: a real PNG of a mid-use map, several bubble colours on cream.
     const { decodePng } = require('../test-lib/png.js');
-    const png = decodePng(icon.screenshotPng());
+    const png = decodePng(fs.readFileSync(path.join(APP, 'screenshot.png')));
     const hues = new Set();
     const px = png.rgba;
     for (let i = 0; px && i < px.length; i += 4 * 97) { const r = px[i], g = px[i + 1], b = px[i + 2]; if (Math.max(r, g, b) - Math.min(r, g, b) > 60) hues.add((r > g ? 'r' : 'g') + (g > b ? 'g' : 'b') + (r > b ? 'R' : 'B')); }
