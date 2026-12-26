@@ -36,7 +36,7 @@
       var row = null;
       rows.forEach(function (r) { if (r && r.id === x.id) row = r; });
       var p = { id: x.id, name: x.name || 'Friend', here: x.here, shots: 0, seq: 0, score: 0, moving: false, done: false, round: 1 };
-      if (row) ['shots', 'seq', 'score', 'moving', 'done', 'round', 'left', 'table'].forEach(function (k) { if (row[k] !== undefined) p[k] = row[k]; });
+      if (row) ['shots', 'seq', 'score', 'moving', 'done', 'round', 'left', 'table', 't'].forEach(function (k) { if (row[k] !== undefined) p[k] = row[k]; });
       out.push(p);
     });
     return out;
@@ -97,13 +97,18 @@
     };
   }
 
-  // Only when the row changed: a person standing still writes nothing.
+  // Only when the row changed: a person standing still writes nothing. While balls roll, ten times a second is enough:
+  // the others roll them on in between. One write for every picture piled up on a slow device, and the last one, the
+  // table at rest, came many seconds late or, after a reload, never.
+  var wrote = 0, rolling = false;
   function publish(game) {
     if (!on || !room || !me().id) return;
+    if (game && game.moving() && rolling && Date.now() - wrote < 100) return;
     var rec = snapshot(game), json = JSON.stringify(rec);
     if (json === lastJson) return;
     lastJson = json;
-    rec.t = Date.now();
+    rolling = rec.moving;
+    rec.t = wrote = Date.now();
     room.put(rec).catch(function () {});
   }
 
