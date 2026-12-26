@@ -3,9 +3,9 @@
   "appId": "duck-hunt",
   "name": "Pond Hunt",
   "shortName": "Pond Hunt",
-  "version": "1.4",
+  "version": "1.5.0",
   "minBuild": 5861,
-  "description": "Click the ducks. The dog laughs. Three shots a round.",
+  "description": "Click the ducks. The otter laughs. Three shots a round.",
   "entry": "index.html",
   "accent": [
     100,
