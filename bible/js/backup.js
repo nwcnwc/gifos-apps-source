@@ -1,7 +1,7 @@
 /* backup.js — the reader's own data, out of the app and back in.
  *
  * Export writes ONE GIF: the app's icon animation stamped DATA BACKUP
- * (baked at build time into backup-host.gif), with every private
+ * (baked at build time into backup-host.js), with every private
  * collection — settings, highlights & notes, voice notes, reading plans —
  * riding in a GIFOSBK1 application-extension block spliced in before the
  * trailer. The file plays as an ordinary GIF everywhere, and the stamp
@@ -197,21 +197,14 @@
   }
 
   function exportAll(reader) {
-    var counted;
     return collect(reader).then(function (payload) {
-      counted = payload;
-      return fetch('backup-host.gif').then(function (res) {
-        if (!res.ok) throw new Error('missing');
-        return res.arrayBuffer();
-      }).catch(function () {
-        throw new Error('The backup art is missing — this copy was not packed by the build.');
-      }).then(function (host) {
-        var bytes = buildGif(new Uint8Array(host), textToBytes(JSON.stringify(payload)));
-        var day = new Date().toISOString().slice(0, 10);
-        download(bytes, 'bible-backup-' + day + '.gif');
-        reader.toast('Backed up ' + counted.marks.length + ' highlights & notes, ' +
-          counted.voicenotes.length + ' voice notes, ' + counted.plans.length + ' plans.');
-      });
+      var art = atob(root.GIFOS_BIBLE_BACKUP_HOST), host = new Uint8Array(art.length);
+      for (var i = 0; i < art.length; i++) host[i] = art.charCodeAt(i);
+      var bytes = buildGif(host, textToBytes(JSON.stringify(payload)));
+      var day = new Date().toISOString().slice(0, 10);
+      download(bytes, 'bible-backup-' + day + '.gif');
+      reader.toast('Backed up ' + payload.marks.length + ' highlights & notes, ' +
+        payload.voicenotes.length + ' voice notes, ' + payload.plans.length + ' plans.');
     }).catch(function (e) {
       reader.toast(e && e.message ? e.message : 'The backup could not be written.');
     });
