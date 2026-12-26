@@ -6,7 +6,8 @@ date:     2026-02-23
 license:  MIT (COPYING.txt)
 
 Classic IIFE of js/lib/*.js + js/spriteInfo.js (ESM import/export stripped,
-GUID() → guid()). Sprites copied as PNGs; index.html holds hidden <img> so
+GUID() → guid()). Sprite sheets are our own drawings (art/draw.mjs), 4 times
+as fine, so the one drawImage reads its places times 4; index.html holds hidden <img> so
 the GifOS runtime can rewrite src to a data URL inside a srcdoc iframe.
 
 NOT copied:
@@ -21,9 +22,9 @@ NOT copied:
   *.psd
 
 sha256:
-  engine.js  ac3f6c494cdc6a0812b51dbfd1dcef474ea9aa135068072e1ad2d24ca9add06b
-  sprite-characters.png  8b6d5311d215ef74790f71396c432a57914b00c8e0b1c1e7f3db013a1e546375
-  skifree-objects.png  de10de91ac8c82b3161025a690f3a0f71d748471afbb3568a72b962df0f8957d
+  engine.js  4d0cefa25aa96e39f43ba7bc1237f4cdacf7bd68cd492415cab44e40e70d835a
+  sprite-characters.png  c912e6fc113aa28c3c979d8ec8c5a6097c5ecdac512b94e9bdbf45405807fceb
+  skifree-objects.png  16fd23ea9b194d92846772d678c24715606a861f52a8c1687b0bbad3c0e20527
   COPYING.txt  b4c377798e19e9d5525ecd519820096223c6a712ab367f11e4de0af3ae089c02
 
 The MIT notice travels INSIDE the GIF as COPYING.txt as well as here.

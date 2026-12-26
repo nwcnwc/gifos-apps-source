@@ -16,7 +16,8 @@ style.css           white slope, phone, the race bar
 boot.js             load, high score, keyboard, replay without a page reload
 mp.js               each skier's own row, ghosts, the race
 touch.js            drag on the piste, tilt, double-tap / boost
-icon.mjs            racing icon + mid-run cover from the real sprites
+art/                our pictures and the script that draws them
+icon.mjs            the moving icon, from art/icon.json
 vendor.mjs          rebuilds vendor/* from the pin. The only net step.
 build.mjs           packs the GIF into site/apps/skifree/skifree.gif
 vendor/             GENERATED. Classic engine IIFE + sprite PNGs. Never edit.
@@ -65,6 +66,6 @@ is owned elsewhere. Do not bump `GIFOS_VERSION`.
 
 MIT, Daniel Hough, 2013. The notice is packed **inside the GIF** as
 `COPYING.txt` and `NOTICE` as well as living here, because a copy of this
-app that someone was handed is a distribution of that work. Sprites: Wing
-Wang Wao / Spriters Resource, as credited upstream. Original SkiFree is
+app that someone was handed is a distribution of that work. The pictures are
+our own; upstream's sheets are not shipped, see NOTICE. Original SkiFree is
 Chris Pirih, 1991. No upstream PR: this is an unofficial port.

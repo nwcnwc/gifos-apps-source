@@ -190,7 +190,7 @@
     ctx.save();
     ctx.globalAlpha = o.over ? 0.22 : 0.7;
     ctx.filter = 'hue-rotate(' + (o.hue || 0) + 'deg)';
-    ctx.drawImage(img, part[0], part[1], part[2], part[3], pos[0], pos[1], part[2], part[3]);
+    ctx.drawImage(img, part[0] * 4, part[1] * 4, part[2] * 4, part[3] * 4, pos[0], pos[1], part[2], part[3]);
     ctx.filter = 'none';
     ctx.globalAlpha = 0.95;
     var label = o.name || 'Skier';

@@ -154,7 +154,7 @@ class Sprite {
 		var newCanvasPosition = dCtx.mapPositionToCanvasPosition(this.mapPosition);
 		this.setCanvasPosition(newCanvasPosition[0], newCanvasPosition[1]);
 
-		dCtx.drawImage(dCtx.getLoadedImage(this.data.$imageFile), fr[0], fr[1], fr[2], fr[3], this.canvasX, this.canvasY, fr[2], fr[3]);
+		dCtx.drawImage(dCtx.getLoadedImage(this.data.$imageFile), fr[0] * 4, fr[1] * 4, fr[2] * 4, fr[3] * 4, this.canvasX, this.canvasY, fr[2], fr[3]);
 	}
 
 	setMapPosition(x, y, z) {

@@ -251,7 +251,7 @@
     canvas.height = Math.round(window.innerHeight * dpr);
     if (camera) {
       camera.scale(dpr, dpr);
-      camera.imageSmoothingEnabled = false;
+      camera.imageSmoothingEnabled = true;   // the sheets are 4 times as fine as the slope
     }
   }
 
