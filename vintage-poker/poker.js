@@ -195,6 +195,15 @@
     }
   }
 
+  // Somebody left in the middle of a hand: their turn is a fold, otherwise they only stop counting.
+  // What they put in stays in the pot. With one player left the hand is over and that player has it.
+  function leaveHand(t, seatI) {
+    var s = t.seats[seatI];
+    if (canAct(t, seatI)) { applyAction(t, seatI, 'fold'); return; }
+    s.folded = true; s.lastAction = 'left';
+    if (unfolded(t).length <= 1) endWithoutShowdown(t);
+  }
+
   function post(s, amt) {
     var n = Math.min(amt, s.stack);
     s.stack -= n; s.bet += n; s.contrib += n;
@@ -381,7 +390,9 @@
   function showdown(t) {
     t.phase = 'showdown';
     t.toAct = null;
-    var contribs = t.seats.filter(function (s) { return s.contrib > 0; });
+    // One pot for each different amount among the players still in. What folded players put in goes to
+    // these pots too, and what they put in above the highest of them goes to the last pot: no chip is lost.
+    var contribs = t.seats.filter(function (s) { return s.id && !s.folded && !s.sittingOut && s.contrib > 0; });
     var levels = [], seen = {}, i, s, lvl, prev = 0, layerPot, eligible, ranked, best, champs, share, rem;
     for (i = 0; i < contribs.length; i++) {
       lvl = contribs[i].contrib;
@@ -392,7 +403,8 @@
     for (i = 0; i < levels.length; i++) {
       lvl = levels[i];
       layerPot = 0;
-      t.seats.forEach(function (seat) { if (seat.contrib >= lvl) layerPot += (lvl - prev); });
+      var top = i === levels.length - 1 ? Infinity : lvl, floor = prev;
+      t.seats.forEach(function (seat) { if (seat.contrib > floor) layerPot += Math.min(seat.contrib, top) - floor; });
       prev = lvl;
       eligible = t.seats.filter(function (seat) {
         return seat.id && !seat.folded && !seat.sittingOut && seat.contrib >= lvl;
@@ -400,7 +412,7 @@
       if (!eligible.length || layerPot <= 0) continue;
       if (eligible.length === 1) {
         eligible[0].stack += layerPot;
-        if (t.seats.filter(function (seat) { return seat.contrib >= lvl; }).length > 1) {
+        if (t.seats.filter(function (seat) { return seat.contrib > floor; }).length > 1) {
           t.winners.push({
             i: eligible[0].i, name: eligible[0].name, amount: layerPot,
             nameHand: 'uncontested', score: 0
@@ -524,7 +536,7 @@
     SUITS: SUITS, GLYPH: GLYPH, RED: RED, SB: SB, BB: BB, START: START, MAX: MAX,
     makeDeck: makeDeck, shuffle: shuffle, draw: draw,
     eval5: eval5, eval7: eval7, label: label, rankCh: rankCh,
-    newTable: newTable, sit: sit, stand: stand, startHand: startHand,
+    newTable: newTable, sit: sit, stand: stand, leaveHand: leaveHand, startHand: startHand,
     legal: legal, applyAction: applyAction, botKind: botKind,
     liveSeats: liveSeats, unfolded: unfolded, publicTable: publicTable,
     canAct: canAct, cloneCard: cloneCard, seatById: seatById, rebuy: rebuy,

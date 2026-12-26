@@ -415,8 +415,7 @@
     for (si = 0; si < table.seats.length; si++) {
       var st = table.seats[si];
       if (!st.id || st.isBot || here[st.id] || table.phase === 'showdown' || st.folded) continue;
-      if (PK.canAct(table, si)) PK.applyAction(table, si, 'fold');
-      else { st.folded = true; st.lastAction = 'left'; }
+      PK.leaveHand(table, si);
       changed = true;
     }
     if (changed) putTable(table);
