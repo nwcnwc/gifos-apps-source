@@ -11,7 +11,7 @@
  * WHAT IT PRODUCES. The webpack classic bundle (window.TowerGame, already an
  * IIFE — GifOS drops type=module) with asset paths rewritten to TOWER_ASSETS
  * data URLs, plus those data URLs, plus the MIT notice. The loading GIF, WeChat
- * share art, ogg duplicates and extra font formats stay out: a srcdoc iframe
+ * share art, ogg duplicates and upstream's font stay out: a srcdoc iframe
  * has no relative files, so everything the engine or the chrome actually loads
  * rides in as a data URL.
  */
@@ -37,7 +37,8 @@ const PNG = [
   'main-modal-bg.png', 'main-modal-over.png', 'main-modal-again-b.png',
 ];
 const MP3 = ['drop.mp3', 'drop-perfect.mp3', 'game-over.mp3', 'rotate.mp3', 'bgm.mp3'];
-const FONT = ['wenxue.woff'];
+// Our own file, not upstream's: see font/make-font.py and font/OFL.txt.
+const FONT = ['tower-font.woff'];
 
 const MIME = {
   png: 'image/png', mp3: 'audio/mpeg', woff: 'font/woff',
@@ -76,7 +77,7 @@ for (const name of MP3) {
   assets[name] = dataUrlFor(abs, 'mp3');
 }
 for (const name of FONT) {
-  const abs = join(src, 'assets', name);
+  const abs = join(dir, 'font', name);
   if (!existsSync(abs)) throw new Error('missing font ' + name);
   assets[name] = dataUrlFor(abs, 'woff');
 }
@@ -92,6 +93,10 @@ main = main.split(PATH).join(
 if (main.includes('"./assets/".concat')) {
   throw new Error('dist/main.js still concatenates ./assets/ after the path patch');
 }
+// The engine names its canvas font once. Point it at ours.
+const fontName = /void 0===o\?"[a-z]+":o/;
+if (!fontName.test(main)) throw new Error('dist/main.js canvas font default not found');
+main = main.replace(fontName, 'void 0===o?"towerfont":o');
 if (/<\/script/i.test(main)) throw new Error('dist/main.js contains </script — cannot inline safely');
 if (!main.includes('window.TowerGame')) throw new Error('dist/main.js does not attach window.TowerGame');
 writeFileSync(join(vendor, 'main.js'), main);
@@ -120,13 +125,14 @@ date:     2025-08-29
 license:  MIT (COPYING.txt)
 
 Classic script copied from dist/main.js (webpack IIFE of src/ + cooljs) with
-one patch: pathGenerator('./assets/'+name) reads window.TOWER_ASSETS[name]
-so Image/Audio srcs are data URLs inside a srcdoc iframe.
+two patches: pathGenerator('./assets/'+name) reads window.TOWER_ASSETS[name]
+so Image/Audio srcs are data URLs inside a srcdoc iframe, and the canvas
+text font is named towerfont (font/tower-font.woff).
 
 NOT copied:
   assets/main-loading.gif          — CSS bar instead; the GIF is 279 KB of splash
   assets/*.ogg                     — cooljs loads the mp3s; ogg is a second copy
-  assets/wenxue.{eot,ttf,svg}      — woff is enough
+  upstream's font files            — replaced by font/tower-font.woff (OFL)
   assets/main-modal-invite-b.png   — Invite is OS chrome, not a WeChat overlay
   assets/main-share-icon.png
   assets/main-index-logo.png

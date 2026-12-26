@@ -106,6 +106,7 @@ const files = {
   'vendor/main.js': read('vendor/main.js'),
   'COPYING.txt': read('COPYING.txt'),
   'NOTICE': read('NOTICE'),
+  'font/OFL.txt': read('font/OFL.txt'),   // the font's licence travels with it
 };
 
 const html = files['index.html'];
@@ -128,6 +129,10 @@ if (main.includes('"./assets/".concat')) throw new Error('vendor/main.js still u
 
 if (!files['vendor/assets.js'].includes('var TOWER_ASSETS')) {
   throw new Error('vendor/assets.js must define TOWER_ASSETS');
+}
+
+if (!main.includes('"towerfont"') || !files['vendor/assets.js'].includes('"tower-font.woff"')) {
+  throw new Error('the game text font must be font/tower-font.woff — run vendor.mjs');
 }
 
 for (const [n, s] of Object.entries(files)) {
