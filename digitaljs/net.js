@@ -44,6 +44,7 @@
       out.push({
         id: p.id,
         name: names[p.id] || p.name || 'Friend',
+        host: p.host,
         rev: p.rev,
         json: p.json,
         io: p.io,
@@ -65,6 +66,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -77,6 +80,7 @@
     var json = app ? app.currentJson() : null;
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       rev: rev,
       json: json,
       io: app ? app.currentIo() : {},

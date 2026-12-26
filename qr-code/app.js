@@ -507,13 +507,9 @@
   function copyPayloadFallback(done) {
     var text = settings.payload;
     if (!text) { done(false, 'Nothing to copy.'); return; }
-    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-      root.navigator.clipboard.writeText(text).then(function () {
-        done(true, 'Copied the text. Download PNG for the picture.');
-      }).catch(function () { done(false, 'Could not copy.'); });
-      return;
-    }
-    done(false, 'Could not copy. Download the PNG instead.');
+    root.GifosCopy(text).then(function (did) {
+      done(did, did ? 'Copied the text. Download PNG for the picture.' : 'Could not copy. Download the PNG instead.');
+    });
   }
 
   function printCard() {

@@ -75,14 +75,7 @@
   function copyText(text, ok) {
     text = String(text || '');
     if (!text) return;
-    function done() { toast(ok || 'Copied'); }
-    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-      root.navigator.clipboard.writeText(text).then(done).catch(function () {
-        toast('Select the sentence and copy');
-      });
-      return;
-    }
-    toast('Select the sentence and copy');
+    root.GifosCopy(text).then(function (did) { toast(did ? ok || 'Copied' : 'Select the sentence and copy'); });
   }
 
   function paintFields(parsed) {

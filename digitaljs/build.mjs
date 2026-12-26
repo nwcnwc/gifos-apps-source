@@ -68,7 +68,7 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
   if (listingBlob.includes(bad)) throw new Error('listing ' + bad);
 }
 
-const SCRIPTS = ['vendor/digitaljs.js', 'circuits.js', 'touch.js', 'net.js', 'boot.js'];
+const SCRIPTS = ['vendor/digitaljs.js', 'circuits.js', 'touch.js', 'net.js', 'copy.js', 'boot.js'];
 const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
@@ -78,6 +78,7 @@ const files = {
   'circuits.js': read('circuits.js'),
   'touch.js': read('touch.js'),
   'net.js': read('net.js'),
+  'copy.js': read('../shared/copy.js'),
   'boot.js': read('boot.js'),
   'COPYING-digitaljs.txt': read('vendor/COPYING-digitaljs.txt'),
   'COPYING-jquery.txt': read('vendor/COPYING-jquery.txt'),

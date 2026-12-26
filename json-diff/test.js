@@ -297,7 +297,7 @@ function bootDiff(opts) {
     gifos: { db: () => ({ get: () => Promise.resolve(null), getAll: () => Promise.resolve([]), put: () => Promise.resolve(), subscribe() {} }), onBack: (fn) => { back = fn; }, me: () => Promise.resolve({ id: 'local' }) },
   } });
   let error = null;
-  try { for (const s of dom.scripts) if (s.src) dom.run(fs.readFileSync(path.join(APP, s.src), 'utf8'), s.src); } catch (e) { error = e; }
+  try { for (const s of dom.scripts) if (s.src) dom.run(fs.readFileSync(path.join(APP, s.src === 'copy.js' ? '../shared/copy.js' : s.src), 'utf8'), s.src); } catch (e) { error = e; }
   return { dom, traps, error, back: () => back, $: (id) => dom.document.getElementById(id) };
 }
 (async () => {

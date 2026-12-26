@@ -258,9 +258,7 @@
   function dumpJson() {
     var text = JSON.stringify(currentJson() || {}, null, 2);
     $('json-src').value = text;
-    if (root.navigator && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(function () {});
-    }
+    root.GifosCopy(text);
   }
 
   function fillSamples() {

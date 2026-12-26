@@ -50,6 +50,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -60,6 +62,7 @@
     var s = root.RawApp ? root.RawApp.snapshot() : {};
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       round: round,
       csv: String(s.csv || '').slice(0, MAX),
       nameTag: s.name,
