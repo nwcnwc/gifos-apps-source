@@ -4330,12 +4330,6 @@
   background: url(../images/fridge_view.png);
   opacity: .3;
 }
-@font-face {
-  font-family: 'FuroreRegular';
-  src: url('../fonts/furore-webfont.woff') format('woff'), url('../fonts/furore-webfont.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
 #keypad {
   width: 320px;
   height: 350px;
@@ -4461,7 +4455,7 @@
 }
 #keypad form input {
   color: #111;
-  font: 40px/50px 'FuroreRegular', Curier;
+  font: 40px/50px SilkscreenNormal, Courier;
   text-align: center;
   text-shadow: 0 1px 0 #fff;
   width: 50px;
@@ -4528,41 +4522,6 @@ body,
 .view > div {
   width: 100%;
   height: 100%;
-}
-#old_browser {
-  margin-top: 200px;
-  /* old browser - END */
-
-}
-#old_browser em {
-  font-style: italic;
-}
-#old_browser p {
-  font: 17px/20px 'Neuton', georgia, serif;
-  text-align: center;
-}
-#old_browser p + p {
-  font: 14px/20px 'Neuton', georgia, serif;
-}
-#old_browser .title {
-  color: #168ad3;
-}
-#old_browser strong {
-  color: #ff3927;
-  font-weight: normal;
-}
-#old_browser ul {
-  height: 110px;
-  padding-top: 20px;
-  text-align: center;
-}
-#old_browser li {
-  padding: 0 20px;
-  position: relative;
-  display: inline;
-}
-#old_browser img {
-  vertical-align: top;
 }
 #dialogue_box {
   font: 20px/30px 'Neuton', georgia, serif;
