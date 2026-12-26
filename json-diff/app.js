@@ -362,14 +362,7 @@
       msg.textContent = okey ? 'Copied.' : (text ? 'Select the text below and copy it.' : 'Nothing to copy.');
     }
     if (!text) { ok(false); return; }
-    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-      root.navigator.clipboard.writeText(text).then(function () { ok(true); }).catch(function () {
-        fallbackCopy(text); ok(false);
-      });
-    } else {
-      fallbackCopy(text);
-      ok(false);
-    }
+    root.GifosCopy(text).then(function (did) { if (!did) fallbackCopy(text); ok(did); });
   }
 
   function fallbackCopy(text) {

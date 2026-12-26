@@ -83,7 +83,7 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
   if (listingBlob.includes(bad)) throw new Error('listing.json mentions ' + bad);
 }
 
-const SCRIPTS = ['vendor/jsondiffpatch.umd.js', 'mp.js', 'app.js'];
+const SCRIPTS = ['vendor/jsondiffpatch.umd.js', 'mp.js', 'copy.js', 'app.js'];
 const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
@@ -91,6 +91,7 @@ const files = {
   'vendor/jsondiffpatch.umd.js': buf.toString('utf8'),
   'vendor/html.css': cssBuf.toString('utf8'),
   'mp.js': read('mp.js'),
+  'copy.js': read('../shared/copy.js'),
   'app.js': read('app.js'),
   'COPYING-jsondiffpatch.txt': read('vendor/COPYING-jsondiffpatch.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),

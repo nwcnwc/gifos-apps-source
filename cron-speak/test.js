@@ -26,7 +26,7 @@ function load() {
   sandbox.global = sandbox;
   vm.createContext(sandbox);
   for (const f of ['vendor/cronstrue.js', 'cron.js', 'app.js']) {
-    vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), sandbox, { filename: f });
+    vm.runInContext(fs.readFileSync(path.join(APP, f === 'copy.js' ? '../shared/copy.js' : f), 'utf8'), sandbox, { filename: f });
   }
   return sandbox;
 }
@@ -443,7 +443,7 @@ async function boot(opts) {
   sandbox.addEventListener = () => {};
   vm.createContext(sandbox);
   for (const f of doc.querySelectorAll('script[src]').map((s) => s.getAttribute('src'))) {
-    vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), sandbox, { filename: f });
+    vm.runInContext(fs.readFileSync(path.join(APP, f === 'copy.js' ? '../shared/copy.js' : f), 'utf8'), sandbox, { filename: f });
   }
   await flush();
   const $ = (id) => doc.getElementById(id);
@@ -468,7 +468,7 @@ async function boot(opts) {
     const { doc } = miniDom(html);
     const refs = doc.querySelectorAll('[src],[href]').map((e) => e.getAttribute('src') || e.getAttribute('href'));
     check('every src/href in the page is a file shipped beside it',
-      refs.length >= 4 && refs.every((r) => !/^[a-z]+:|^\/\//i.test(r) && fs.existsSync(path.join(APP, r))), refs);
+      refs.length >= 4 && refs.every((r) => !/^[a-z]+:|^\/\//i.test(r) && fs.existsSync(path.join(APP, r === 'copy.js' ? '../shared/copy.js' : r))), refs);
     check('classic scripts, no type=module (each runs in a plain vm)',
       doc.querySelectorAll('script').every((s) => s.getAttribute('type') !== 'module') && !!S.CronSpeak);
     // TEXT-CHECK: the viewport meta is read only by a real browser; no vm can apply it.

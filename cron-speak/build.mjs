@@ -74,7 +74,7 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
 
 if (!manifest.launch || !manifest.launch.expr) throw new Error('manifest must declare launch.expr');
 
-const SCRIPTS = ['vendor/cronstrue.js', 'cron.js', 'mp.js', 'app.js'];
+const SCRIPTS = ['vendor/cronstrue.js', 'cron.js', 'mp.js', 'copy.js', 'app.js'];
 const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
@@ -82,6 +82,7 @@ const files = {
   'vendor/cronstrue.js': buf.toString('utf8'),
   'cron.js': read('cron.js'),
   'mp.js': read('mp.js'),
+  'copy.js': read('../shared/copy.js'),
   'app.js': read('app.js'),
   'COPYING-cronstrue.txt': read('vendor/COPYING-cronstrue.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),

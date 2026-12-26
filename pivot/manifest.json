@@ -3,7 +3,7 @@
   "appId": "pivot",
   "name": "Pivot",
   "shortName": "Pivot",
-  "version": "1.2",
+  "version": "1.2.1",
   "minBuild": 947,
   "description": "A pivot table on this device. Nothing is uploaded.",
   "entry": "index.html",

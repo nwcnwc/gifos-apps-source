@@ -341,11 +341,7 @@
       msg.textContent = t;
     }
     if (!text) { say('Nothing to copy yet.'); return; }
-    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-      root.navigator.clipboard.writeText(text).then(function () { say('Copied the table as TSV.'); }).catch(function () { say('Select the grid and copy it.'); });
-    } else {
-      say('Select the grid and copy it.');
-    }
+    root.GifosCopy(text).then(function (did) { say(did ? 'Copied the table as TSV.' : 'Select the grid and copy it.'); });
   }
 
   function bootSaved(rec) {

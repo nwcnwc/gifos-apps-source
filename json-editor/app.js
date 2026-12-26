@@ -398,9 +398,7 @@
       if (msg) setStatus(ok ? 'Copied.' : (text ? 'Select the text and copy it.' : 'Nothing to copy.'));
     }
     if (!text) { done(false); return; }
-    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
-      root.navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(false); });
-    } else done(false);
+    root.GifosCopy(text).then(done);
   }
 
   function openFile(file) {

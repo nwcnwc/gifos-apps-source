@@ -106,7 +106,7 @@ for (const bad of ['gifos.db', 'WASM', 'sandbox', 'connect-src', 'localStorage',
   if (listingBlob.includes(bad)) throw new Error('listing.json mentions ' + bad + ' — keep it non-technical');
 }
 
-const SCRIPTS = ['vendor/qrcode.js', 'mp.js', 'app.js'];
+const SCRIPTS = ['vendor/qrcode.js', 'mp.js', 'copy.js', 'app.js'];
 
 const files = {
   'manifest.json': JSON.stringify(manifest),
@@ -114,6 +114,7 @@ const files = {
   'style.css': read('style.css'),
   'vendor/qrcode.js': qrBuf.toString('utf8'),
   'mp.js': read('mp.js'),
+  'copy.js': read('../shared/copy.js'),
   'app.js': read('app.js'),
   'COPYING-qrcodejs.txt': read('vendor/COPYING-qrcodejs.txt'),
   'COPYING-qrcode-generator.txt': read('vendor/COPYING-qrcode-generator.txt'),
