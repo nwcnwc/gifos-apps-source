@@ -19,7 +19,7 @@
 // Do not run scripts/build-app-catalog.mjs from this work — the catalog index
 // is shared. This file writes site/apps/squoosh/{squoosh.gif,app.json,cover.jpg}.
 import { deflateRawSync } from 'node:zlib';
-import { squooshIcon, screenshotPng } from './icon.mjs';
+import { squooshIcon } from './icon.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -345,8 +345,7 @@ for (const m of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)) {
   }
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: squooshIcon(), accent: manifest.accent });
 const outDir = join(dir, '..', '..', 'gifos-app', 'apps', 'squoosh');

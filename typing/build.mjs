@@ -6,7 +6,7 @@
 // Offline. History in the icon. Race a friend from one invite.
 //
 // Run:  node apps/typing/build.mjs
-import { typingIcon, screenshotPng } from './icon.mjs';
+import { typingIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -188,9 +188,8 @@ if (!files['passages.js'].includes('LETTERS_LOWER') && !files['passages.js'].inc
   files['help.md'] = help;
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: typingIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'typing', 'typing.gif');
@@ -198,4 +197,4 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/typing/typing.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (MIT notice vendored, no network)');
-console.log('wrote apps/typing/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');

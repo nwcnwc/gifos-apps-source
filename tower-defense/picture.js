@@ -1,0 +1,2 @@
+// Guns along the way.
+module.exports = async (frame, page, ui) => { const b = await (await frame.$('#td-canvas')).boundingBox(), f = await (await frame.frameElement()).boundingBox(); for (const [n, x, y] of [['LMG', .3, .3], ['LMG', .36, .3], ['Cannon', .45, .45], ['Wall', .3, .4], ['Wall', .36, .4]]) { await frame.locator('.pick').filter({ hasText: n }).first().click(); await ui.tap(b.x - f.x + b.width * x, b.y - f.y + b.height * y); } await ui.wait(9000); };

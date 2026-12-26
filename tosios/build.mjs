@@ -7,7 +7,7 @@
 // Colyseus, no Node server.
 //
 // Run:  node apps/tosios/build.mjs
-import { tosiosIcon, screenshotPng } from './icon.mjs';
+import { tosiosIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -90,8 +90,7 @@ for (const [n, s] of Object.entries(files)) {
   files['help.md'] = help;
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: tosiosIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tosios', 'tosios.gif');

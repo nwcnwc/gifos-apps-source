@@ -126,22 +126,6 @@ export function sandspielIcon() {
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 8, transparentIndex: 0 };
 }
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   C: [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
   A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
@@ -163,84 +147,3 @@ const GLYPHS = {
   ' ': [0, 0, 0, 0, 0, 0, 0],
   '.': [0, 0, 0, 0, 0, 0b00100, 0b00100],
 };
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of String(str).toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
-      if (gph[row] & (1 << (4 - col))) {
-        for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = 255;
-  };
-  const fill = (x0, y0, x1, y1, r, g, b) => {
-    x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0);
-    x1 = Math.min(W, x1 | 0); y1 = Math.min(H, y1 | 0);
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) put(x, y, r, g, b);
-  };
-  fill(0, 0, W, H, 26, 20, 16);
-  drawText(put, 48, 28, 'SANDSPIEL', 7, 230, 196, 110);
-  drawText(put, 48, 88, 'POUR SAND AND WATCH IT REACT.', 3, 184, 168, 140);
-
-  const palStrip = [SAND, WATER, FIRE, WOOD, LAVA, PLANT, ICE, [196, 94, 200], [232, 120, 160], [184, 224, 64]];
-  palStrip.forEach((c, i) => fill(48 + i * 52, 128, 48 + i * 52 + 44, 152, c[0], c[1], c[2]));
-
-  const gx = 48, gy = 176, gw = 1104, gh = 500;
-  const cw = 6, ch = 6;
-  const cols = (gw / cw) | 0, rows = (gh / ch) | 0;
-  function cellAt(cx, cy) {
-    const nx = cx / cols, ny = cy / rows;
-    const dune = ny > 0.62 + Math.sin(nx * 12) * 0.04 + ((cx * 13 + cy * 7) % 9) * 0.002;
-    const water = ny > 0.82;
-    const wood = nx > 0.12 && nx < 0.22 && ny > 0.38 && ny < 0.72;
-    const plant = nx > 0.14 && nx < 0.28 && ny > 0.28 && ny < 0.5 && ((cx + cy) % 5 < 2);
-    const lava = nx > 0.78 && ny > 0.55 && ny < 0.82;
-    const fire = wood && ny < 0.48 && ((cx * 3 + cy) % 7 < 3);
-    const ice = nx > 0.55 && nx < 0.7 && ny > 0.7 && ny < 0.82;
-    const wall = ny > 0.96 || nx < 0.01 || nx > 0.99;
-    if (wall) return GLASS;
-    if (fire) return FIRE;
-    if (plant) return PLANT;
-    if (wood) return WOOD;
-    if (lava) return mix(LAVA, FIRE, ((cx + cy) % 4) / 4);
-    if (ice) return ICE;
-    if (water) return mix(WATER, ICE, (ny - 0.82) * 2);
-    if (dune) return mix(SAND, [200, 160, 80], ((cx * 5 + cy) % 6) / 8);
-    if (ny > 0.5 && nx > 0.4 && nx < 0.48 && ((cx + cy * 3) % 11 === 0)) return [232, 120, 160];
-    return TABLE;
-  }
-  for (let cy = 0; cy < rows; cy++) {
-    for (let cx = 0; cx < cols; cx++) {
-      const c = cellAt(cx, cy);
-      fill(gx + cx * cw, gy + cy * ch, gx + (cx + 1) * cw, gy + (cy + 1) * ch, c[0] | 0, c[1] | 0, c[2] | 0);
-    }
-  }
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

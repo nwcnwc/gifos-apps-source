@@ -1,5 +1,5 @@
 // Pack apps/tanks/ into site/apps/tanks/tanks.gif
-import { tanksIcon, screenshotPng } from './icon.mjs';
+import { tanksIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -89,15 +89,8 @@ if (!files['COPYING-tanks.txt'].includes('Bergström') && !files['COPYING-tanks.
   throw new Error('COPYING is not the upstream MIT notice');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (existsSync(shotPath) && readFileSync(shotPath)[0] === 0x89) {
-  const keep = readFileSync(shotPath);
-  if (keep.length < 1000) throw new Error('screenshot.png looks empty');
-} else {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89) throw new Error('screenshot is not a PNG');
-  writeFileSync(shotPath, shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 const bytes = await gif.encode(files, { preview: tanksIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tanks', 'tanks.gif');
 mkdirSync(dirname(out), { recursive: true });

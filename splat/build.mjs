@@ -7,7 +7,7 @@
 // the pinned splat commit and is run only when the pin moves.
 //
 // Run:  node apps/splat/build.mjs
-import { splatIcon, screenshotPng } from './icon.mjs';
+import { splatIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -211,9 +211,8 @@ if (files['vendor/main.js'].includes('new Worker')) {
   if (v.some((x, i) => Math.abs(x - m[i]) > 1e-6)) throw new Error('invert4 does not invert the camera matrix');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: splatIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'splat', 'splat.gif');

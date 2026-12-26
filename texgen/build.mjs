@@ -1,6 +1,6 @@
 // Pack apps/texgen/ into site/apps/texgen/texgen.gif.
 // Run:  node apps/texgen/build.mjs
-import { texgenIcon, screenshotPng } from './icon.mjs';
+import { texgenIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -142,9 +142,8 @@ if (!files['COPYING-texgen.txt'].includes('texgen.js authors')) {
   console.log('XOR + tint + noise checks ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: texgenIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'texgen', 'texgen.gif');

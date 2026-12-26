@@ -1,5 +1,5 @@
 // Pack apps/regexr/ into site/apps/regexr/regexr.gif.
-import { regexrIcon, screenshotPng } from './icon.mjs';
+import { regexrIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -298,9 +298,8 @@ if (!files['COPYING.txt'].includes('GNU GENERAL PUBLIC LICENSE')) throw new Erro
   console.log('invite checks early guest waited then adopted fromHOST_99');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89) throw new Error('screenshot');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: regexrIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'regexr', 'regexr.gif');

@@ -5,7 +5,7 @@
 // the GIF under .assets/, served by gifos.assets(). Glue is wrapped as
 // window.TIC80_START so boot.js can hand it wasmBinary after the tap that
 // unlocks audio.
-import { tic80Icon, screenshotPng } from './icon.mjs';
+import { tic80Icon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -193,8 +193,7 @@ for (const n of ['boot.js', 'fs.js', 'touch.js', 'net.js', 'carts.js']) {
   catch (e) { throw new Error(n + ' does not parse — the app would be dead at boot: ' + e.message); }
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: tic80Icon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'tic80', 'tic80.gif');

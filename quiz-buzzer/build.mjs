@@ -5,9 +5,9 @@
 // First-party engine, original pack. Nothing is fetched.
 //
 // Run:  node apps/quiz-buzzer/build.mjs
-import { quizBuzzerIcon, screenshotPng } from './icon.mjs';
+import { quizBuzzerIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
@@ -216,18 +216,8 @@ if (/https?:\/\//.test(html) || html.includes('cdn.')) {
   if (ctx.result !== 40) throw new Error('pack self-test returned ' + ctx.result);
 }
 
-const shotPath = join(dir, 'screenshot.png');
-// Playwright capture (tools/shoot.js) is the store master. Do not clobber it
-// with the procedural fallback — that shot is mid-round with live scores.
-if (!existsSync(shotPath) || process.env.QUIZ_SHOT === 'gen') {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  if (shot.length < 1000) throw new Error('screenshot png looks empty');
-  writeFileSync(shotPath, shot);
-  console.log('wrote apps/quiz-buzzer/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB (fallback)');
-} else {
-  console.log('keeping apps/quiz-buzzer/screenshot.png (Playwright master)');
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: quizBuzzerIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'quiz-buzzer', 'quiz-buzzer.gif');
