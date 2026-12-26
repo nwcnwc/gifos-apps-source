@@ -31,4 +31,6 @@ Invite is in that bar, not inside this app.
 
 Personal bests for each setting, recent results, and the theme you picked. A test in progress is not kept — leave, and the next open is a fresh one. A race lives on the invite.
 
+The quotes are from old books in the public domain. The book and author show with each one.
+
 An unofficial port of [Monkeytype](https://monkeytype.com).

@@ -144,6 +144,12 @@ if (/@import|fonts\.google|woff2?/i.test(files['style.css'])) {
   if (!D.english || D.english.length !== 200) throw new Error('english must be 200 words');
   if (!D.english_1k || D.english_1k.length !== 1000) throw new Error('english 1k must be 1000 words');
   if (!D.quotes || D.quotes.length < 40) throw new Error('need a quote subset');
+  for (const x of D.quotes) {
+    if (!x.author || !x.work || !/^https:\/\/www\.gutenberg\.org\/ebooks\/\d+$/.test(x.link)) {
+      throw new Error('quote ' + x.id + ' needs author, work and source link');
+    }
+    if (x.length !== x.text.length) throw new Error('quote ' + x.id + ' length');
+  }
 
   const rng = E.seedFrom(1);
   const words = E.generateWords({ seed: 1, lang: 'english', count: 50 });
