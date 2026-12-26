@@ -21,4 +21,8 @@ Menu) do nothing unless a game is over (gameIsOver); they exist, invisible,
 from boot. Portrait fit lives in boot.js. TinyYurts is exported
 for the unit suite.
 
+Reload patch in this IIFE (keep when re-bundling): TinyYurts.save() and
+TinyYurts.load() keep and rebuild the valley; spawnPond takes a shape; a
+farm that was cleared away stops building itself.
+
 kontra.js is MIT (Steven Lambert) — COPYING-kontra.txt.

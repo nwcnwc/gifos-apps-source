@@ -20,6 +20,6 @@ Press **Invite** in the bar above the app. Each of you plays your own valley. Th
 
 ## What is saved
 
-Your **best score**, and whether sound and the grid lock were on. A game in progress is not kept.
+Your **best score**, and whether sound and the grid lock were on. A reload brings the valley you are building back, alone or with friends: paths, yurts, animals and the clock. The settlers start again from home. A valley left for more than an hour is not kept.
 
 Unofficial port of [Tiny Yurts](https://github.com/burntcustard/tiny-yurts) by burntcustard, js13k 2023 4th place.

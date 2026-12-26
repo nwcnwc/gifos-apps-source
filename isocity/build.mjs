@@ -98,6 +98,7 @@ const files = {
   'vendor/main.css': read('vendor/main.css'),
   'vendor/main.js': read('vendor/main.js'),
   'pan.js': read('pan.js'),
+  'round.js': read('../shared/round.js'),
   'mp.js': read('mp.js'),
   'app.js': read('app.js'),
   'vendor/textures/01_130x66_130x230.png': tex,

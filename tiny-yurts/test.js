@@ -280,7 +280,7 @@ function bootPage(opts) {
   const roster = el('div'); roster.id = 'roster'; roster.hidden = true;
   g.doc.getElementById = (id) => (id === 'roster' ? roster : null);
   let error = null;
-  try { for (const f of order) vm.runInContext(fs.readFileSync(path.join(APP, f), 'utf8'), sb, { filename: f }); } catch (e) { error = e; }
+  try { for (const f of order) vm.runInContext(fs.readFileSync(path.join(APP, f === 'round.js' ? '../shared/round.js' : f), 'utf8'), sb, { filename: f }); } catch (e) { error = e; }
   return { sb, doc: g.doc, puts, back: () => back, error, order };
 }
 const flushTY = () => new Promise((r) => setTimeout(r, 30));

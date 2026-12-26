@@ -36,7 +36,7 @@ const manifest = JSON.parse(read('manifest.json'));
 const listing = JSON.parse(read('listing.json'));
 
 if (!existsSync(join(dir, 'vendor', 'game.js'))) throw new Error('vendor/game.js missing');
-const GAME_SHA256 = '7bb0e12d674096943925ea4e6d7847cc0509c6344b21ee8ef09e34caba85f359';
+const GAME_SHA256 = '9fabcd973e20b6b742ff6cd5ad64e660665dd56eec48b4e360c735b4fea4bfef';
 const gameBuf = readFileSync(join(dir, 'vendor', 'game.js'));
 const gameHex = createHash('sha256').update(gameBuf).digest('hex');
 if (gameHex !== GAME_SHA256) throw new Error('vendor/game.js sha256 ' + gameHex + ' ≠ pin ' + GAME_SHA256);
@@ -66,6 +66,7 @@ const files = {
   'style.css': read('style.css'),
   'shim.js': read('shim.js'),
   'vendor/game.js': game,
+  'round.js': read('../shared/round.js'),
   'boot.js': read('boot.js'),
   'COPYING-tiny-yurts.txt': read('vendor/COPYING-tiny-yurts.txt'),
   'COPYING-kontra.txt': read('vendor/COPYING-kontra.txt'),
