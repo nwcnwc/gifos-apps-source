@@ -651,6 +651,7 @@
     };
     if (extra) Object.keys(extra).forEach(function (k) { row[k] = extra[k]; });
     roomDb.put(row).catch(function () {});
+    keepRound();
   }
 
   function oldNote() { $('roomNote').textContent = T('needsNewer'); $('roomNote').hidden = false; }
@@ -686,11 +687,23 @@
     var p = mySeat() ? gifos.room.leave() : Promise.resolve();
     p.then(function () { return gifos.room.join(name); }).catch(say);
   }
+  // The maze lives on the hacker's page alone. Kept for the hacker's own reload, or every code already sent would be worthless.
+  function keepRound() {
+    if (mp.on && state && view === 'hacker' && window.GifosRound) GifosRound.keep('hacker', state.over || state.win ? null : state);
+  }
+  function takeRound() {
+    var first = state;
+    GifosRound.take('hacker').then(function (k) {
+      if (!k || !mp.on || state !== first || state.moves > 0) return;
+      state = k;
+      bump();
+    });
+  }
   // my seat decides my screen: Hacker walks, Navigator maps, no seat is the lobby
   function syncView() {
     if (!mp.on) return;
     var s = mySeat();
-    if (s === 'Hacker' && view !== 'hacker') { startHacker(); }
+    if (s === 'Hacker' && view !== 'hacker') { startHacker(); takeRound(); }
     else if (s === 'Navigator' && view !== 'navigator') { stopTick(); state = null; startNav(); }
     else if (!s && (view === 'hacker' || view === 'navigator')) { stopTick(); state = null; show('lobby'); setChip('ready', 'A room'); }
   }

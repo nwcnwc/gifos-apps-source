@@ -84,6 +84,7 @@ const files = {
   'style.css': read('style.css'),
   'vendor/network.js': netBuf.toString('utf8'),
   'maze.js': read('maze.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-lost-in-cyberspace.txt': read('vendor/COPYING-lost-in-cyberspace.txt'),
   'UPSTREAM.txt': read('vendor/UPSTREAM.txt'),

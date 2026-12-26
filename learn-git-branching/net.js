@@ -119,6 +119,23 @@
     publish();
   }
 
+  function mineBefore() {
+    var own = lastList.filter(function (p) { return p && p.id === me.id; })[0];
+    return own && own.levelId && now() - (own.at || 0) < 3600000 ? own : null;
+  }
+  // My repository in this race, for my own reload.
+  function markOf() { return usedRound + '/' + usedLevel; }
+  function keepRound() { if (on && usedLevel) root.GifosRound.keep(markOf(), { work: root.LGBApp.work(), solvedAt: solvedAt }); }
+  function takeRound() {
+    var mark = markOf();
+    root.GifosRound.take(mark).then(function (k) {
+      if (!k || !on || markOf() !== mark || root.LGBApp.commandCount) return;
+      solvedAt = k.solvedAt || 0;
+      root.LGBApp.resume(k.work);
+      publish();
+    });
+  }
+
   function verdict(players) {
     var won = players.filter(function (p) { return p.solved; });
     if (!won.length) return null;
@@ -190,8 +207,12 @@
       usedLevel = null;
       usedRound = 0;
     }
-    var ad = adopted(lastList);
-    if (!owner && ad && ad.levelId) {
+    var ad = adopted(lastList), was = already ? null : mineBefore();
+    if (was && (!ad || (ad.round || 1) === (was.round || 1))) {
+      // Reloaded in the middle of a race: my row still names it, and the owner must not start another one.
+      applyLevel(was.levelId, was.round || 1);
+      takeRound();
+    } else if (!owner && ad && ad.levelId) {
       applyLevel(ad.levelId, ad.round);
     } else {
       usedLevel = myLevel;
@@ -265,6 +286,7 @@
       if (room && me.id) room.delete(me.id).catch(function () {});
     },
     live: function () { return on; },
+    keepRound: keepRound,
     owner: function () { return owner; },
     onSolved: function () {
       if (!on) return;

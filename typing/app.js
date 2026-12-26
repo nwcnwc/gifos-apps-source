@@ -587,8 +587,22 @@
       mp.typed = ''; mp.startedAt = 0; mp.finishedAt = 0; mp.done = false; mp.misses = 0;
       $('fKb').value = '';
       putMe();
+      takeRound();
     }
     mpPaint();
+  }
+
+  // What I have typed is mine alone; kept for my own reload in the middle of a race. The clock runs on meanwhile.
+  function markOf() { return mp.race.seq + '/' + mp.race.at; }
+  function takeRound() {
+    var mark = markOf();
+    GifosRound.take(mark).then(function (k) {
+      if (!k || !mp.on || !mp.race || markOf() !== mark || mp.typed) return;
+      mp.typed = k.typed; mp.startedAt = k.startedAt; mp.finishedAt = k.finishedAt; mp.done = k.done; mp.misses = k.misses;
+      $('fKb').value = mp.typed;
+      putMe();
+      mpPaint({ snap: true });
+    });
   }
 
   function mpReconcile(R, people) {
@@ -643,6 +657,7 @@
       mp.done = true;
       mp.finishedAt = nowMs();
     }
+    GifosRound.keep(markOf(), { typed: mp.typed, startedAt: mp.startedAt, finishedAt: mp.finishedAt, done: mp.done, misses: mp.misses });
     putMe();
     mpPaint();
   }

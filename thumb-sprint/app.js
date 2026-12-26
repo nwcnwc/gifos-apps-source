@@ -266,7 +266,15 @@
       if (p.id === 'race') return;
       S.rows[p.id] = p;   // only seated people are ever read (rebuildOthers)
     });
+    if (!S.found) S.found = list || [];   // as it was when I opened: my own lane may be in it, from before a reload
+    myLaneBack();
     rebuildOthers();
+  }
+
+  function myLaneBack() {
+    var p = (S.found || []).filter(function (r) { return r && r.id === S.me.id; })[0];
+    if (!p || !S.race || p.seq !== S.race.seq || !S.mine || S.mine.taps || S.mine.falseStart) return;
+    ['taps', 'position', 'falseStart', 'finishedAt'].forEach(function (k) { S.mine[k] = p[k]; });
   }
 
   function ingestRace(list) {
@@ -284,6 +292,7 @@
         rec.seats.indexOf(CPU_ID) < 0 && rec.seats.indexOf(GHOST_ID) < 0);
       // A new race the owner started: my lane starts again from zero. Finding an old race on open is not a start.
       if (!first) putMine(true);
+      else myLaneBack();
     }
   }
 
@@ -848,6 +857,7 @@
     // Opening the game is asking to play, once; the room seats me, lines me up, or asks the host.
     if (!S.joined && s && s.me && s.me.role === 'watcher') { S.joined = true; api.room.join().catch(function () {}); }
     readOwner();
+    myLaneBack();
     rebuildOthers();
   }
 

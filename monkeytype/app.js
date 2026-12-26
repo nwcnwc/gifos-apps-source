@@ -330,6 +330,7 @@
       $('liveAcc').textContent = t.keys < 5 ? '-' : (E.round0(s.acc) + '%');
     }
     if (G.racing) {
+      if (!G.savedResult) keepRound();
       Net.publish(s, !!s.done);
       paintRaceBars(s);
     }
@@ -367,6 +368,7 @@
     persist();
     paintResult(rec, isPb);
     show('result');
+    keepRound(rec);
     if (G.racing && netState.owner) Net.hostDone();
   }
 
@@ -424,7 +426,8 @@
     if (G.racing) {
       var st = Net.state();
       var m = st.match;
-      if (m && m.status === 'cd' && m.startAt && nowMs() >= m.startAt) {
+      // 'live' as well: who comes back or comes late finds the countdown over, and must be let in to type.
+      if (m && !G.raceReady && G.test && !G.test.finishedAt && (m.status === 'cd' || m.status === 'live') && m.startAt && nowMs() >= m.startAt) {
         if (st.owner) Net.hostLive();
         G.raceReady = true;
         if (G.test && !G.test.startedAt) {
@@ -434,7 +437,7 @@
         show('test');
         focusInput();
       }
-      if (m && m.status === 'cd' && m.startAt) {
+      if (m && m.status === 'cd' && m.startAt && !G.raceReady) {
         var left = Math.ceil((m.startAt - nowMs()) / 1000);
         $('cd').hidden = false;
         $('cd').textContent = left > 0 ? String(left) : 'GO';
@@ -534,6 +537,29 @@
     paintWords(true);
     placeCaret(true);
     paintRaceBars({ progress: 0, wpm: 0 });
+    takeRound();
+  }
+
+  // What I have typed in this race, for my own reload. The words come from the seed; the clock runs on meanwhile.
+  var MINE = ['typed', 'wordIndex', 'startedAt', 'finishedAt', 'bursts', 'lastBurstAt', 'burstChars', 'keys'];
+  function markOf() { var m = Net.state().match; return m ? m.seed + '/' + m.startAt : ''; }
+  function keepRound(rec) {
+    if (!G.racing || !G.test || !G.test.startedAt) return;
+    var s = {};
+    MINE.forEach(function (k) { s[k] = G.test[k]; });
+    GifosRound.keep(markOf(), { test: s, rec: rec || null });
+  }
+  function takeRound() {
+    var mark = markOf();
+    GifosRound.take(mark).then(function (k) {
+      if (!k || !G.racing || !G.test || markOf() !== mark || G.test.startedAt) return;
+      Object.assign(G.test, k.test);
+      if (k.rec) G.savedResult = true;     // counted before the reload
+      paintWords(true);
+      placeCaret(true);
+      paintLive();
+      if (k.rec) { $('cd').hidden = true; paintResult(k.rec, false); show('result'); }
+    });
   }
 
   function onNet(st) {
@@ -803,7 +829,7 @@
       if (G.coverLocked) return;
       applyTheme(prefs.theme);
       paintConfig();
-      newTest();
+      if (!G.racing) newTest();
     });
     var n = Net.init({ onChange: onNet }).then(function (st) {
       netState = Net.state();

@@ -49,6 +49,7 @@ const files = {
   'vendor/levels.js': read('vendor/levels.js'),
   'vis.js': read('vis.js'),
   'net.js': read('net.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING.txt': read('vendor/COPYING.txt'),
 };

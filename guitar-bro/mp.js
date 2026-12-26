@@ -75,6 +75,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { p = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !p && i < cand.length; i++) if (cand[i].host) p = cand[i];
     if (!p) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       p = cand[0];
@@ -109,7 +111,9 @@
     var g = root.GB;
     var s = g ? g.snapshot() : {};
     s.id = me.id;
+    s.host = owner ? 1 : 0;
     s.round = round;
+    s.t = now();
     return s;
   }
 
@@ -118,12 +122,18 @@
     var t = now();
     // Idle join/adopt: at most one put per 2s. Real score hits use force.
     if (!force && t - lastPub < 2000) return;
-    if (force && t - lastPub < 80) return;
+    if (force && t - lastPub < 80 && !(root.GB && root.GB.done)) return;
     lastPub = t;
     room.put(snapshot()).catch(function () {});
   }
 
+  // What this song has told the room so far. Every song starts at nothing, or the end of a second one would never be told.
+  var lastHitsPub = 0;
+  var publishedDone = false;
+
   function applyChart(ch, r, mine) {
+    lastHitsPub = 0;
+    publishedDone = false;
     used = {
       round: r,
       songName: ch.songName,
@@ -220,23 +230,33 @@
     render();
   }
 
-  function startRace(fromAct) {
-    if (on) return;
+  // Reloaded in the middle of a song? Then my own row has the chart and my score. Read before I write a new one over it.
+  var entering = false;
+  function startRace() {
+    if (on || entering) return;
+    entering = true;
+    (room || api.db('players')).get(me.id).catch(function () { return null; }).then(function (was) {
+      entering = false;
+      if (!on) begin(was && was.songName && now() - (was.t || 0) < 3600000 ? was : null);
+    });
+  }
+  function begin(was) {
     on = true;
     document.body.classList.add('friend');
     $('friend-bar').hidden = false;
     $('friendBtn').hidden = true;
     roundOver = false;
     var g = root.GB;
-    var ch = (root.GBApp && root.GBApp.chart) ? root.GBApp.chart() : (g ? chartOf(g) : null);
+    var ch = was ? chartOf(was) : (root.GBApp && root.GBApp.chart) ? root.GBApp.chart() : (g ? chartOf(g) : null);
     if (!ch) ch = { songName: 'Random notes', stringId: '1', bpm: 30, mode: 'survival', seed: 1 };
     if (!ch.seed) ch.seed = (Math.random() * 0x100000000) >>> 0;
-    round = 1;
+    round = was ? was.round || 1 : 1;
     used = null;
     applyChart(ch, round, true);
+    if (was && g) { lastHitsPub = was.hits || 0; publishedDone = !!was.done; g.load(was); lastPub = 0; publish(true); }
     // Guests never join-put. Owner puts the chart once so everyone adopts (K3: one write in settle before w1).
     if (owner) { lastPub = 0; publish(); }
-    render();
+    onRoom(lastList);
   }
 
   function readRoom() {
@@ -338,18 +358,18 @@
     publish();
   }
 
-  var lastHitsPub = 0;
-  var publishedDone = false;
   function onPlayed() {
     if (!on) return;
     var g = root.GB;
     var hits = g ? (g.hits | 0) : 0;
     var done = !!(g && g.done);
     // game.onChange fires often; only room-put on a real hit or song end (K3).
+    // The end counts without a single hit too: the others wait for it.
     if (hits > lastHitsPub) {
       lastHitsPub = hits;
+      if (done) publishedDone = true;
       publish(true);
-    } else if (done && !publishedDone && lastHitsPub > 0) {
+    } else if (done && !publishedDone) {
       publishedDone = true;
       publish(true);
     }

@@ -22,7 +22,9 @@
     seenLesson: {},
     kept: null,      // what this person had on their own before a race put its lesson on the screen
     endRace: function () { if (G.kept) { var row = G.kept; G.kept = null; putBack(row); undoStack = []; logLines = []; paint(); saveSoon(); } },
-    goLevel: goLevel
+    goLevel: goLevel,
+    work: work,
+    resume: function (row) { putBack(row); undoStack = []; paint(); saveSoon(); }
   };
   root.LGBApp = G;
 
@@ -439,6 +441,7 @@
     return { levelId: G.levelId, mode: G.mode, tree: engine.exportTree(), commandCount: G.commandCount, solved: G.solved };
   }
   function persist() {
+    if (root.LGBNet && root.LGBNet.live()) root.LGBNet.keepRound();
     if (!saveDb) return;
     var own = G.kept || work();
     saveDb.put({
