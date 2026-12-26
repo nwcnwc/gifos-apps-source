@@ -6,10 +6,11 @@ Vendored into this GifOS port:
 
 - frontend/static/languages/english.json        (200 most-frequent English words)
 - frontend/static/languages/english_1k.json     (1000 most-frequent English words)
-- frontend/static/quotes/english.json           (82 of 6488 quotes, ASCII, spread
-                                                across short/medium/long/thicc)
 - theme palettes transcribed from
   frontend/static/themes/*.css                  (colours only; no webfonts)
+
+Not from upstream: the 82 quotes in data.js are cut by tools/quotes.py from
+Project Gutenberg books by authors who died before 1955.
 
 The huge React/TypeScript frontend is not shipped. This directory is a
 classic-script recreation of the typing TEST (words, quotes, WPM/acc, caret,
