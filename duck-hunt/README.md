@@ -1,6 +1,6 @@
 # Pond Hunt
 
-The zapper game as a GifOS app. Click/tap ducks. Close it, come back — your best run is still there.
+A duck pond game as a GifOS app. Click/tap ducks. Close it, come back — your best run is still there.
 
 An unofficial port of **[DuckHunt-JS](https://github.com/MattSurabian/DuckHunt-JS)**
 by MattSurabian (MIT). The program (Pixi / Howler / GSAP) is vendored at a pin. The pictures and the sounds are this port's own:

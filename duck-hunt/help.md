@@ -10,13 +10,13 @@ Waves of ducks. Shoot the quota (about six in ten) to go on. Later waves are fas
 
 ## Controls
 
-- **Click** or **tap** a duck to shoot. The cursor is the zapper. On a phone a tap has a little slop so a thumb still counts.
+- **Click** or **tap** a duck to shoot. The cursor is your aim. On a phone a tap has a little slop so a thumb still counts.
 - You have **three shots** each wave (more on later waves). Empty them and anything still up flies off.
 - **Pause** and **Mute** sit in the corner — or `P` and `M` on a keyboard.
 
 ## Play with a friend
 
-Press **Invite** in the bar above the app. A friend who opens the link sits their own pond on their device — two zappers, two otters. Each best score is written onto the pond board.
+Press **Invite** in the bar above the app. A friend who opens the link sits their own pond on their device — two players, two otters. Each best score is written onto the pond board.
 
 ## What is saved
 

@@ -1,8 +1,12 @@
-// Procedural yellow tank icon + 1200×720 cover. Pure Node, deterministic.
+// Procedural icon with our own tank, as game.js draws it + 1200×720 cover. Pure Node, deterministic.
 import { deflateSync } from 'node:zlib';
+import './game.js';
+
+const ART = globalThis.BattleCity.art, rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 const OUT = 128, SS = 3, RW = OUT * SS, FRAMES = 8;
-const YA = [231, 231, 148], YB = [231, 156, 33], YC = [107, 107, 0];
+const YA = rgb(ART.ink.a), YB = rgb(ART.ink.b), YC = rgb(ART.ink.c);
+const GUN = rgb('#F2F4F7'), GLASS = rgb('#7FD6FF'), TR = [rgb('#2F343C'), rgb('#6B727D')];
 const CARD = [16, 16, 16], BRICK = [156, 74, 0], BRICKD = [107, 8, 0], STEEL = [173, 173, 173];
 const EAGLE = [99, 99, 99], GRASS = [140, 214, 0], WATER = [66, 66, 255];
 
@@ -17,7 +21,7 @@ function inCard(x, y, m, r) {
 }
 function buildPalette() {
   const pal = [[0, 0, 0]];
-  for (const b of [CARD, YA, YB, YC, BRICK, BRICKD, STEEL, EAGLE, GRASS, WATER, [255, 255, 255]]) {
+  for (const b of [CARD, YA, YB, YC, BRICK, BRICKD, STEEL, EAGLE, GRASS, WATER, GUN, GLASS, ...TR, [255, 255, 255]]) {
     pal.push(b);
     pal.push(mix(b, [255, 255, 255], 0.2).map(Math.round));
     pal.push(mix(b, [0, 0, 0], 0.35).map(Math.round));
@@ -36,15 +40,8 @@ function nearest(pal, r, g, b) {
 function paintTank(put, cx, cy, s, tread) {
   // s = pixel size. Tank faces up, 16×16 at scale s, centred on (cx,cy).
   const x0 = Math.round(cx - 8 * s), y0 = Math.round(cy - 8 * s);
-  const sh = tread ? s : 0;
-  const fill = (x, y, w, h, col) => {
-    for (let yy = 0; yy < h * s; yy++) for (let xx = 0; xx < w * s; xx++)
-      put(x0 + x * s + xx, y0 + y * s + yy + (x < 4 ? sh : 0), col[0], col[1], col[2]);
-  };
-  fill(1, 4, 3, 11, YA); fill(2, 4, 1, 11, YB);
-  fill(12, 4, 3, 11, YC); fill(12, 4, 2, 11, YB);
-  fill(4, 5, 8, 9, YA); fill(5, 6, 6, 7, YB); fill(6, 7, 4, 5, YC);
-  fill(7, 1, 2, 6, YA);
+  const ink = { a: YA, b: YB, c: YC, g: GUN, o: GLASS, t: TR[tread], T: TR[1 - tread] };
+  ART.own.forEach((row, y) => [...row].forEach((k, x) => { if (ink[k]) for (const c of [x, 15 - x]) for (let yy = 0; yy < s; yy++) for (let xx = 0; xx < s; xx++) put(x0 + c * s + xx, y0 + y * s + yy, ...ink[k]); }));
 }
 
 function frameIndices(pal, f) {

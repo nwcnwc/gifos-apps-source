@@ -1,6 +1,6 @@
 # Eagle Defense
 
-You are a yellow tank at the bottom of a brick city. Twenty enemy tanks come for the **eagle**. Destroy them all before they blow the eagle — or you — up. There are **35 stages**. This copy always starts at stage 1; there is no stage picker.
+You are a orange tank at the bottom of a brick city. Twenty enemy tanks come for the **eagle**. Destroy them all before they blow the eagle — or you — up. There are **35 stages**. This copy always starts at stage 1; there is no stage picker.
 
 The picture is the old 256×240 screen. It scales up to fill the window. There is no zoom and no pan. The playfield is 13 tiles across.
 
