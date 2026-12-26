@@ -5,6 +5,10 @@ branch:  gh-pages
 license: MIT (COPYING-the-house.txt) — code by Artur Kot, 2019
 artwork: Creative Commons Attribution 3.0 (see upstream README)
 
+Changed here: 20 sounds are our own (../make-sounds.py), the keypad font is
+Silkscreen, and the unused old-browser page with its pictures is left out.
+Credits for the rest are in ../help.md.
+
 This directory is a snapshot of the playable static site: room HTML,
 css/styles.css, js/, images/, sound/, fonts/. Flash SWF, CodeKit configs,
 CNAME, and the upstream README are left behind.
