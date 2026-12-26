@@ -1,0 +1,2 @@
+// One clip of somebody reading a sentence, analysed. The recorder is GifOS's own.
+module.exports = async (f, page, ui) => { await ui.press(/Record/); await ui.wait(2500); await ui.shot('coach-rec'); for (const t of ['Allow', 'Start', 'Record']) await page.locator('button:visible', { hasText: t }).first().click({ timeout: 700 }).catch(() => {}); await ui.wait(9000); await ui.shot('coach-rec2'); for (const t of ['Stop', 'Done', 'Use']) await page.locator('button:visible', { hasText: t }).first().click({ timeout: 700 }).catch(() => {}); await ui.wait(8000); };

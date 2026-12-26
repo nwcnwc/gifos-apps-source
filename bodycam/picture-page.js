@@ -1,0 +1,1 @@
+module.exports = async ({ open, base, wait }) => { const p = await open('Ada'); await p.goto(base + '/bodycam.html'); await wait(3000); await p.locator('#bc-on').check({ force: true }).catch(() => {}); await wait(1200); return p; };
