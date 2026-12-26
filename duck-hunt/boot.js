@@ -1,6 +1,6 @@
 /*
  * Duck Hunt — GifOS shell. Best score in the file. Invite is OS chrome.
- * Two devices that open the same invite each have a zapper; the pond board
+ * Two devices that open the same invite each have a pond of their own; the pond board
  * is the room. Who is here is gifos.people(). Replay must never assign
  * window.location (srcdoc).
  */
