@@ -89,7 +89,7 @@ input[type=text]:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%
 #settings { margin: .2rem 0 .8rem; }
 .meet { color: var(--muted); font-size: .88rem; margin: 0; }
 .meet.live { color: var(--ink); }
-body.guest #expr, body.guest #settings, body.guest .chips, body.guest .fields, body.guest .copy-row { pointer-events: none; opacity: .85; }
+body.guest #expr, body.guest #settings, body.guest .chips, body.guest .fields { pointer-events: none; opacity: .85; }
 .toast {
   position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%);
   background: #222; color: var(--ink); border: 1px solid var(--line);
