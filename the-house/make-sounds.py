@@ -82,6 +82,17 @@ def level(x, peak):
     return [v * peak / top for v in x]
 
 
+def loudness(x, rms, top=0.9):
+    """Scale to an RMS level; round off any peaks that would pass the top."""
+    for _ in range(30):
+        now = math.sqrt(sum(v * v for v in x) / len(x))
+        x = [v * rms / now for v in x]
+        if max(map(abs, x)) <= top:
+            return x
+        x = [top * math.tanh(v / top) for v in x]
+    return x
+
+
 def drone(sec, rng, freqs, wind=0.3, breath=0.11):
     out = silence(sec)
     for n, f in enumerate(freqs):
@@ -281,28 +292,29 @@ def wrong(sec, rng):
     return fade(lowpass(out, 2200), 0.006, 0.05)
 
 
-# name: (builder, seconds, peak level)
+# name: (builder, seconds, loudness). Loudness is the RMS level (1.0 = full
+# scale) the game was mixed around.
 SOUNDS = {
-    'absorbing': (absorbing, 22.13, 0.7),
-    'beep': (beep, 0.157, 0.4),
-    'darkness': (darkness, 1.49, 0.8),
-    'darkness_retract': (darkness_retract, 10.04, 0.7),
-    'ekg': (ekg, 10.05, 0.45),
-    'explosion': (explosion, 9.01, 0.9),
-    'footstep': (footstep, 0.425, 0.55),
-    'picture_snow': (picture_snow, 23.98, 0.5),
-    'scary': (scary, 0.877, 0.8),
-    'scene_corridor': (scene_corridor, 17.95, 0.75),
-    'screech': (screech, 0.98, 0.6),
-    'screech2': (screech2, 1.096, 0.6),
-    'sliding_door': (sliding_door, 0.49, 0.7),
-    'string': (string, 0.504, 0.6),
-    'teleport': (teleport, 1.01, 0.6),
-    'train': (train, 15.70, 0.7),
-    'train_ambient': (train_ambient, 16.05, 0.55),
-    'train_start': (train_start, 14.19, 0.75),
-    'void': (void, 5.49, 0.6),
-    'wrong': (wrong, 0.607, 0.5),
+    'absorbing': (absorbing, 22.13, 0.053),
+    'beep': (beep, 0.157, 0.270),
+    'darkness': (darkness, 1.49, 0.014),
+    'darkness_retract': (darkness_retract, 10.04, 0.178),
+    'ekg': (ekg, 10.05, 0.104),
+    'explosion': (explosion, 9.01, 0.049),
+    'footstep': (footstep, 0.425, 0.008),
+    'picture_snow': (picture_snow, 23.98, 0.106),
+    'scary': (scary, 0.877, 0.162),
+    'scene_corridor': (scene_corridor, 17.95, 0.067),
+    'screech': (screech, 0.98, 0.021),
+    'screech2': (screech2, 1.096, 0.169),
+    'sliding_door': (sliding_door, 0.49, 0.023),
+    'string': (string, 0.504, 0.218),
+    'teleport': (teleport, 1.01, 0.213),
+    'train': (train, 15.70, 0.031),
+    'train_ambient': (train_ambient, 16.05, 0.005),
+    'train_start': (train_start, 14.19, 0.115),
+    'void': (void, 5.49, 0.026),
+    'wrong': (wrong, 0.607, 0.207),
 }
 
 
@@ -311,8 +323,9 @@ def main():
     names = sys.argv[1:] or sorted(SOUNDS)
     with tempfile.TemporaryDirectory() as tmp:
         for name in names:
-            build, sec, peak = SOUNDS[name]
-            data = level(build(sec, random.Random(name)), peak)
+            build, sec, rms = SOUNDS[name]
+            # A plucked string's sharp edges swell when packed as mp3: more headroom.
+            data = loudness(build(sec, random.Random(name)), rms, 0.7 if name == 'string' else 0.9)
             path = os.path.join(tmp, name + '.wav')
             with wave.open(path, 'wb') as w:
                 w.setnchannels(1)
