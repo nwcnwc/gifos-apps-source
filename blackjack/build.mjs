@@ -1,5 +1,5 @@
 // Pack apps/blackjack/ into site/apps/blackjack/blackjack.gif.
-import { blackjackIcon, screenshotPng } from './icon.mjs';
+import { blackjackIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -116,10 +116,6 @@ for (const [n, s] of Object.entries(files)) {
   console.log('blackjack rules ok — 21');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath) || process.env.BJ_SHOT === 'proc') {
-  writeFileSync(shotPath, screenshotPng());
-}
 const bytes = await gif.encode(files, { preview: blackjackIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'blackjack', 'blackjack.gif');
 mkdirSync(dirname(out), { recursive: true });
