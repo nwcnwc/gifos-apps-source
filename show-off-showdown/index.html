@@ -55,7 +55,7 @@
         <li><b>4</b><span data-i18n="lobby.step4">Vote</span></li>
       </ol>
       <!-- what the game cannot do for them: they have to see each other -->
-      <div class="faces" id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b><span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span><small data-i18n="faces.shy">Rather not show your face? Point the camera at your hands and the thing in them.</small></div>
+      <div class="faces" id="faces"><b data-i18n="faces.title">You need to see each other for this one.</b><span data-i18n="faces.how">Give the meeting a password. Then everyone: camera on, No blur.</span><span data-i18n="faces.keep"></span><small data-i18n="faces.shy">Rather not show your face? Point the camera at your hands and the thing in them.</small></div>
       <div id="lobbyChips"></div>
       <button class="big" id="startBtn" type="button" data-i18n="lobby.start">Start the show</button>
       <p class="fine" id="roundsLine" data-i18n="lobby.rounds">Six rounds, about ten minutes.</p>
@@ -73,6 +73,7 @@
         <small id="armLine" data-i18n="fetch.arm">Or describe one from where you sit.</small>
       </div>
 
+      <p id="smallLine" data-i18n="faces.small" hidden></p>
       <p class="fine" id="camLine" data-i18n="faces.late" hidden>Until then: camera on, No blur, so everyone can see each other.</p>
 
       <div id="fetchBox" hidden>
@@ -142,6 +143,7 @@
   </main>
   <footer id="scores"></footer>
 </div>
+<div id="stripCalls"><p><b id="scAsk"></b><i id="scSec"></i></p><div id="scGrid"></div></div>
 <script src="party-kit.js"></script>
 <script src="content.js"></script>
 <script src="game.js"></script>

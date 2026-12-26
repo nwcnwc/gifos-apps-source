@@ -4,12 +4,11 @@
 //   fetch   a brief for everyone, 40 s. Each player answers: got one, will describe one from their seat, or nothing.
 //   show    3-2-1.
 //   call    everyone holds theirs to the camera; everyone taps whom they want to hear from, 10 s.
-//   lineup  4 s: who called whom, and the two who go up. The most-called one goes up; the second place belongs
-//           to those who duelled least, the most-called among them first.
+//   lineup  4 s: the two whom most wanted to hear go up; among equals those who duelled least.
 //   plead   the two plead for 15 s each. If one goes, another who has one steps in.
 //   vote    everyone else votes, sealed: a commitment first, opened only when the vote is closed.
-//   result  winner 3, loser 1, tie 2 each (1 each when nobody voted); every other fetcher 1; a call 1, up to 3 a
-//           round; voters with the majority 1 when at least two voted.
+//   result  winner 4, loser 1, tie 2 each (1 each when nobody voted); every other fetcher 1; 1 for being called at all;
+//           voters with the majority 1 when at least two voted.
 // Six rounds, then the final score and two awards.
 (function (root) {
   'use strict';
@@ -20,7 +19,8 @@
   G.FREE = 30;          // what players say they have met never leaves fewer briefs than this to draw from
   G.FETCH_MS = 40000; G.COUNT_MS = 3000; G.HOLD_MS = 5000; G.CALL_MS = 10000; G.LINEUP_MS = 4000; G.PLEAD_MS = 15000;
   G.VOTE_MS = 12000; G.OPEN_MS = 5000; G.RESULT_MS = 12000;
-  G.WIN = 3; G.LOSE = 1; G.TIE = 2; G.WALK = 2; G.FETCH = 1; G.MAJORITY = 1; G.CALL = 1; G.CALL_CAP = 3;
+  G.WIN = 4; G.LOSE = 1; G.TIE = 2; G.WALK = 2; G.FETCH = 1; G.MAJORITY = 1; G.CALL = 1; G.CALL_CAP = 1;
+  G.LAST_MS = 15000;    // everybody has answered but one: no more than this is left to fetch
 
   // What a voter seals: the round, the voter and the choice. So a seal of one round says nothing in another, and a seal copied
   // from somebody else's row does not open for the one who copied it.
@@ -235,24 +235,23 @@
     return b;
   }
   // The best of ids: most called first, then who duelled least, then the seat after the last duellist.
-  // least: only those who duelled least may be chosen at all.
-  function choose(s, ids, called, least) {
-    var low, top;
-    if (least) { low = Math.min.apply(null, ids.map(function (id) { return s.duels[id] | 0; })); ids = ids.filter(function (id) { return (s.duels[id] | 0) === low; }); }
-    top = Math.max.apply(null, ids.map(function (id) { return called[id] | 0; }));
+  function choose(s, ids, called) {
+    var top = Math.max.apply(null, ids.map(function (id) { return called[id] | 0; }));
     return Party.rounds.next(s.duels, ids.filter(function (id) { return (called[id] | 0) === top; }), s.last);
   }
   // The one rule for who goes up. s: { duels, last } before the choice and { duel } so far; pick: { ids, gone }. Changes s.
   // Returns the places that were filled.
   function pickOne(s, pick, calls, round) {
-    var ids = pick.ids, called = G.called({ c: calls, f: ids }), fresh, i, a;
+    var ids = pick.ids, called = G.called({ c: calls, f: ids }), fresh, left, i, a;
     function up(at, id) { s.duel[at] = id; s.duels[id] = (s.duels[id] | 0) + 1; s.last = id; }
-    if (pick.gone) { i = s.duel[0] === pick.gone ? 0 : 1; up(i, choose(s, ids, called, false)); return [i]; }
-    // the first place is the room's choice, unless the rounds that are left would not do for those who were never up
-    fresh = ids.filter(function (id) { return !s.duels[id]; });
+    if (pick.gone) { i = s.duel[0] === pick.gone ? 0 : 1; up(i, choose(s, ids, called)); return [i]; }
+    // both places are the room's choice, unless the rounds that are left would not do for those who were never up: from then
+    // on the second place is theirs, and the first one too when one a round is not enough
+    fresh = ids.filter(function (id) { return !s.duels[id]; }); left = G.ROUNDS - round + 1;
     s.duel = [];
-    up(0, choose(s, fresh.length > G.ROUNDS - round + 1 ? fresh : ids, called, false)); a = s.duel[0];
-    up(1, choose(s, ids.filter(function (id) { return id !== a; }), called, true));
+    up(0, choose(s, fresh.length > left ? fresh : ids, called)); a = s.duel[0];
+    fresh = fresh.filter(function (id) { return id !== a; });
+    up(1, choose(s, fresh.length >= left ? fresh : ids.filter(function (id) { return id !== a; }), called));
     return [0, 1];
   }
   // The choices of a round made again, from who had duelled how often before it: { duels, last, duel }, or null when they break the rules.
@@ -277,7 +276,9 @@
   function goUp(b, pick) {
     var t = b.turn, s = { duels: b.duels, last: b.last, duel: t.duel }, called = G.called({ c: t.calls, f: pick.ids });
     t.picks.push(pick);
-    pickOne(s, pick, t.calls, b.round).forEach(function (i) { t.why[i] = called[s.duel[i]] ? 'room' : 'turn'; t.said[i] = 0; });
+    pickOne(s, pick, t.calls, b.round).forEach(function (i) { t.why[i] = wanted(s.duel[i], i) ? 'room' : 'turn'; t.said[i] = 0; });
+    // up because most wanted to hear them, or because it was their turn although somebody else was wanted more?
+    function wanted(id, i) { return called[id] && !pick.ids.some(function (x) { return x !== s.duel[0] && x !== s.duel[1] && (called[x] | 0) > called[id]; }); }
     b.last = s.last; t.duel = s.duel;
   }
   function afterCall(b, ctx) {
@@ -328,6 +329,7 @@
     if (b.phase === 'fetch') {
       wait = b.players.filter(function (id) { return isHere(ctx, id) && !t.got.some(function (g) { return g.id === id; }); });
       if (!wait.length) return afterFetch(b, ctx);
+      if (wait.length === 1 && t.got.length > 1 && b.clock.id === t.key + 'f' && ctx.msLeft > G.LAST_MS) b.clock = { id: t.key + 'f1', ms: G.LAST_MS };
     } else if (b.phase === 'call') {
       // everyone here has called: no need to wait for the clock
       if (t.pick && !callers(b, ctx).some(function (id) { return isHere(ctx, id) && !t.calls[id]; })) return afterCall(b, ctx);

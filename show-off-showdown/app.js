@@ -59,10 +59,14 @@
     if (b.phase === 'lobby') { show('lobby'); renderLobby(); }
     else if (b.phase === 'over') { show('over'); renderOver(); }
     else { show('round'); renderRound(); }
+    UI.top(b.phase + (b.turn ? b.turn.key + b.turn.n : ''), [document.querySelector('main')]);
+    hide($('smallLine'), !(phoneFull() && b.turn && ['show', 'call', 'lineup', 'plead', 'vote'].indexOf(b.phase) >= 0));
     renderScores();
     renderWarn();
     strip();
   }
+  // Opened full on a phone, the game covers the pictures it is about.
+  function phoneFull() { return document.documentElement.hasAttribute('data-compact') && !UI.isStrip() && Math.min(window.innerWidth, window.innerHeight) < 500; }
   function renderLobby() {
     var n = hereCount(), can = !!b && view.seated && n >= G.MIN, line;
     setText($('barSub'), '');
@@ -116,7 +120,7 @@
       n = G.called({ c: t.calls, f: t.got.filter(function (g) { return g.how !== 'none'; }).map(function (g) { return g.id; }) });
       [$('plateA'), $('plateB')].forEach(function (el, i) {
         plate(el, d[i], ph !== 'plead' ? '' : T(sp === i ? 'plead.onair' : t.said[i] ? 'plead.said' : 'plead.next'), ph === 'plead' ? sp === i : ph === 'lineup');
-        setText(el.querySelector('.by'), t.sub && t.sub.id === d[i] ? T('plate.sub', { name: name(t.sub.of) }) : n[d[i]] ? T('plate.room', { n: n[d[i]] }) : ph === 'lineup' ? T('plate.turn') : '');
+        setText(el.querySelector('.by'), t.sub && t.sub.id === d[i] ? T('plate.sub', { name: name(t.sub.of) }) : t.why[i] === 'turn' ? T('plate.turn') + (n[d[i]] ? ' \u00b7 ' + T('plate.room', { n: n[d[i]] }) : '') : n[d[i]] ? T('plate.room', { n: n[d[i]] }) : '');
       });
       other = others(t, d, n);
       hide($('alsoUp'), !up || !other); setText($('alsoUp'), other);
@@ -288,7 +292,7 @@
   }
   // In a strip (a phone in a meeting before Full screen) the kit shows this instead of the game.
   function strip() {
-    var t = b && b.turn, ph = b && b.phase, on = !!(b && view.clockMs > 0), choice = null, title = T('title'), todo = mem.now, e, n, rk, r;
+    var t = b && b.turn, ph = b && b.phase, on = !!(b && view.clockMs > 0), choice = null, pickers = null, title = T('title'), todo = mem.now, e, n, rk, r;
     var round = b ? T('bar.round', { n: b.round, of: G.ROUNDS }) : '';
     if (t) title = round + ' \u00b7 ' + briefText(t.brief);
     if (t && ph === 'fetch' && dealtIn() && !keeper.answer()) {
@@ -298,7 +302,7 @@
     } else if (t && ph === 'call' && keeper.canCall().length) {
       r = keeper.canCall();
       if (r.length <= 2) { title = T('strip.call'); todo = briefText(t.brief); choice = r.map(function (id) { return { label: name(id), onTap: function () { call(id); } }; }); }
-      else todo = T('strip.callOpen');
+      else pickers = r;
     } else if (t && ph === 'plead' && t.duel[t.sp] === me && view.seated) {
       choice = [{ label: T('plead.done'), onTap: done }];
     } else if (t && ph === 'vote' && !keeper.cannotVote()) {
@@ -316,7 +320,15 @@
       if (view.seated && hereCount() >= G.MIN) choice = [{ label: T('over.again'), onTap: start }];
     } else if (ph === 'lobby' && view.seated && hereCount() >= G.MIN) choice = [{ label: T('lobby.start'), onTap: start }];
     document.documentElement.classList.toggle('strip-choice', !!choice);
-    UI.strip({ who: title, todo: todo, msLeft: on ? party.msLeft() : 0, msTotal: on ? view.clockMs : 0, choice: choice });
+    UI.strip({ who: title, todo: todo, msLeft: on ? party.msLeft() : 0, msTotal: on ? view.clockMs : 0, choice: choice, open: false });
+    // more than two to choose from: the strip is all names, so nobody has to leave the faces
+    pickers = UI.isStrip() ? pickers : null;
+    document.body.classList.toggle('sos-calls', !!pickers);
+    if (pickers) {
+      setText($('scAsk'), T('strip.call')); setText($('scSec'), on ? String(Math.ceil(party.msLeft() / 1000)) : '');
+      $('scGrid').style.setProperty('--n', pickers.length <= 4 ? pickers.length : Math.ceil(pickers.length / 2));
+      setHtml($('scGrid'), pickers.map(function (id) { return '<button type="button" data-call="' + esc(id) + '"><span>' + esc(name(id)) + '</span></button>'; }).join(''));
+    }
   }
 
   // ---------------------------------------------------------------- what the person does ----
@@ -378,7 +390,7 @@
     $('voteA').onclick = function () { vote(0); };
     $('voteB').onclick = function () { vote(1); };
     $('nextBtn').onclick = next;
-    $('callGrid').onclick = function (e) { var c = e.target.closest ? e.target.closest('[data-call]') : null; if (c) call(c.getAttribute('data-call')); };
+    $('scGrid').onclick = $('callGrid').onclick = function (e) { var c = e.target.closest ? e.target.closest('[data-call]') : null; if (c) call(c.getAttribute('data-call')); };
     $('menuBtn').onclick = menu;
     window.addEventListener('resize', render);
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && UI.closeSheet()) { e.preventDefault(); $('menuBtn').focus(); } });

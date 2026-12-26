@@ -1,11 +1,11 @@
 # Show-Off Showdown
 
-A party game for a GifOS meeting, built on [party-kit](../party-kit/README.md). A brief appears for
+A party game for a GifOS meeting, built on [party-kit](../party-kit/README.md). A challenge appears for
 everyone ("Something older than you"); people fetch a thing that fits and hold it up to their cameras,
 the room calls up the ones it wants to hear from, two plead their case, and the rest vote. Three or more players, six rounds, about ten minutes.
 
 ```
-content.js   the briefs (window.PARTY_CONTENT): { id, text }, 135 of them
+content.js   the challenges (window.PARTY_CONTENT): { id, text }, 135 of them
 game.js      the rules, pure: the board, reduce(), points(), tally(), audit(), awards()
 secret.js    what each copy does with its sealed vote, and what it re-checks (no page code)
 app.js       the screens
@@ -14,7 +14,7 @@ icon.mjs     the icon, drawn in code
 cover.svg    the store picture (screenshot.png is its render)
 build.mjs    packs everything with party-kit into one App GIF
 test.js      node tests: points, awards, whole games on the simulator with leavers and cheats
-i18n/        en, de, es, ru, zh-Hans (the briefs themselves are English only; the lobby says so)
+i18n/        en, de, es, ru, zh-Hans (the challenges themselves are English only; the lobby says so)
 ```
 
 Build: `node show-off-showdown/build.mjs`. Test: `node show-off-showdown/test.js`.
@@ -23,18 +23,18 @@ Build: `node show-off-showdown/build.mjs`. Test: `node show-off-showdown/test.js
 
 | phase | time | what happens |
 |---|---|---|
-| fetch | 40 s | The brief. Each player answers once: **GOT IT!**, **I will describe one** (from their seat), or **Nothing this time**. The phase ends when everyone here has answered. |
+| fetch | 40 s | The challenge. Each player answers once: **GOT IT!**, **I will describe one** (from their seat), or **Nothing this time**. The phase ends when everyone here has answered; when only one is still away, no more than 15 s are left. |
 | show | 3 s | 3-2-1. |
 | call | up to 10 s | Everyone holds theirs up, and taps one person they want to hear from: one tap, final, not for oneself. Ends when everyone here has called. With only two things there is nothing to choose: 5 s of holding up. |
 | lineup | 4 s | The two who go up, by how many each was called, and who else was called. |
 | plead | 15 s each | The two speak in turn. "I am done" ends a plea early. |
 | vote | 12 s | Everyone else in the round taps one of the two names. Final on the first tap. |
 | open | up to 5 s | The sealed votes are opened together. |
-| result | 12 s | Winner 3, loser 1, tie 2 each, nobody voted 1 each; every other fetcher 1; each call 1, up to 3 a round; voters with the majority 1, when at least two voted. "Next round" moves on at once. |
+| result | 12 s | Winner 4, loser 1, tie 2 each, nobody voted 1 each; every other fetcher 1; 1 for being called, however often; voters with the majority 1, when at least two voted. "Next round" moves on at once. |
 
-Who goes up: the most-called player takes the first place (nobody called: the one who duelled least). The
-second place belongs to those who duelled least so far, the most-called of them first. When more players
-were never up than there are rounds left, the first place goes to one of them too. So with up to twelve
+Who goes up: the two who were called most; among equals, or when nobody called, those who duelled least so far.
+As soon as there are only as many rounds left as players who were never up, the second place is kept for one of
+them, and the first place too when there are more of them than rounds. The plate then says so. So with up to twelve
 players everyone who has a thing every round goes up at least once.
 
 After six rounds: the final score and at most two awards, for two different people where possible (Silver
@@ -62,9 +62,9 @@ Rules for the edges:
 - **The device that shared the game.** If it sleeps for a short while the game goes on when it wakes.
   In a meeting, if that person *leaves or reloads the page*, the game closes for everyone, and somebody
   has to share it again: the first screen tells them to stay.
-- **A brief does not come twice in one night.** The board keeps which briefs were used, and every device
+- **A challenge does not come twice in one night.** The board keeps which challenges were used, and every device
   remembers the ones it has shown (in its own private `save` collection) and tells a new table. A table always keeps
-  thirty briefs to draw from: what a device has met is left out only as long as thirty others are free.
+  thirty challenges to draw from: what a device has met is left out only as long as thirty others are free.
 - **A tap in the last moment.** An answer, a call or a vote needs up to about half a second to reach the scorekeeper, more in a slow
   meeting. One that comes after its step has closed does not count, and the player who tapped is told so.
 
@@ -112,7 +112,7 @@ One device keeps the score for all: it collects the taps and writes the board. T
 - a sealed vote that is exchanged, added, left out or taken away after the vote had closed, and the two names changing places;
 - answers, calls or votes by somebody who is not in the round, or by a player nobody has seen in the room;
 - two going up whom the calls and the turns do not send up, and a win without a duel although others who have a thing are sitting there;
-- another brief in the middle of a round, and a game that jumps to a point the device did not see played. That last line accuses nobody:
+- another challenge in the middle of a round, and a game that jumps to a point the device did not see played. That last line accuses nobody:
   two halves of a meeting that find each other again can cause it too.
 
 Your own device also knows what you tapped. When the board shows something else, or something you did not do, it warns you, and the result screen
@@ -122,7 +122,7 @@ names you as someone who objects. When a tap of yours is not on the board, it sa
 
 - ignore a tap and claim that it came too late: only the player it belongs to reads that it did not count;
 - say that somebody was away, so that another one goes up or steps in;
-- pick a brief it likes, for the briefs are drawn on its device;
+- pick a challenge it likes, for the challenges are drawn on its device;
 - end a phase early, or hold it open for as long as it likes by starting the clock again: the others see the clock, but no warning. The way
   out is to share the game again from another device;
 - break the game off and let a new one begin, which everybody sees;
@@ -141,7 +141,7 @@ reload. For a minute after it wakes it takes the board as it finds it.
   round's calls 3 at most. Not calling anyone is possible too: the round goes on when the ten seconds are over.
 - **Opening last, or not at all.** A voter with a changed app can wait for the others' votes and then not open their own. It is
   then not counted and their name is shown; they cannot change it.
-- **Choosing among fewer briefs.** A changed app can claim to have met almost every brief before a game starts. Thirty stay in the draw, so
+- **Choosing among fewer challenges.** A changed app can claim to have met almost every challenge before a game starts. Thirty stay in the draw, so
   it can pick those thirty, not the six that are played.
 - **The device that shared the game** holds the master copy of the rows. It can delay or drop them, so the game stalls or a tap goes missing. It
   can also announce a key of its own under another player's name; the others then read "…'s device restarted" and the real player reads
