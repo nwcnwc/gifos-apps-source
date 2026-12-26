@@ -102,14 +102,8 @@ function dataUrlFor(abs, ext) {
 }
 
 const assets = {};
-function addAsset(rel, ext) {
-  const abs = join(src, rel);
-  if (!existsSync(abs)) throw new Error('upstream is missing ' + rel);
-  copyFileSync(abs, join(vendor, rel));
-  assets[rel] = dataUrlFor(abs, ext);
-}
-for (const f of PNG) addAsset(f, 'png');
-for (const f of JPG) addAsset(f, 'jpg');
+for (const f of PNG) assets[f] = dataUrlFor(join(vendor, f), 'png');   // ours, see art/
+for (const f of JPG) assets[f] = dataUrlFor(join(vendor, f), 'jpg');
 for (const f of MP3) assets[f] = dataUrlFor(join(vendor, f), 'mp3');   // ours
 
 for (const f of JS) {
@@ -145,9 +139,10 @@ writeFileSync(join(vendor, 'assets.js'),
 );
 
 writeFileSync(join(vendor, 'UPSTREAM.txt'),
-  'vendor/js/* and vendor/img/* are Star Battle as shipped.\n' +
+  'vendor/js/* is Star Battle as shipped.\n' +
   'Do not edit them; run node apps/star-battle/vendor.mjs.\n' +
   'vendor/sound/* are our own, made by ../make-sounds.py.\n' +
+  'vendor/img/* are our own, made by ../art (draw.mjs, sky.py).\n' +
   '\n' +
   'upstream: ' + UPSTREAM.replace(/\.git$/, '') + '\n' +
   'commit:   ' + PIN + '\n' +
