@@ -28,6 +28,9 @@
   var rs = null, joined = false, ownerAcc = 0, moved = false, lastWrote = null, lastWorldSig = null, worldN = 0;
   var rows = {};          // paddle rows by person id
   var world = null, worldAt = 0;
+  var lastOpp = null;     // the last person I played: when he comes back we go on
+  var back = null, pending = null, firstRows = null;   // the match and my paddle from before my own reload
+  var BACK_MS = 120000;
   var opponent = null;
   var hadOpponent = false;
   var acc = 0;
@@ -247,6 +250,8 @@
     Hockey.GameScene.prototype.update = function () {
       if (this.model.state === Hockey.GameModel.STATES.LOADING) return;
       if (!this.model.playerA || !this.model.playerA.paddle) return;
+      if (firstRows) takeMine();
+      if (pending && owner) takeBack();
       var sd = mySide();
       if (spectating()) { watchUpdate(this); return; }
       if (owner || !isMp()) {
@@ -458,11 +463,45 @@
     world = w;
   }
 
+  // My reload in the middle of a match: score and puck stand in the world row. The table may still be loading.
+  function takeBack() {
+    var w = pending, model = gameScene.model;
+    pending = null;
+    model.playerA.score = w.sa | 0;
+    model.playerB.score = w.sb | 0;
+    var any = false;
+    for (var i = 0; i < model.pucks.length && i < (w.pucks || []).length; i++) {
+      var src = w.pucks[i], dst = model.pucks[i];
+      dst.mesh.position.x = src.x;
+      dst.mesh.position.z = src.z;
+      dst.active = !!src.on;
+      dst.mesh.traverse(function (o) { o.visible = !!src.on; });
+      if (src.on) any = true;
+    }
+    if (!any) { gameScene.prepareToServe(); return; }
+    gameScene.simulation.updatePucks();
+    for (i = 0; i < model.pucks.length && i < w.pucks.length; i++) {
+      var v = gameScene.simulation.getPuckVelocity(model.pucks[i].mesh);
+      if (v.Set) v.Set(w.pucks[i].vx || 0, w.pucks[i].vz || 0);
+    }
+    paintScores();
+  }
+
+  // My own row from before a reload: where my paddle stood.
+  function takeMine() {
+    if (!firstRows || !rs || !rs.me || mySide() < 0 || !myPaddle()) return;
+    var r = firstRows[rs.me.id];
+    firstRows = null;
+    if (r) setPaddle(myPaddle(), r.x, r.z, gameScene.model.tableSize.height);
+  }
+
   function maybeSwitchMode() {
     var want = isMp();
     if (want && !hadOpponent) {
       hadOpponent = true;
-      if (owner && gameScene && gameScene.model) {
+      if (owner && back && back.who && back.who.indexOf(opponent.id) >= 0) pending = back;
+      else if (owner && lastOpp === opponent.id) { /* the same friend is back: we go on */ }
+      else if (owner && gameScene && gameScene.model) {
         gameScene.model.playerA.score = 0;
         gameScene.model.playerB.score = 0;
         if (gameScene.prepareToServe) gameScene.prepareToServe();
@@ -470,6 +509,7 @@
     } else if (!want && hadOpponent) {
       hadOpponent = false;
     }
+    if (opponent) { lastOpp = opponent.id; back = null; }
     setHint();
     paintScores();
   }
@@ -519,6 +559,8 @@
     lastWorldSig = sig;
     if (first || same) return;   // the first look is only a baseline: a still table writes nothing
     w.n = ++worldN;
+    w.t = now();
+    w.who = [me.id, opponent.id];
     worlds.put(w).catch(function () {});
   }
 
@@ -556,9 +598,23 @@
     var ready = api.info ? api.info().then(function (i) { owner = !!(i && i.owner); }).catch(function () {}) : Promise.resolve();
     ready.then(function () {
       netReady = true;
-      db('paddles').subscribe(ingestPaddles);
       db('world').subscribe(ingestWorld);
-      gifos.room.subscribe(onRoom);
+      var rowsIn = new Promise(function (ok) {
+        db('paddles').subscribe(function (list) {
+          if (!rs && !firstRows) {
+            firstRows = {};
+            (list || []).forEach(function (p) { if (p && p.id) firstRows[p.id] = p; });
+          }
+          ingestPaddles(list);
+          ok();
+        });
+        setTimeout(ok, 1500);
+      });
+      var worldIn = db('world').get('world').then(function (w) {
+        if (w && w.t && now() - w.t < BACK_MS) { back = w; worldN = w.n | 0; }
+      }).catch(function () {});
+      // The room last: who is here decides whether this is a new match or the one from before a reload.
+      Promise.all([rowsIn, worldIn]).then(function () { gifos.room.subscribe(onRoom); });
       setHint();
       paintScores();
     });

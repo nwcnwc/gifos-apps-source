@@ -3,7 +3,7 @@
   "appId": "pong",
   "name": "Pong",
   "shortName": "Pong",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [90, 220, 110],

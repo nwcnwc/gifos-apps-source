@@ -601,6 +601,30 @@
     if (!g.remain) g.remain = new Array(s.remain || 0);
   }
 
+  /* The one who runs the fight comes back from a reload, or a friend takes it over: a snapshot says what is
+     on the field, but not which tanks are still to come, nor what a bot is thinking. */
+  function resume(g, s) {
+    if (!s || (s.ph !== 'play' && s.ph !== 'stage')) return false;
+    g.twoPlayer = !!s.two;
+    loadStage(g, s.st, false);
+    var rest = g.remain;
+    applySnap(g, s);
+    g.sfx = [];
+    g.spawned = Math.max(0, rest.length - (s.remain || 0));
+    g.remain = rest.slice(g.spawned);
+    g.spawnWait = 1800 / (g.difficulty || 1);
+    g.clearT = 0;
+    g.ids = {};
+    g.tanks.forEach(function (t) {
+      if (t.side === 'player') { t.helmet = 135 * (1000 / 60); t.spawn = 0; return; }
+      t.aiDirT = 0; t.aiFireT = 200;
+      g.ids.b = Math.max(g.ids.b || 0, parseInt(String(t.id).slice(1), 10) || 0);
+    });
+    g.bullets = [];
+    g.paused = false;
+    return true;
+  }
+
   /* ---------- draw ---------- */
   var GLYPH = {
     'A': [0x0e,0x11,0x11,0x1f,0x11,0x11,0x11], 'B': [0x1e,0x11,0x11,0x1e,0x11,0x11,0x1e],
@@ -893,7 +917,7 @@
 
   root.BattleCity = {
     create: create, start: start, tick: tick, render: render,
-    snapshot: snapshot, applySnap: applySnap, poseOf: poseOf,
+    snapshot: snapshot, applySnap: applySnap, resume: resume, poseOf: poseOf,
     playerOf: playerOf, parseStage: parseStage,
     B: B, SIZE: SIZE, stages: function () { return root.BC_STAGES || []; }
   };

@@ -150,7 +150,14 @@
     lastWorldSig = sig;
     snap.id = 'world';
     snap.hostId = me.id;
+    snap.t = now();
     db('world').put(snap).catch(function () {});
+  }
+
+  // The fight from before a reload, for the one who ran it; an old one is over.
+  function lastWorld() {
+    if (!ROOM || !owner) return Promise.resolve(null);
+    return db('world').get('world').then(function (w) { return w && w.t && now() - w.t < 120000 ? w : null; }).catch(function () { return null; });
   }
 
   function savePrefs(rec) {
@@ -176,6 +183,7 @@
     bumpFire: bumpFire,
     fireN: function () { return fireN; },
     putWorld: putWorld,
+    lastWorld: lastWorld,
     savePrefs: savePrefs,
     loadPrefs: loadPrefs,
     onWorld: function (cb) { onWorld = cb; },

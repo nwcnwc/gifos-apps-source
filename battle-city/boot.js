@@ -218,7 +218,9 @@
   var last = (root.performance && performance.now()) || Date.now();
   function frame(now) {
     var dt = Math.min(48, now - last); last = now;
+    var was = host;
     host = Net.isOwner();
+    if (host && !was && g.phase !== 'title') BC.resume(g, Net.world());   /* the fight is mine to run now */
     slot = Net.mySlot();
     if (now - ownerAt > 2000) { ownerAt = now; Net.refreshOwner(); }
     var room = Net.count() > 1;
@@ -298,6 +300,10 @@
       host = Net.isOwner();
       slot = Net.mySlot();
       if (info && info.old) { noteEl.textContent = EN.needsNewer; noteEl.hidden = false; }
+      return Net.lastWorld();
+    })
+    .then(function (w) {
+      if (w && !startEdge) BC.resume(g, w);
       return Net.loadPrefs();
     })
     .then(function (prefs) {

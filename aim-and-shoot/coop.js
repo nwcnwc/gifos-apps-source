@@ -57,6 +57,10 @@
   var solo = true;          /* nobody else here: behave exactly like upstream */
   var onRoster = null;
   var wipeSeq = 0;
+  var BACK_MS = 120000;
+  var back = null;          /* the fight from before the host's reload: { row, bots } */
+  var stood = {};           /* id -> where that human stood in it */
+  var savedRun = '';
   var rosterStamp = 0;
 
   function db(n) { return api.db(n); }
@@ -106,7 +110,14 @@
         }
       });
       setInterval(readRoom, PEOPLE_MS);
-      return true;
+      if (!owner) return true;
+      return Promise.all([db('world').get('world'), db('save').get('run')]).then(function (r) {
+        var row = r[0], run = r[1];
+        if (row && row.ps && row.hostId === me.id && row.t && now() - row.t < BACK_MS) {
+          back = { row: row, bots: run && run.gen === row.gen && run.wipe === row.wipe ? run.bots : [] };
+        }
+        return true;
+      }, function () { return true; });
     }).catch(function () { return false; });
   }
 
@@ -230,8 +241,36 @@
     p.netId = id;
     p.netName = name || 'Player';
     mates[id] = p;
+    place(id, p);
     root.AAS.addBody(p);
     return p;
+  }
+
+  /* The host reloaded in the middle of a fight: same generation, same robots, everybody where they stood. */
+  function resume() {
+    var b = back;
+    back = null;
+    if (!b) return false;
+    wipeSeq = b.row.wipe || 0;
+    b.row.ps.forEach(function (p) { if (!p.ai && !p.d) stood[p.k] = p; });
+    if (!root.AAS.resume(b.bots, b.row)) return false;
+    place(me.id, root.AAS.player);
+    return true;
+  }
+
+  function place(id, p) {
+    var s = stood[id];
+    delete stood[id];
+    if (!s || !p) return;
+    p.pos.x = s.x; p.pos.y = s.y; p.angle = s.a; p.health = s.hp;
+  }
+
+  /* The robots' brains go into my own private row once a generation; a reload would have them start dumb again. */
+  function saveRun() {
+    var A = root.AAS, key = A.generation + ':' + wipeSeq;
+    if (key === savedRun) return;
+    savedRun = key;
+    db('save').put({ id: 'run', gen: A.generation, wipe: wipeSeq, bots: A.brains() }).catch(function () {});
   }
 
   function dropMate(id) {
@@ -318,6 +357,7 @@
     var t = now();
     if (t - lastOut < 1000 / PUBLISH_HZ) return;
     lastOut = t;
+    saveRun();
     var A = root.AAS, ps = [], bs = [], i, p, b;
     var list = A.bodies();
     for (i = 0; i < list.length; i++) {
@@ -455,6 +495,7 @@
     guest: guest,
     hosting: hosting,
     active: active,
+    resume: resume,
     beforeHost: beforeHost,
     afterHost: afterHost,
     guestFrame: guestFrame,
