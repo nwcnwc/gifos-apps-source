@@ -6,7 +6,8 @@
  *
  * Classic-ifies the native ESM graph (esbuild IIFE), vendors three.js r128
  * (the CDN the game already used), and compiles Tailwind so the Play CDN is
- * never contacted. Audio is copied from the pin, not transcoded.
+ * never contacted. Audio is copied from the pin, not transcoded, except the in-game music:
+ * game-background.mp3 is our own, made by make-music.py.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -40,7 +41,7 @@ if (head !== COMMIT) {
   throw new Error('upstream HEAD ' + head + ' ≠ pin ' + COMMIT + ' — move the pin deliberately.');
 }
 
-const sounds = ['click-5.mp3', 'click-9.mp3', 'click-10.mp3', 'game-background.mp3', 'menu.mp3'];
+const sounds = ['click-5.mp3', 'click-9.mp3', 'click-10.mp3', 'menu.mp3'];
 mkdirSync(join(outDir, 'assets', 'sounds'), { recursive: true });
 for (const s of sounds) {
   copyFileSync(join(src, 'assets', 'sounds', s), join(outDir, 'assets', 'sounds', s));
@@ -169,6 +170,8 @@ writeFileSync(join(outDir, 'UPSTREAM.txt'), [
   '    (tailwindcss ' + TAILWIND + ' scanning the game markup + bundle).',
   '  - Soundtrack packed as assets/sounds/*.mp3 (menu 7.4 MB, game 4.1 MB,',
   '    plus click SFX). Paths match upstream so new Audio(...) still works.',
+  '  - game-background.mp3 is our own piece (make-music.py). menu.mp3 is',
+  '    "Bit Shift" by Kevin MacLeod, CC BY 4.0 (credit in help.md).',
   '',
   'Do not edit vendor/game.js / three.min.js / tailwind.css to "improve"',
   'the game; re-run vendor.mjs when moving the pin.',
