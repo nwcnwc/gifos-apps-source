@@ -1,6 +1,6 @@
 # Racer
 
-An Outrun-style pseudo-3D racer that runs as an ordinary sandboxed GifOS app.
+A retro pseudo-3D racer that runs as an ordinary sandboxed GifOS app.
 Solo, you drive a coastal road against traffic; send the invite and the same
 road has everyone else on it as cars you can see and pass. The host starts a
 race; finish times land on a board.
@@ -21,7 +21,7 @@ boot.js              GifOS glue: overlays, host Start, first paint
 icon.mjs             procedural app icon + 1200×720 cover
 vendor/common.js     Jake Gordon's helpers, patched (see the file header)
 vendor/COPYING.txt   MIT notice, packed inside the GIF
-images/sprites.png   upstream sprite sheet
+images/sprites.png   the cars, plants, stones and signs, drawn here (images/sprites.mjs)
 images/background.png upstream sky / hills / trees
 build.mjs            packs all of the above into site/apps/racer/racer.gif
 ```
@@ -70,8 +70,6 @@ assembled by reading everyone else's row. Nobody writes anybody else's.
 - **Trusting clients.** You publish your own finish time. A modified client
   could lie. The room is people you sent a link to.
 - **One lap.** A race is one trip around the v4 track.
-- **Placeholder sprites.** Upstream borrowed them from Genesis Outrun as
-  teaching examples; they travel because they are the game.
 
 ## Building
 

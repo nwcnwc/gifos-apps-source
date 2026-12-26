@@ -1,4 +1,4 @@
-// Procedural icon for Racer: a rounded card looking down an Outrun dusk
+// Procedural icon for Racer: a rounded card looking down a road at dusk
 // highway. The centre dashes race toward the camera across the frames, and
 // the sun breathes. Pure Node — no canvas. Super-sample → box-downsample →
 // small palette. Deterministic, so builds reproduce byte for byte.
