@@ -7,13 +7,10 @@ This product includes software developed by Nebez Briefkani
 Floppy Bird is released under the Apache License, Version 2.0. A copy of the
 Apache License is in COPYING.txt (and is packed inside the App GIF).
 
-The pictures and sounds that make up the look of the game were extracted from
-the 2014 tap-flap game by Dong Nguyen and .GEARS games (http://www.dotgears.com/).
-Upstream took Dong Nguyen's public comments as an invitation to reuse the
-concept and art in an open-source project, with no intention to steal the
-game, monetize it, or claim it as their own. This port carries that notice
-forward. If the copyright holder would like the assets removed, open an issue
-on GifOS.
+Upstream's pictures and sounds were taken from the 2014 tap-flap game by Dong
+Nguyen (.GEARS). They are NOT in this port. Every picture and sound here was
+made for it: art/draw.mjs and make-sounds.py. The lettering uses outlines of
+Fredoka (SIL Open Font License 1.1).
 
 This product also includes:
 

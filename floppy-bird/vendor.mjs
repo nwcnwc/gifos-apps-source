@@ -39,10 +39,10 @@ const at = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: src, encoding: 'utf
 if (at !== PIN) throw new Error('checkout is at ' + at + ', not the pin ' + PIN + ' — move PIN deliberately.');
 
 const vendor = join(dir, 'vendor');
-mkdirSync(join(vendor, 'assets', 'sounds'), { recursive: true });
+mkdirSync(vendor, { recursive: true });
 
 const MIME = {
-  png: 'image/png', ogg: 'audio/ogg', css: 'text/css', js: 'text/javascript',
+  svg: 'image/svg+xml', wav: 'audio/wav',
 };
 
 function dataUrlFor(abs, ext) {
@@ -50,6 +50,9 @@ function dataUrlFor(abs, ext) {
   return 'data:' + mime + ';base64,' + readFileSync(abs).toString('base64');
 }
 
+// Upstream's pictures and sounds come from the 2014 game it recreates and are
+// NOT copied. Ours are in art/ (art/draw.mjs, make-sounds.py), same names, same
+// sizes: SVG pictures and WAV sounds.
 const PNG = [
   'bird.png', 'ceiling.png', 'land.png', 'sky.png', 'splash.png', 'scoreboard.png',
   'replay.png', 'pipe.png', 'pipe-up.png', 'pipe-down.png',
@@ -63,16 +66,10 @@ const OGG = ['sfx_wing.ogg', 'sfx_point.ogg', 'sfx_hit.ogg', 'sfx_die.ogg', 'sfx
 
 const assets = {};
 for (const name of PNG) {
-  const abs = join(src, 'assets', name);
-  if (!existsSync(abs)) throw new Error('missing asset ' + name);
-  copyFileSync(abs, join(vendor, 'assets', name));
-  assets['assets/' + name] = dataUrlFor(abs, 'png');
+  assets['assets/' + name] = dataUrlFor(join(dir, 'art', name.replace('.png', '.svg')), 'svg');
 }
 for (const name of OGG) {
-  const abs = join(src, 'assets', 'sounds', name);
-  if (!existsSync(abs)) throw new Error('missing sound ' + name);
-  copyFileSync(abs, join(vendor, 'assets', 'sounds', name));
-  assets['assets/sounds/' + name] = dataUrlFor(abs, 'ogg');
+  assets['assets/sounds/' + name] = dataUrlFor(join(dir, 'art', name.replace('.ogg', '.wav')), 'wav');
 }
 
 function rewriteCssUrls(css, fromDir) {
@@ -90,7 +87,8 @@ function rewriteCssUrls(css, fromDir) {
 
 copyFileSync(join(src, 'css', 'reset.css'), join(vendor, 'reset.css'));
 const mainCss = readFileSync(join(src, 'css', 'main.css'), 'utf8');
-writeFileSync(join(vendor, 'main.css'), rewriteCssUrls(mainCss, 'css'));
+writeFileSync(join(vendor, 'main.css'), mustReplace(mustReplace(rewriteCssUrls(mainCss, 'css'),
+  'background-color: #4ec0ca;', 'background-color: #a9b8f4;', 'sky colour'), 'background-color: #ded895;', 'background-color: #ad7a5a;', 'earth colour'));
 
 for (const name of ['jquery.min.js', 'jquery.transit.min.js', 'buzz.min.js']) {
   copyFileSync(join(src, 'js', name), join(vendor, name));
