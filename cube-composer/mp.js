@@ -55,6 +55,7 @@
       if (!Object.prototype.hasOwnProperty.call(names, p.id)) return;
       out.push({
         id: p.id,
+        host: p.host,
         name: names[p.id] || p.name || 'Friend',
         levelId: p.levelId,
         round: p.round,
@@ -80,6 +81,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -91,6 +94,7 @@
     var g = root.CCGame;
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       levelId: myLevel || (g && g.levelId),
       round: round,
       steps: g ? g.program.length : 0,
@@ -101,6 +105,7 @@
 
   function publish() {
     if (!on || !room || !me.id || !PEOPLE) return;
+    if (usedLevel && root.CCGame) root.GifosRound.keep(usedRound + '/' + usedLevel, { program: root.CCGame.program, solvedAt: solvedAt });   // for my own reload
     var t = now();
     if (t - lastPub < 80) return;
     lastPub = t;
@@ -152,6 +157,11 @@
     if (root.CCGame) root.CCGame.goLevel(levelId, { race: true, fresh: true });
     lastPub = 0;
     publish();
+    root.GifosRound.take(r + '/' + levelId).then(function (k) {
+      if (!k || !on || usedRound !== r || usedLevel !== levelId || !root.CCGame || root.CCGame.program.length) return;
+      solvedAt = k.solvedAt || 0;
+      root.CCGame.back(k.program);
+    });
   }
 
   function verdict(players) {
@@ -258,7 +268,7 @@
     declined = false;
     room = room || api.db('players');
     readRoom().then(function () {
-      if (!me.id) return;
+      if (!me.id || on) return;   // asked twice before the first answer came: one start is enough, a second would empty the board
       watch();
       startRace();
     }).catch(function () {});

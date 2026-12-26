@@ -64,6 +64,7 @@
       if (!Object.prototype.hasOwnProperty.call(names, p.id)) return;
       out.push({
         id: p.id,
+        host: p.host,
         name: names[p.id] || p.name || 'Friend',
         seed: p.seed,
         round: p.round,
@@ -90,6 +91,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -101,6 +104,8 @@
     var FB = root.FB || {};
     return {
       id: me.id,
+      host: owner ? 1 : 0,
+      at: now(),
       seed: mySeed,
       round: round,
       score: FB.score || 0,
@@ -155,6 +160,27 @@
     if (n > 0) enter();
   }
 
+  // The shapes come from the seed; how many were drawn is part of my well, or the next one would not be the same.
+  var draws = 0;
+  function shapesFrom(seed, n) {
+    var next = mulberry32(seed >>> 0);
+    for (draws = 0; draws < n; draws++) next();
+    root.FB.random = function () { draws++; return next(); };
+  }
+
+  function markOf() { return usedRound + '/' + usedSeed; }
+  function takeRound() {
+    var mark = markOf();
+    root.GifosRound.take(mark).then(function (k) {
+      if (!k || !on || markOf() !== mark || root.FB.score) return;
+      shapesFrom(usedSeed, k.draws);
+      root.FB.load(k);
+      lastPub = 0;
+      publish();
+      renderMp();
+    });
+  }
+
   function applySeed(seed, r) {
     usedSeed = seed;
     usedRound = r;
@@ -162,13 +188,14 @@
     roundOver = false;
     root.FB.frozen = false;
     root.FB.over = false;
-    root.FB.random = mulberry32(seed >>> 0);
+    shapesFrom(seed, 0);
     if (root.FB.banner) root.FB.banner('');
     if (typeof newGame === 'function') newGame();
     var pb = $('playbutton');
     if (pb) pb.disabled = true;
     lastPub = 0;
     publish();
+    takeRound();
   }
 
   function verdict(players) {
@@ -279,6 +306,7 @@
     }).catch(function () {});
   }
 
+  var entering = false;
   function enter() {
     api = root.gifos;
     if (!api || !api.db) {
@@ -293,10 +321,16 @@
       if (s2) s2.textContent = NEEDS_NEWER;
       return true;
     }
-    if (on) return true;
+    if (on || entering) return true;
+    entering = true;
     declined = false;
     room = room || api.db('room');
     readRoom().then(function () {
+      // Reloaded in the middle of a race? Then my row still names it. Read before I write a new one over it.
+      return me.id ? room.get(me.id).catch(function () { return null; }) : null;
+    }).then(function (was) {
+      entering = false;
+      if (!(was && was.seed != null && now() - was.at < 3600000)) was = null;
       if (!me.id) return;
       on = true;
       root.FB.mp = true;
@@ -305,20 +339,19 @@
       $('friendBtn').hidden = true;
       var mn = $('mine-name');
       if (mn) mn.textContent = 'You';
-      mySeed = newSeed();
-      round = 1;
+      mySeed = was ? was.seed : newSeed();
+      round = was ? was.round || 1 : 1;
       usedSeed = null;
       usedRound = 0;
       roundOver = false;
+      applySeed(mySeed, round);
       if (!subscribed) {
         subscribed = true;
         room.subscribe(onRoom);
       } else {
         onRoom(lastList);
       }
-      if (!usedSeed) applySeed(mySeed, round);
-      else { lastPub = 0; publish(); renderMp(); }
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
     return true;
   }
 
@@ -355,6 +388,7 @@
   function onActuate(user) {
     if (!on) return;
     var FB = root.FB || {};
+    if (FB.dump && usedSeed) root.GifosRound.keep(markOf(), Object.assign(FB.dump(), { draws: draws }));
     var sig = [FB.score || 0, FB.lines || 0, FB.over ? 1 : 0, mySeed, round].join("|");
     // K3: gravity alone must not write. Publish on user input or score/lines/over change.
     if (!user && sig === lastSig) { renderMp(); return; }

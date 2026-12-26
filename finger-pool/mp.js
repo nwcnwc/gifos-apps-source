@@ -9,6 +9,7 @@
   var ROOM = !!(root.gifos && root.gifos.room && root.gifos.room.subscribe);
   var rs = null;          // the room's word: who is seated, who is here, who I am
   var rows = [];          // everyone's score rows (game data keyed by room id)
+  var read = false;       // they have come: my own old row must be read before I write a new one over it
   var on = false;
   var started = false;
   var joined = false;
@@ -35,7 +36,7 @@
       var row = null;
       rows.forEach(function (r) { if (r && r.id === x.id) row = r; });
       var p = { id: x.id, name: x.name || 'Friend', here: x.here, shots: 0, seq: 0, score: 0, moving: false, done: false, round: 1 };
-      if (row) ['shots', 'seq', 'score', 'moving', 'done', 'round', 'left', 'table'].forEach(function (k) { if (row[k] !== undefined) p[k] = row[k]; });
+      if (row) ['shots', 'seq', 'score', 'moving', 'done', 'round', 'left', 'table', 't'].forEach(function (k) { if (row[k] !== undefined) p[k] = row[k]; });
       out.push(p);
     });
     return out;
@@ -91,16 +92,23 @@
       moving: !!(game && game.moving()),
       done: !!(game && game.over()),
       left: game ? game.coloredLeft() : 15,
+      potted: game ? game.pottedThisShot() : 0,
       table: game ? game.pack() : null
     };
   }
 
-  // Only when the row changed: a person standing still writes nothing.
+  // Only when the row changed: a person standing still writes nothing. While balls roll, ten times a second is enough:
+  // the others roll them on in between. One write for every picture piled up on a slow device, and the last one, the
+  // table at rest, came many seconds late or, after a reload, never.
+  var wrote = 0, rolling = false;
   function publish(game) {
     if (!on || !room || !me().id) return;
+    if (game && game.moving() && rolling && Date.now() - wrote < 100) return;
     var rec = snapshot(game), json = JSON.stringify(rec);
     if (json === lastJson) return;
     lastJson = json;
+    rolling = rec.moving;
+    rec.t = wrote = Date.now();
     room.put(rec).catch(function () {});
   }
 
@@ -124,6 +132,7 @@
     },
     adoptedRound: function () { return adoptedRound(roster()); },
     publish: publish,
+    mine: mine,
     esc: esc,
     inRoom: function () { return !!(on && rs && rs.live); },
     needsNewer: needsNewer,
@@ -133,8 +142,15 @@
     onList: null
   };
 
+  // My game as my row still has it, after a reload or when a friend was away for a moment. Older than an hour it is another evening.
+  function mine() {
+    var r = null;
+    rows.forEach(function (x) { if (x && x.id === me().id) r = x; });
+    return r && r.table && (r.round || 1) === round && Date.now() - r.t < 3600000 ? r : null;
+  }
+
   function changed() {
-    if (!on || !rs) return;
+    if (!on || !rs || !read) return;
     if (!joined && rs.me && rs.me.role === 'watcher') { joined = true; root.gifos.room.join().catch(function () {}); }
     if (Mp.onList) Mp.onList(roster(), !!rs.live);
   }
@@ -147,7 +163,7 @@
     if (started) return;
     started = true;
     room = api.db('players');
-    room.subscribe(function (list) { rows = list || []; changed(); });
+    room.subscribe(function (list) { rows = list || []; read = true; changed(); });
     api.room.subscribe(function (st) { rs = st; changed(); });
   }
 

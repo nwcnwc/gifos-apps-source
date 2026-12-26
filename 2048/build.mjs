@@ -74,6 +74,7 @@ const files = {
   'style.css': read('style.css'),
   'COPYING-2048.txt': read('vendor/COPYING-2048.txt'),
 };
+files['round.js'] = read('../shared/round.js');
 for (const s of SCRIPTS) files[s] = read(s);
 
 if (!existsSync(join(dir, 'help.md'))) throw new Error('help.md is missing');

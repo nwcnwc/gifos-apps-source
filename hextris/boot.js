@@ -70,6 +70,34 @@
   }
 
   HT.packStacks = packStacks;
+
+  // My whole game for my own reload: hexagon, stacks, falling blocks, and where the wave generator was.
+  var HEX = ['position', 'angle', 'targetAngle', 'ct', 'lastCombo', 'lastColorScored', 'comboTime', 'playThrough'];
+  var WAVE = ['lastGen', 'last', 'nextGen', 'ct', 'difficulty', 'dt', 'prevTimeScored'];
+  var GEN = ['randomGeneration', 'circleGeneration', 'halfCircleGeneration', 'crosswiseGeneration', 'spiralGeneration', 'doubleGeneration'];
+  var BLOCK = ['fallingLane', 'attachedLane', 'color', 'iter', 'angle', 'targetAngle', 'initializing', 'ict', 'settled'];
+  function pick(from, keys, to) { keys.forEach(function (k) { if (from[k] !== undefined) to[k] = from[k]; }); return to; }
+  function packBlock(b) { var o = pick(b, BLOCK, {}); o.dist = b.distFromHex / settings.scale; return o; }
+  function makeBlock(o) { var b = pick(o, BLOCK, new Block(o.fallingLane, o.color, o.iter)); b.distFromHex = o.dist * settings.scale; return b; }
+  HT.dump = function () {
+    // "removed" means gone from the falling ones: every block that has landed carries it, so it says nothing about a stack.
+    var stays = function (b) { return !b.deleted; };
+    var falls = function (b) { return !b.deleted && !b.removed; };
+    return {
+      score: root.score, hex: pick(MainHex, HEX, {}), wave: pick(waveone, WAVE, {}),
+      gen: GEN.filter(function (g) { return waveone.currentFunction === waveone[g]; })[0],
+      lanes: MainHex.blocks.map(function (l) { return l.filter(stays).map(packBlock); }),
+      falling: root.blocks.filter(falls).map(packBlock)
+    };
+  };
+  HT.load = function (k) {
+    root.score = k.score;
+    pick(k.hex, HEX, MainHex);
+    pick(k.wave, WAVE, waveone);
+    waveone.currentFunction = waveone[k.gen] || waveone.randomGeneration;
+    MainHex.blocks = k.lanes.map(function (l) { return l.map(makeBlock); });
+    root.blocks = k.falling.map(makeBlock);
+  };
   HT.over = function () { return root.gameState === 2; };
   HT.playing = function () { return root.gameState === 1; };
 

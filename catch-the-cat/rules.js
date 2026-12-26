@@ -183,6 +183,14 @@
     return true;
   }
 
+  // My part of the board, for my own reload: my walls, my cat, and what undo would take back.
+  function dump() { return { mine: mine.slice(), history: history.slice(), clicks: clicks, state: myState, cat: [myCat.i, myCat.j, myCat.direction] }; }
+  function load(s) {
+    mine = s.mine.slice(); history = s.history.slice(); clicks = s.clicks; myState = s.state;
+    E.place(myCat, s.cat[0], s.cat[1], s.cat[2]);
+    paint();
+  }
+
   // Co-op only: what another player's client says about their own cat and
   // their own walls. Their walls join the board; their cat is drawn where they
   // put it and is never stepped here.
@@ -264,6 +272,8 @@
     reset: reset,
     tap: tap,
     undo: undo,
+    dump: dump,
+    load: load,
     mirror: mirror,
     cats: cats,
     isWall: function (i, j) { return E.isWall(i, j); },

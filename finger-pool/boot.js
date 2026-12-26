@@ -30,6 +30,7 @@
   var bannerT = 0;
   var mpStarted = false;
   var adoptedSeq = -1;
+  var seenTable = null;
   var shotOpen = false;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -217,6 +218,8 @@
     var turn = Mp.turn();
     var src = (turn && turn.table) ? turn : Mp.bestTable();
     if (!src || !src.table || src.id === Mp.me().id) return;
+    if (src.id + src.t === seenTable) { if (G.moving()) G.step(); return; }   // nothing new from him: his balls roll on
+    seenTable = src.id + src.t;
     G.applyPack(src.table);
     adoptedSeq = src.seq || 0;
     G.setSeq(Math.max(G.seq(), adoptedSeq));
@@ -236,7 +239,7 @@
     if (!menuOn) {
       if (mode === 'mp' && Mp.on() && Mp.others().length) {
         if (Mp.myTurn()) {
-          if (!shotOpen && !pulling && G.still()) adoptIfNewer();
+          if (!shotOpen && !pulling) adoptIfNewer();   // also while his balls still roll here: his table at rest is the one that counts
           if (G.moving()) G.step();
           if (shotOpen && G.still()) onSettled();
           Mp.publish(G);
@@ -344,7 +347,14 @@
     mode = 'mp';
     G.reset();
     adoptedSeq = -1;
+    seenTable = null;
     shotOpen = false;
+    var was = Mp.mine();
+    if (was) {
+      G.applyPack(was.table);   // if a friend has shot since, his table comes over it
+      G.setShots(was.shots); G.setSeq(was.seq); G.setScore(was.score); G.setPotted(was.potted || 0);
+      shotOpen = !!was.moving;  // a shot under way rolls on and is counted when it comes to rest
+    }
     hideMenu();
     mpStarted = true;
     Mp.enter(G);
@@ -365,6 +375,7 @@
       Mp.setRound(ad);
       G.reset();
       adoptedSeq = -1;
+      seenTable = null;
       shotOpen = false;
     }
     if (!mpStarted || menuOn || mode !== 'mp') {
