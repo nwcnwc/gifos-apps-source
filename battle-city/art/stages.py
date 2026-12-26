@@ -46,7 +46,7 @@ def bots(k):
     return ['%d*%s' % (c, t) for t, c in order if c > 0]
 def stage(k, seed): return {'name': str(k + 1), 'difficulty': 1 + k * 3 // 34, 'map': [''.join('%-3s' % c for c in r) for r in make(seed, k)], 'bots': bots(k), 'seed': seed}
 here = os.path.dirname(os.path.abspath(__file__))
-# Of twelve candidates for every stage the one is taken whose eagle, undefended, stands nearest to the time wanted: 24 seconds at first, 14 at the end.
+# Of twelve candidates for every stage the one is taken whose eagle, undefended, stands nearest to the time wanted: 19 seconds at first, 12 at the end, in four of five runs.
 out = []; seed = 27000
 for k in range(35):
     c = []
@@ -54,7 +54,7 @@ for k in range(35):
         seed += 1
         if ok(make(seed, k)): c.append(stage(k, seed))
     t = json.loads(subprocess.run(['node', os.path.join(here, 'weigh.mjs')], input=json.dumps(c), capture_output=True, text=True, check=True).stdout)
-    want = 24 - 10 * k / 34; n = min(range(12), key=lambda i: abs(t[i] - want)); c[n]['stands'] = round(t[n]); out.append(c[n])
+    want = 19 - 7 * k / 34; n = min(range(12), key=lambda i: abs(t[i] - want)); c[n]['stands'] = round(t[n]); out.append(c[n])
 print('the eagle stands', [s['stands'] for s in out], 'seconds')
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw
