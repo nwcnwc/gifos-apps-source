@@ -72,6 +72,7 @@ const files = {
   'puzzles.js': puzzlesJs,
   'game.js': read('game.js'),
   'mp.js': read('mp.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-super-sudoku.txt': read('vendor/COPYING-super-sudoku.txt'),
 };

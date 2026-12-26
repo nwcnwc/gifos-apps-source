@@ -3,7 +3,7 @@
   "appId": "word-master",
   "name": "Word Master",
   "shortName": "Words",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "minBuild": 5861,
   "entry": "index.html",
   "accent": [99, 170, 85],
@@ -12,6 +12,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "prefs": { "visibility": "private" },
     "match": { "visibility": "read-write" },
     "players": { "visibility": "read-write" }

@@ -49,6 +49,7 @@ const files = {
   'style.css': read('style.css'),
   'game.js': read('game.js'),
   'net.js': read('net.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING.txt': read('COPYING.txt'),
 };
