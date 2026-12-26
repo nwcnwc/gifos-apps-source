@@ -66,6 +66,7 @@ const files = {
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'jq.js': read('jq.js'),
+  'round.js': read('../shared/round.js'),
   'net.js': read('net.js'),
   'touch.js': read('touch.js'),
   'boot.js': read('boot.js'),

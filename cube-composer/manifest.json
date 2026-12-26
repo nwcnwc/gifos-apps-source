@@ -3,7 +3,7 @@
   "appId": "cube-composer",
   "name": "Cube Composer",
   "shortName": "Cubes",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "minBuild": 5861,
   "description": "Compose coloured cubes into the picture. Play alone, or race a friend on the same puzzle.",
   "entry": "index.html",
@@ -13,6 +13,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "save": { "visibility": "private" },
     "players": { "visibility": "read-write" }
   }

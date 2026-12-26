@@ -91,6 +91,8 @@
     if (owner && me.id) {
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) { a = cand[i]; break; }
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would go by another one.
+    for (i = 0; !a && i < cand.length; i++) if (cand[i].host) a = cand[i];
     if (!a) {
       cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
       a = cand[0];
@@ -101,6 +103,8 @@
   function snapshot() {
     return {
       id: me.id,
+      host: owner ? 1 : 0,
+      at: now(),
       seed: mySeed,
       round: round,
       score: root.score | 0,
@@ -118,17 +122,43 @@
     room.put(snapshot()).catch(function () {});
   }
 
+  // The blocks come from the seed; how many draws were made is part of my game, or the next ones would not be the same.
+  var draws = 0, keepTimer = 0;
+  function blocksFrom(seed, n) {
+    var next = mulberry32(seed >>> 0);
+    for (draws = 0; draws < n; draws++) next();
+    root.HT.rng = function () { draws++; return next(); };
+  }
+
+  function markOf() { return usedRound + '/' + usedSeed; }
+  function keepRound() {
+    if (on && usedSeed && root.gameState !== 0) root.GifosRound.keep(markOf(), Object.assign(root.HT.dump(), { draws: draws }));
+  }
+  function takeRound() {
+    var mark = markOf();
+    root.GifosRound.take(mark).then(function (k) {
+      if (!k || !on || markOf() !== mark || root.score) return;
+      blocksFrom(usedSeed, k.draws);
+      root.HT.load(k);
+      lastScorePub = k.score;
+      lastPub = 0;
+      publish(true);
+      renderMp();
+    });
+  }
+
   function applySeed(seed, r, doPut) {
     usedSeed = seed;
     usedRound = r;
     round = r;
     roundOver = false;
-    root.HT.rng = mulberry32(seed >>> 0);
+    blocksFrom(seed, 0);
     var go = $id('gameoverscreen');
     if (go) go.style.display = 'none';
     if (typeof init === 'function') init(1);
     if (doPut) { lastPub = 0; publish(); }
     paintThem(null);
+    takeRound();
   }
 
   function verdict(players) {
@@ -257,7 +287,7 @@
     var ad = adopted(lastList);
     if (ad && (ad.seed !== usedSeed || ad.round !== usedRound)) {
       if (ad.by !== me.id) mySeed = ad.seed;
-      applySeed(ad.seed, ad.round, false);
+      applySeed(ad.seed, ad.round, true);
     }
     renderMp();
   }
@@ -292,6 +322,7 @@
     if (peopleCount() > 1) enter(false);
   }
 
+  var entering = false;
   function enter(fromAct) {
     api = root.gifos;
     var bar = $id('friend-bar');
@@ -306,29 +337,36 @@
       if (s2) s2.textContent = NEEDS_NEWER;
       return;
     }
-    if (on) return;
+    if (on || entering) return;
+    entering = true;
     room = room || api.db('room');
     readRoom().then(function () {
+      // Reloaded in the middle of a race? Then my row still names it. Read before I write a new one over it.
+      return me.id ? room.get(me.id).catch(function () { return null; }) : null;
+    }).then(function (was) {
+      entering = false;
+      if (!(was && was.seed != null && now() - was.at < 3600000)) was = null;
       on = true;
       document.body.classList.add('friend');
       $id('friendBtn').hidden = true;
-      mySeed = newSeed();
-      round = 1;
+      mySeed = was ? was.seed : newSeed();
+      round = was ? was.round || 1 : 1;
       usedSeed = null;
       usedRound = 0;
       roundOver = false;
       lastScorePub = 0;
+      applySeed(mySeed, round, true);   // said at once: the others must not play other blocks until somebody scores
       if (!subscribed) {
         subscribed = true;
         room.subscribe(onRoom);
       } else {
         onRoom(lastList);
       }
-      if (!usedSeed) applySeed(mySeed, round, false);
       if (peopleTimer) clearInterval(peopleTimer);
       peopleTimer = setInterval(readRoom, PEOPLE_MS);
+      if (!keepTimer) keepTimer = setInterval(keepRound, 500);
       renderMp();
-    }).catch(function () {});
+    }).catch(function () { entering = false; });
   }
 
   function leave() {

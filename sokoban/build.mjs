@@ -123,6 +123,7 @@ const files = {
   'game.js': read('game.js'),
   'mp.js': read('mp.js'),
   'touch.js': read('touch.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-sokoban.txt': read('vendor/COPYING-sokoban.txt'),
   'help.md': helpMd,

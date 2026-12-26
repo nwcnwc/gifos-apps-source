@@ -18,6 +18,7 @@
   var joined = false;
   var me = { id: null, name: 'You' };
   var rows = {};
+  var read = false;   // the players rows have come; before that my own old row must not be written over
   var match = null;
   var note = '';
   var onChange = null;
@@ -47,6 +48,7 @@
       if (p && p.id) next[p.id] = p;
     }
     rows = next;
+    read = true;
     fire();
   }
 
@@ -178,6 +180,8 @@
     versusOn: versusOn,
     me: function () { return me; },
     others: othersList,
+    read: function () { return read; },
+    mine: function () { return rows[me.id] || null; },
     seated: seated,
     note: function () { return note; },
     waiting: function () { return !!(rs && rs.me && (rs.me.role === 'waiting' || rs.me.role === 'asking')); },

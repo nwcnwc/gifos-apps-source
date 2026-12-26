@@ -51,6 +51,7 @@
   var seenAt = {};
   var lastRows = [];
   var scored = 0;          // the round id already folded into the tally
+  var counted = 0;         // the same, as my own row had it before a reload: shown again, not counted again
   var fieldSeen = 0;       // most players ever seen on the current round
   var adopted = false;     // our own row has been read back once (a rejoin)
   var onRound = null;
@@ -81,7 +82,7 @@
       mode: round.mode,
       clicks: my.clicks, status: my.status,
       wins: my.wins, played: my.played, best: my.best, streak: my.streak,
-      cleared: my.cleared,
+      cleared: my.cleared, scored: scored || counted,
       seat: my.seat, walls: my.walls,
       ci: my.ci, cj: my.cj, cd: my.cd, cstate: my.cstate
     };
@@ -181,6 +182,7 @@
   function adopt(row) {
     if (adopted) return;
     adopted = true;
+    counted = row.scored || 0;
     my.wins = Math.max(my.wins, row.wins || 0);
     my.played = Math.max(my.played, row.played || 0);
     my.streak = Math.max(my.streak, row.streak || 0);
@@ -261,8 +263,10 @@
     var winners = list.filter(function (p) { return p.status === 'win' && p.clicks === best; });
     var won = winners.some(function (p) { return p.id === me.id; });
 
-    my.played += 1;
-    if (won) { my.wins += 1; my.streak += 1; } else { my.streak = 0; }
+    if (counted !== round.id) {
+      my.played += 1;
+      if (won) { my.wins += 1; my.streak += 1; } else { my.streak = 0; }
+    }
     publish();
 
     if (onResult) {
@@ -291,8 +295,10 @@
 
     var taps = 0;
     list.forEach(function (p) { taps += p.clicks || 0; });
-    my.played += 1;
-    if (!gone.length) my.cleared += 1;
+    if (counted !== round.id) {
+      my.played += 1;
+      if (!gone.length) my.cleared += 1;
+    }
     publish();
 
     if (onResult) {

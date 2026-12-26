@@ -101,16 +101,35 @@
       : mode === 'race' ? (round ? 'Round ' + round + '. Same board for everyone — fewest taps takes it.'
                                  : 'Same board for everyone — fewest taps takes it.')
       : 'Tap the dots. Wall the cat in.');
-    if (racing) push();
+    if (racing) { push(); takeRound(); }
     if (!hinted) {
       hinted = true;
       setTimeout(function () { flash('Drag to turn the board. Pinch to zoom.'); }, 700);
     }
   }
 
+  // After a reload in the middle of a round: my board as I left it, unless I have already tapped again.
+  function takeRound() {
+    var id = root.CTCNet.round().id;
+    if (!id) return;
+    root.GifosRound.take(id).then(function (k) {
+      if (!k || !racing || root.CTCNet.round().id !== id || GifCat.rules.clicks()) return;
+      GifCat.rules.load(k);
+      setClicks(GifCat.rules.clicks());
+      repaint();
+      if (mode !== 'coop' && k.state !== 'chasing') {
+        stopTaps();
+        if (k.state === 'caught') GifCat.view.celebrate(GifCat.rules.myCat(), GifCat.rules.pen());
+        setStatus(k.state === 'caught' ? 'The cat is walled in — ' + taps(k.clicks) + '. Waiting on the others.' : 'The cat reached the edge. Waiting on the others.', k.state === 'caught' ? 'win' : 'lose');
+      }
+      push();
+    });
+  }
+
   // What our row says about us right now.
   function push(finalState) {
     if (!racing) return;
+    if (root.CTCNet.round().id) root.GifosRound.keep(root.CTCNet.round().id, GifCat.rules.dump());
     if (mode === 'coop') {
       var c = GifCat.rules.myCat();
       root.CTCNet.reportCoop({

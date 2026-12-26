@@ -333,6 +333,8 @@
     get solved() { return !!(G && G.solved); },
     raceOn: raceOn,
     raceOff: raceOff,
+    now: current,
+    back: function (s) { G = SK.restore(s.level, s.map, s.moves, s.pushes); anim = null; fillSelect(); hud(); paint(); },
     goLevel: goLevel,
     move: move
   };

@@ -95,6 +95,8 @@
       for (i = 0; i < cand.length; i++) if (cand[i].id === me.id) own = cand[i];
       if (own) return { round: maxR, seed: own.seed, by: own.id };
     }
+    // Only the owner's own copy knows it is the owner; it says so in its row, or everybody else would pick another seed.
+    for (i = 0; i < cand.length; i++) if (cand[i].host) return { round: maxR, seed: cand[i].seed, by: cand[i].id };
     cand.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
     return { round: maxR, seed: cand[0].seed, by: cand[0].id };
   }
@@ -103,6 +105,7 @@
     var g = root.G2048 && root.G2048.game;
     return {
       id: me.id,
+      host: owner ? 1 : 0,
       seed: mySeed,
       round: round,
       score: g ? g.score : 0,
@@ -114,8 +117,32 @@
     };
   }
 
+  // The tiles come from the seed; how many draws were made is part of the board, or the next tile would not be the same.
+  var draws = 0;
+  function tilesFrom(seed, n) {
+    var next = mulberry32(seed >>> 0);
+    for (draws = 0; draws < n; draws++) next();
+    root.G2048.random = function () { draws++; return next(); };
+  }
+
+  function markOf() { return usedRound + '/' + usedSeed; }
+  function takeRound() {
+    var mark = markOf();
+    root.GifosRound.take(mark).then(function (k) {
+      var g = root.G2048 && root.G2048.game;
+      if (!k || !on || !g || markOf() !== mark || g.score) return;
+      tilesFrom(usedSeed, k.draws);
+      g.grid = new root.Grid(g.size, k.board.grid.cells);
+      g.score = k.board.score; g.over = k.board.over; g.won = k.board.won; g.keepPlaying = k.board.keepPlaying;
+      g.actuator.continueGame();
+      g.actuate();
+    });
+  }
+
   function publish() {
     if (!on || !room || !me.id) return;
+    var game = root.G2048 && root.G2048.game;
+    if (game && game.grid && usedSeed !== null) root.GifosRound.keep(markOf(), { board: game.serialize(), draws: draws });   // for my own reload
     room.put(snapshot()).catch(function () {});
   }
 
@@ -125,10 +152,11 @@
     round = r;
     roundOver = false;
     root.G2048.frozen = false;
-    root.G2048.random = mulberry32(seed >>> 0);
+    tilesFrom(seed, 0);
     var g = root.G2048.game;
     if (g && g.resetBoard) g.resetBoard();
     publish();
+    takeRound();
   }
 
   function verdict(players) {
@@ -249,26 +277,35 @@
 
   function doEnter() {
     api = root.gifos;
-    if (!api || !api.db || !me.id) return;
+    if (!api || !api.db || !me.id || on || entering) return;
+    entering = true;
     room = api.db('room');
+    // Reloaded in the middle of a race? Then my row still names it. Read before I write a new one over it.
+    room.get(me.id).catch(function () { return null; }).then(function (was) {
+      entering = false;
+      start(was && was.seed != null && now() - was.at < 3600000 ? was : null);
+    });
+  }
+
+  var entering = false;
+  function start(was) {
     on = true;
     root.G2048.mp = true;
     document.body.classList.add('friend');
     $('friend-bar').hidden = false;
     $('friendBtn').hidden = true;
-    mySeed = newSeed();
-    round = 1;
+    mySeed = was ? was.seed : newSeed();
+    round = was ? was.round || 1 : 1;
     usedSeed = null;
     usedRound = 0;
     roundOver = false;
+    applySeed(mySeed, round);
     if (!subscribed) {
       subscribed = true;
       room.subscribe(onRoom);
     } else {
       onRoom(lastList);
     }
-    if (!usedSeed) applySeed(mySeed, round);
-    publish();
     render();
   }
 
