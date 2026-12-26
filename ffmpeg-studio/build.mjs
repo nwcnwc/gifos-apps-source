@@ -10,7 +10,7 @@
 //
 // Run:  node apps/ffmpeg-studio/build.mjs
 import { deflateRawSync } from 'node:zlib';
-import { ffmpegStudioIcon, screenshotPng } from './icon.mjs';
+import { ffmpegStudioIcon } from './icon.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -91,7 +91,7 @@ if (!listing.basedOn || listing.basedOn.blessed !== false) throw new Error('base
 if (listing.basedOn.name !== 'ffmpeg.wasm') throw new Error('basedOn.name');
 if (listing.author.name !== 'Jerome Wu') throw new Error('author is Jerome Wu, not GifOS');
 if (!listing.porter || listing.porter.name !== 'GifOS') throw new Error('porter');
-if (!listing.homepage.includes('/apps/ffmpeg-studio')) throw new Error('homepage');
+if (!listing.homepage.includes('/ffmpeg-studio')) throw new Error('homepage');
 if (listing.tagline.length > 120) throw new Error('tagline too long');
 {
   const blob = JSON.stringify(listing) + read('help.md');
@@ -172,8 +172,7 @@ const files = {
   'COPYING-ffmpegwasm.txt': read('COPYING-ffmpegwasm.txt'),
 };
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: ffmpegStudioIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'ffmpeg-studio', 'ffmpeg-studio.gif');

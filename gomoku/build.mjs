@@ -7,7 +7,7 @@
 // engine). Offline and deterministic.
 //
 // Run:  node apps/gomoku/build.mjs
-import { gomokuIcon, screenshotPng } from './icon.mjs';
+import { gomokuIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -114,9 +114,8 @@ if (files['app.js'].includes('code.jquery.com') || files['index.html'].includes(
   throw new Error('do not load jQuery from a CDN — the sandbox has no network');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: gomokuIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'gomoku', 'gomoku.gif');

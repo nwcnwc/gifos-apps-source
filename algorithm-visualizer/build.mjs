@@ -1,6 +1,6 @@
 // Pack apps/algorithm-visualizer/ into site/apps/algorithm-visualizer/algorithm-visualizer.gif
 // Offline and deterministic. Run: node apps/algorithm-visualizer/build.mjs
-import { algoIcon, screenshotPng } from './icon.mjs';
+import { algoIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -128,8 +128,7 @@ for (const [n, s] of Object.entries(files)) {
   console.log('smoke: ' + AVAlgos.list.length + ' algorithms ok');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: algoIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'algorithm-visualizer', 'algorithm-visualizer.gif');

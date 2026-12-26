@@ -265,7 +265,3 @@ export function backupIcon() {
     minCodeSize: 6, frames, delayCs: 12, transparentIndex: 0
   };
 }
-
-// The cover is a REAL capture of the running app, retaken by the gauntlet;
-// this build never overwrites it with a drawing.
-export function screenshotPng() { return null; }

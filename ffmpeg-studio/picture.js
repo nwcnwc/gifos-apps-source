@@ -1,0 +1,2 @@
+// A clip opened and trimmed.
+module.exports = async (frame, page, ui) => { await frame.locator('input[type=file]').first().setInputFiles(ui.file('clip.mp4')); await ui.wait(1500); await frame.fill('#f_start', '0:01'); await frame.fill('#f_end', '0:03'); await frame.click('#run'); await frame.waitForFunction(() => /download|save|done|ready/i.test(document.body.innerText.slice(-900)), null, { timeout: 60000 }).catch(() => {}); await ui.wait(4000); };

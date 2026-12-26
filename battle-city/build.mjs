@@ -4,7 +4,7 @@ import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { battleCityIcon, screenshotPng } from './icon.mjs';
+import { battleCityIcon } from './icon.mjs';
 
 {
   const Orig = globalThis.CompressionStream;
@@ -80,8 +80,7 @@ for (const n of SOUNDS) {
   if (!html.includes('sound/' + n + '.ogg')) throw new Error('index.html does not reference sound/' + n + '.ogg');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: battleCityIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'battle-city', 'battle-city.gif');
@@ -89,4 +88,4 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/battle-city/battle-city.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('wrote apps/battle-city/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');

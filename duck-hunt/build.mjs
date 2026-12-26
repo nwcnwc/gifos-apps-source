@@ -1,4 +1,4 @@
-import { duckHuntIcon, screenshotPng } from './icon.mjs';
+import { duckHuntIcon } from './icon.mjs';
 import { createHash } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -107,12 +107,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath) || process.env.REWRITE_SHOT) {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89) throw new Error('screenshot');
-  writeFileSync(shotPath, shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 const bytes = await gif.encode(files, { preview: duckHuntIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'duck-hunt', 'duck-hunt.gif');
 mkdirSync(dirname(out), { recursive: true });

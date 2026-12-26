@@ -155,22 +155,6 @@ export function trustIcon() {
 
 import { deflateSync } from 'node:zlib';
 
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag);
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]);
-  const c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
-
 const GLYPHS = {
   A: [0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001],
   B: [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
@@ -197,42 +181,6 @@ const GLYPHS = {
   ' ': [0, 0, 0, 0, 0, 0, 0],
 };
 
-function drawText(put, x, y, str, s, r, g, b) {
-  let cx = x;
-  for (const ch of str.toUpperCase()) {
-    const gph = GLYPHS[ch];
-    if (!gph) { cx += 6 * s; continue; }
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 5; col++) {
-        if (gph[row] & (1 << (4 - col))) {
-          for (let dy = 0; dy < s; dy++) {
-            for (let dx = 0; dx < s; dx++) put(cx + col * s + dx, y + row * s + dy, r, g, b);
-          }
-        }
-      }
-    }
-    cx += 6 * s;
-  }
-}
-
-function fillDisc(put, cx, cy, rad, r, g, b) {
-  const xA = Math.floor(cx - rad), xB = Math.ceil(cx + rad);
-  const yA = Math.floor(cy - rad), yB = Math.ceil(cy + rad);
-  for (let y = yA; y <= yB; y++) {
-    for (let x = xA; x <= xB; x++) {
-      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) put(x, y, r, g, b);
-    }
-  }
-}
-function strokeLine(put, x0, y0, x1, y1, w, r, g, b) {
-  const dx = x1 - x0, dy = y1 - y0;
-  const len = Math.hypot(dx, dy) || 1;
-  const steps = Math.ceil(len);
-  for (let i = 0; i <= steps; i++) {
-    fillDisc(put, x0 + dx * (i / steps), y0 + dy * (i / steps), w, r, g, b);
-  }
-}
-
 const HATS = [
   [64, 137, 221],
   [82, 83, 127],
@@ -243,112 +191,3 @@ const HATS = [
   [134, 196, 72],
   [255, 94, 94],
 ];
-
-function drawPeep(put, cx, cy, s, hat, outline) {
-  const [hr, hg, hb] = hat;
-  fillDisc(put, cx, cy + s * 0.55, s * 0.55, hr, hg, hb);
-  fillDisc(put, cx, cy - s * 0.15, s * 0.62, 255, 232, 204);
-  fillDisc(put, cx, cy - s * 0.78, s * 0.32, hr, hg, hb);
-  fillDisc(put, cx - s * 0.22, cy - s * 0.22, s * 0.08, 28, 24, 32);
-  fillDisc(put, cx + s * 0.22, cy - s * 0.22, s * 0.08, 28, 24, 32);
-  if (outline) {
-    // dark ring around head
-    const rad = s * 0.62;
-    for (let a = 0; a < 48; a++) {
-      const th = a / 48 * Math.PI * 2;
-      fillDisc(put, cx + Math.cos(th) * rad, cy - s * 0.15 + Math.sin(th) * rad, 1.4, 28, 24, 32);
-    }
-  }
-}
-
-export function screenshotPng() {
-  const W = 1200, H = 720;
-  const rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b, a) => {
-    x = x | 0; y = y | 0;
-    if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const o = (y * W + x) * 4;
-    rgba[o] = r; rgba[o + 1] = g; rgba[o + 2] = b; rgba[o + 3] = a == null ? 255 : a;
-  };
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const t = y / H;
-      put(x, y, 255 - t * 8, 250 - t * 10, 244 - t * 6);
-    }
-  }
-
-  // Footer bar like the original
-  for (let y = H - 70; y < H; y++) {
-    for (let x = 0; x < W; x++) put(x, y, 34, 34, 34);
-  }
-  for (let i = 0; i < 10; i++) {
-    const dx = 280 + i * 64, dy = H - 36;
-    const on = i === 3;
-    fillDisc(put, dx, dy, 12, on ? 255 : 34, on ? 255 : 34, on ? 255 : 34);
-    for (let a = 0; a < 32; a++) {
-      const th = a / 32 * Math.PI * 2;
-      fillDisc(put, dx + Math.cos(th) * 12, dy + Math.sin(th) * 12, 1.4, 255, 255, 255);
-    }
-  }
-
-  drawText(put, 70, 36, 'THE EVOLUTION OF TRUST', 5, 40, 40, 48);
-  drawText(put, 70, 84, 'ROUND ROBIN  PLACE YOUR BETS', 3, 160, 160, 168);
-
-  const CX = 430, CY = 360, RAD = 210, N = 16;
-  const peeps = [];
-  for (let i = 0; i < N; i++) {
-    const a = i / N * Math.PI * 2 - Math.PI / 2;
-    peeps.push({
-      x: CX + Math.cos(a) * RAD,
-      y: CY + Math.sin(a) * RAD * 0.82,
-      hat: HATS[i % HATS.length],
-    });
-  }
-  for (let i = 0; i < N; i++) {
-    for (let j = i + 1; j < N; j++) {
-      if ((j - i) % 3 !== 0 && (j - i) !== 1 && (j - i) !== N - 1) continue;
-      const A = peeps[i], B = peeps[j];
-      strokeLine(put, A.x, A.y, B.x, B.y, 1.2, 200, 190, 170);
-    }
-  }
-  // highlighted match
-  strokeLine(put, peeps[0].x, peeps[0].y, peeps[7].x, peeps[7].y, 2.4, 64, 137, 221);
-  for (const p of peeps) drawPeep(put, p.x, p.y, 28, p.hat, true);
-
-  // coins in the highlighted match
-  fillDisc(put, (peeps[0].x + peeps[7].x) / 2, (peeps[0].y + peeps[7].y) / 2, 10, 242, 196, 64);
-  fillDisc(put, (peeps[0].x + peeps[7].x) / 2, (peeps[0].y + peeps[7].y) / 2, 5, 255, 230, 140);
-
-  // Side panel — bets, like the original tournament page
-  for (let y = 150; y < 560; y++) {
-    for (let x = 780; x < 1140; x++) put(x, y, 255, 255, 255);
-  }
-  drawText(put, 800, 168, 'WHO WINS', 4, 40, 40, 48);
-  const labels = [
-    ['COPYCAT', HATS[0]],
-    ['ALL CHEAT', HATS[1]],
-    ['ALL COOP', HATS[2]],
-    ['GRUDGER', HATS[3]],
-    ['DETECTIVE', HATS[4]],
-  ];
-  labels.forEach((row, i) => {
-    const y = 230 + i * 58;
-    fillDisc(put, 824, y + 10, 16, row[1][0], row[1][1], row[1][2]);
-    drawText(put, 852, y, row[0], 3, 40, 40, 48);
-  });
-
-  const raw = Buffer.alloc((W * 4 + 1) * H);
-  for (let y = 0; y < H; y++) {
-    raw[y * (W * 4 + 1)] = 0;
-    rgba.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4);
-  ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}

@@ -6,7 +6,7 @@
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/guitar-bro/build.mjs
-import { guitarBroIcon, screenshotPng } from './icon.mjs';
+import { guitarBroIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -227,10 +227,9 @@ if (!files['COPYING-guitar-bro.txt'].includes('Anatoli Makarevich')) {
   console.log('song + pitch + score checks ok — 440 Hz is A, Smoke opens on F');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 if (shot.length < 1000) throw new Error('screenshot png looks empty');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: guitarBroIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'guitar-bro', 'guitar-bro.gif');

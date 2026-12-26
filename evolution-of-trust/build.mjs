@@ -1,5 +1,5 @@
 // Pack apps/evolution-of-trust/ into site/apps/evolution-of-trust/evolution-of-trust.gif
-import { trustIcon, screenshotPng } from './icon.mjs';
+import { trustIcon } from './icon.mjs';
 import { creditsJson, CREDITS_PATH } from '../../scripts/app-credits.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -233,8 +233,7 @@ if (srcdocBytes > 3 * 1024 * 1024) {
   throw new Error('app document too heavy: ' + srcdocBytes + ' bytes — art must ride .assets/');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: trustIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'evolution-of-trust', 'evolution-of-trust.gif');

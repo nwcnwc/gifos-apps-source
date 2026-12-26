@@ -1,0 +1,2 @@
+// A stack building up.
+module.exports = async (frame, page, ui) => { await ui.tap(20, 700); for (const m of ['ArrowLeft ArrowLeft ArrowLeft', 'ArrowRight ArrowRight ArrowRight', '', 'ArrowUp ArrowLeft ArrowLeft', 'ArrowRight ArrowRight', 'ArrowLeft', 'ArrowRight ArrowRight ArrowRight ArrowRight', 'ArrowLeft ArrowLeft ArrowLeft ArrowLeft']) await ui.keys((m + ' Space').trim(), 90); await ui.wait(700); };

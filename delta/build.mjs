@@ -1,4 +1,4 @@
-import { deltaIcon, screenshotPng } from './icon.mjs';
+import { deltaIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -54,14 +54,8 @@ if ((listing.author && listing.author.name) === 'GifOS') throw new Error('author
 for (const [n, s] of Object.entries(files)) {
   if (n.endsWith('.js') && /<\/script/i.test(s)) throw new Error(n + ' </script');
 }
-const shotPath = join(dir, 'screenshot.png');
-if (existsSync(shotPath) && readFileSync(shotPath)[0] === 0x89) {
-  const keep = readFileSync(shotPath);
-  if (keep.length < 1000) throw new Error('screenshot.png looks empty');
-} else {
-  const shot = screenshotPng();
-  writeFileSync(shotPath, shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 const bytes = await gif.encode(files, { preview: deltaIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'delta', 'delta.gif');
 mkdirSync(dirname(out), { recursive: true });

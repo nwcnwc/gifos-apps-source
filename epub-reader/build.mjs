@@ -1,7 +1,7 @@
 // Pack apps/epub-reader/ into site/apps/epub-reader/epub-reader.gif.
 // epub.js 0.3.93 + JSZip 3.10.1 ride IN the GIF. Sample EPUB becomes
 // window.SAMPLE_EPUB_B64. Same CompressionStream polyfill as asteroids.
-import { epubReaderIcon, screenshotPng } from './icon.mjs';
+import { epubReaderIcon } from './icon.mjs';
 import { sampleEpubBytes } from './sample.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
@@ -190,9 +190,8 @@ if (!files['COPYING-jszip.txt'].includes('MIT')) {
   throw new Error('COPYING-jszip.txt is not the MIT notice');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: epubReaderIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'epub-reader', 'epub-reader.gif');

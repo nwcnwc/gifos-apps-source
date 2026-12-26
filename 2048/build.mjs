@@ -7,7 +7,7 @@
 // gabrielecirulli/2048 commit and is run only when the pin moves.
 //
 // Run:  node apps/2048/build.mjs
-import { icon2048, screenshotPng } from './icon.mjs';
+import { icon2048 } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -119,8 +119,7 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: icon2048(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', '2048', '2048.gif');

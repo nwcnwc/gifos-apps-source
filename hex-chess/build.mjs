@@ -5,7 +5,7 @@
 // First-party Gliński hexagonal chess. Classic scripts. No wasm, no network.
 //
 // Run:  node apps/hex-chess/build.mjs
-import { hexChessIcon, screenshotPng } from './icon.mjs';
+import { hexChessIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -196,9 +196,8 @@ if (!files['style.css'].includes('#0a0a0f')) {
   );
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: hexChessIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'hex-chess', 'hex-chess.gif');
@@ -206,5 +205,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/hex-chess/hex-chess.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (Gliński, no wasm, no network)');
-console.log('wrote apps/hex-chess/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');
