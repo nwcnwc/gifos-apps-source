@@ -466,6 +466,26 @@ async function appChecks() {
     man.capabilities.db === true && man.capabilities.multiplayer === true && !man.capabilities.network);
 }
 
+// Every chip that goes in comes out again: several players, different all-ins, folds and people who leave.
+(function () {
+  const P = globalThis.PK || PK; let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const sum = (t) => t.seats.reduce((a, s) => a + s.stack, 0); let lost = '', side = 0;
+  for (let g = 0; g < 3000 && !lost; g++) {
+    const n = 3 + (g % 4), t = P.newTable(); for (let i = 0; i < n; i++) P.sit(t, 'p' + i, 'P' + i, 20 + Math.floor(rnd() * 60) * 5);
+    for (let h = 0; h < 6 && !lost; h++) {
+      const before = sum(t), log = []; if (!P.startHand(t, rnd)) break;
+      for (let k = 0; t.phase !== 'showdown' && k < 200; k++) {
+        const out = t.seats.filter((s) => s.id && !s.folded); if (g % 2 && rnd() < 0.08) { const s = out[Math.floor(rnd() * out.length)]; log.push(s.id + ' leaves'); P.leaveHand(t, s.i); continue; }
+        const i = t.toAct, L = P.legal(t, i), r = rnd(), a = r < 0.12 ? ['fold'] : r < 0.45 && L.raiseTo ? ['raise', rnd() < 0.5 ? L.raiseTo : L.minRaiseTo] : L.check ? ['check'] : ['call'];
+        log.push('p' + i + ' ' + a.join(' ')); if (!P.applyAction(t, i, a[0], a[1])) break;
+      }
+      if (new Set(t.seats.filter((s) => s.allIn).map((s) => s.contrib)).size > 1) side++;
+      if (t.phase !== 'showdown' || sum(t) !== before) lost = before + ' => ' + sum(t) + ' ' + t.phase + ': ' + log.join(', ');
+    }
+  }
+  check('three to six players, side pots, folds, leavers: every chip is paid out', !lost && side > 1000, lost || side);
+})();
+
 appChecks().then(() => {
   if (failures) {
     console.log('\n' + failures + ' failing');
