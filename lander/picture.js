@@ -1,2 +1,10 @@
-// Low over the ground, engine burning.
-module.exports = async (f, page, ui) => { const b = await f.locator('#thrust').boundingBox(); await page.mouse.move(b.x + 40, b.y + 10); await page.mouse.down(); await ui.wait(120); await page.mouse.up(); await ui.wait(2500); await page.mouse.down(); await ui.wait(450); };
+// Just above the lit pad, engine burning. Restarts until the pad lies under the ship, then falls and brakes late, as a person would.
+module.exports = async (f, page, ui) => { const b = await f.locator('#thrust').boundingBox(); await page.mouse.move(b.x + 40, b.y + 10);
+  const see = () => f.evaluate(() => { const c = document.getElementById('c'), g = c.getContext('2d'), k = c.width / c.clientWidth, h = c.height, w = c.width, blue = (d, i) => d[i + 2] > 170 && d[i] < 90;
+    let pad = null, ship = null; for (let y = h - 1; y > h * .5 && !pad; y -= 1) { const d = g.getImageData(0, y, w, 1).data; let a = -1, z = -1, n = 0; for (let x = 0; x < w; x++) if (blue(d, x * 4)) { if (a < 0) a = x; z = x; n++; } if (n > w * .08) pad = { a: a / k, z: z / k, y: y / k }; }
+    const top = Math.round(20 * k), end = Math.round((pad ? pad.y - 14 : h / k * .8) * k), d = g.getImageData(0, top, w, end - top).data; let sx = 0, sy = 0, n = 0; for (let y = 0; y < end - top; y += 2) for (let x = 2; x < w - 8; x += 2) { const i = (y * w + x) * 4, j = i + 16; if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200 && d[j] > 200 && d[j + 1] > 200) { sx += x; sy += y; n++; } }
+    if (n > 3) ship = { x: sx / n / k, y: (sy / n + top) / k }; return { pad, ship, v: (document.getElementById('spd').textContent.split('/')[1] || 0) * 1, vx: parseFloat(document.getElementById('spd').textContent) }; });
+  for (let go = 0; go < 40; go++) { let s = await see(); if (s.pad && s.ship && s.ship.x + s.vx * 8 > s.pad.a + 40 && s.ship.x + s.vx * 8 < s.pad.z - 40) { let on = 0;
+      for (let k = 0; k < 6000; k++) { s = await see(); if (!s.ship || !s.pad ) break; const h = s.pad.y - s.ship.y, want = h > 330 ? 75 : h > 200 ? 45 : 24; if (h < 105 && on && s.v > 5) { await ui.wait(60); return; } if (s.v > want !== !!on) { on = !on; await (on ? page.mouse.down() : page.mouse.up()); } } await page.mouse.up(); }
+    await ui.wait(s.pad && s.ship ? 4500 : 1500); await page.mouse.down(); await ui.wait(60); await page.mouse.up(); await ui.wait(250); }
+  throw new Error('never came down on the pad'); };
