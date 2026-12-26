@@ -25,7 +25,7 @@
     this.sent = {};       // catch -> steps since this copy pressed
     this.done = {};
     this.saw = {};        // catch -> this copy was here while the talking before it was on
-    this.calls = {};      // catch -> [by, upheld], as this copy saw it
+    this.calls = {};      // catch -> [by, upheld, denied], as this copy saw it
     this.saved = [];      // topics this device has had tonight (the app loads and keeps them)
     this.seenSig = '';
     this.sealed = {};     // catch -> { voter: commitment }, as they stood when the vote closed
@@ -83,11 +83,11 @@
       }
       if (b.phase === 'call' && cur && !this.done['ck' + ck]) {
         this.done['ck' + ck] = 1;
-        this.calls[ck] = [cur.by, cur.res.ok ? 1 : 0];
+        this.calls[ck] = [cur.by, cur.res.ok ? 1 : 0, cur.res.denied ? 1 : 0];
         this.how[ck] = cur.res.how;
         if (!MW.checkVote(ck, cur, t.speaker, b.players)) this.warn = 'vote';
         // something is written under my name that I did not do (only judged when this copy saw the whole catch)
-        if (this.saw[ck] && ((cur.by === me && this.did[ck] !== 'caught') || (t.speaker === me && cur.res.how === 'agree' && this.did[ck] !== 'agree') ||
+        if (this.saw[ck] && ((cur.by === me && this.did[ck] !== 'caught') || (t.speaker === me && cur.res.denied && this.did[ck] !== 'contest') || (t.speaker === me && cur.res.how === 'agree' && this.did[ck] !== 'agree') ||
           (cur.opened[me] && (!my || my.v !== cur.opened[me].v)))) this.warn = 'mine';
       }
     }
@@ -160,10 +160,11 @@
     if (id === sk || id === this.p.view().me || !this.met[id]) return false;
     return !this.T().hasKey(id) || (has(this.keyAt, id) && this.keyAt[id] > since - NAP);
   };
-  // Everything on the board that somebody must have pressed: upheld catches, and the votes of the call that is on.
+  // Everything on the board that somebody must have pressed: catches, calls that a vote turned down (they cost a point),
+  // and the votes of the call that is on.
   K.claims = function (b, t) {
     var out = [];
-    function calls(key, speaker, list) { list.forEach(function (c, i) { if (c[1]) out.push({ tag: 'c|' + key + '.' + i, ck: key + '.' + i, by: c[0], speaker: speaker }); }); }
+    function calls(key, speaker, list) { list.forEach(function (c, i) { if (c[1] || !c[2]) out.push({ tag: 'c|' + key + '.' + i, ck: key + '.' + i, by: c[0], speaker: speaker, down: !c[1] }); }); }
     (b.log || []).forEach(function (e, i) { calls(b.gid + '.' + (i + 1), e.s, e.c); });
     if (t && !t.end) {
       calls(t.key, t.speaker, t.calls);
@@ -185,7 +186,7 @@
         open = doubt(c.voter);
       } else {
         // a catch needs the word of the caller, and of the speaker who admitted it or of somebody who voted
-        how = self.how[c.ck];
+        how = c.down ? 'vote' : self.how[c.ck];
         voters = c.players.filter(function (id) { return id !== c.by && id !== c.speaker; });
         called = self.said(c.by, 'a|' + c.ck);
         upheld = (how !== 'vote' && self.said(c.speaker, 'y|' + c.ck)) || (how !== 'agree' && voters.some(function (id) { return self.said(id, 'v|' + c.ck); }));
@@ -267,11 +268,11 @@
     });
     want = MW.count(b);
     for (id in want) if ((b.scores[id] | 0) !== want[id]) bad = true;
-    b.log.forEach(function (x) { if (x.pts !== (x.end === 'time' || x.end === 'strikes' ? MW.turnPts(x.ms, MW.strikesIn(x.c)) : 0) || x.ms > MW.TALK_MS) bad = true; });
+    b.log.forEach(function (x) { if (x.pts !== (x.end === 'time' || x.end === 'strikes' ? MW.turnPts(x.ms, MW.strikesIn(x.c), MW.deniedIn(x.c)) : 0) || x.ms > MW.TALK_MS) bad = true; });
     for (ck in this.calls) {
       p = ck.split('.'); e = b.log[p[1] - 1] ? b.log[p[1] - 1].c : b.turn && b.turn.key === p[0] + '.' + p[1] ? b.turn.calls : null;
       c = e && e[p[2]];
-      if (!c || c[0] !== this.calls[ck][0] || c[1] !== this.calls[ck][1]) bad = true;
+      if (!c || c[0] !== this.calls[ck][0] || c[1] !== this.calls[ck][1] || (c[4] ? 1 : 0) !== this.calls[ck][2]) bad = true;
     }
     this.off = bad ? this.off + 1 : 0;
     if (this.off >= 8) this.scoreWarn = true;

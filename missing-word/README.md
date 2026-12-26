@@ -12,7 +12,7 @@ style.css      a loud poster: yellow, fat black type, one word blacked out, one 
 topics.js      199 topics, each with its three missing words and the forms of them that count too (window.PARTY_CONTENT)
 game.js        the rules. Pure: turns, calls, votes, points, reduce()
 secret.js      what each copy does with votes (commit, open) and what it checks for its player
-app.js         screens, and asking the meeting to put the speaker on the Stage
+app.js         screens
 i18n/*.json    en, de, es, ru, zh-Hans (the topics themselves are English)
 icon.mjs       the icon animation: a line of talk is blacked out and crossed
 cover.svg      the store picture, drawn by hand in SVG (screenshot.png is its render)
@@ -22,20 +22,21 @@ test.js        node tests: the topics, the points, whole games on a simulated ta
 
 ## The rules
 
-- 3 to 12 players. With up to six everyone speaks twice, with more once (the table can choose 1 or 2).
+- 3 to 12 players. Three speak twice each, more speak once (the table can choose 1 or 2).
 - A turn is one speaker, one topic and one missing word, seen by all. With 30 s left a second word goes missing, with
   15 s left a third; all three count from then on. In a player's second turn the third word is "and".
 - The speaker taps **Start talking** (after 30 s the clock starts by itself) and talks for up to 45 s.
-- Any listener may call the word, or a silence over 3 s. The first call counts and the talking clock stops. A silence
-  can be called only when 3 s of talking time have passed since the start or the last call.
-- The speaker agrees or contests (8 s; no answer counts as contesting). Contested: the others vote for 4 s, not the
+- Any listener may call the word, or "That's not talking!": silence, or nonsense that fills the time. The first call
+  counts and the talking clock stops. "That's not talking!" can be called only when 3 s of talking time have passed since the start or the last call.
+- The speaker agrees or contests (8 s; no answer counts as contesting). Contested: the others vote for 6 s, not the
   caller and not the speaker. A tie, or no vote, favours the speaker.
-- Upheld: a strike, 2 points off the speaker's turn, and 2 points for the caller. Voted down: the caller's buttons are
-  off for 10 s of talking time.
+- Upheld: a strike, 2 points off the speaker's turn (3 if the speaker denied it), and 2 points for the caller. Voted
+  down: the caller loses 1 point and their buttons are off for 10 s of talking time; after the second one in a turn,
+  until the next speaker.
 - Contested and nobody voted: no strike, and the caller keeps the button, because nobody found the call wrong. From the
   second such call by the same person in one turn their buttons rest for 10 s, so that nobody can stop the clock for ever.
 - Three strikes or 45 s end the turn. The speaker gets 1 point for every full 5 s, 2 in the last 15 s, less 2 for every
-  strike: 12 at most, never less than 0.
+  strike, 3 for a denied one: 12 at most, never less than 0.
 - Level on points at the end: more catches come first, then fewer strikes. Still level: they share the place.
 - Any player can end the game for everyone from the menu, after one more question. The last screen names who did it and
   says who was in front; a game that stopped early has no winner.
@@ -73,7 +74,7 @@ player pressed (calls, admissions, sealed votes), and the others compare the boa
 **What the other devices notice and say:**
 
 - a catch that stands without the word of its caller, or without the word of the speaker who admitted it or of a player who
-  voted; a vote its voter did not sign. The word may arrive up to 8 seconds late. Only when a player's own device has just
+  voted; a call that was voted down without the word of its caller and of a voter; a vote its voter did not sign. The word may arrive up to 8 seconds late. Only when a player's own device has just
   restarted, or its key is not known yet, is that player's missing word not held against anybody. The player who keeps
   the score gets no such excuse;
 - a vote by somebody who may not vote, or a count that does not follow from the votes;
@@ -110,13 +111,13 @@ Some things need no scorekeeper, and some no change to the game at all:
   A group can also vote against what everyone heard.
 - **Sound that drops out.** A gap in the connection sounds like silence. That is why a call can be contested and a tie
   favours the speaker.
-- **Drifting off the topic.** Nobody can call it. The missing words follow the topic, so a speaker who talks about
+- **Drifting off the topic.** There is no button for it. The missing words follow the topic, so a speaker who talks about
   something else is safer, and the group has to laugh them back.
 - **Reading ahead.** The words that go missing later are in the game's own files. A modified device can show them early.
 - **Teaming up.** Two players can always call and vote for each other, or a speaker can admit slips that were none, to
   give a friend 2 points each. The calls and the way each was decided are shown to everyone. Voters can talk to each other.
 - **A modified device** can press faster than a person, or call without having heard anything. A wrong call still costs
-  it its buttons for 10 s.
+  it a point and its buttons.
 - **Refusing to open a vote.** It counts as no vote. A modified device can wait for the other openings first and then
   decide to keep its own back.
 - **Narrowing the topics.** Any player's modified device can claim to have had most of the topics tonight. It cannot
@@ -139,13 +140,13 @@ Some things need no scorekeeper, and some no change to the game at all:
 - A word counts from the moment it goes missing. Two devices can show that moment a few tenths of a second apart; when in
   doubt the vote decides.
 - The topics and the missing words are English only. The other four languages say so on the first screen.
-- The Stage is a request: each person's own meeting decides. Without a Stage, or without that person's OK, the game
-  plays the same and says to look for the speaker's picture.
+- The game does not ask the meeting to put the speaker on the Stage: the question and the picture window that come with
+  it lie over the game on a phone. It says whose picture to look for.
 
 ## Capabilities
 
-`db` (the shared table, and a private `save` collection for the sound switch and the topics had tonight), `multiplayer`,
-and `stage` (to ask the meeting to put the speaker, and the next one, on the Stage). No camera, no microphone, no
+`db` (the shared table, and a private `save` collection for the sound switch and the topics had tonight), `multiplayer`.
+No camera, no microphone, no
 network. `minBuild` 5861 (`gifos.room`).
 
 ## Building and testing

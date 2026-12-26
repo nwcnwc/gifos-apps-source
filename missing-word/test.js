@@ -33,16 +33,16 @@ function ok(cond, what, detail) {
   const cur = (o) => ({ opened: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { v }])) });
   ok(MW.tally(cur({ a: 1, b: 1, c: 0 })).ok && !MW.tally(cur({ a: 1, b: 0 })).ok && !MW.tally(cur({})).ok && !MW.tally(cur({ a: 0 })).ok, 'a majority upholds a catch; a tie or no vote favours the speaker');
   ok([4999, 5000, 23999, 30000, 34999, 35000, 45000].map(MW.talkPts).join() === '0,1,4,6,6,8,12', 'the talking pays 1 for every full 5 s, and 2 in the last 15 s', [35000, 45000].map(MW.talkPts));
-  ok(MW.turnPts(45000, 0) === 12 && MW.turnPts(45000, 1) === 10 && MW.turnPts(45000, 2) === 8 && MW.turnPts(12000, 3) === 0, 'every strike takes 2 off the turn, never below 0');
+  ok(MW.turnPts(45000, 0) === 12 && MW.turnPts(45000, 1) === 10 && MW.turnPts(45000, 2) === 8 && MW.turnPts(12000, 3) === 0 && MW.turnPts(45000, 2, 1) === 7, 'every strike takes 2 off the turn, one more if it was denied, never below 0');
   const w3 = (lap, left) => MW.words({ topic: 0, lap }, left).join();
   ok(w3(1, 45000) === 'bread' && w3(1, 30001) === 'bread' && w3(1, 30000) === 'bread,slice' && w3(1, 15001) === 'bread,slice' && w3(1, 15000) === 'bread,slice,eat' && w3(1, 0) === 'bread,slice,eat', 'one word is missing at 45 s, two at 30, three at 15', [w3(1, 45000), w3(1, 30000), w3(1, 15000)]);
   const L = MW.TALK_MS + MW.GRACE;
   ok(MW.talkLeft(L) === 45000 && MW.survived(L) === 0 && MW.survived(0) === 45000 && MW.survived(MW.GRACE) === 45000 && MW.survived(L - 7000) === 7000, 'the clock on screen stops at 0 a moment before the table closes');
-  ok(MW.lapsFor(3, {}) === 2 && MW.lapsFor(6, { laps: 0 }) === 2 && MW.lapsFor(7, { laps: 0 }) === 1 && MW.lapsFor(12, { laps: 2 }) === 2 && MW.lapsFor(3, { laps: 1 }) === 1, 'up to six players speak twice, more speak once, unless the table chose');
+  ok(MW.lapsFor(3, {}) === 2 && MW.lapsFor(4, { laps: 0 }) === 1 && MW.lapsFor(7, { laps: 0 }) === 1 && MW.lapsFor(12, { laps: 2 }) === 2 && MW.lapsFor(3, { laps: 1 }) === 1, 'three players speak twice, more speak once, unless the table chose');
   ok(w3(2, 45000) === 'bread' && w3(2, 30000) === 'bread,slice' && w3(2, 15000) === 'bread,slice,and', 'in the second lap the last word is "and"', w3(2, 15000));
   ok(MW.upNext({ players: ['a', 'b', 'c', 'e'], held: { a: 1, b: 0, c: 0, e: 0 }, laps: 1, turn: { speaker: 'b' } }, ['e', 'b', 'c']) === 'c', 'the order goes on after the last speaker\'s seat, also when a late joiner took an earlier one');
   const b = { players: ['a', 'b'], log: [{ s: 'a', ms: 12000, pts: 2, c: [['b', 1], ['c', 0], ['b', 1]], end: 'time' }], turn: null };
-  ok(JSON.stringify(MW.count(b)) === '{"a":2,"b":4,"c":0}', 'upheld catch 2, rejected catch 0', MW.count(b));
+  ok(JSON.stringify(MW.count(b)) === '{"a":2,"b":4,"c":-1}', 'upheld catch 2, a call the vote turned down costs 1', MW.count(b));
 
   // the winner: level on points, then more catches, then fewer strikes
   const log = [{ s: 'a', tp: 0, ms: 45000, pts: 8, c: [['b', 1, 0, 9000], ['b', 1, 0, 20000]], end: 'time' }, { s: 'b', tp: 1, ms: 45000, pts: 4, c: [['c', 0, 0, 30000], ['a', 0, 1, 40000]], end: 'time' }];
@@ -97,7 +97,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   const sim = room(['a', 'b', 'c', 'd']); sim.step(3000);
   ok(every(sim, (b) => b && b.phase === 'lobby'), 'every copy starts at the table');
   sim.bots.go = false; sim.bots.next = false;
-  sim.p('c').send({ t: 'start' });
+  sim.p('c').send({ t: 'laps', v: 2 }); sim.p('c').send({ t: 'start' });
   ok(sim.phase('a', 'ready') && every(sim, (b) => b.turn.speaker === 'a' && b.laps === 2 && b.turn.lap === 1 && b.turn.topic === sim.board('a').turn.topic), 'the first seat speaks first; everyone sees the same topic');
   sim.p('b').send({ t: 'go', key: sim.board('b').turn.key }); sim.step(800);
   ok(sim.board('a').phase === 'ready', 'only the speaker can start the clock');
@@ -126,7 +126,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   const mark = sim.wire.length;
   sim.phase('a', 'call', 200);
   const r1 = sim.board('b').turn.cur.res;
-  ok(r1.how === 'vote' && r1.yes === 1 && r1.no === 1 && !r1.ok && sim.board('b').turn.strikes === 1 && sim.board('b').scores.c === 0, 'a tie favours the speaker: no strike, no points', r1);
+  ok(r1.how === 'vote' && r1.yes === 1 && r1.no === 1 && !r1.ok && sim.board('b').turn.strikes === 1 && sim.board('b').scores.c === -1, 'a tie favors the speaker: no strike, and the call costs its caller 1 point', [r1, sim.board('b').scores]);
   ok(every(sim, (b, id) => MW.checkVote(b.turn.cur.ck, b.turn.cur, b.turn.speaker, b.players) && !sim.bot(id).warn), 'every copy checks the vote and finds it right');
   const upTo = sim.wire.findIndex((w) => /"t":"open"/.test(w.row.d.replace(/\\/g, '')));
   ok(upTo > mark - 40 && !/"v":[01],"s"/.test(wireText(sim, 0, upTo).replace(/\\/g, '')) && ['b', 'd'].every((id) => Object.values(sim.bot(id).votes).every((x) => wireText(sim, 0, upTo).indexOf(x.s) < 0)), 'no vote was readable before everyone had voted', [mark, upTo]);
@@ -141,7 +141,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   sim.bot('c').caught('word'); sim.phase('a', 'vote', 150);
   ok(sim.board('a').phase === 'vote', 'a speaker who does not answer: it goes to the vote');
   sim.phase('a', 'call', 200);
-  ok(sim.board('d').turn.strikes === 2 && sim.board('d').scores.c === 2 && sim.board('d').turn.cur.res.yes === 2, 'upheld by the vote: strike two', sim.board('d').turn.cur.res);
+  ok(sim.board('d').turn.strikes === 2 && sim.board('d').scores.c === 1 && sim.board('d').turn.cur.res.yes === 2 && !sim.board('d').turn.cur.res.denied, 'upheld by the vote: strike two; a speaker who did not answer did not deny it', sim.board('d').turn.cur.res);
   sim.phase('a', 'end', 900);
   const e1 = sim.board('b').log[0];
   ok(e1.end === 'time' && e1.ms === 45000 && e1.pts === 8 && sim.board('b').scores.a === 8, '45 s survived with two strikes: 12 less 4', e1);
@@ -152,7 +152,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   sim.step(10500); sim.catch('c'); sim.catch('d'); sim.bots.next = false; sim.catch('c');
   const b2 = sim.board('a');
   ok(b2.phase === 'end' && b2.turn.end === 'strikes' && b2.turn.strikes === 3 && MW.talkPts(b2.turn.ms) === 2 && b2.turn.pts === 0, 'three strikes end the turn at once; they cost more than 10 s of talking paid', [b2.turn.ms, b2.turn.pts]);
-  ok(b2.scores.b === 2 + b2.turn.pts && b2.scores.c === 2 + 4 && b2.scores.d === 2, 'and each catch was worth 2', b2.scores);
+  ok(b2.scores.b === 2 + b2.turn.pts && b2.scores.c === 1 + 4 && b2.scores.d === 2, 'and each catch was worth 2', b2.scores);
   sim.bots.next = true;
   sim.until(() => sim.board('a').turn && sim.board('a').turn.no === 5 && sim.board('a').phase === 'talk', 3000);
   ok(sim.board('c').turn.speaker === 'a' && sim.board('c').turn.lap === 2 && MW.words(sim.board('c').turn, 15000)[2] === 'and', 'the second lap begins: its last word is "and"', sim.board('c').turn.speaker);
@@ -184,6 +184,28 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   ok(tell && tell.length === 3 && new Set(tell).size === 3, 'a call in the last 15 s is about all three words', tell);
   ok(b.log[2].pts === 10 && b.log[0].pts === 12, 'a turn with one strike pays less than a clean one', b.log.map((e) => e.pts));
   ok(st[0].id === 'h' && st[1].rank === 2 && quietAll(sim), 'and one winner', st);
+}
+
+// ---- a call has a price: denied and voted down, denied and upheld, and calls that nobody made ----
+{
+  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.bots.next = false;
+  sim.p('a').send({ t: 'start' }); sim.phase('a', 'talk'); sim.step(4000);
+  sim.bots.answer = 'contest'; sim.bots.vote = { b: 0, d: 0 };
+  sim.catch('c', 'quiet'); sim.phase('a', 'talk');
+  ok(sim.board('b').scores.c === -1 && sim.bot('c').cannotCatch('word') === 'block', 'the first wrong call: 1 point, and the buttons rest', sim.board('b').scores);
+  sim.step(10500);
+  ok(sim.bot('c').cannotCatch('word') === '', 'after 10 s of talking they are back');
+  sim.catch('c'); const res = sim.board('d').turn.calls.slice(-1)[0]; sim.phase('a', 'talk'); sim.step(12000);
+  ok(sim.board('b').scores.c === -2 && res[1] === 0 && sim.bot('c').cannotCatch('word') === 'block' && sim.bot('d').cannotCatch('word') === '', 'the second one in the turn: one more point, and the buttons stay off', [sim.board('b').scores, sim.board('b').turn.block]);
+  sim.bots.vote = { b: 1, c: 1 }; sim.catch('d', 'quiet'); sim.phase('a', 'end', 900);
+  const e = sim.board('b').log[0];
+  ok(e.c.length === 3 && e.c[2][1] === 1 && e.c[2][4] === 1 && e.pts === 12 - 3 && sim.board('c').scores.d === 2, 'a slip that the speaker denied and the vote upheld takes 3 off the turn', e);
+  sim.bots.next = true; sim.bots.answer = 'agree'; sim.until(() => sim.board('a').turn.no === 2 && sim.board('a').phase === 'talk');
+  ok(sim.bot('c').cannotCatch('word') === '' && quietAll(sim), 'with the next speaker the buttons are back, and no copy raised a false alarm');
+  const real = MW.game.reduce; let did = false;
+  MW.game.reduce = (b, ev, ctx) => { const o = real(b, ev, ctx); if (!did && o.turn && o.phase === 'talk') { did = true; o.log[0].c.push(['b', 0, 0, 20000, 0]); o.scores = MW.count(o); } return o; };
+  sim.step(1000); sim.catch('c'); sim.step(12000); MW.game.reduce = real;
+  ok(did && ['b', 'c', 'd'].every((id) => sim.bot(id).forged || sim.bot(id).scoreWarn), 'a scorekeeper who writes a wrong call that nobody made against a player: every other copy warns', ['b', 'c', 'd'].map((id) => [sim.bot(id).forged, sim.bot(id).scoreWarn]));
 }
 
 // ---- the last moment, nobody votes, ending early ----

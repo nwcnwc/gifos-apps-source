@@ -3,8 +3,9 @@
 //
 //   A turn    one speaker talks for 45 s about a topic without the missing word. At 30 s left a second word goes
 //             missing, at 15 s a third. In the second lap the third one is "and". The last 15 s pay double.
-//   A catch   any listener stops the clock: "you said it" or "you were silent for 3 s". The speaker agrees, or contests
-//             and the others vote. An upheld catch is a strike and takes 2 points off the turn; three strikes end it.
+//   A catch   any listener stops the clock: "you said it" or "that is not talking" (silence or nonsense). The speaker
+//             agrees, or contests and the others vote. An upheld catch is a strike and takes 2 points off the turn, 3
+//             when the speaker denied it; three strikes end it. A call that the vote turns down costs its caller 1.
 //   The votes the only secret of the game: each voter commits first and opens when everyone has voted, so nobody
 //             can wait and copy.
 (function (root) {
@@ -15,11 +16,11 @@
   MW.MIN = 3; MW.MAX = 12;
   MW.STRIKES = 3;
   MW.TALK_MS = 45000;        // what the speaker has to fill
-  MW.QUIET_MS = 3000;        // this much silence may be called
+  MW.QUIET_MS = 3000;        // "that is not talking" (silence or nonsense) can be called after this much
   MW.BLOCK_MS = 10000;       // a wrong call switches that button off for this much talking time
   MW.READY_MS = 30000;       // the speaker steps up and reads the topic; then the clock starts by itself
   MW.ANSWER_MS = 8000;       // the speaker agrees or contests; no answer goes to the vote
-  MW.VOTE_MS = 4000;
+  MW.VOTE_MS = 6000;
   MW.OPEN_MS = 4000;         // the voters open what they committed to
   MW.CALL_MS = 3500;         // the verdict stays on screen, then the talking goes on
   MW.END_MS = 8000;          // the result of the turn stays on screen
@@ -31,6 +32,9 @@
   MW.CATCH_PTS = 2;
   MW.STRIKE_PTS = 2;         // what a strike takes off the turn (a turn never pays less than 0)
   MW.WORD_AT = [45000, 30000, 15000];   // time left to talk when the first, second and third word go missing
+  MW.DENY_PTS = 1;           // and this much more when the speaker denied it and lost the vote
+  MW.WRONG_PTS = 1;          // what a call costs that the vote turned down
+  MW.WRONG_MAX = 2;          // after so many of those in one turn the caller's buttons are off until the next speaker
   MW.TOPICS_LEFT = 40;       // the players' lists of topics had tonight may never leave fewer than this to draw from
   MW.AND = 'and';            // the last word of the second lap
 
@@ -46,7 +50,7 @@
   // Those that are out when the screens show this much time left to talk.
   MW.out = function (t, shown) { return MW.wordList(t).filter(function (x, i) { return !i || shown <= x.at; }); };
   MW.words = function (t, shown) { return MW.out(t, shown).map(function (x) { return x.w; }); };
-  MW.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : (n <= 6 ? 2 : 1); };
+  MW.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : (n <= 3 ? 2 : 1); };
   // The name of one stretch of talking: the turn, and how many catches came before it. A catch names it, so a late
   // press never lands on the next stretch.
   MW.ck = function (t) { return t.key + '.' + t.calls.length; };
@@ -90,16 +94,19 @@
   };
   // What the talking alone is worth: 1 for every full 5 s, 2 for each of the last three. 12 at most.
   MW.talkPts = function (ms) { var n = Math.floor(ms / MW.POINT_MS); return n + Math.max(0, n - MW.DOUBLE_MS / MW.POINT_MS); };
-  MW.turnPts = function (ms, strikes) { return Math.max(0, MW.talkPts(ms) - MW.STRIKE_PTS * strikes); };
+  MW.turnPts = function (ms, strikes, denied) { return Math.max(0, MW.talkPts(ms) - MW.STRIKE_PTS * strikes - MW.DENY_PTS * (denied | 0)); };
+  MW.deniedIn = function (calls) { return calls.filter(function (c) { return c[1] && c[4]; }).length; };
+  // What one call brings the caller. A call that nobody judged costs nothing.
+  MW.callPts = function (c) { return c[1] ? MW.CATCH_PTS : c[2] ? 0 : -MW.WRONG_PTS; };
   MW.strikesIn = function (calls) { return calls.filter(function (c) { return c[1]; }).length; };
   // The points of finished turns and of the catches in the one that is on. The scores are always exactly this.
   // log: [{ s: speaker, tp: topic, ms: survived, pts, c: calls, end }]
-  // a call: [by, upheld 1|0, nobody judged it 1|0, how long the speaker had talked]
+  // a call: [by, upheld 1|0, nobody judged it 1|0, how long the speaker had talked, upheld although the speaker denied it 1|0]
   MW.count = function (b) {
     var out = {}, add = function (id, n) { out[id] = (out[id] | 0) + n; };
     (b.players || []).forEach(function (id) { out[id] = 0; });
-    (b.log || []).forEach(function (e) { add(e.s, e.pts); e.c.forEach(function (c) { add(c[0], c[1] ? MW.CATCH_PTS : 0); }); });
-    if (b.turn && !b.turn.end) b.turn.calls.forEach(function (c) { add(c[0], c[1] ? MW.CATCH_PTS : 0); });
+    (b.log || []).forEach(function (e) { add(e.s, e.pts); e.c.forEach(function (c) { add(c[0], MW.callPts(c)); }); });
+    if (b.turn && !b.turn.end) b.turn.calls.forEach(function (c) { add(c[0], MW.callPts(c)); });
     return out;
   };
 
@@ -181,7 +188,7 @@
   // left: what was on the talking clock at that moment. Only a turn that ran its course pays the speaker; catches stand.
   function endTurn(b, end, left) {
     var t = b.turn, ms = b.phase === 'ready' ? 0 : MW.survived(left);
-    t.ms = ms; t.pts = end === 'time' || end === 'strikes' ? MW.turnPts(ms, t.strikes) : 0; t.end = end; t.cur = null;
+    t.ms = ms; t.pts = end === 'time' || end === 'strikes' ? MW.turnPts(ms, t.strikes, MW.deniedIn(t.calls)) : 0; t.end = end; t.cur = null;
     b.log.push({ s: t.speaker, tp: t.topic, ms: ms, pts: t.pts, c: t.calls, end: end });
     b.scores = MW.count(b);
     b.phase = 'end';
@@ -213,14 +220,16 @@
   function count(b) { return resolve(b, MW.tally(b.turn.cur).ok, 'vote'); }
   // how: 'agree' (the speaker), 'vote', 'novote' (contested and nobody voted)
   function resolve(b, ok, how) {
-    var t = b.turn, c = t.cur, y = MW.tally(c), none = how === 'novote', off;
+    var t = b.turn, c = t.cur, y = MW.tally(c), none = how === 'novote', off, wrong;
     // A call that nobody judged was not wrong: the first one costs nothing. From the second in the same turn the
     // button rests all the same, or one person could stop the clock for ever.
-    off = !ok && (!none || t.calls.some(function (x) { return x[0] === c.by && x[2]; }));
-    c.res = { ok: ok, how: how, yes: y.yes, no: y.no, off: off }; c.ck = MW.ck(t);
-    t.calls.push([c.by, ok ? 1 : 0, none ? 1 : 0, MW.survived(t.left)]);
+    // off: 0 the buttons stay on, 1 they rest, 2 they are off until the next speaker.
+    wrong = !ok && !none ? 1 + t.calls.filter(function (x) { return x[0] === c.by && !x[1] && !x[2]; }).length : 0;
+    off = ok ? 0 : wrong >= MW.WRONG_MAX ? 2 : wrong || t.calls.some(function (x) { return x[0] === c.by && x[2]; }) ? 1 : 0;
+    c.res = { ok: ok, how: how, yes: y.yes, no: y.no, off: off, denied: ok && how === 'vote' && c.denied ? 1 : 0 }; c.ck = MW.ck(t);
+    t.calls.push([c.by, ok ? 1 : 0, none ? 1 : 0, MW.survived(t.left), c.res.denied]);
     if (ok) t.strikes++;
-    if (off) t.block[c.by] = t.left - MW.BLOCK_MS;
+    if (off) t.block[c.by] = off === 2 ? -1e6 : Math.min(c.by in t.block ? t.block[c.by] : Infinity, t.left - MW.BLOCK_MS);
     b.scores = MW.count(b);
     b.phase = 'call'; clock(b, 'call' + c.ck, MW.CALL_MS);
     return b;
@@ -296,6 +305,7 @@
         return resolve(b, true, 'agree');
       case 'contest':
         if (from !== t.speaker || b.phase !== 'claim') return b;
+        cur.denied = 1;
         return toVote(b, ctx);
       case 'vote':
         if (b.phase !== 'vote' || from === t.speaker || from === cur.by || voted(cur, from) || !str(ev.c, 20, 64)) return b;

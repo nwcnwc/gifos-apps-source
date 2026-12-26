@@ -3,8 +3,6 @@
 //
 // Shared rows this app writes (each person writes only their own):
 //   table  key / intents / the board (party-kit)
-//   stage  'mid:<id>' the id this person has in the meeting, so the table can ask the meeting to put the speaker
-//          on the Stage
 // Kept in the file (gifos.db 'save', private): the sound switch, and which topics this device had tonight.
 (function () {
   'use strict';
@@ -15,7 +13,6 @@
   var party = null, keeper = null, view = null, b = null, me = null, ring = null, paintSeat = null;
   var saveDb = null, prefs = { id: 'prefs', muted: false }, seen = { id: 'seen', ids: [], at: 0 };
   var mem = { screen: '', now: '', html: {}, once: {}, tick: -1, seenSig: '', who: '', todo: '', choice: null, step: '', wKey: '', wN: 0, slam: null };
-  var stage = { on: false, me: '', staged: [], want: '|', pub: '' };
 
   function name(id) {
     var i, ps = (view && view.players) || [];
@@ -59,7 +56,8 @@
     else { show('turn'); renderTurn(); }
     clocks();
     if (paintSeat) paintSeat();
-    alarm(); stageWant();
+    alarm();
+    UI.top(mem.screen + (b ? b.phase + b.gid + (b.turn ? b.turn.key : '') : ''), [$('lobby'), $('turn'), $('over')]);
   }
   // The clock as the players see it: it stops at 0 a moment before the scorekeeper closes the phase.
   function shownClock() {
@@ -78,7 +76,7 @@
     $('ring').classList.toggle('held', ph === 'open' || ph === 'call');
     // the strip is enough to play from: its way out is offered only where something waits on the full screen
     document.documentElement.classList.toggle('mw-noopen', !!t || !!mem.choice);
-    UI.strip({ who: mem.who || T('menu.title'), todo: mem.todo || mem.now, msLeft: c.left, msTotal: c.of, choice: mem.choice || undefined });
+    UI.strip({ who: mem.who || T('menu.title'), todo: mem.todo || mem.now, msLeft: c.left, msTotal: c.of, choice: mem.choice || undefined, open: false });
   }
   function turnsInAll() {
     var h = hereIds(), n = b.turn.no;
@@ -128,7 +126,7 @@
   }
   // What the turn is worth so far: it grows with the clock and drops with a strike.
   function pot(t) {
-    var ms = b.phase === 'ready' ? 0 : MW.TALK_MS - talkShown(t), n = b.phase === 'end' ? t.pts : MW.turnPts(ms, t.strikes);
+    var ms = b.phase === 'ready' ? 0 : MW.TALK_MS - talkShown(t), n = b.phase === 'end' ? t.pts : MW.turnPts(ms, t.strikes, MW.deniedIn(t.calls));
     return '<span class="pot"><b>' + n + '</b><small>' + esc(T('pot', { n: n })) + '</small></span>' + meter(ms);
   }
   // A word went missing just now on this screen: a sound, a jolt, and the strip flashes.
@@ -142,10 +140,6 @@
     mem.slam = setTimeout(function () { root.classList.remove('mw-slam'); }, 1100);
   }
   function heard(t) { var c = t.cur; return c.why === 'quiet' ? T('claim.quiet', { by: name(c.by) }) : T('claim.word', { by: name(c.by), words: quoted(MW.words(t, MW.talkLeft(t.left))) }); }
-  function stageLine(t, mine) {
-    var row = party.get('stage', 'mid:' + t.speaker), mid = row && row.m, up = stage.on && mid && stage.staged.indexOf(mid) >= 0;
-    return T(mine ? (up ? 'stage.mineOn' : 'stage.mineOff') : (up ? 'stage.on' : 'stage.off'), { name: name(t.speaker) });
-  }
   function renderTurn() {
     var t = b.turn, cur = t.cur, sp = t.speaker, mine = sp === me, who = name(sp), d = dealt(), ph = b.phase, x = MW.topic(t.topic) || { topic: '' };
     var act = '', now = '', watch = !d && !mine ? (view.seated || view.seating ? T('late.next') : T('party.youWatch')) : '', shown = talkShown(t), out = MW.words(t, shown), words = quoted(out), fresh, why, n, v, y, nx, voters, res;
@@ -155,11 +149,11 @@
     mem.todo = ''; mem.choice = null;
     if (ph === 'ready') {
       if (mine) {
-        act = button('goBtn', 'big', T('ready.go')) + '<p class="tip">' + esc(T('ready.tip')) + '</p><p class="tip stageLine">' + esc(stageLine(t, true)) + '</p>';
+        act = button('goBtn', 'big', T('ready.go')) + '<p class="tip">' + esc(T('ready.tip')) + '</p>';
         now = T('now.readyMine'); mem.todo = T('strip.no', { words: words });
         mem.choice = [{ label: T('ready.go'), onTap: go }];
         once('st' + t.key, function () { play('start'); });
-      } else { act = '<p class="tip lead">' + esc(T('ready.wait', { name: who })) + '</p><p class="tip stageLine">' + esc(stageLine(t, false)) + '</p>'; now = watch || T('now.ready', { name: who }); if (!watch) mem.todo = T('strip.no', { words: words }); }
+      } else { act = '<p class="tip lead">' + esc(T('ready.wait', { name: who })) + '</p><p class="tip stageLine">' + esc(T('ready.look', { name: who })) + '</p>'; now = watch || T('now.ready', { name: who }); if (!watch) mem.todo = T('strip.no', { words: words }); }
     } else if (ph === 'talk') {
       if (mine) {
         act = '<div class="live"><i class="wave" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i><b>' + esc(T('speak.keep')) + '</b><span>' + esc(T(shown <= MW.TALK_MS - MW.DOUBLE_MS ? 'speak.double' : 'speak.keepSub')) + '</span></div>';
@@ -167,9 +161,10 @@
       } else {
         why = keeper.cannotCatch('word');
         now = watch || fresh || T('now.listen', { name: who });
-        if (why === 'block') { n = Math.max(1, Math.ceil((party.msLeft() - t.block[me]) / 1000)); v = t.calls.filter(function (c) { return c[0] === me && !c[1]; }).pop(); now = T(v && v[2] ? 'now.rest' : 'now.block', { n: n }); }
+        if (why === 'block' && t.block[me] < -1e5) now = T('now.blockTurn');
+        else if (why === 'block') { n = Math.max(1, Math.ceil((party.msLeft() - t.block[me]) / 1000)); v = t.calls.filter(function (c) { return c[0] === me && !c[1]; }).pop(); now = T(v && v[2] ? 'now.rest' : 'now.block', { n: n }); }
         if (why === 'time') now = T('now.time');
-        act = '<div class="press">' + button('caughtBtn', 'caught', T('press.word'), !!why, T('press.sub', { name: who })) + button('quietBtn', 'quiet', T('press.quiet'), !!keeper.cannotCatch('quiet')) + '</div>';
+        act = '<div class="press">' + button('caughtBtn', 'caught', T('press.word'), !!why, T('press.sub', { name: who })) + button('quietBtn', 'quiet', T('press.quiet'), !!keeper.cannotCatch('quiet'), T('press.quietSub')) + '</div>';
         mem.todo = why ? now : T('strip.no', { words: words });
         if (!why) mem.choice = [{ label: T('press.word'), onTap: function () { press('word'); } }, { label: T('strip.quiet'), onTap: function () { press('quiet'); } }];
       }
@@ -179,12 +174,12 @@
       act = '<div class="claim"><b>' + esc(heard(t)) + '</b></div>';
       if (mine) {
         y = keeper.cannotAnswer();
-        act += '<div class="two">' + button('fairBtn', 'choice yes', T('claim.fair'), y) + button('contestBtn', 'choice no', T('claim.contest'), y) + '</div>';
+        act += '<div class="two">' + button('fairBtn', 'choice yes', T('claim.fair'), y) + button('contestBtn', 'choice no', T(cur.why === 'quiet' ? 'claim.contestQuiet' : 'claim.contest'), y) + '</div>';
         now = T('now.claimMine'); mem.todo = heard(t);
-        if (!y) mem.choice = [{ label: T('claim.fair'), onTap: function () { answer(true); } }, { label: T('claim.contest'), onTap: function () { answer(false); } }];
+        if (!y) mem.choice = [{ label: T('claim.fair'), onTap: function () { answer(true); } }, { label: T(cur.why === 'quiet' ? 'claim.contestQuiet' : 'claim.contest'), onTap: function () { answer(false); } }];
       } else now = watch || (keeper.beaten() ? T('now.beaten', { name: name(cur.by) }) : T(cur.by === me ? 'claim.byMe' : 'claim.wait', { name: who }));
       if (!mine && !watch && !keeper.beaten()) mem.todo = heard(t);
-      act += '<p class="tip">' + esc(T('claim.silent')) + '</p>';
+      act += '<p class="tip">' + esc(T(mine ? 'claim.deny' : 'claim.silent', { n: MW.DENY_PTS })) + '</p>';
     } else if (ph === 'vote' || ph === 'open') {
       v = keeper.myVote(); y = keeper.cannotVote();
       voters = hereIds().filter(function (id) { return b.players.indexOf(id) >= 0 && id !== sp && id !== cur.by; });
@@ -200,15 +195,16 @@
       res = cur.res;
       act = '<div class="verdict ' + (res.ok ? 'yes' : 'no') + '"><b class="stamp">' + esc(res.ok ? T('call.strike', { n: t.strikes }) : T('call.no')) + '</b><p>' +
         esc(res.ok ? T('call.yes.' + res.how, { name: who, yes: res.yes, no: res.no }) : T('call.noStrike.' + res.how, { name: who, yes: res.yes, no: res.no })) + '</p><p class="pts">' +
-        (res.ok ? '<span>' + esc(T('call.plus', { n: MW.CATCH_PTS, name: name(cur.by) })) + '</span> <span class="minus">' + esc(T('call.minus', { n: MW.STRIKE_PTS, name: who })) + '</span>' :
-          esc(!res.off ? T('call.free') : cur.by === me ? T('call.offMine') : T('call.off', { name: name(cur.by) }))) + '</p></div>';
+        (res.ok ? '<span>' + esc(T('call.plus', { n: MW.CATCH_PTS, name: name(cur.by) })) + '</span> <span class="minus">' + esc(T('call.minus', { n: MW.STRIKE_PTS + (res.denied ? MW.DENY_PTS : 0), name: who })) + '</span>' :
+          (res.how === 'vote' ? '<span class="minus">' + esc(T('call.minus', { n: MW.WRONG_PTS, name: name(cur.by) })) + '</span> ' : '') +
+          esc(!res.off ? T('call.free') : T((cur.by === me ? 'call.offMine' : 'call.off') + (res.off === 2 ? 'Turn' : ''), { name: name(cur.by) }))) + '</p></div>';
       now = t.strikes >= MW.STRIKES || MW.talkLeft(t.left) <= 0 ? T('now.call') : T(mine ? 'call.goOnMine' : 'call.goOn', { name: who });
-      mem.todo = (res.ok ? T('call.strike', { n: t.strikes }) : T('call.no')) + ' ' + now;
+      mem.todo = (res.ok ? T('call.strike', { n: t.strikes }) : T('call.no')) + ' \u00b7 ' + now;
       once('ca' + cur.ck, function () { play(res.ok ? 'close' : 'pop'); if (res.ok && cur.by === me) play('good'); });
     } else if (ph === 'end') {
       nx = MW.upNext(b, hereIds());
       act = '<div class="result"><small>' + esc(t.end === 'time' ? T('end.time') : t.end === 'strikes' ? T('end.strikes') : t.end === 'left' ? T('end.left', { name: who }) : T('end.alone')) + '</small>' +
-        '<h3>' + esc(T('end.lasted', { name: who, n: Math.floor(t.ms / 1000) })) + '</h3>' + (paid(t) && t.strikes ? '<p class="sum">' + esc(T('end.sum', { a: MW.talkPts(t.ms), b: MW.STRIKE_PTS * t.strikes })) + '</p>' : '') +
+        '<h3>' + esc(T('end.lasted', { name: who, n: Math.floor(t.ms / 1000) })) + '</h3>' + (paid(t) && t.strikes ? '<p class="sum">' + esc(T('end.sum', { a: MW.talkPts(t.ms), b: MW.STRIKE_PTS * t.strikes + MW.DENY_PTS * MW.deniedIn(t.calls) })) + '</p>' : '') +
         '<p class="pts">' + esc(paid(t) ? T('call.plus', { n: t.pts, name: who }) : T('end.nopts')) + '</p>' + catches(t) + '</div>' +
         (mine ? button('nextBtn', 'ghost', T('end.nextBtn')) : '');
       now = watch || (nx ? T('end.next', { name: name(nx) }) : T('now.end'));
@@ -258,32 +254,6 @@
     mem.who = T(b.note ? 'over.soFar' : 'over.title'); mem.todo = win; mem.choice = $('againBtn').disabled ? null : [{ label: T('over.again'), onTap: startGame }];
     setNow(!view.seated ? T('party.youWatch') : here < MW.MIN ? T('party.needs', { n: MW.MIN - here }) : won ? T(one ? 'over.youWon' : 'over.youShare') : T('over.now'));
     once('ov' + b.gid, function () { if (rows.length && !b.note) { play('win'); Party.confetti({ colors: CONFETTI }); } });
-  }
-
-  // ---------------------------------------------------------------- the Stage ----
-  // The meeting decides who stands on its Stage; this app may ask for the speaker, and for the next one to be ready.
-  // Each copy tells the table its own meeting id, and every copy asks for the same people.
-  function stagePoll() {
-    var g = window.gifos;
-    if (!g || !g.stage || !g.stage.state) return;
-    g.stage.state().then(stageTake).catch(function () { stage.on = false; });
-  }
-  function stageTake(st) {
-    var was = stage.on + '|' + stage.staged.join();
-    stage.on = !!(st && st.on); stage.me = (st && st.me) || ''; stage.staged = (st && st.staged) || [];
-    if (stage.on && stage.me && stage.pub !== stage.me && view && view.seated) { stage.pub = stage.me; party.put('stage', party.rowId('mid'), { m: stage.me }); }
-    if (was !== stage.on + '|' + stage.staged.join() && b && b.phase === 'ready') render();
-  }
-  function stageWant() {
-    var g = window.gifos, ids = [], key, t = b && b.phase !== 'lobby' && b.phase !== 'over' ? b.turn : null;
-    if (t) [t.end ? null : t.speaker, MW.upNext(b, hereIds())].forEach(function (id) {
-      var row = id ? party.get('stage', 'mid:' + id) : null;
-      if (row && typeof row.m === 'string' && ids.indexOf(row.m) < 0) ids.push(row.m.slice(0, 80));
-    });
-    key = (t ? t.key : '') + '|' + ids.join();
-    if (key === stage.want) return;
-    stage.want = key;
-    if (g && g.stage && g.stage.want) g.stage.want(ids).then(stageTake).catch(function () {});
   }
 
   // ---------------------------------------------------------------- saved in the file ----
@@ -384,11 +354,11 @@
   var ready = (window.gifos && gifos.i18n && gifos.i18n.load) ? gifos.i18n.load().catch(function () {}) : Promise.resolve();
   ready.then(function () {
     Party.applyI18n(document);
-    party = Party.start({ game: MW.game, main: 'table', side: ['stage'], onChange: function () { if (ring) render(); }, mine: function () { return keeper ? keeper.mine() : null; } });
+    party = Party.start({ game: MW.game, main: 'table', onChange: function () { if (ring) render(); }, mine: function () { return keeper ? keeper.mine() : null; } });
     keeper = new MW.Keeper(party);
     wire();
     loadSaved();
     render();
-    if (party.ok) { setInterval(loop, 200); setInterval(stagePoll, 3000); stagePoll(); }
+    if (party.ok) { setInterval(loop, 200); }
   });
 })();

@@ -91,7 +91,7 @@ html.mw-slam #now { background: var(--red); }
 .caught small { font-size: 15px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .caught:not(:disabled):active { transform: translateY(9px); box-shadow: 0 3px 0 var(--red-d), 0 3px 0 5px var(--ink); }
 .caught:disabled { background: none; color: var(--soft); border-style: dashed; box-shadow: none; cursor: default; }
-.quiet { min-width: 220px; }
+.quiet { min-width: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; } .quiet small { font-size: var(--min); font-weight: 600; }
 .live { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .live b { font-family: var(--fat); font-weight: 900; font-size: 34px; line-height: 1.1; letter-spacing: -.02em; } .live span { font-weight: 700; }
 .wave { display: flex; gap: 7px; align-items: center; height: 52px; } .wave u { width: 10px; height: 100%; background: var(--ink); animation: mw-wave .9s ease-in-out infinite alternate; }
@@ -110,7 +110,7 @@ html.mw-slam #now { background: var(--red); }
 .pts { font-weight: 800; font-size: 18px; margin: 8px 0 0; }
 .result { background: var(--paper); border: 4px solid var(--ink); padding: 10px 14px; text-align: center; }
 .result small { font-weight: 800; font-size: 15px; } .result h3 { margin: 2px 0 8px; font-family: var(--fat); font-weight: 900; font-size: 23px; line-height: 1.12; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.meter { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 3px; } .meter i { flex: 1; height: 18px; border: 2px solid var(--ink); } .meter i.two { flex: 1.5; height: 28px; font-style: normal; font-weight: 800; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; } .meter i.on { background: var(--ink); color: var(--sun); }
+.meter { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 3px; } .meter i { flex: 1; height: 18px; border: 2px solid var(--ink); } .meter i.two { flex: 1.5; min-width: 24px; height: 28px; font-style: normal; font-weight: 800; font-size: 13px; line-height: 24px; text-align: center; overflow: hidden; } .meter i.on { background: var(--ink); color: var(--sun); }
 .sum { margin: 0; font-weight: 700; font-size: 15px; } .minus { color: var(--pk-bad); }
 .pts2 { margin: 8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-weight: 700; font-size: 15px; } .pts2 span { border: 2px solid var(--ink); padding: 1px 8px; }
 #chips { flex: none; justify-content: center; }
@@ -154,6 +154,7 @@ html.mw-slam #now { background: var(--red); }
   .btns { flex-direction: row; flex-wrap: wrap; } .btns .big, .btns .ghost { flex: 1 1 40%; } .btns .link { flex: 1 1 100%; }
 }
 /* a phone held upright has room below the bar: the words stand under each other, and a call fills the middle */
+@media (max-width: 599px) and (min-height: 201px) { #strikes { flex-wrap: wrap; row-gap: 6px; } .meter { flex: 1 0 100%; } }
 @media (min-height: 700px) and (max-width: 599px) {
   .ban { flex-direction: column; align-items: flex-start; gap: 6px; } .words { flex-direction: column; align-items: flex-start; gap: 7px; }
   .word { font-size: 31px; line-height: 1.2; } .later { min-height: 37px; min-width: 128px; display: grid; place-items: center; }
@@ -163,7 +164,7 @@ html.mw-slam #now { background: var(--red); }
 @media (max-height: 480px) and (min-height: 201px) and (min-width: 600px), (min-width: 900px) and (min-height: 481px) {
   #app { max-width: 1160px; }
   #turn { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; gap: 8px 24px; }
-  #poster { grid-column: 1; grid-row: 1; } #strikes { grid-column: 1; grid-row: 2; margin-top: 8px; }
+  #poster { grid-column: 1; grid-row: 1; } #turn .words { gap: 5px 8px; } #strikes { grid-column: 1; grid-row: 2; margin-top: 8px; }
   #act { grid-column: 2; grid-row: 1 / 4; } #chips { grid-column: 1 / -1; grid-row: 4; }
   #lobby { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr repeat(7, auto) 1fr; gap: 8px 32px; }
   #hero { grid-column: 1; grid-row: 1 / -1; }

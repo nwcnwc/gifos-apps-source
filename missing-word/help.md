@@ -8,7 +8,7 @@ A talking game for a meeting. One player talks about a topic for 45 seconds **wi
 
 Everyone in the meeting who opens The Missing Word sits at the table. Nobody types a name and there is no code; your name is your meeting name. It takes **3 to 12 players**.
 
-With up to six players everyone speaks twice, with more everyone speaks once. The table can change that before the start.
+With three players everyone speaks twice, with more everyone speaks once. The table can change that before the start.
 
 People who arrive during a turn **listen to it** and play from the **next turn**. Someone who leaves never holds the game up. **Watch instead** (on the first screen and in the menu) gives up your seat without closing the game; **Sit down again** takes one back.
 
@@ -19,8 +19,8 @@ A guest who reloads the page comes back to the same seat, but the meeting can ta
 ## Your turn to talk
 
 1. Everybody sees your topic and the missing word. Its other forms count too: they stand below in small print.
-2. Unmute. In a meeting with a Stage the game asks the meeting to put you on it.
-3. Tap **Start talking**. Then talk about the topic until the clock runs out. More than 3 seconds of silence can be called as well.
+2. Unmute.
+3. Tap **Start talking**. Then talk about the topic until the clock runs out. Silence of more than 3 seconds and pure nonsense ("la la la") can be called as well.
 4. With **30 seconds** left a second word goes missing, with **15 seconds** left a third. They stay missing.
 
 The **second time** you speak, the last word to go is "and".
@@ -28,12 +28,13 @@ The **second time** you speak, the last word to go is "and".
 ## Listening
 
 - **Caught!** The speaker said the missing word.
-- **3 seconds of silence.** The speaker ran dry. This button wakes up 3 seconds after the talking starts or goes on.
+- **That's not talking!** The speaker ran dry, or says nothing but "blah blah". This button wakes up 3 seconds after the talking starts or goes on.
 
-The clock stops at once. The speaker says **Fair, caught** or **No, I didn't**. They have 8 seconds. If they say no (or nothing), the others vote for 4 seconds. A tie lets the speaker talk on.
+The clock stops at once. The speaker says **Fair, caught** or **No, I didn't**. They have 8 seconds. If they say no (or nothing), the others vote for 6 seconds. A tie lets the speaker talk on.
 
 - The call was right: a **strike** for the speaker, 2 points for you.
-- The others voted it down: your buttons are off for 10 seconds of talking.
+- The speaker denied it and lost the vote: the strike costs them 1 point more. "Fair, caught" is cheaper.
+- The others voted it down: you lose **1 point**, and your buttons are off for 10 seconds of talking. The second time in one turn they are off **until the next speaker**.
 - Nobody voted: no strike, and you keep your buttons. Only if it happens to you again in the same turn do they rest for 10 seconds.
 
 Three strikes end the turn.
@@ -42,8 +43,8 @@ On a phone in a meeting the game first shows as a narrow strip. **Start talking*
 
 ## Points
 
-- The speaker: **1 point for every full 5 seconds**, and **2 in the last 15 seconds**. Every strike takes 2 off again. 12 at most, never less than 0.
-- A listener: **2 points for every catch that stands**.
+- The speaker: **1 point for every full 5 seconds**, and **2 in the last 15 seconds**. Every strike takes 2 off again, 3 if you denied it. 12 at most, never less than 0.
+- A listener: **2 points for every catch that stands**, 1 point off for every call that the vote turns down.
 
 Level on points at the end? Whoever caught more is ahead, then whoever had fewer strikes.
 
