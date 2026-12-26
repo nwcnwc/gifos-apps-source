@@ -89,6 +89,7 @@
   // The row goes through the room as a move: only the player whose turn it is writes. The turn stays with them
   // until a write that finishes a turn (a closed frame / a settled shot), which hands it to the next seated player.
   // `fresh` starts the next round (any seated player).
+  var handing = false;    // my turn is over but the room has not said so yet: a throw now would count on my side alone
   function publish(game, fresh) {
     if (!on || !room || !me().id) return;
     var rec = snapshot(game), json = JSON.stringify(rec);
@@ -97,7 +98,8 @@
     var n = rec.frames.length, ends = lastCount !== null && n > lastCount && true;
     lastCount = fresh ? 0 : n;
     rec.t = Date.now();
-    (fresh ? api.room.newRound('players', rec) : api.room.move('players', rec, { keep: !ends })).catch(function () {});
+    if (ends && !fresh) handing = true;
+    (fresh ? api.room.newRound('players', rec) : api.room.move('players', rec, { keep: !ends })).catch(function () {}).then(function () { if (ends) handing = false; });
   }
 
   // A player whose game is over still comes up in the room's order: they hand the turn on at once.
@@ -126,7 +128,7 @@
       var mine = players.some(function (p) { return p.id === me().id; });
       if (!mine) return !(rs && rs.live);
       if (othersOf(players).length === 0) return true;
-      return !!(rs && rs.myTurn);
+      return !!(rs && rs.myTurn) && !handing;
     },
     adoptedRound: function () { return adoptedRound(roster()); },
     publish: publish,
