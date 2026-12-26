@@ -120,9 +120,9 @@ function device({ id, name, owner, room }) {
     gifos: {
       db(nm) {
         if (nm === 'room') {
-          return { put: (r) => room.put(r), delete: (i) => room.del(i), subscribe: (cb) => room.subscribe(cb) };
+          return { put: (r) => room.put(r), delete: (i) => room.del(i), subscribe: (cb) => room.subscribe(cb), get: (i) => Promise.resolve(room.rows.get(i) && JSON.parse(JSON.stringify(room.rows.get(i)))) };
         }
-        return { put: () => Promise.resolve(), delete: () => Promise.resolve(), subscribe: () => {} };
+        return { put: () => Promise.resolve(), delete: () => Promise.resolve(), subscribe: () => {}, get: () => Promise.resolve(undefined) };
       },
       me: () => Promise.resolve({ id, name }),
       // Who is here comes from gifos.people() (entries {id, name, me, host, here}).
@@ -234,6 +234,26 @@ function device({ id, name, owner, room }) {
     a.callsHere() && !b.callsHere());
   a.stop();
   b.stop();
+
+  // ---- a reload in the middle of a game ---------------------------------------
+  // The daubs live in the player's own row; the same person coming back finds them.
+  const mid = makeRoom();
+  const h2 = device({ ...HOST, owner: true, room: mid });
+  let g2 = device({ ...GUEST, owner: false, room: mid });
+  h2.enter(); g2.enter();
+  await flush(); await flush();
+  const seedRow = { ...mid.rows.get(HOST.id), round: 1, seed: 'mid-game', called: [1, 20], phase: 'play' };
+  mid.put(seedRow);
+  await flush();
+  mid.put({ ...mid.rows.get(GUEST.id), marked: ['0,1', '2,2'] });
+  g2.stop();
+  g2 = device({ ...GUEST, owner: false, room: mid });
+  g2.enter();
+  await flush(); await flush(); await flush();
+  check('a player who reloads mid-game finds their daubs', (mid.rows.get(GUEST.id).marked || []).join(' ') === '0,1 2,2', mid.rows.get(GUEST.id));
+  check('and is in the same game', mid.rows.get(GUEST.id).seed === 'mid-game');
+  h2.stop();
+  g2.stop();
 
   // ---- what the app promises the player --------------------------------------
   const help = fs.readFileSync(path.join(APP, 'help.md'), 'utf8');
