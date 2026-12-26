@@ -1,0 +1,7 @@
+// A little landscape, drawn by hand.
+module.exports = async (f, page, ui) => { const cv = await f.locator('#cv').boundingBox(), fr = await (await page.$('#appmount iframe')).boundingBox(), x0 = cv.x - fr.x, y0 = cv.y - fr.y, W = cv.width, H = Math.min(cv.height, 700 - y0); const at = (x, y) => [x0 + W * x, y0 + H * y]; const sw = f.locator('.sw'); const line = (...p) => ui.drag(...p.flat()); const size = (n) => f.locator('#sz').evaluate((e, n) => { e.value = n; e.dispatchEvent(new Event('input', { bubbles: true })); }, n);
+  await size(40); await sw.nth(4).click(); for (const y of [.78, .84, .9, .96]) await line(at(.03, y), at(.3, y - .02), at(.6, y + .01), at(.97, y - .01));
+  await sw.nth(3).click(); for (const r of [.02, .05]) await line(...Array.from({ length: 13 }, (_, i) => at(.78 + r * Math.cos(i / 12 * 6.3), .2 + r * 1.2 * Math.sin(i / 12 * 6.3))));
+  await size(14); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; await line(at(.78 + .11 * Math.cos(a), .2 + .13 * Math.sin(a)), at(.78 + .15 * Math.cos(a), .2 + .18 * Math.sin(a))); }
+  await sw.nth(1).click(); await size(12); await line(at(.2, .72), at(.2, .5), at(.45, .5), at(.45, .72), at(.2, .72)); await line(at(.17, .5), at(.325, .32), at(.48, .5)); await line(at(.29, .72), at(.29, .6), at(.35, .6), at(.35, .72));
+  await sw.nth(7).click(); await size(10); await line(at(.05, .3), at(.12, .26), at(.18, .3), at(.25, .25), at(.32, .28)); await ui.wait(500); };

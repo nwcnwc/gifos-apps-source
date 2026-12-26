@@ -1,0 +1,2 @@
+// Four people in, a card on the table.
+module.exports = async (f, page, ui) => { await ui.press('One phone'); await ui.wait(500); const i = f.locator('input:visible').first(); for (const n of ['Ada', 'Ben', 'Mia', 'Tom']) { await i.click(); await ui.type(n); await page.keyboard.press('Enter'); await ui.wait(300); } await ui.press('Shuffle'); await ui.wait(1200); const c = f.locator('button:visible, .card:visible').first(); await c.click().catch(() => {}); await ui.wait(1500); };

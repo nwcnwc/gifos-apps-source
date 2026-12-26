@@ -1,0 +1,4 @@
+// Four players on one phone, rounds until the needle lands in the target.
+module.exports = async (f, page, ui) => { await ui.press('One phone'); for (const n of ['Ada', 'Ben', 'Mia', 'Tom']) { await f.locator('input:visible').first().click(); await ui.type(n); await page.keyboard.press('Enter'); await ui.wait(250); } await ui.press('Start');
+  for (let k = 0; k < 7; k++) { await ui.wait(700); await ui.press('Clue given'); await ui.wait(700); const b = await f.locator('svg:visible, canvas:visible').first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height * .4); await page.mouse.down(); await page.mouse.move(b.x + b.width * .66, b.y + b.height * .35, { steps: 8 }); await page.mouse.up(); await ui.press('Lock it in'); await ui.wait(1200); if (!/\b0 points/.test(await f.evaluate(() => document.body.innerText))) return; if (k < 6) await ui.press('Next psychic'); }
+  throw new Error('no hit in seven rounds'); };

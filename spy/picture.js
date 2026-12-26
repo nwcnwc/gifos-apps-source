@@ -1,0 +1,2 @@
+// Ada holds the card and sees the secret place.
+module.exports = async (f, page, ui) => { await ui.press('One phone'); for (const n of ['Ada', 'Ben', 'Mia', 'Tom']) { await f.locator('input:visible').first().click(); await ui.type(n); await page.keyboard.press('Enter'); await ui.wait(250); } await ui.press('Deal'); await ui.wait(700); const b = await f.getByText('Hold to peek').first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await ui.wait(900); };
