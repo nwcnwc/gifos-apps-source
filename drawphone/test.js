@@ -493,6 +493,7 @@ function leaked(sim, answers, from) {
   ok(s2.board('b').turn.end === 'time' && s2.board('b').turn.ok && s2.board('b').turn.drawerPts === 0 && s2.board('b').scores.a === 0 && s2.board('b').scores.b === 0, 'time up with no right guess: the word is shown, nobody scores', s2.board('b').turn);
   const one = room(['a']); one.step(3000); one.p('a').send({ t: 'start' }); one.step(800);
   ok(one.board('a').phase === 'lobby', 'one person cannot start');
+  ok(DP.turnsWanted(5, false) === 4 && DP.turnsWanted(6, false) === 6, 'Telephone with five: four steps, nobody gets their own chain back');
   ok(DP.turnsWanted(4, false) === 4 && DP.turnsWanted(30, false) === 6 && DP.turnsWanted(2, false) === 2 && DP.turnsWanted(3, false) === 4 && DP.turnsWanted(2, true) === 3, 'Telephone: 4 people 4 steps; 30 people capped at 6');
   const tb = DP.start([{ id: 'a' }, { id: 'b' }], { rng: Math.random });
   ok(tb.chains[0].links[0].wi >= 0 && DP.wordIn(tb.chains[0].links[0].wi, 'ru') && DP.applyIntents(tb, { a: { kind: 'draw', ref: 'x' }, b: { kind: 'draw', ref: 'x' } }).turn === 1, 'Telephone: the first word has its pack number, so each person reads it in their language');
@@ -790,6 +791,39 @@ function leaked(sim, answers, from) {
   ok(ends === 1, 'an honest team game with a late joiner, two leavers and a new scorekeeper ends', ends);
 }
 
+// ---- "That's writing!" ----
+{
+  const calm = (sim) => Object.keys(sim.tables).every((id) => !sim.bot(id).scoreFault && !sim.bot(id).sealFault);
+  const begin = (guess) => { const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.p('a').send({ t: 'cfg', k: 'ms', v: 45000 }); sim.p('a').send({ t: 'start' }); sim.bots.guess = guess || {}; sim.until(() => sim.board('b').phase === 'draw'); return sim; };
+  // while it is drawn
+  let sim = begin();
+  ok(!sim.bot('a').writing() && !sim.bot('a').callWriting(), 'the drawer cannot say it of the own drawing');
+  sim.p('a').send({ t: 'writing', key: sim.board('a').turn.key, w: 0 }); sim.step(600); ok(!(sim.board('b').turn.writ || []).length, 'nor by a hand-made message');
+  ok(sim.bot('b').writing().need === 2 && sim.bot('b').callWriting() && !sim.bot('b').callWriting(), 'three guess: two of them have to say it, each once'); sim.step(800);
+  ok(sim.board('c').phase === 'draw' && sim.board('c').turn.writ.join() === 'b' && sim.bot('b').writing().mine, 'one of three is not enough: the turn goes on', sim.board('c').turn);
+  sim.bot('c').callWriting(); sim.step(900);
+  ok(all(sim, (x) => x.phase === 'reveal' && x.turn.end === 'writing' && x.turn.done) && Object.values(sim.board('d').scores).every((n) => n === 0), 'the second ends it: nobody scores', sim.board('d').turn);
+  ok(sim.until(() => sim.board('b').turn.no === 2, 300) && calm(sim), 'and the next player draws, with no warning on any screen');
+  // after the word is shown: the points of that turn go back
+  sim = begin({ b: 40000, c: 38000, d: 36000 }); sim.until(() => sim.board('b').phase === 'reveal' && sim.board('b').turn.ok);
+  const had = U.clone(sim.board('b').scores); ok(had.a === 90 && had.b > 0, 'everybody read it: points for all', had);
+  sim.freeze('d'); sim.bot('b').callWriting(); sim.step(500); sim.bot('c').callWriting(); sim.step(900);
+  let x = sim.board('c'); ok(Object.values(x.scores).every((n) => n === 0) && x.gallery.length === 1 && x.gallery[0].blank && x.gallery[0].writ.join() === 'b,c' && x.turn.wrote, 'said while the word is shown: every point of that turn goes back, and it is no drawing of the game', [x.scores, x.gallery]);
+  ok(!GG.slideList(x.gallery).length && !GG.crown(x), 'it is not shown again and gets no crown');
+  sim.thaw && sim.thaw('d'); sim.step(12000); ok(calm(sim), 'a device that slept through it does not warn either', ['a', 'b', 'c', 'd'].map((id) => [sim.bot(id).scoreFault, sim.bot(id).sealFault]));
+  ok(sim.until(() => sim.board('b').phase === 'over' || sim.board('b').turn.no >= 3, 2000) && calm(sim), 'the game goes on in good order');
+  // a scorekeeper that invents the votes, or half of them
+  const real = GG.reduce;
+  for (const [who, what] of [[['c', 'd'], 'two votes'], [['b', 'c'], 'one of the two votes']]) {
+    sim = begin({ b: 40000, c: 38000, d: 36000 }); sim.lying = true; sim.until(() => sim.board('b').phase === 'reveal' && sim.board('b').turn.ok); if (what !== 'two votes') { sim.bot('b').callWriting(); sim.step(500); }
+    DP.game.reduce = (b, ev, c) => { let n = real(b, ev, c); if (ev.t === 'poke') { who.forEach((id) => { n = real(n, { t: 'writing', from: id, key: n.turn.key, w: 0 }, c); }); } return n; };
+    sim.p('b').send({ t: 'poke' }); sim.step(900); DP.game.reduce = real; sim.step(9000);
+    ok(sim.board('c').gallery[0].writ && ['c', 'd'].every((id) => sim.bot(id).scoreFault || sim.bot(id).sealFault), 'the scorekeeper invents ' + what + ': every other device warns', ['b', 'c', 'd'].map((id) => [sim.bot(id).scoreFault, sim.bot(id).sealFault]));
+  }
+  // two at the table: the only guesser decides
+  sim = room(['a', 'b']); sim.step(3000); sim.p('a').send({ t: 'start' }); sim.until(() => sim.board('b').phase === 'draw'); ok(sim.bot('b').writing().need === 1, 'with two players the one who guesses decides');
+}
+
 // ---- Telephone after a game with points: nothing of it is left to be compared ----
 {
   const sim = room(['a', 'b', 'c']); sim.step(3000); sim.p('a').send({ t: 'cfg', k: 'ms', v: 20000 }); sim.p('a').send({ t: 'start' }); sim.bots.guess = { a: 15000, b: 15000, c: 15000 };
@@ -824,6 +858,7 @@ function leaked(sim, answers, from) {
   const tapNext = () => { const s = sim.board('b').show; sim.p('b').send({ t: 'next', c: s.c, s: s.s }); sim.step(500); };
   for (let i = 0; i < 5; i++) tapNext();
   ok(all(sim, (x) => x.show.c === 1 && x.show.s === 0) && !GG.allShown(sim.board('a')), 'then its steps, then the next chain', sim.board('c').show);
+  sim.p('b').send({ t: 'start', game: 'guess' }); sim.p('c').send({ t: 'lobby' }); sim.step(600); ok(sim.board('a').phase === 'results', 'a tap on "Play again" before the last chain is told ends nothing');
   sim.p('c').send({ t: 'goto', c: 2 }); sim.step(600); ok(sim.board('a').show.c === 1, 'nobody can jump ahead to a chain not shown yet');
   sim.p('c').send({ t: 'goto', c: 0 }); sim.step(600); ok(all(sim, (x) => x.show.c === 0 && x.show.s === 5), 'going back to one that was shown, on every copy', sim.board('b').show);
   sim.p('c').send({ t: 'goto', c: 1 }); sim.step(600); for (let i = 0; i < 11; i++) tapNext();

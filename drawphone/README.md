@@ -100,6 +100,8 @@ Some things need no modified scorekeeper:
 - **Two players together.** The drawer and the last player to add a random value can pick the words between them.
 - **The drawer judges.** A modified drawer's device can accept a wrong guess from a friend, and it knows the "other words"
   from the start. A drawer who never opens the word spoils the turn: nobody scores.
+- **"That's writing!"** is a vote: when more than half of those who guess say it, nobody scores that turn. Nothing checks
+  that it is true. The votes themselves cannot be invented: every device looks for them in the voters' own signed rows.
 - **"I sent no such guess"** can be said falsely. It costs that player's own points and the drawer's 30 for them, and a line
   names the player.
 - **Pretending to be someone.** Before a player's key is first seen, or while their device is away, another device can claim
@@ -112,6 +114,11 @@ A red line is a warning, not a verdict: a very bad connection can in rare cases 
 
 ## What changed since version 1.2
 
+- **Writing the word does not pay.** Whoever guesses can tap "That's writing!", also while the word is shown. When more than half do,
+  nobody scores that turn, and the drawing cannot become the drawing of the game.
+- **On a phone on its side** the paper has the full height of the screen and everything else stands beside it.
+- In Telephone the buttons that start something new come only after the last chain is told, a player who sent nothing is
+  stepped over with the last words or drawing, and with five players nobody gets their own chain back.
 - **Everyone draws.** You choose once, twice or three times each. Before, three people drew in a round.
 - **New points.** A right guess scores 50 to 100, more the faster it comes, with 20 and 10 on top for the first two; the
   drawer gets 30 for each player who got it, 120 at most. Before, it was 10, 8, 6 and 3.

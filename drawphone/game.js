@@ -611,6 +611,24 @@
     return runTo(b, ctx, end);
   }
 
+  // "That's writing!": the players who guess say that the drawer wrote the word instead of drawing it. When more than half of
+  // those here say so, nobody scores this turn. In the drawing time the turn just ends. Once the word is shown, the turn stays
+  // in the list with its word, without points and without a place among the drawings.
+  GG.writingNeeds = function (n) { return Math.floor(n / 2) + 1; };
+  function calledOff(b) {
+    var t = b.turn, g;
+    if (b.phase === 'draw') return voidTurn(b, 'writing');
+    t.wrote = true;
+    if (t.ok) {
+      g = b.gallery[b.gallery.length - 1];
+      t.hits.forEach(function (x) { Party.scores.add(b.scores, x.id, -x.pts); });
+      Party.scores.add(b.scores, t.drawer, -(t.drawerPts | 0));
+      t.drawerPts = 0; g.hits = []; g.got = []; g.pts = 0; g.blank = true; g.writ = t.writ.slice();
+      clock(b, 'show' + t.key + 'w', GG.VOID_MS);
+    }
+    t.hits = [];
+    return b;
+  }
   // A standing commitment for a player's next turn as the drawer. It is locked when that turn opens, before
   // anyone adds randomness; while a player is drawing, a new one is not taken.
   function commitReduce(b, ev, ctx) {
@@ -621,7 +639,7 @@
     return b;
   }
   function guessReduce(b, ev, ctx) {
-    var t = b.turn, from = ev.from;
+    var t = b.turn, from = ev.from, w;
     if (!t) return b;
     if (ev.t === '@people' || ev.t === '@away') {
       names(b, ctx);
@@ -644,6 +662,7 @@
         if (b.phase === 'pick') { /* first word */ }
         else if (b.phase === 'draw' && t.rewords < 1 && !t.hits.length && !t.struck.length) { t.rewords += 1; t.feed = []; }
         else return b;
+        delete t.writ;
         t.shapes = sh; t.lock = ev.lock; t.hints = {}; t.ink = (t.ink | 0) + 1;
         b.phase = 'draw';
         clock(b, 'draw' + t.key + '.' + t.rewords, b.cfg.ms);
@@ -668,6 +687,13 @@
           retime(b, ctx);
         } else if (ev.r === 'no' && typeof ev.text === 'string') say(b, { k: 'no', id: ev.to, t: ev.text.slice(0, 40) });
         return b;
+      case 'writing':
+        if ((b.phase !== 'draw' && b.phase !== 'reveal') || (t.done && !t.ok) || t.wrote || ev.w !== (t.rewords | 0) || !ctx.seated(from) || from === t.drawer || b.players.indexOf(from) < 0) return b;
+        if (!t.writ) t.writ = [];
+        if (t.writ.indexOf(from) >= 0) return b;
+        t.writ.push(from); say(b, { k: 'writ', id: from });
+        w = guessers(b, ctx);
+        return t.writ.filter(function (id) { return w.indexOf(id) >= 0; }).length >= GG.writingNeeds(w.length) ? calledOff(b) : b;
       case 'forfeit':
         if (from !== t.drawer || t.done) return b;
         return voidTurn(b, 'forfeit');
@@ -684,7 +710,8 @@
           Party.scores.add(b.scores, t.drawer, t.drawerPts);
           if (res.i >= 0) { b.used.push(res.i); if (res.group) b.usedGroups.push(res.group); }
           t.word = res.i; t.wrong = GG.bestWrong(t.feed, t.key);
-          b.gallery.push({ no: t.no, drawer: t.drawer, i: res.i, id: res.id, word: res.word, hits: t.hits.map(function (x) { return x.id; }), got: t.hits.map(function (x) { return x.pts; }), pts: t.drawerPts, out: t.struck.slice(), blank: ev.n === 0, wrong: t.wrong || null });
+          b.gallery.push({ no: t.no, drawer: t.drawer, i: res.i, id: res.id, word: res.word, hits: t.hits.map(function (x) { return x.id; }), got: t.hits.map(function (x) { return x.pts; }), pts: t.drawerPts, out: t.struck.slice(), blank: ev.n === 0 || !!t.wrote, wrong: t.wrong || null });
+          if (t.wrote) b.gallery[b.gallery.length - 1].writ = t.writ.slice();
           if (b.gallery.length > 40) b.gallery.shift();
         }
         clock(b, 'show' + t.key, GG.SHOW_MS);
@@ -705,7 +732,7 @@
           return b.phase === 'draw' ? retime(b, ctx) : b;
         }
         if (b.phase !== 'reveal' || !t.ok || b.players.indexOf(from) < 0 || from === t.drawer) return b;
-        if (t.feed.some(function (x) { return x.k === 'protest' && x.id === from; }) || t.hits.some(function (x) { return x.id === from; })) return b;
+        if (t.wrote || t.feed.some(function (x) { return x.k === 'protest' && x.id === from; }) || t.hits.some(function (x) { return x.id === from; })) return b;
         say(b, { k: 'protest', id: from });
         return b;
       case '@time':
@@ -737,7 +764,7 @@
   DP.turnsWanted = function (n, wordFirst) {
     var T = Math.min(n | 0, DP.MAX_TURNS);
     if (T < 1) T = 1;
-    if (wordFirst) { if (T % 2 === 0) T++; if (T < 3) T = 3; } else { if (T % 2 === 1) T++; if (T < 2) T = 2; }
+    if (wordFirst) { if (T % 2 === 0) T++; if (T < 3) T = 3; } else { if (T % 2 === 1) T += T > 3 ? -1 : 1; if (T < 2) T = 2; }      // (five people: four steps, so nobody gets their own chain back)
     return T;
   };
   DP.expectedKind = function (b) {
@@ -881,7 +908,7 @@
       case 'commit':
         return commitReduce(b, ev, ctx);
       case 'start':
-        if (!idle || !ctx.seated(from)) return b;
+        if (!idle || !ctx.seated(from) || (b.phase === 'results' && !ev.sure && !GG.allShown(b))) return b;      // (a late tap must not end the telling)
         if (ev.game === 'guess' || ev.game === 'chain') b.cfg.game = ev.game;
         if ((DP.LANGS || ['en']).indexOf(ev.lang) >= 0) b.cfg.lang = ev.lang;      // the clue is in the language of the person who starts
         return b.cfg.game === 'chain' ? startChain(b, ctx) : startGuess(b, ctx);
@@ -897,7 +924,7 @@
         b.show.c = ev.c | 0; b.show.s = b.show.c < b.show.m ? b.chain.chains[b.show.c].links.length : (b.show.ms | 0);
         return b;
       case 'lobby':
-        if ((b.phase !== 'over' && b.phase !== 'results') || !ctx.seated(from)) return b;
+        if ((b.phase !== 'over' && b.phase !== 'results') || !ctx.seated(from) || (b.phase === 'results' && !ev.sure && !GG.allShown(b))) return b;
         b.phase = 'lobby'; b.turn = null; delete b.clock;
         return b;
       case 'end':
@@ -919,6 +946,7 @@
   //   quiet      ms without any new board before this one: how much can have happened unseen
   //   same       the scorekeeper is the one of the last look (a new one may be one step behind)
   //   objected   (key, id) -> true / false / 'wait': did that player object to being listed as right? Read from the player.
+  //   wrote      (key, ids, drawer) -> true / false / 'wait': did these players say that it was writing, and are they more than half?
   //   ended      a player asked to end the game
   //   asleep     this device was not running for a while
   //   here       ids of the players this device sees here; unsure: ids whose presence is in doubt or changed just now
@@ -937,8 +965,9 @@
     mid = b.phase === 'deal' || b.phase === 'pick' || b.phase === 'draw' || b.phase === 'reveal';
     if (mid && b.cfg) book.laps = b.cfg.laps;
     function objected(no, id) { var r = o.objected ? o.objected(b.gid + '.' + no, id) : true; if (r === 'wait') book.wait = true; return r; }
-    // every hit of `was` ([id, points]) is still there, or that player objected
+    // every hit of `was` ([id, points]) is still there, or that player objected, or most said that it was writing
     function keeps(g, was) {
+      if (g.writ && was.length) { var r = o.wrote ? o.wrote(b.gid + '.' + g.no, g.writ, g.drawer) : true; if (r === 'wait') book.wait = true; return !!r; }
       return was.every(function (h) {
         var at = g.hits.indexOf(h[0]);
         return (at >= 0 && g.got[at] === h[1]) || ((g.out || []).indexOf(h[0]) >= 0 && objected(g.no, h[0]));
@@ -1057,7 +1086,11 @@
         if (t.rewords > 1 || (kept.words[t.rewords] && kept.words[t.rewords] !== w)) fault = fault || 'word';
         kept.words[t.rewords] = w;
       }
-      if (t.done && !t.ok) kept.hits = null;      // the turn does not count: nobody keeps a hit
+      w = (t.end === 'writing' || t.wrote) && o.wrote ? o.wrote(t.key, t.writ || [], t.drawer) : true;
+      if (!w) fault = fault || 'hits';
+      if (w === 'wait') { /* the votes are on their way: looked at again */ }
+      else if (t.wrote) { kept.hits = []; kept.struck = (t.struck || []).length; kept.ids = []; }
+      else if (t.done && !t.ok) kept.hits = null;      // the turn does not count: nobody keeps a hit
       else {
         w = t.hits.map(function (h) { return h.id + ':' + h.pts; });
         if (kept.hits && same) {

@@ -1,10 +1,10 @@
-# Drawphone
+# Draw & Guess
 
 Two drawing games for a meeting. **Draw & guess**: one person draws, everyone else races to guess the word. **Telephone**: draw, pass it on, guess what they drew, and see how far it drifts.
 
 ## Who plays
 
-Everyone in the meeting who opens Drawphone sits at the table. Nobody types a name and there is no code; your name is your meeting name. Draw & guess takes 2 to 12 players, Telephone up to 16.
+Everyone in the meeting who opens the game sits at the table. Nobody types a name and there is no code; your name is your meeting name. Draw & guess takes 2 to 12 players, Telephone up to 16.
 
 People who arrive during a round **watch it** and play from the **next round**. Someone who leaves never holds the game up. **Watch instead** (in the menu, or on the first screen) gives up your seat without closing the game; **Sit down again** takes one back.
 
@@ -29,7 +29,8 @@ Anyone at the table can choose the game and press **Start**:
 4. Letters may open as hints at half time and again later, for longer words. Sometimes none opens.
 5. Once you have it, your answer stays on your screen, and four **reactions** take the place of the guess box. They float over every screen.
 6. When only one player is left guessing, the clock goes down to **15 seconds**. That player loses no points by it.
-7. The turn ends when the time is up or everyone has it. Then the word is revealed and checked on every device.
+7. The drawer writes the word instead of drawing it? Tap **That's writing!** When more than half of those who guess say so, nobody scores this turn. It also works while the word is shown.
+8. The turn ends when the time is up or everyone has it. Then the word is revealed and checked on every device.
 
 A guess counts in English, German, Spanish, Russian or Chinese, in any case, with or without "the", with or without accents, singular or plural. For a word of several words the order does not matter. A small typo is "close", not right.
 
@@ -37,15 +38,15 @@ A guess counts in English, German, Spanish, Russian or Chinese, in any case, wit
 
 If the drawer leaves or their device restarts, the turn ends and nobody scores. A connection that drops for a few seconds changes nothing: the game waits 6 seconds for you. If a right guess of yours was not counted, your device notices at the reveal and tells the table. If you are listed as right without having guessed, your device says so and that one hit does not count.
 
-After the last round every drawing is shown **once more**, the same one on every screen, with its word and the best wrong guess. Tap the **heart** on your favourite (not your own). This takes 40 seconds at most; with more than ten drawings, ten are shown.
+After the last round every drawing is shown **once more**, the same one on every screen, with its word and the best wrong guess. Tap the **heart** on your favorite (not your own). This takes 40 seconds at most; with more than ten drawings, ten are shown.
 
 At the end: the winner, everyone's points, the **drawing of the game**, and the other drawings. **Play again** keeps the settings.
 
 ## Telephone
 
-Everyone gets a word and draws it at the same time. Each drawing passes on and the next person writes what they think it is, then that is drawn, and so on, up to six steps. While you wait for the others, your own work stays on your screen. Each step has a clock; when it runs out, what you have is sent.
+Everyone gets a word and draws it at the same time. Each drawing passes on and the next person writes what they think it is, then that is drawn, and so on, up to six steps. If somebody sends nothing, you get the last words or drawing before that. While you wait for the others, your own work stays on your screen. Each step has a clock; when it runs out, what you have is sent.
 
-Then the chains are shown **one step at a time, on every screen at once**: anyone taps the button, and somebody reads it out. There is no score. Finished rounds are saved in this file (the last eight); open them from the first screen.
+Then the chains are shown **one step at a time, on every screen at once**: anyone taps the button, and somebody reads it out. **Play again** comes after the last chain; to stop earlier, open the menu. There is no score. Finished rounds are saved in this file (the last eight); open them from the first screen.
 
 ## Fair play
 
@@ -58,7 +59,7 @@ Play with people you trust: the device that keeps the score has to be believed f
 
 ## The pad
 
-Draw with a finger or the mouse. Eight colours, an eraser, three line widths, **Undo** and **Clear**. Undo also brings back what Clear removed.
+Draw with a finger or the mouse. Eight colors, an eraser, three line widths, **Undo** and **Clear**. Undo also brings back what Clear removed.
 
 ## The words
 

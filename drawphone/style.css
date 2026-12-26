@@ -101,6 +101,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 #padWrap canvas, #telWrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #pad, #telPad { cursor: crosshair; }
 #foot { display: flex; flex-direction: column; gap: 4px; flex: none; }
+#line { display: flex; align-items: center; gap: 6px; min-height: 26px; } #line #bubbles { flex: 1; min-width: 0; }
+#writBtn { flex: none; position: relative; min-height: 28px; margin-left: auto; padding: 0 11px; border: 0; border-radius: 14px; background: rgba(255,255,255,.16); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; } #writBtn::after { content: ""; position: absolute; inset: -8px -4px -5px; } #writBtn.on { background: var(--sun); color: var(--ink); opacity: 1; }
+.bubble.writ { background: var(--sun); color: var(--ink); }
 #bubbles { height: 26px; display: flex; align-items: center; gap: 6px; overflow: hidden; }
 #bubbles .they { margin-right: auto; } #bubbles .me { margin-left: auto; }
 .bubble { flex: 0 1 auto; min-width: 0; padding: 2px 11px; border-radius: 12px; background: rgba(255,255,255,.16); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: bub .25s; }
@@ -260,13 +263,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 }
 /* a short, narrow phone: labels give way to the choices */
 @media (max-width: 430px) and (max-height: 660px) { .row > span { flex-basis: 22%; font-size: 13px; } .seg button { padding: 0 1px; font-size: 13px; } .seg button.on::before { content: "\2713"; } }
-/* a phone on its side: the tools stand beside the pad */
-@media (min-width: 620px) and (max-height: 430px) {
-  #stage.mine { display: grid; grid-template-columns: 1fr 150px; grid-template-rows: auto 1fr; column-gap: 8px; }
-  #stage.mine .wordrow { grid-column: 1 / span 2; }
-  #stage.mine #padSlot { grid-column: 1; grid-row: 2; } #stage.mine #foot { grid-column: 2; grid-row: 2; justify-content: center; }
-  #side { flex-basis: 26%; padding: 6px; }
+/* low and wide (a phone on its side): the paper stands on the left over the full height, everything else right of it */
+@media (min-width: 620px) and (max-height: 480px) {
+  #app[data-screen="play"], #app[data-screen="slides"], #app[data-screen="tel"]:not(.plain) { display: grid; grid-template-columns: min(calc(100vh - 14px), 56%) minmax(0, 1fr); grid-template-rows: repeat(10, auto) minmax(0, 1fr); gap: 4px 12px; padding: 6px 10px 4px; }
+  #app[data-screen="play"] main, #app[data-screen="slides"] main, #app[data-screen="tel"]:not(.plain) main, #play, #stage, #slides, #app:not(.plain) #tel { display: contents; }
+  #app > *, .wordrow, #foot, #slideBy, #favBtn, #slideDots, #tel > * { grid-column: 2; min-width: 0; }
+  #padSlot, #slideSlot, #tel #telSlot { grid-column: 1; grid-row: 1 / span 11; height: calc(100vh - 18px); align-items: flex-start; }
+  #bar { grid-row: 1; } #now { grid-row: 2; } #alarm { grid-row: 3; } .wordrow, #telFrom { grid-row: 4; } #foot, #slideBy, #telPrompt { grid-row: 5; } #favBtn, #telTools { grid-row: 6; } #slideDots, #telForm { grid-row: 7; } #telDraw { grid-row: 8; } #telWait { grid-row: 9; }
+  #side { grid-row: 11; max-width: none; padding: 6px; overflow: auto; align-self: start; max-height: 100%; } #side #chips .pk-chip { flex: 0 1 auto; min-height: 28px; } #side #feed { display: none; }
+  #slideDots { justify-self: center; } #slideBy { min-height: 0; } #telWrap::before, #padWrap::before { top: -13px; }
+  .big { min-height: 46px; }
+  #telResults { display: grid; grid-template-columns: minmax(0, 1fr) 236px; grid-template-rows: auto minmax(0, 1fr); gap: 6px 10px; } #telResults .chain { grid-row: 1 / span 2; } #chainNav { grid-column: 2; flex-wrap: wrap; } #chainNav button { flex: 1 1 auto; } #telBtns { grid-column: 2; align-content: end; grid-template-columns: 1fr !important; }
+  #app.plain #tel { max-width: none; }
+  #app[data-screen="over"] #over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 6px 14px; }
+  #over #top { grid-column: 1; grid-row: 1 / span 2; align-items: center; } #over #standings { grid-column: 2; grid-row: 1; } #over .btns { grid-column: 2; grid-row: 2; } #over #gallery { grid-column: 1 / -1; grid-row: 3; overflow: visible; }
 }
+#telSmall { width: 104px; height: 104px; display: block; border-radius: 8px; } @media (max-height: 660px) { #telSmall { width: 72px; height: 72px; } }
+/* until the first tap the meeting's own bar may lie over the lower edge: the guess box stays above it */
+@media (min-height: 481px) { html.pk-fresh:not(.pk-strip-on) #app[data-screen="play"], html.pk-fresh:not(.pk-strip-on) #app[data-screen="tel"] { padding-bottom: 76px; } }
+/* five or six players on a phone: every score is seen */
+@media (max-width: 619px) { #chips { gap: 4px; } #chips .pk-chip { flex: 1 1 auto; min-width: 54px; justify-content: center; gap: 3px; padding: 2px 5px; } #chips .pk-chip .pk-name { min-width: 0; flex: 0 1 auto; text-overflow: clip; } #chips .pk-chip.pk-me i { display: none; } }
+.chainnav button { flex: 1 1 0; min-width: 48px; max-width: 12em; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-height: 430px) {
   #app { padding-top: 4px; gap: 4px; } #bar { min-height: 44px; } #now { padding: 4px 10px; font-size: 14px; }
   .wordrow { min-height: 28px; } .wordrow .tile { height: 26px; font-size: 16px; }

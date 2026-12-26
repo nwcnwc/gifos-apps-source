@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Drawphone</title>
+<title>Draw &amp; Guess</title>
 <link rel="stylesheet" href="party-kit.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,7 +11,7 @@
 <div id="app" data-screen="boot">
   <header id="bar">
     <span id="ring"></span>
-    <div id="barMid"><b id="barTitle">Drawphone</b><span id="barSub"></span></div>
+    <div id="barMid"><b id="barTitle">Draw &amp; Guess</b><span id="barSub"></span></div>
     <button id="muteBtn" type="button"></button>
     <button id="menuBtn" type="button" class="iconbtn" data-i18n-label="menu.label" hidden>&#8943;</button>
   </header>
@@ -72,7 +72,7 @@
         <!-- everything said about the drawing stays under it, never on it -->
         <div id="foot">
           <div id="tools" hidden></div>
-          <div id="bubbles" aria-hidden="true"></div>
+          <div id="line"><div id="bubbles" aria-hidden="true"></div><button id="writBtn" type="button" hidden></button></div>
           <form id="guessForm" autocomplete="off" hidden>
             <input id="guessIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" data-i18n-placeholder="gg.placeholder">
             <button class="go" id="guessBtn" type="submit" data-i18n="gg.send">Guess</button>

@@ -21,7 +21,7 @@
     this.judged = {}; this.guesses = []; this.gn = 0; this.hints = 0; this.done = {}; this.epoch = null;
     this.warn = null; this.book = {}; this.scoreFault = '';
     this.kept = {}; this.sealFault = null; this.seedOf = {}; this.votes = null; this.objections = {};
-    this.looked = 0; this.wokeAt = -1e9; this.revAt = 0; this.quiet = 0; this.endAt = -1e9; this.objected = {}; this.waits = {};
+    this.looked = 0; this.wokeAt = -1e9; this.revAt = 0; this.quiet = 0; this.endAt = -1e9; this.objected = {}; this.called = {}; this.waits = {};
     this.met = {}; this.presence = {}; this.table = {}; this.opened = {}; this.guessed = {}; this.listed = {}; this.pace = {};
   }
   var A = Keeper.prototype;
@@ -95,6 +95,7 @@
     v.players.forEach(function (p) {
       (self.p.recent ? self.p.recent(p.id) : []).forEach(function (e) {
         if (e && e.t === 'end') self.endAt = now;
+        if (e && e.t === 'writing') self.called[e.key + '/' + p.id] = 1;
         if (e && e.t === 'protest' && e.ghost && p.id !== me) self.objected[e.key + '/' + p.id] = 1;
       });
     });
@@ -106,6 +107,14 @@
       quiet: now - this.wokeAt < 10000 ? 1e9 : this.quiet, same: this.kept.holder === undefined || this.kept.holder === v.scorekeeper, asleep: now - this.wokeAt < 10000, ended: now - this.endAt < 30000,
       here: v.players.filter(function (p) { return p.here; }).map(function (p) { return p.id; }),
       unsure: Object.keys(this.presence).filter(function (id) { return now - self.wokeAt < 10000 || self.presence[id].is !== 'here' || now - self.presence[id].at < 20000; }),
+      // said by the players themselves, in their own signed rows, and more than half of those surely here
+      wrote: function (key, ids, drawer) {
+        if (now - self.wokeAt < 10000 || self.first === b.gid && t && t.no <= self.firstNo) return true;
+        var uniq = ids.filter(function (id, i) { return ids.indexOf(id) === i && id !== drawer; });
+        var sure = self.knows.here.filter(function (id) { return id !== drawer && self.knows.unsure.indexOf(id) < 0 && (b.players || []).indexOf(id) >= 0; });
+        if (uniq.length < GG.writingNeeds(sure.length) && uniq.length < sure.length) return false;
+        return uniq.every(function (id) { return self.called[key + '/' + id]; }) ? true : self.late('wr' + key, 6000) ? false : 'wait';
+      },
       objected: function (key, id) {
         if (id === me) return !!self.objected[key + '/' + me] || (self.first === b.gid && t && t.no <= self.firstNo);
         return self.objected[key + '/' + id] || now - self.wokeAt < 10000 ? true : self.late('obj' + key + '/' + id, 6000) ? false : 'wait';
@@ -319,7 +328,7 @@
       });
     }
     // after the reveal: was a right guess of mine refused?
-    if (b.phase === 'reveal' && t.ok && !this.done['pr' + t.key]) {
+    if (b.phase === 'reveal' && t.ok && !t.wrote && !this.done['pr' + t.key]) {
       this.done['pr' + t.key] = 1;
       var deck = GG.deck(b.cfg);
       if (deck && t.word >= 0 && !t.hits.some(function (h) { return h.id === me; })) {
@@ -339,6 +348,21 @@
     if (v.seated) { this.satAt = now; return true; }
     return this.satAt != null && now - this.satAt < GG.GRACE_MS && !(this.p.table || this.p).resigned;
   };
+  // "That's writing!": { can, mine, n, need } for this turn, or null when there is nothing to say it about.
+  A.writing = function () {
+    var v = this.p.view(), b = v.board, t = b && b.turn, me = v.me, ids;
+    if (!t || (b.phase !== 'draw' && b.phase !== 'reveal') || (t.done && !t.ok) || t.wrote || b.players.indexOf(me) < 0 || t.drawer === me || !v.seated) return null;
+    ids = v.players.filter(function (p) { return p.here && p.id !== t.drawer && b.players.indexOf(p.id) >= 0; }).map(function (p) { return p.id; });
+    return { mine: (t.writ || []).indexOf(me) >= 0 || this.wroteKey === t.key + '.' + (t.rewords | 0), n: (t.writ || []).length, need: GG.writingNeeds(ids.length) };
+  };
+  A.callWriting = function () {
+    var w = this.writing(), t = this.board() && this.board().turn;
+    if (!w || w.mine) return false;
+    this.wroteKey = t.key + '.' + (t.rewords | 0); this.p.send({ t: 'writing', key: t.key, w: t.rewords | 0 });
+    return true;
+  };
+  // How many guesses of mine still wait for an answer.
+  A.waiting = function () { var t = this.board() && this.board().turn; return t ? this.guesses.filter(function (g) { return !g.r && g.w === t.rewords; }).length : 0; };
   // What I guessed and got right in this turn.
   A.answer = function () { var g = this.guesses.filter(function (x) { return x.r === 'hit'; })[0]; return g ? g.text : ''; };
   // A reaction while the others still guess: a signed row of mine with the number of a picture, at most one a second.

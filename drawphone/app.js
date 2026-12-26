@@ -173,7 +173,7 @@
   // ---- the lobby ----
   function renderLobby() {
     var ps = (view && view.players) || [], here = ps.filter(function (p) { return p.here; }), cfg = b ? b.cfg : GG.init().cfg, n = here.length;
-    $('barTitle').textContent = 'Drawphone'; $('barSub').textContent = b ? T('lobby.people', { n: ps.length }) : '';
+    $('barTitle').textContent = 'Draw & Guess'; $('barSub').textContent = b ? T('lobby.people', { n: ps.length }) : '';
     ring.set(0, 0);
     function mark(box, k, v) {
       Array.prototype.forEach.call(box.querySelectorAll('[data-k="' + k + '"]'), function (x) { x.classList.toggle('on', String(v) === x.getAttribute('data-v')); x.setAttribute('aria-pressed', String(v) === x.getAttribute('data-v')); });
@@ -245,6 +245,7 @@
       else setNow(T('now.guess', { name: name(drawer) }), '');
     } else if (b.phase === 'reveal') {
       if (t.end === 'left') setNow(T('now.left', { name: name(drawer) }), 'calm');
+      else if (t.end === 'writing' || t.wrote) setNow(T('now.writing'), 'calm');
       else if (t.end === 'forfeit') setNow(T('now.forfeit', { name: name(drawer) }), 'calm');
       else if (t.end === 'nopick' || t.end === 'nodeal') setNow(T('now.nopick', { name: name(drawer) }), 'calm');
       else if (t.end === 'alone') setNow(T('now.aloneTurn'), 'calm');
@@ -285,13 +286,14 @@
     if (canGuess && gotIt && $('react').hidden) $('guessForm').hidden = false;
     $('guessIn').disabled = !!why; $('guessBtn').disabled = !!why;
     $('guessIn').placeholder = gotIt ? T('gg.gotIt') : T('gg.placeholder');
+    renderWriting(t);
     // the reveal keeps the drawing exactly where and as large as it was: what stands under it takes the same room as before
     var foot = $('foot'), rev = b.phase === 'reveal';
     // On a narrow screen it has everyone's score too, so it takes the row of names as well.
-    var narrow = window.innerWidth < 620, whole = rev && t.done && t.ok && narrow, teams = b.cfg.mode === 'teams', side = $('side');
+    var narrow = window.innerWidth < 620, low = !narrow && window.innerHeight <= 480, whole = rev && t.done && t.ok && narrow, teams = b.cfg.mode === 'teams', side = $('side');
     $('result').hidden = !rev; $('bubbles').hidden = rev;     // the result says who got it: it takes the line of guesses too
     side.hidden = whole && !teams; $('chips').hidden = whole;
-    var fh = rev && mem.footH ? mem.footH + (whole ? mem.sideH : 0) + 'px' : '', wh = (rev || gotIt) && mem.wordH ? mem.wordH + 'px' : '';
+    var fh = rev && mem.footH && !low ? mem.footH + (whole ? mem.sideH : 0) + 'px' : '', wh = (rev || gotIt) && mem.wordH && !low ? mem.wordH + 'px' : '';
     if (foot.style.height !== fh) foot.style.height = fh;
     if ($('wordRow').style.height !== wh) $('wordRow').style.height = wh;
     if (b.phase === 'draw' && !picking) {
@@ -311,10 +313,11 @@
     renderCover(t, mine, picking, deck);
     renderFeed(t);
     // the table: points, who got it, who draws
-    var hit = {}; t.hits.forEach(function (h) { hit[h.id] = 1; });
+    var hit = {}, soon = {}; t.hits.forEach(function (h) { hit[h.id] = 1; });
+    if (!t.done && t.hits.length) { t.hits.forEach(function (h) { soon[h.id] = h.pts; }); soon[drawer] = GG.drawerPts(t.hits.length); }      // won in this turn, counted at its end
     UI.chips($('chips'), b.players.map(function (id) {
       var p = view.players.filter(function (x) { return x.id === id; })[0];
-      return { id: id, name: name(id), me: id === me, here: p ? p.here : false, pts: b.scores[id] | 0, mark: hit[id] ? 'good' : id === drawer ? 'holder' : '', team: b.cfg.mode === 'teams' ? b.teams[id] : null };
+      return { id: id, name: name(id), me: id === me, here: p ? p.here : false, pts: (b.scores[id] | 0) + (soon[id] | 0), mark: hit[id] ? 'good' : id === drawer ? 'holder' : '', team: b.cfg.mode === 'teams' ? b.teams[id] : null };
     }));
     // the drawer keeps the finished picture for the gallery
     if (mine && b.phase === 'reveal' && t.ok && pad && mem.artKey !== t.key) {
@@ -322,6 +325,19 @@
       party.put('art', party.rowId('art', t.no), { g: b.gid, no: t.no, s: GG.packStrokes(pad.getStrokes(), 1400) });
     }
     if (keeper.warn === 'check') once('warn' + t.key, function () { UI.toast(T('warn.check'), 'bad', 6000); });
+  }
+  // "That's writing!": for those who guess, beside the line of guesses, and while the word is shown.
+  function renderWriting(t) {
+    var w = keeper.writing(), bt = $('writBtn'), txt = !w ? '' : '\u270D\uFE0E ' + (w.n ? T('gg.writingN', { n: w.n, need: w.need }) : T('gg.writing'));
+    bt.hidden = !w || (b.phase === 'draw' && !inkOf(t.drawer, t).n && !w.n);
+    if (!w) return;
+    if (bt.textContent !== txt) bt.textContent = txt;
+    bt.disabled = w.mine; bt.classList.toggle('on', w.mine);
+  }
+  function onWriting() {
+    var w = keeper.writing(); if (!w || w.mine) return;
+    function yes() { if (keeper.callWriting()) { play('tap'); render(); } }
+    if (w.n + 1 >= w.need) confirm(T('ask.writing', { name: name(b.turn.drawer) }), T('ask.writingText'), T('ask.writingYes'), yes); else yes();      // the voice that decides it is asked twice
   }
   function renderCover(t, mine, picking, deck) {
     var cover = $('cover'), key, html = '', cls = '';
@@ -360,8 +376,8 @@
       t.hits.forEach(function (h) { plus[h.id] = h.pts; }); if (t.hits.length) plus[t.drawer] = t.drawerPts | 0;
       if (whole) html = '<ul class="got all">' + Party.scores.rank(b.scores, b.players).map(function (x) {
         return '<li class="' + (x.id === me ? 'me ' : '') + (x.id === t.drawer ? 'dr' : '') + '"><i>' + x.rank + '</i><span>' + (x.id === t.drawer ? '\u270E ' : '') + esc(name(x.id)) + '</span>' + (plus[x.id] ? '<em>+' + plus[x.id] + '</em>' : '') + '<b>' + x.pts + '</b></li>';
-      }).join('') + '</ul>' + (t.hits.length ? '' : '<p>' + esc(T('gg.nobody')) + '</p>');
-      else html = t.hits.length ? '<ul class="got">' + t.hits.map(function (h) { return '<li><span>' + esc(name(h.id)) + '</span><b>+' + h.pts + '</b></li>'; }).join('') + '<li class="dr"><span>\u270E ' + esc(name(t.drawer)) + '</span><b>+' + (t.drawerPts | 0) + '</b></li></ul>'
+      }).join('') + '</ul>' + (t.hits.length || t.wrote ? '' : '<p>' + esc(T('gg.nobody')) + '</p>');
+      else if (!t.wrote) html = t.hits.length ? '<ul class="got">' + t.hits.map(function (h) { return '<li><span>' + esc(name(h.id)) + '</span><b>+' + h.pts + '</b></li>'; }).join('') + '<li class="dr"><span>\u270E ' + esc(name(t.drawer)) + '</span><b>+' + (t.drawerPts | 0) + '</b></li></ul>'
         : '<p>' + esc(T('gg.nobody')) + '</p>';
       w = thought(t.wrong);
       if (w) html += '<p class="thought">' + esc(w) + '</p>';
@@ -457,6 +473,9 @@
         bubble('', txt, 'hit' + (f.id === me ? ' me' : ''));
         feedLine(esc(txt), 'hit');
         if (f.id === me) once('hit' + t.key, function () { play('good'); }); else play('pop');
+      } else if (f.k === 'writ') {
+        if (f.id !== me) { bubble('', T('gg.writ', { name: name(f.id) }), 'writ'); play('pop'); }
+        feedLine(esc(T('gg.writ', { name: name(f.id) })), 'sys');
       } else if (f.k === 'out') feedLine(esc(T('gg.out', { name: name(f.id) })), 'sys');
       else if (f.k === 'protest') feedLine(esc(T('gg.protest', { names: name(f.id) })), 'sys');
     }
@@ -476,6 +495,7 @@
     if (!keeper.guess(v)) return;
     var g = keeper.guesses[keeper.guesses.length - 1];
     g.el = bubble('', g.text, 'me');
+    if (keeper.waiting() > 2) UI.toast(T('gg.slow', { n: keeper.waiting() }));
     $('guessIn').value = ''; $('guessIn').focus();
     play('tap');
   }
@@ -603,6 +623,7 @@
   function telShow(o) {
     ['telFrom', 'telPrompt', 'telWrap', 'telPad', 'telArt', 'telTools', 'telForm', 'telDraw', 'telWait', 'telResults'].forEach(function (id) { $(id).hidden = !o[id]; });
     $('telSlot').hidden = !o.telWrap;
+    $('app').classList.toggle('plain', !o.telWrap);
   }
   function renderTel() {
     var c = b.chain;
@@ -612,22 +633,30 @@
     $('barTitle').textContent = T('chain.turn', { i: c.turn + 1, k: c.turns });
     var key = [b.gid, c.seq, sent ? 1 : 0, inRound ? 1 : 0].join('|');
     if (prompt && !sent) {
-      var last = prompt.last;
-      if (prompt.kind === 'word') setNow(last && last.type === 'draw' ? T('chain.whatIsThis') : T('chain.whatToDraw'), 'mine'); else setNow(T('chain.pleaseDraw'), 'mine');
+      // somebody before me sent nothing: I go on from what there was before that
+      var last = prompt.last, gap = '', chainNow = c.chains[prompt.chain].links, li = chainNow.length - 1;
+      if (last && last.skip) { while (li > 0 && chainNow[li].skip) li--; gap = name(last.by); last = chainNow[li].skip ? null : chainNow[li]; }
+      if (prompt.kind === 'word') setNow(T(last && last.type === 'draw' ? 'chain.whatIsThis' : last ? 'chain.sayAgain' : 'chain.whatToDraw'), 'mine'); else setNow(T(last && last.type === 'draw' ? 'chain.drawAgain' : 'chain.pleaseDraw'), 'mine');
       if (telState.key === key) { if (fitSquare($('telSlot'), $('telWrap')) && telPad && !$('telPad').hidden) telPad.resize(); return; }
+      // (a screen that turned, or a keyboard that went, draws this step again: what was drawn or typed stays)
+      var begins = telState.step0 !== key; telState.step0 = key;
       telState.key = key;
-      var from = last && last.by ? (last.type === 'draw' ? T('chain.drewThis', { name: name(last.by) }) : T('chain.wroteThat', { name: name(last.by) })) : '';
+      var from = gap && last ? T(last.type === 'draw' ? 'chain.leftArt' : 'chain.left', { name: gap }) : last && last.by ? (last.type === 'draw' ? T('chain.drewThis', { name: name(last.by) }) : T('chain.wroteThat', { name: name(last.by) })) : '';
       $('telFrom').textContent = from;
       if (prompt.kind === 'word') {
         var art = last && last.type === 'draw';
-        telShow({ telFrom: !!from, telWrap: art, telArt: art, telForm: true });
-        $('telIn').value = '';
-        if (art) setTimeout(function () { fitSquare($('telSlot'), $('telWrap')); window.paintCanvas($('telArt'), last.skip ? [] : (linkArt(last) || [])); }, 30);
+        telShow({ telFrom: !!from, telPrompt: !!last && !art, telWrap: art, telArt: art, telForm: true });
+        if (last && !art) $('telPrompt').textContent = linkWord(last);
+        if (begins) $('telIn').value = '';
+        if (art) setTimeout(function () { fitSquare($('telSlot'), $('telWrap')); window.paintCanvas($('telArt'), linkArt(last) || []); }, 30);
       } else {
         telShow({ telFrom: !!from, telPrompt: true, telWrap: true, telPad: true, telTools: true, telDraw: true });
-        $('telPrompt').textContent = last && !last.skip ? linkWord(last) : T('chain.anything');
+        var seen = last && last.type === 'draw';      // a guess is missing: the drawing before it goes on, small, above the pad
+        $('telPrompt').textContent = seen ? '' : last ? linkWord(last) : T('chain.anything');
+        if (seen) { var small = UI.el('canvas'); small.width = small.height = 300; small.id = 'telSmall'; $('telPrompt').appendChild(small); window.paintCanvas(small, linkArt(last) || []); }
         if (!telPad) telPad = new window.DrawPad($('telPad'));
-        telPad.fresh(); telPad.enabled = true; resetTools($('telTools'), telPad);
+        if (begins) { telPad.fresh(); resetTools($('telTools'), telPad); }
+        telPad.enabled = true;
         setTimeout(function () { fitSquare($('telSlot'), $('telWrap')); telPad.resize(); }, 30);
       }
       return;
@@ -675,10 +704,13 @@
     telShow({ telResults: true });
     var allIn = shown >= links.length, nxt = $('revealNext');
     nxt.hidden = allIn && idx >= chains.length - 1;
+    var told = old || GG.allShown(b), stepKey = idx + '.' + shown;
+    if (mem.stepKey !== stepKey) { mem.stepKey = stepKey; mem.stepAt = Date.now(); if (!old) setTimeout(render, 720); }      // everybody may tap: one step a second
     nxt.textContent = !allIn ? (shown === 0 ? T('chain.showFirst') : links[shown].type === 'draw' ? T('chain.showDrawing') : T('chain.showGuess')) : T('chain.nextChain');
     $('telAgain').className = nxt.hidden ? 'big' : 'ghost';     // one main button at a time
-    $('telAgain').hidden = old; $('telLobby').hidden = old; $('archiveBack').hidden = !old;
-    nxt.disabled = !old && !view.seated;
+    $('telAgain').hidden = $('telLobby').hidden = old || !told;      // only when every chain has been told: before that the menu has it
+    $('archiveBack').hidden = !old;
+    nxt.disabled = !old && (!view.seated || Date.now() - mem.stepAt < 700);
     $('telAgain').disabled = here < DP.MIN || !view.seated;
     if (telState.key === key) return;
     telState.key = key;
@@ -754,7 +786,7 @@
     if (mem.screen === 'play' && fitSquare($('padSlot'), $('padWrap'))) { if (pad && !$('pad').hidden) pad.resize(); inkView.sig = ''; }
     if (mem.screen === 'tel' && !$('telWrap').hidden && fitSquare($('telSlot'), $('telWrap')) && telPad && !$('telPad').hidden) telPad.resize();
     if (b && b.turn && b.phase === 'draw' && !keeper.isDrawer() && mem.screen === 'play') { var ink = inkOf(b.turn.drawer, b.turn); inkView.set(ink.done, ink.live, ink.n); }
-    if (b && b.turn && mem.screen === 'play') renderFeed(b.turn);
+    if (b && b.turn && mem.screen === 'play') { renderFeed(b.turn); renderWriting(b.turn); }
     if (b && b.phase === 'over' && mem.screen === 'over') paintGallery();
     // Telephone: out of time, send what is there
     if (b && b.cfg.game === 'chain' && b.phase === 'play' && left > 0 && left + (b.cut | 0) <= 2700) {
@@ -764,11 +796,13 @@
     strip();
     if (b && b.phase === 'slides' && mem.screen === 'slides') { if (fitSquare($('slideSlot'), $('slidePaper'))) mem.slideKey = ''; runSlide(); }
   }
+  function leaveChains(ev) { if (GG.allShown(b)) send(ev); else confirm(T('ask.unseen'), T('ask.unseenText'), T('ask.unseenYes'), function () { ev.sure = 1; send(ev); }); }
   function menu() {
     var box = UI.el('div', 'menu');
     box.appendChild(UI.el('p', '', T('menu.sk', { name: view.scorekeeper === me ? T('menu.you') : name(view.scorekeeper) })));
     var end = UI.el('button', 'pk-btn', T('menu.end')); end.type = 'button'; end.id = 'endBtn';
     end.onclick = function () { confirm(T('ask.end'), T('ask.endText'), T('menu.end'), function () { send({ t: 'end' }); }); };
+    if (b && b.phase === 'results') { end.textContent = T('over.lobby'); end.onclick = function () { UI.closeSheet(); leaveChains({ t: 'lobby' }); }; }
     if (b && (b.players || []).indexOf(me) >= 0 && view.seated) box.appendChild(end);
     var seat = UI.el('button', 'pk-btn'); seat.id = 'menuSeat';
     UI.seatButton(seat, party, function () { UI.closeSheet(); });
@@ -812,13 +846,14 @@
     $('startBtn').onclick = function () { play('start'); send({ t: 'start', lang: wordLang() }); };
     $('againBtn').onclick = function () { play('start'); send({ t: 'start', lang: wordLang() }); };
     $('lobbyBtn').onclick = function () { send({ t: 'lobby' }); };
-    function leaveChains(ev) { if (GG.allShown(b)) send(ev); else confirm(T('ask.unseen'), T('ask.unseenText'), T('ask.unseenYes'), function () { send(ev); }); }
     $('telLobby').onclick = function () { leaveChains({ t: 'lobby' }); };
     $('telAgain').onclick = function () { leaveChains({ t: 'start' }); };
     $('favBtn').onclick = function () { var no = +$('favBtn').getAttribute('data-no'); if (b && b.phase === 'slides') { play('good'); keeper.fav(no); } };
     $('archiveBtn').onclick = openArchive;
     $('archiveBack').onclick = function () { telState = { chain: 0, step: 0, key: '', archive: null, auto: '' }; mem.screen = ''; render(); };
     $('menuBtn').onclick = menu;
+    $('writBtn').onclick = onWriting;
+    $('telIn').addEventListener('input', function () { if ($('telIn').value.length >= 80) once('full' + telState.key, function () { UI.toast(T('chain.full')); }); });
     $('guessForm').addEventListener('submit', onGuess);
     $('cover').addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
