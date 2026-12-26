@@ -25,9 +25,9 @@ vgabios.bin
   license LGPL (SeaVGABIOS / Bochs VGA BIOS), same tree.
 
 freedos722.img
-  sha256  8ecc7604d4c17c16e136d219a92e64747196d9ae044690e90be9ca0468b1ff12
+  sha256  aa605c29f4e09de7b661ec94d3b4b043c30d8ff23999869641e85a71ca585707
   bytes   737280
-  url     https://i.copy.sh/freedos722.img
-  note    FreeDOS Ripcord 720K boot floppy used by copy.sh/v86
-          (profile=freedos). GNU GPL v2 kernel + utilities, games, nasm, vim.
-          No Windows, no macOS, no commercial ROM.
+  url     made by ../make-floppy.py from https://i.copy.sh/freedos722.img
+          (sha256 8ecc7604d4c17c16e136d219a92e64747196d9ae044690e90be9ca0468b1ff12)
+  note    FreeDOS Ripcord 720K boot floppy, cut down to FreeDOS and free
+          tools. The list and licences are in ../README.md.

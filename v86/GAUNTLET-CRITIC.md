@@ -30,7 +30,7 @@ Hero (680×409 on the listing) is a phosphor CRT that sells “DOS PC in a GIF.�
 
 ### Listing copy — OURS
 
-Tagline is the reason in one line. Description leads with copy.sh’s network fetch vs this file, then DIR / games / nasm / vim / floppy-as-save / Sleep-when-it-fits. Every claim I could press was true (DIR, `copy hello.com zzz.com` survived reload, Sleep wrote an 806 KB snapshot, no remote BIOS). “Unofficial port” pill is present. License fact is a copyright mash that leads with the FSF’s license-document copyright and names BSD-2-Clause only — the floppy is GPL, SeaBIOS is LGPL; those are in the GIF, not in the fact.
+Tagline is the reason in one line. Description leads with copy.sh’s network fetch vs this file, then DIR / nasm / vim / floppy-as-save / Sleep-when-it-fits. Every claim I could press was true (DIR, `copy hello.com zzz.com` survived reload, Sleep wrote an 806 KB snapshot, no remote BIOS). “Unofficial port” pill is present. License fact is a copyright mash that leads with the FSF’s license-document copyright and names BSD-2-Clause only — the floppy is GPL, SeaBIOS is LGPL; those are in the GIF, not in the fact.
 
 ### FreeDOS boot — same disk, COMP wins the picture
 
