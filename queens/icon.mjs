@@ -103,80 +103,8 @@ export function queensIcon() {
   }
   return { width: OUT, height: OUT, palette: flat, numColors: CT, minCodeSize: 6, frames, delayCs: 10, transparentIndex: 0 };
 }
-function crc(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) { c ^= buf[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
-  return (~c) >>> 0;
-}
-function pngChunk(tag, data) {
-  const t = Buffer.from(tag), len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const body = Buffer.concat([t, data]), c = Buffer.alloc(4); c.writeUInt32BE(crc(body));
-  return Buffer.concat([len, body, c]);
-}
 function fill(put, x0, y0, x1, y1, r, g, b) {
   x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0);
   x1 = Math.min(1200, x1 | 0); y1 = Math.min(720, y1 | 0);
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) put(x, y, r, g, b);
-}
-function drawCrown(put, cx, cy, s, r, g, b) {
-  // s ~ scale. A filled queen silhouette.
-  fill(put, cx - 3*s, cy + 4*s, cx + 3*s, cy + 5.5*s, r, g, b);
-  fill(put, cx - 2.4*s, cy + 1.5*s, cx + 2.4*s, cy + 4.2*s, r, g, b);
-  const pts = [-2.2, 0, 2.2];
-  for (const p of pts) {
-    for (let y = -3*s; y < 2*s; y++) for (let x = -1.1*s; x < 1.1*s; x++) {
-      const xx = x / s, yy = (y + 0.5*s) / s;
-      if (xx * xx * 1.6 + (yy + 1.2) * (yy + 1.2) * 0.7 < 1.1) put(cx + p*s + x, cy + y, r, g, b);
-    }
-  }
-}
-function drawX(put, cx, cy, s, r, g, b) {
-  for (let i = -2.2*s; i <= 2.2*s; i++) {
-    for (let w = -0.45*s; w <= 0.45*s; w++) {
-      put(cx + i + w, cy + i, r, g, b);
-      put(cx + i + w, cy - i, r, g, b);
-    }
-  }
-}
-export function screenshotPng() {
-  const W = 1200, H = 720, rgba = Buffer.alloc(W * H * 4, 0);
-  const put = (x, y, r, g, b) => {
-    x = x|0; y = y|0; if (x<0||y<0||x>=W||y>=H) return;
-    const o = (y*W+x)*4; rgba[o]=r; rgba[o+1]=g; rgba[o+2]=b; rgba[o+3]=255;
-  };
-  // App chrome facsimile — mid-use of level 1, not a first-boot card.
-  fill(put, 0, 0, W, H, 22, 18, 32);
-  fill(put, 40, 28, 1160, 692, 34, 30, 44);
-  const N = 8, S = 72, ox = 80, oy = 96;
-  const queens = [[0,3],[1,6],[2,1],[3,7],[4,4],[5,0],[6,5],[7,2]];
-  const xs = [[0,0],[0,1],[0,2],[0,4],[0,5],[0,7],[1,0],[1,1],[1,2],[1,3],[1,4],[1,7],[2,0],[2,2],[2,3],[2,4],[2,5],[2,7],[3,0],[3,2],[3,3],[3,4],[3,5],[3,6],[4,0],[4,1],[4,2],[4,3],[4,5],[4,6],[4,7],[5,1],[5,2],[5,3],[5,4],[5,5],[5,7],[6,0],[6,1],[6,2],[6,3],[6,4],[6,6],[6,7],[7,0],[7,1],[7,3],[7,4],[7,5],[7,6],[7,7]];
-  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const letter = REG[r].charCodeAt(c) - 65;
-    const col = COLS[letter];
-    for (let y = 0; y < S-2; y++) for (let x = 0; x < S-2; x++) put(ox+c*S+x, oy+r*S+y, col[0], col[1], col[2]);
-    const q = queens.find((p) => p[0]===r && p[1]===c);
-    if (q) drawCrown(put, ox+c*S+S/2-1, oy+r*S+S/2-2, 5.5, 20, 16, 20);
-    else if (xs.find((p) => p[0]===r && p[1]===c)) {
-      drawX(put, ox+c*S+S/2, oy+r*S+S/2, 8, 40, 24, 32);
-    }
-  }
-  // title + status, matching the play screen
-  fill(put, 80, 44, 400, 76, 244, 238, 248);
-  // fake "Level 1 · 8×8" bar using blocks rather than a lettered tile
-  fill(put, 80, 48, 260, 72, 244, 238, 248);
-  fill(put, 80, 48, 88, 72, 94, 79, 162);
-  fill(put, 700, 48, 820, 72, 45, 74, 48);
-  fill(put, 840, 48, 980, 72, 34, 30, 44);
-  // control row
-  const btns = [80, 250, 420, 590];
-  for (const x of btns) fill(put, x, 690-44, x+150, 690, 34, 30, 44);
-  fill(put, 590, 690-44, 740, 690, 94, 79, 162);
-
-  const raw = Buffer.alloc((W*4+1)*H);
-  for (let y = 0; y < H; y++) { raw[y*(W*4+1)] = 0; rgba.copy(raw, y*(W*4+1)+1, y*W*4, (y+1)*W*4); }
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W,0); ihdr.writeUInt32BE(H,4); ihdr[8]=8; ihdr[9]=6;
-  return Buffer.concat([
-    Buffer.from([137,80,78,71,13,10,26,10]), pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', deflateSync(raw, { level: 9 })), pngChunk('IEND', Buffer.alloc(0)),
-  ]);
 }

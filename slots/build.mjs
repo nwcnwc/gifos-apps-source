@@ -1,6 +1,6 @@
 // Pack apps/slots/ into site/apps/slots/slots.gif (see apps/README.md).
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
-import { slotsIcon, screenshotPng } from './icon.mjs';
+import { slotsIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -141,9 +141,8 @@ for (const [n, s] of Object.entries(files)) {
   console.log('slots symbol check ok —', ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: slotsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'slots', 'slots.gif');

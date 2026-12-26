@@ -1,0 +1,2 @@
+// Neck and neck with the computer.
+module.exports = async (frame, page, ui) => { await frame.click('#cpuBtn'); await ui.wait(400); const word = () => frame.evaluate(() => document.getElementById('mash').innerText.split('\n')[0].trim()); if (await word() === 'MASH') await ui.keys('Space', 60); for (let i = 0; i < 900 && await word() !== 'GO'; i++) await ui.wait(15); await ui.wait(120); for (let i = 0; i < 16; i++) await ui.keys('Space', 45); };

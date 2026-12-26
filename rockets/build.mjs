@@ -6,7 +6,7 @@
 // Express, no socket.io, no Node sky. Offline and deterministic.
 //
 // Run:  node apps/rockets/build.mjs
-import { rocketsIcon, screenshotPng } from './icon.mjs';
+import { rocketsIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -200,9 +200,8 @@ if (!files['COPYING-rocket-universe.txt'].includes('Laurent Thiebault')) {
   );
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: rocketsIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'rockets', 'rockets.gif');
@@ -210,5 +209,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/rockets/rockets.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (no Express, no socket.io, no Node sky)');
-console.log('wrote apps/rockets/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

@@ -4,7 +4,7 @@
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/thumb-sprint/build.mjs
-import { thumbSprintIcon, screenshotPng } from './icon.mjs';
+import { thumbSprintIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -188,10 +188,9 @@ if (!files['style.css'].includes('#0a0a0f')) throw new Error('dark background mu
   if (ok === race || ok.startAt !== 9000) throw new Error('host must be able to write the race row');
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 if (shot.length < 1000) throw new Error('screenshot png looks empty');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: thumbSprintIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'thumb-sprint', 'thumb-sprint.gif');
@@ -199,5 +198,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/thumb-sprint/thumb-sprint.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (frames in-GIF, no network)');
-console.log('wrote apps/thumb-sprint/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');

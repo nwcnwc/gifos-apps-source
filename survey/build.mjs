@@ -2,9 +2,9 @@
 // Uses the same codec the GifOS desktop uses.
 //
 // Run:  node survey/build.mjs
-import { surveyIcon, screenshotPng } from './icon.mjs';
+import { surveyIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
@@ -159,15 +159,8 @@ if (/https?:\/\//.test(html) || html.includes('cdn.')) throw new Error('index.ht
   if (ctx.result !== 1) throw new Error('logic self-test failed');
 }
 
-const shotPath = join(dir, 'screenshot.png');
-if (!existsSync(shotPath) || process.env.SURVEY_SHOT === 'gen') {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-  writeFileSync(shotPath, shot);
-  console.log('wrote survey/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB (fallback)');
-} else {
-  console.log('keeping survey/screenshot.png');
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: surveyIcon(), accent: manifest.accent });
 if (bytes[0] !== 0x47 || bytes[1] !== 0x49 || bytes[2] !== 0x46) throw new Error('packed file is not a GIF');

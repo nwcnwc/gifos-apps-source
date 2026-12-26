@@ -5,7 +5,7 @@
 // Offline and deterministic: everything it reads is committed.
 //
 // Run:  node apps/racer/build.mjs
-import { racerIcon, screenshotPng } from './icon.mjs';
+import { racerIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -89,8 +89,7 @@ for (const [n, s] of Object.entries(files)) {
   if (/<\/script/i.test(s) && n.endsWith('.js')) throw new Error(n + ' contains </script — cannot inline safely');
 }
 
-const shot = screenshotPng();
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 
 const bytes = await gif.encode(files, { preview: racerIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'racer', 'racer.gif');
@@ -98,4 +97,4 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/racer/racer.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files');
-console.log('wrote apps/racer/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');

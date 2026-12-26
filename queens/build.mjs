@@ -1,4 +1,4 @@
-import { queensIcon, screenshotPng } from './icon.mjs';
+import { queensIcon } from './icon.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -120,11 +120,8 @@ for (const [n, s] of Object.entries(files)) {
   console.log('queens self-test ok —', ctx.result, 'levels');
 }
 
-if (!process.argv.includes('--keep-shot')) {
-  const shot = screenshotPng();
-  if (shot[0] !== 0x89) throw new Error('screenshot not png');
-  writeFileSync(join(dir, 'screenshot.png'), shot);
-}
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: queensIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'queens', 'queens.gif');

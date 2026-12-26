@@ -7,7 +7,7 @@
 // Node 18: hat-sh CompressionStream polyfill BEFORE importing gifos-gif.js.
 //
 // Run:  node apps/smartcrop/build.mjs
-import { smartcropIcon, screenshotPng } from './icon.mjs';
+import { smartcropIcon } from './icon.mjs';
 import { createRequire } from 'node:module';
 import { createHash as sha256 } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
@@ -261,9 +261,8 @@ if (!files['COPYING-smartcrop.txt'].includes('Jonas Wagner')) {
   console.log('smartcrop.crop keeps the face —', c.x | 0, c.y | 0, (c.width | 0) + 'x' + (c.height | 0));
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: smartcropIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'smartcrop', 'smartcrop.gif');

@@ -1,11 +1,10 @@
 // Pack apps/the-house/ into site/apps/the-house/the-house.gif
-import { houseIcon, screenshotPng } from './icon.mjs';
+import { houseIcon } from './icon.mjs';
 import { creditsJson, CREDITS_PATH } from '../../scripts/app-credits.mjs';
 import { deflateRawSync } from 'node:zlib';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync, unlinkSync, rmdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, posix } from 'node:path';
-import { spawnSync } from 'node:child_process';
 
 {
   const Orig = globalThis.CompressionStream;
@@ -278,54 +277,8 @@ for (const [n, s] of Object.entries(files)) {
   }
 }
 
-function composeCover() {
-  // Mid-use first room: furniture + figure + the note on the desk. Vendor
-  // art is copied, not recompressed into the GIF (cover is store-only).
-  const convert = spawnSync('convert', ['-version'], { encoding: 'utf8' });
-  if (convert.status !== 0) return null;
-  const img = (n) => join(dir, 'vendor/images', n);
-  const tmpDir = join(dir, '.cover-tmp');
-  mkdirSync(tmpDir, { recursive: true });
-  const player = join(tmpDir, 'player.png');
-  const door = join(tmpDir, 'door.png');
-  const out = join(tmpDir, 'cover.png');
-  const cropPlayer = spawnSync('convert', [
-    img('room_player.png'), '-crop', '310x310+0+0', '+repage',
-    '-fuzz', '8%', '-transparent', 'black', player,
-  ], { encoding: 'utf8' });
-  if (cropPlayer.status !== 0) return null;
-  spawnSync('convert', [img('doors.png'), '-crop', '174x111+0+0', '+repage', door]);
-  const args = [
-    img('room.jpg'),
-    img('room_shelf.png'), '-geometry', '+103+46', '-composite',
-    img('room_bed.png'), '-geometry', '+311+20', '-composite',
-    img('room_aquarium.png'), '-geometry', '+177+183', '-composite',
-    img('room_chair.png'), '-geometry', '+555+200', '-composite',
-    img('room_desk.png'), '-geometry', '+658+280', '-composite',
-    img('room_note.png'), '-geometry', '+709+333', '-composite',
-    img('room_plant.png'), '-geometry', '+901+149', '-composite',
-    door, '-geometry', '+117+775', '-composite',
-    player, '-geometry', '+430+300', '-composite',
-    '-crop', '1000x600+80+40', '+repage',
-    '-resize', '1200x720!',
-    'png32:' + out,
-  ];
-  const r = spawnSync('convert', args, { encoding: 'utf8' });
-  let buf = null;
-  if (r.status === 0 && existsSync(out)) buf = readFileSync(out);
-  try {
-    unlinkSync(player);
-    unlinkSync(door);
-    if (existsSync(out)) unlinkSync(out);
-    rmdirSync(tmpDir);
-  } catch (e) {}
-  return buf && buf[0] === 0x89 ? buf : null;
-}
-
-let shot = composeCover();
-if (!shot) shot = screenshotPng();
-if (shot[0] !== 0x89) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
+if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
 
 const bytes = await gif.encode(files, { preview: houseIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'the-house', 'the-house.gif');
