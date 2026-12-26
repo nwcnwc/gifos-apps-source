@@ -18,7 +18,7 @@ app.js                     last run / prefs in gifos.db
 icon.mjs                   rack + traffic-spike icon and cover
 build.mjs                  packs the GIF
 vendor.mjs                 pin → bundle / three / tailwind / audio
-make-music.py              makes the in-game music
+make-music.py              makes the in-game music and the clicks
 vendor/three.min.js        three.js r128
 vendor/game.js             esbuild IIFE of the ESM graph
 vendor/tailwind.css        compiled utilities
@@ -56,4 +56,4 @@ Licensed under Creative Commons: By Attribution 4.0 License
 http://creativecommons.org/licenses/by/4.0/
 ```
 
-The in-game music is this port's own, made by `make-music.py`.
+The in-game music is this port's own, as are the clicks: `make-music.py` makes them.
