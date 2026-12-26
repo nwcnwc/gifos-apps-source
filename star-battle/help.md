@@ -1,6 +1,6 @@
 # Star Battle
 
-You fly a little yellow ship across a field of stars. Red saucers come in from the right. Rocks take two hits. Fuel leaks away one point a second — catch a falling bottle or the run is over.
+You fly a little yellow ship across a field of stars. Red ships come in from the right. Rocks take two hits. Fuel leaks away one point a second — catch a falling bottle or the run is over.
 
 Tap **Start**. On a phone held upright, tap **Start** on the gate first; the sky then turns so you fly toward the **top** of the screen.
 
@@ -23,7 +23,7 @@ Mouse does not fly the ship. Use the keys, or a finger.
 
 ## Scoring
 
-- Red ship **+5**. Rock **+10** (two hits). A friendly yellow ship **−10** — they look like you, do not shoot them.
+- Red ship **+5**. Rock **+10** (two hits). A friendly yellow ship, the one with a heart, **−10** — they look like you, do not shoot them.
 - Fuel starts at 15, max 30. It falls by 1 every second. A bottle is **+15**. Getting hit is **−15**.
 - Time and shot-count sit next to the score. When fuel hits 0 the run ends. Type a name and **Continue** to land on the local rank list.
 

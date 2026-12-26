@@ -24,7 +24,7 @@ boot.js                 localStorage stand-in, asset rewrite, scoreboard
 touch.js                left stick WASD, right FIRE
 net.js                  extra ships — presence, hit claims, the scoreboard
 wrap.js                 hangs the above on the original prototypes
-icon.mjs                firing-chick icon; cover composites the real sprites
+icon.mjs                the moving icon, from art/icon.json
 build.mjs               packs site/apps/star-battle/star-battle.gif
 ```
 
@@ -66,5 +66,5 @@ app that someone was handed is a distribution of that work.
 ## Sounds and pictures
 
 The three sounds are this port's own: `make-sounds.py` computes them from plain
-waves and noise. The pictures are the ones in the upstream repository, under
-its MIT licence; upstream names no separate source for them.
+waves and noise. The pictures and the icon are its own too:
+`art/draw.mjs` and `art/sky.py`. Upstream's sounds and pictures are not shipped.
