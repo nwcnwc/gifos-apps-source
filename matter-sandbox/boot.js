@@ -9,6 +9,7 @@
 
   var saveDb = null;
   var saveTimer = 0;
+  var touched = false;  // something was done to the pile since it was opened: only then is it written again
   var ownGrav = null;   // the gravity the owner picked; a friend's lasts for the meeting
   var ui = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -21,6 +22,8 @@
 
   function persistNow() {
     if (!saveDb || !root.MSPhysics) return;
+    if (root.MSPhysics.isDirty()) touched = true;
+    if (!touched) return;
     if (ui && !ui.isOwner()) return;   // a friend's pile is the owner's: nothing of it is kept here
     if (saveTimer) {
       clearTimeout(saveTimer);
@@ -87,7 +90,7 @@
       scene: scene,
       onAction: function (a) {
         if (a.op === 'grav') ownGrav = a.g;
-        persist();
+        if (a.op !== 'cursor' && a.op !== 'tool') { touched = true; persist(); }   // a moving hand changes nothing
         if (root.MSNet) root.MSNet.onAction(a);
       },
       onTick: function () {
@@ -97,6 +100,7 @@
     });
     root.MSUI = ui;
     ownGrav = root.MSPhysics.gravity();
+    if (scene) root.MSPhysics.markClean();
 
     // A timer armed on hide never runs — write now so close keeps the pile.
     root.addEventListener('pagehide', flushSave);
