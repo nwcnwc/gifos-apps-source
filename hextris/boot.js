@@ -72,7 +72,7 @@
   HT.packStacks = packStacks;
 
   // My whole game for my own reload: hexagon, stacks, falling blocks, and where the wave generator was.
-  var HEX = ['position', 'angle', 'targetAngle', 'ct', 'lastCombo', 'lastColorScored', 'comboTime', 'playThrough'];
+  var HEX = ['position', 'angle', 'targetAngle', 'ct', 'lastCombo', 'comboMultiplier', 'lastColorScored', 'comboTime', 'playThrough'];
   var WAVE = ['lastGen', 'last', 'nextGen', 'ct', 'difficulty', 'dt', 'prevTimeScored'];
   var GEN = ['randomGeneration', 'circleGeneration', 'halfCircleGeneration', 'crosswiseGeneration', 'spiralGeneration', 'doubleGeneration'];
   var BLOCK = ['fallingLane', 'attachedLane', 'color', 'iter', 'angle', 'targetAngle', 'initializing', 'ict', 'settled'];
@@ -84,7 +84,7 @@
     var stays = function (b) { return !b.deleted; };
     var falls = function (b) { return !b.deleted && !b.removed; };
     return {
-      score: root.score, hex: pick(MainHex, HEX, {}), wave: pick(waveone, WAVE, {}),
+      score: root.score, comboTime: settings.comboTime, hex: pick(MainHex, HEX, {}), wave: pick(waveone, WAVE, {}),
       gen: GEN.filter(function (g) { return waveone.currentFunction === waveone[g]; })[0],
       lanes: MainHex.blocks.map(function (l) { return l.filter(stays).map(packBlock); }),
       falling: root.blocks.filter(falls).map(packBlock)
@@ -92,6 +92,7 @@
   };
   HT.load = function (k) {
     root.score = k.score;
+    settings.comboTime = k.comboTime;
     pick(k.hex, HEX, MainHex);
     pick(k.wave, WAVE, waveone);
     waveone.currentFunction = waveone[k.gen] || waveone.randomGeneration;
