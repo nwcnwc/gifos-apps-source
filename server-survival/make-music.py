@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make this port's own in-game music: python3 make-music.py
+"""Make this port's own music and clicks: python3 make-music.py
 
-Needs Python 3 and ffmpeg. Writes vendor/assets/sounds/game-background.mp3,
-a calm 105 second loop: 44 bars at 100 beats a minute, built from sine-like
+Needs Python 3 and ffmpeg. Writes into vendor/assets/sounds/ three soft
+0.1 second clicks and game-background.mp3, a calm 105 second loop: 44 bars at 100 beats a minute, built from sine-like
 waves and seeded noise. Notes that ring past the end wrap to the start, so
 the loop has no seam.
 """
@@ -84,6 +84,35 @@ def put(sound, at, gain, pan=0.0):
         right[j] += v * gr
 
 
+# file: (pitch in Hz, share of noise, how fast it dies, RMS level before packing;
+# the packed files come out near .033, .016 and .011)
+CLICKS = {
+    'click-10': (2600, 0.5, 70, 0.0389),
+    'click-5': (1500, 0.15, 60, 0.0171),
+    'click-9': (950, 0.3, 80, 0.0121),
+}
+
+
+def clicks(folder, tmp):
+    for name, (pitch, grit, speed, rms) in CLICKS.items():
+        rng = random.Random(name)
+        data = []
+        for i in range(int(0.1 * RATE)):
+            t = i / RATE
+            v = (1 - grit) * math.sin(TAU * pitch * t) + grit * rng.uniform(-1, 1)
+            data.append(v * min(1.0, t / 0.002, (0.1 - t) / 0.01) * math.exp(-speed * t))
+        scale = rms / math.sqrt(sum(v * v for v in data) / len(data))
+        path = os.path.join(tmp, name + '.wav')
+        with wave.open(path, 'wb') as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes(array.array('h', (int(v * scale * 32767) for v in data)).tobytes())
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map_metadata', '-1',
+                        '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libmp3lame',
+                        '-b:a', '128k', os.path.join(folder, name + '.mp3')], check=True)
+
+
 def main():
     rng = random.Random('server-survival')
     kick = drum('kick', rng)
@@ -121,6 +150,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, 'vendor', 'assets', 'sounds', 'game-background.mp3')
     with tempfile.TemporaryDirectory() as tmp:
+        clicks(os.path.dirname(out), tmp)
         path = os.path.join(tmp, 'music.wav')
         with wave.open(path, 'wb') as w:
             w.setnchannels(2)

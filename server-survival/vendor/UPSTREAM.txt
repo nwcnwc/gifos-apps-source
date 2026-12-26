@@ -13,7 +13,7 @@ Conversion:
     (tailwindcss 3.4.17 scanning the game markup + bundle).
   - Soundtrack packed as assets/sounds/*.mp3 (menu 7.4 MB, game 4.1 MB,
     plus click SFX). Paths match upstream so new Audio(...) still works.
-  - game-background.mp3 is our own piece (make-music.py). menu.mp3 is
+  - game-background.mp3 and the clicks are our own (make-music.py). menu.mp3 is
     "Bit Shift" by Kevin MacLeod, CC BY 4.0 (credit in help.md).
 
 Do not edit vendor/game.js / three.min.js / tailwind.css to "improve"
