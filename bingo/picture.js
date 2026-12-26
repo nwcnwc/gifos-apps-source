@@ -1,0 +1,2 @@
+// A card with the called numbers daubed.
+module.exports = async (frame, page, ui) => { await ui.press(/this device/); for (let i = 0; i < 22; i++) { await frame.click('#callBtn'); await ui.wait(160); } const called = (await frame.locator('#calledStrip').innerText()).match(/\d+/g) || []; const c = frame.locator('#bingoCard .cell'); for (let i = 0; i < 25; i++) if (called.includes((await c.nth(i).innerText()).trim())) await c.nth(i).click(); await ui.wait(400); };

@@ -175,26 +175,48 @@
     m[BG.key(2, 2)] = true;
     return m;
   }
+  // The solo game under way is kept in the file until it ends or is left.
+  var keptSolo = null;
+  function saveSolo() {
+    if (!cardDb) return;
+    if (!localPlay || localPlay.ended) { cardDb.delete('solo').catch(function () {}); return; }
+    cardDb.put({ id: 'solo', seed: localPlay.seed, called: localPlay.called, marked: BG.markedList(localPlay.marked) }).catch(function () {});
+  }
+  function leaveLocal() {
+    localPlay = null;
+    saveSolo();
+    show('home');
+    setChip('', 'Ready');
+  }
   function startLocal() {
-    var seed = freshSeed();
+    var kept = keptSolo;
+    var seed = kept ? kept.seed : freshSeed();
+    keptSolo = null;
+    $('soloBtn').textContent = 'Play on this device';
     localPlay = {
       seed: seed,
       bag: BG.bag(seed),
       card: BG.card(seed, 'local'),
-      called: [],
+      called: (kept && kept.called) || [],
       marked: emptyMarks(),
       auto: false,
       ended: false,
       bingo: null
     };
+    if (kept) (kept.marked || []).forEach(function (k) { localPlay.marked[k] = true; });
     mp.on = false;
     lastStamp = null;
     lastCallShown = null;
-    snapReveal(0);
+    snapReveal(localPlay.called.length);
     stopAuto();
     openPlay();
   }
   $('soloBtn').onclick = startLocal;
+  if (cardDb) cardDb.get('solo').then(function (row) {
+    if (!row || !row.seed || localPlay) return;
+    keptSolo = row;
+    $('soloBtn').textContent = 'Continue your game';
+  }).catch(function () {});
 
   function stopAuto() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; }
@@ -216,11 +238,13 @@
       if (localPlay.ended) return;
       if (localPlay.called.length >= localPlay.bag.length) {
         localPlay.ended = true;
+        saveSolo();
         renderPlay();
         return;
       }
       n = localPlay.bag[localPlay.called.length];
       localPlay.called = localPlay.called.concat([n]);
+      saveSolo();
       renderPlay(); // paints nothing new — the reveal pump speaks first
       return;
     }
@@ -314,6 +338,7 @@
         localPlay.marked[k] = true;
         lastStamp = k;
       }
+      saveSolo();
       renderPlay();
       return;
     }
@@ -325,7 +350,7 @@
       mp.marked[k] = true;
       lastStamp = k;
     }
-    putCard();
+    putMe({ marked: BG.markedList(mp.marked) }); // my own row brings them back after a reload
     renderPlay();
   }
 
@@ -348,6 +373,7 @@
     if (localPlay) {
       localPlay.ended = true;
       localPlay.bingo = { id: 'local', name: 'You', pattern: win };
+      saveSolo();
       stopAuto();
       renderPlay();
       return;
@@ -358,15 +384,6 @@
       pattern: win.kind,
       marked: BG.markedList(marked)
     });
-  }
-
-  function putCard() {
-    if (!cardDb || !mp.on) return;
-    cardDb.put({
-      id: 'me',
-      round: (mp.adopted && mp.adopted.round) || 0,
-      marked: BG.markedList(mp.marked)
-    }).catch(function () {});
   }
 
   // ---- multiplayer ----
@@ -553,9 +570,16 @@
       setChip('', 'Needs newer GifOS');
       return;
     }
+    if (mp.on || mp.entering) return; // GifOS joins by itself and the button joins too: once is enough
+    mp.entering = true;
     readRoom().then(function () {
       if (!mp.id) return;
+      // My own row from before a reload: it holds my daubs of the game under way.
+      return roomDb.get(mp.id).catch(function () {}).then(function (k) { mp.kept = k || null; });
+    }).then(function () {
+      if (!mp.id) return;
       mp.on = true;
+      mp.entering = false;
       mp.row = null;
       mp.adopted = null;
       mp.marked = emptyMarks();
@@ -566,13 +590,14 @@
       stopAuto();
       show('lobby');
       setChip('ready', 'A room');
+      // First my empty row, then the others': the game I find there is taken up on top of it.
+      putMe({ phase: 'lobby', round: 0, seed: null, called: [], bingo: false, pattern: null, marked: null });
       if (!mp.sub) {
         mp.sub = true;
         roomDb.subscribe(function (items) { _items = items || []; mpRefresh(); });
       }
-      putMe({ phase: 'lobby', round: 0, seed: null, called: [], bingo: false, pattern: null, marked: null });
       mpRefresh();
-    }).catch(function () {});
+    }).catch(function () {}).then(function () { mp.entering = false; });
   }
   function mpLeave() {
     mp.on = false;
@@ -587,7 +612,7 @@
     stopAuto();
     snapReveal(0); // silence any half-spoken call on the way out
     if (mp.on) mpLeave();
-    else { localPlay = null; show('home'); setChip('', 'Ready'); }
+    else leaveLocal();
   };
 
   $('dealBtn').onclick = function () {
@@ -606,7 +631,6 @@
     lastStamp = null;
     lastCallShown = null;
     stopAuto();
-    putCard();
     putMe({
       round: round,
       seed: seed,
@@ -628,6 +652,8 @@
     var ad = adoptedRound(people);
     if (ad && (!mp.adopted || mp.adopted.round !== ad.round || mp.adopted.seed !== ad.seed)) {
       mp.marked = emptyMarks();
+      if (mp.kept && mp.kept.seed === ad.seed) (mp.kept.marked || []).forEach(function (k) { mp.marked[k] = true; });
+      mp.kept = null;
       mp.auto = false;
       lastStamp = null;
       lastCallShown = null;
@@ -641,10 +667,9 @@
           phase: ad.phase || 'play',
           bingo: false,
           pattern: null,
-          marked: null
+          marked: BG.markedList(mp.marked)
         });
       }
-      putCard();
     }
     if (ad && mp.row && ad.round === mp.row.round) {
       var extra = {};
@@ -897,7 +922,7 @@
       if (view === 'play') {
         stopAuto();
         if (mp.on) { show('lobby'); mpRefresh(); }
-        else { localPlay = null; snapReveal(0); show('home'); setChip('', 'Ready'); }
+        else { snapReveal(0); leaveLocal(); }
         return true;
       }
       if (view === 'lobby') {

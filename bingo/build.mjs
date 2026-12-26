@@ -5,7 +5,7 @@
 // scripts. Offline and deterministic.
 //
 // Run:  node apps/bingo/build.mjs
-import { bingoIcon, screenshotPng } from './icon.mjs';
+import { bingoIcon } from './icon.mjs';
 import { creditsJson, CREDITS_PATH } from '../../scripts/app-credits.mjs';
 import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -106,8 +106,8 @@ const packed = files['app.js'] + files['deal.js'] + html;
 if (/socket\.io|express\(|require\(["']mongodb|createServer|WebSocket|paper\.js|mongoose/i.test(packed)) {
   throw new Error('Node / Mongo hall must not ship — the server was ripped out');
 }
-if (!files['app.js'].includes('putMe') || !files['app.js'].includes('putCard')) {
-  throw new Error('app.js must write the private card and the player\'s own room row');
+if (!files['app.js'].includes('putMe') || !files['app.js'].includes('saveSolo')) {
+  throw new Error('app.js must save the solo round and write the player\'s own room row');
 }
 if (!files['app.js'].includes("gifos.db('card')") || !files['app.js'].includes("gifos.db('room')")) {
   throw new Error('app.js must use private card and read-write room');
@@ -199,9 +199,8 @@ for (const [n, s] of Object.entries(files)) {
   if (ctx.result !== 'N 42') throw new Error('deal self-test returned ' + ctx.result);
 }
 
-const shot = screenshotPng();
+const shot = readFileSync(join(dir, 'screenshot.png'));   // taken from the running app, see screenshot.json
 if (shot[0] !== 0x89 || shot[1] !== 0x50) throw new Error('screenshot is not a PNG');
-writeFileSync(join(dir, 'screenshot.png'), shot);
 
 const bytes = await gif.encode(files, { preview: bingoIcon(), accent: manifest.accent });
 const out = join(dir, '..', '..', 'gifos-app', 'apps', 'bingo', 'bingo.gif');
@@ -209,5 +208,5 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);
 console.log('wrote site/apps/bingo/bingo.gif —', (bytes.length / 1024).toFixed(0), 'KB, from',
             Object.keys(files).length, 'files (Node hall ripped out, no network)');
-console.log('wrote apps/bingo/screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
+console.log('kept screenshot.png —', (shot.length / 1024).toFixed(0), 'KB');
 console.log('catalog is owned elsewhere — do not run build-app-catalog.mjs from this tree');
