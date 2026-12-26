@@ -38,24 +38,23 @@ Invite would mean sharing 16 MB of RAM live. Not this version.
 
 ## Disk
 
-`vendor/freedos722.img` is made by `make-floppy.py` from the FreeDOS Ripcord
-720K floppy at `https://i.copy.sh/freedos722.img` (the one copy.sh/v86 boots
-for `?profile=freedos`). It keeps FreeDOS and free tools, and erases the rest.
-No Windows, no macOS.
+`vendor/freedos722.img` is made by `make-floppy.py`. Every program on it is
+copied byte for byte from a release package whose source is published for the
+same version. No Windows, no macOS.
 
-| file | what | licence | source |
-|---|---|---|---|
-| `KERNEL.SYS` | FreeDOS kernel, build 2040 | GPL 2 or later | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/kernel/2040/ke2040s.zip |
-| `COMMAND.COM` | FreeCOM 0.82 pl3 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/command/0.82pl3/com082pl3.zip |
-| `FDOS\HIMEM.EXE` | FreeDOS HIMEM 2.07 | GPL | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/himem/old/himem-old/himem-31aug2004.zip |
-| `FDOS\ATTRIB.COM` | FreeDOS Attrib 2.0 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/attrib/attrib20.zip |
-| `FDOS\EDIT.EXE` | FreeDOS Edit 0.6 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/edit/0.6/edit06.zip |
-| `FDOS\XCOPY.EXE` | FreeDOS XCopy | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/xcopy/ |
-| `DEBUG.COM` | Debug 0.98 by Paul Vojta | MIT | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/debug/vojta/0.98/debug098.zip |
-| `NASM.EXE` | NASM 0.98.39 | LGPL 2.1 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/devel/asm/nasm/0.98.39/nasm-0.98.39.zip |
-| `VIM.EXE` | Vim 7.0 | Vim licence (charityware) | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/edit/vim/7.0/vim70src.zip |
-| `CONFIG.SYS`, `README` | the disk's own settings and notes | part of the boot disk | |
-| `AUTOEXEC.BAT`, `HELLO.ASM`, `HELLO.COM` | written for this port | same as the port | |
+| file | what | licence | binary package | source package | sha256 of the file |
+|---|---|---|---|---|---|
+| boot sector | `boot/boot.asm` of the kernel, `nasm -dISFAT12`, with the NASM below; 720K geometry | GPL 2 or later | assembled from source | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/kernel/2040/ke2040s.zip | `d03980d13b55922065b3ec5eeab71677f9c894389e033c4ce50588a7b2c50e1f` (the 512 bytes) |
+| `KERNEL.SYS` | FreeDOS kernel 2040 (386, FAT32) | GPL 2 or later | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/kernel/2040/ke2040_386f32.zip | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/kernel/2040/ke2040s.zip | `2d2816d1a3252d91807dc92bf560a7c63106a2ca07fe63425724a983bf1666f8` |
+| `COMMAND.COM` | FreeCOM 0.82 pl3 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/command/0.82pl3/com082pl3.zip | same package (`freecom.zip` inside) | `c2f21ce5b394cfa9a65ec464d8459ecc16f071ef99c3bed8eeb0eeddd2e84ffa` |
+| `FDOS\ATTRIB.COM` | Attrib 2.0 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/attrib/attrib20.zip | same package | `8c15299f59054cdc9b5d4f69c4e3827d328f2b0fb5f1004fbabf766edb9ded4a` |
+| `FDOS\EDIT.EXE` | FreeDOS Edit 0.6 | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/edit/0.6/edit06.zip | same package (C files beside `edit.exe`) | `bfa428be5a3820e85169f9a1ae3a2216d689f615a814cfc028e7bcce1acf7e91` |
+| `FDOS\XCOPY.EXE` | XCopy 1.8b | GPL 2 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/xcopy/1.8/xcopy18b.zip | same package | `d77ea853a49f4944c2d50f1822a185380aa6ade28a823f3b53265ad39051d7c3` |
+| `NASM.EXE` | NASM 0.98.39 | LGPL 2.1 | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/devel/asm/nasm/0.98.39/nsm09839.zip | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/devel/asm/nasm/0.98.39/nasm-0.98.39.zip | `e3a7287c2734319112b650ccf0dc375be624cddfc16dd373af3aa83e5f422f4b` |
+| `DEBUG.COM` | Debug 0.98 by Paul Vojta | MIT | https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/dos/debug/vojta/0.98/debug098.zip | same package | `e9df4ad8aacc8070f20a2318dcaaf1bcf90a503416267e8f266a0de994b99233` |
+
+`CONFIG.SYS`, `README`, `AUTOEXEC.BAT`, `HELLO.ASM` and `HELLO.COM` are text or
+a few bytes written for this port (`CONFIG.SYS` loads no memory manager).
 
 ## Building
 
@@ -71,6 +70,6 @@ node apps/v86/build.mjs   # -> site/apps/v86/v86.gif
   (`COPYING-v86-qemu-floppy.txt`)
 - SeaBIOS / VGA BIOS: LGPL-3 (`COPYING-seabios.txt` + `COPYING-gpl-3.0.txt`)
 - Floppy: FreeDOS parts GPL (`COPYING-freedos.txt`), NASM (`COPYING-nasm.txt`),
-  Vim (`COPYING-vim.txt`), Debug (`COPYING-debug.txt`); list above
+  Debug (`COPYING-debug.txt`); list above
 
 Those files ride **inside the GIF**.
