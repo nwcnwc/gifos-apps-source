@@ -108,6 +108,22 @@
       origSetup.call(this);
       if (root.Boot && Boot.showOut) Boot.showOut(false);
       if (root.Boot && Boot.prefs.mute) this.mute();
+      var back = root.__starBack;
+      root.__starBack = null;
+      if (back) {
+        var d = this.game.data, m = back.mine;
+        d.score = m.score | 0; d.fuel = m.fuel | 0; d.time = m.time | 0; d.shoot = m.shoot | 0;
+        if (this.player) { this.player.x = m.x; this.player.y = m.y; }
+        if (back.world && !isGuest()) {
+          Net.importWorld(this, back.world, true);
+          // his own again, not a guest's copy; new ones are numbered on from here
+          [this.enemys.arr, this.friends.arr, this.fuels.arr, this.enemyBullets].forEach(function (arr) {
+            arr.forEach(function (el) { el._remote = false; if (el._eid >= nextEid) nextEid = el._eid + 1; });
+          });
+        }
+        this.updateTime(); this.updateFuel(); this.updateScore();
+        document.getElementById('shoot').innerHTML = numberFormat(d.shoot);
+      }
       if (root.Net) {
         Net.setPlaying(true);
         if (isGuest()) Net.importWorld(this);

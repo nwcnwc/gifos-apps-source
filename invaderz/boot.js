@@ -96,6 +96,11 @@
         root.Net.onRoster(paintRoster);
         paintRoster(root.Net.roster());
       }
+      var back = room.back;
+      if (back && back.world && !back.world.over && (back.world.pop || []).length) {
+        if (G.sim) G.importWorld(back.world, true);
+        if (back.mine) G.kills = back.mine.kills;
+      }
       G.start();
     }).catch(function () { G.start(); });
   }

@@ -84,18 +84,34 @@
     }, function () {});
   }
 
+  // A reload in the middle of a game: my own row and the shared one still say where I was. Read before anything is written.
+  // Left longer ago than BACK_MS it was no reload.
+  var BACK_MS = 120000;
+  function lookBack() {
+    if (!me.id) return null;
+    var get = function (n, id) { return db(n).get(id).catch(function () { return null; }); };
+    return Promise.all([get('players', me.id), get('world', 'world')]).then(function (r) {
+      var fresh = function (x) { return x && now() - x.t < BACK_MS ? x : null; };
+      var mine = fresh(r[0]), n = 0;
+      // the host has already counted the claims up to here
+      if (mine) (mine.claims || []).concat(mine.hits || []).forEach(function (c) { if (c && c.n > n) n = c.n; });
+      if (n > seq) seq = n;
+      return { mine: mine, world: fresh(r[1]) };
+    });
+  }
+
   function init() {
     api = root.gifos;
     if (!api || !api.db) return Promise.resolve({ owner: true, others: 0 });
     if (!PEOPLE) return Promise.resolve({ owner: true, others: 0 });
-    return readRoom().then(function () {
+    return readRoom().then(lookBack).then(function (back) {
       if (!me.id) return { owner: owner, others: 0 };
       var settled = false;
       return new Promise(function (resolve) {
         var done = function () {
           if (settled) return;
           settled = true;
-          resolve({ owner: owner, others: countOthers() });
+          resolve({ owner: owner, others: countOthers(), back: back });
         };
         setTimeout(done, 2500);
         db('players').subscribe(function (list) {
@@ -233,6 +249,8 @@
     db('world').put(snap).catch(function () {});
   }
 
+  var lastBeat = '';
+
   function tick() {
     if (!api || !me.id || !PEOPLE) return;
     var G = root.InvaderZ;
@@ -240,8 +258,11 @@
     // Write only while the cannon acts (golden: no idle keep-alive).
     var moving = !!(player.isMovingLeft || player.isMovingRight || player.isShooting);
     if (moving) publish(false);
-    // Host publishes while acting; also once when over flips (sig dedupes).
-    if (owner && G.sim && (moving || G.over)) publishWorld(false);
+    // Host publishes while acting; standing still, only when something happened: a kill, one through, a new generation.
+    if (!owner || !G.sim) return;
+    var beat = G.beat();
+    if (beat !== lastBeat) { lastBeat = beat; publishWorld(true); }
+    else if (moving || G.over) publishWorld(false);
   }
 
   function drawCannons(ctx) {
