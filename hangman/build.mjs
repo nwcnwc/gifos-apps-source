@@ -104,6 +104,7 @@ const files = {
   'manifest.json': JSON.stringify(manifest),
   'index.html': read('index.html'),
   'style.css': read('style.css'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-hangman.txt': read('vendor/COPYING-hangman.txt'),
 };

@@ -78,6 +78,7 @@
       firstClickSafe: !seed,
       onChange: function (snap) {
         window.MineNet.publish(snap, !!snap.result);
+        if (raceMode && (snap.opened || snap.flagged || snap.result)) window.GifosRound.keep(String(appliedAt), game.keep());   // for my own reload
       }
     });
     window.game = game;
@@ -121,6 +122,12 @@
     applyCfg(rec);
     startGame({ seed: rec.seed });
     if (raceEl) raceEl.hidden = false;
+    // after a reload: my board as I left it, if this is still the same race and I have not begun again
+    var mine = game;
+    window.GifosRound.take(String(rec.at)).then(function (k) {
+      var s = mine.snapshot();
+      if (k && game === mine && !s.opened && !s.flagged && !s.result) { mine.restore(k); window.MineNet.publish(mine.snapshot(), true); }
+    });
   }
 
   function fmtTime(t) {

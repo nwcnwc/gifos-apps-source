@@ -393,6 +393,30 @@
     };
   };
 
+  // My board on this deal: which fields are open or flagged, and the clock. The deal itself comes from the seed.
+  Game.prototype.keep = function () {
+    var cells = document.getElementsByClassName('cell'), s = this.snapshot(), open = [], flags = [], i;
+    for (i = 0; i < cells.length; i++) { if (cells[i].isFlagged) flags.push(i); else if (!cells[i].isMasked) open.push(i); }
+    return { open: open, flags: flags, moves: s.moves, time: s.time, result: s.result };
+  };
+
+  Game.prototype.restore = function (k) {
+    var cells = document.getElementsByClassName('cell'), that = this;
+    k.flags.forEach(function (i) {
+      var c = cells[i]; if (!c) return;
+      c.setAttribute('aria-label', 'Flagged as potential bomb');
+      if (c.childNodes[0]) c.childNodes[0].remove();
+      c.appendChild(that.emojiset[2].cloneNode());
+      c.isFlagged = true;
+    });
+    k.open.forEach(function (i) { if (cells[i]) cells[i].reveal(k.result === 'won'); });
+    this.moves = k.moves - 1; this.moveIt();
+    this.updateBombsLeft();
+    if (k.open.length) { this.startTimer(); this.startTime = Date.now() - k.time * 1000; }
+    if (k.result) { this.result = k.result; this.showMessage(); }
+    this.emit();
+  };
+
   Game.prototype.emit = function () {
     if (this.onChange) {
       try { this.onChange(this.snapshot()); } catch (e) {}

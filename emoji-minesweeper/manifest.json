@@ -3,7 +3,7 @@
   "appId": "emoji-minesweeper",
   "name": "Emoji Minesweeper",
   "shortName": "Minesweeper",
-  "version": "1.2",
+  "version": "1.3.0",
   "minBuild": 5861,
   "description": "Minesweeper with emoji. Play alone, or race a friend on the same board.",
   "entry": "index.html",
@@ -17,6 +17,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "prefs": {
       "visibility": "private"
     },

@@ -65,6 +65,7 @@ const files = {
   'index.html': read('index.html'),
   'style.css': read('style.css'),
   'words.js': wordsJs,
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'COPYING-word-master.txt': read('vendor/COPYING-word-master.txt'),
   'COPYING-word-lists.txt': read('vendor/COPYING-word-lists.txt'),

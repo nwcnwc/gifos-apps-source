@@ -113,6 +113,7 @@ const files = {
   'nonogram.js': read('vendor/nonogram.js'),
   'puzzles.js': read('puzzles.js'),
   'mp.js': read('mp.js'),
+  'round.js': read('../shared/round.js'),
   'app.js': read('app.js'),
   'help.md': helpMd,
   'COPYING-nonogram.txt': read('vendor/COPYING-nonogram.txt'),
