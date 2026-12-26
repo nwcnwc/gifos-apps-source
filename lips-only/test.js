@@ -79,7 +79,7 @@ const lips = (p) => p.toLowerCase().replace(/[^a-z]/g, '').replace(/[pbm]/g, 'p'
 {
   const fs = require('fs'), path = require('path'), word = { en: /password/, de: /Passwort/, es: /contrase/, ru: /пароль/, 'zh-Hans': /密码/ };
   const cat = (l) => JSON.parse(fs.readFileSync(path.join(__dirname, 'i18n', l + '.json'), 'utf8'));
-  ok(Object.keys(word).every((l) => word[l].test(cat(l)['faces.how']) && /No blur/.test(cat(l)['faces.how']) && /No blur/.test(cat(l)['ready.close']) && /No blur/.test(cat(l)['late.next'])), 'password, camera and No blur are named in all five languages: first screen, speaker, late joiner');
+  ok(Object.keys(word).every((l) => word[l].test(cat(l)['faces.how']) && /No blur/.test(cat(l)['faces.how']) && /No blur/.test(cat(l)['ready.cam']) && cat(l)['ready.mouth'].length > 5 && /No blur/.test(cat(l)['late.next'])), 'password, camera and No blur are named in all five languages: first screen, speaker, late joiner');
   ok(/data-i18n="faces\.how"/.test(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').split('id="startBtn"')[0]) && /password/.test(fs.readFileSync(path.join(__dirname, 'help.md'), 'utf8')), 'and stand above Start, and in the help');
 }
 
@@ -113,7 +113,7 @@ const lips = (p) => p.toLowerCase().replace(/[^a-z]/g, '').replace(/[pbm]/g, 'p'
   ok(F('=').gain.b === 2 && F('=').laugh.length === 0 && F('no such').laugh.length === 0, 'the right answer cannot be crowned, nor one nobody typed');
   r = F('olive juice', ['a']);
   ok(r.gain.a === undefined && r.gain.c === 1, 'an answer its player objected to is struck', r);
-  ok(LO.lapsFor(3, { laps: 0 }) === 2 && LO.lapsFor(4, { laps: 0 }) === 2 && LO.lapsFor(5, { laps: 0 }) === 1 && LO.lapsFor(8, { laps: 2 }) === 2 && LO.lapsFor(3, { laps: 1 }) === 1, 'three or four players speak twice, more speak once, unless the table chose');
+  ok(LO.lapsFor(3, { laps: 0 }) === 1 && LO.lapsFor(4, { laps: 0 }) === 1 && LO.lapsFor(5, { laps: 0 }) === 1 && LO.lapsFor(8, { laps: 2 }) === 2 && LO.lapsFor(3, { laps: 1 }) === 1, 'everybody speaks once, unless the table chose twice');
   const n = [0, 0, 0, 0]; for (let i = 0; i < 2000; i++) n[LO.target('nonce' + i, 'pub')]++;
   ok(n.every((x) => x > 400 && x < 600), 'the draw picks each of the four cards about equally often', n);
   const m = {}; for (let i = 0; i < 400; i++) m[LO.targetOf('nonce' + i, 'pub', { free: true, skip: [0, 1, 2] })] = 1;
@@ -170,7 +170,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   sim.bots.go = false; sim.bots.at = { b: 12000, c: 9000, d: 6000, a: 11000 }; sim.bots.read = { d: 'wrong' };
   sim.p('c').send({ t: 'start' });
   sim.until(() => sim.board('a').phase === 'ready');
-  ok(sim.board('a').laps === 2, 'four players: everyone speaks twice');
+  ok(sim.board('a').laps === 1, 'four players: everyone speaks once');
   sim.p('b').send({ t: 'end' }); sim.until(() => sim.board('a').phase === 'over');
   sim.p('b').send({ t: 'laps', v: 1 }); sim.p('c').send({ t: 'start' });
   ok(sim.until(() => sim.board('a').phase === 'ready' && sim.board('a').gid === 2 && sim.board('a').turn.commits && Object.keys(sim.board('a').turn.seeds).length === 3), 'the deal: four commitments first, then every reader adds randomness');
@@ -484,6 +484,7 @@ const wireText = (sim, from, to) => sim.wire.slice(from || 0, to).map((w) => w.r
   ok(sim.board('a').used.length === cap && sim.board('a').used[cap - 1] === 23, 'a device tells the table which sets it has played tonight; the latest count, and five sets of a level always stay', sim.board('a').used);
   sim.p('b').send({ t: 'seen', ids: [-1, 1e9, 'x', 2.5, 99, 500, 1000 + LO.free().length] }); sim.step(600);
   ok(sim.board('a').used.length === cap + 1 && sim.board('a').used.indexOf(99) >= 0, 'nonsense in that list is ignored');
+  sim.p('a').send({ t: 'laps', v: 2 }); sim.step(400);
   sim.p('a').send({ t: 'start' });
   sim.until(() => sim.board('a').phase === 'read');
   const s1 = sim.board('a').turn.cur.set, told = sim.board('a').told.slice();

@@ -21,7 +21,7 @@
   LO.TEXT_MAX = 40;          // letters in a typed answer
   LO.FREE_ID = 1000;         // free phrases are listed among the used ones from this number on
   LO.PASSES = 3;             // the speaker may say it this many times
-  LO.READY_MS = 30000;       // the speaker steps up, mutes and comes close
+  LO.READY_MS = 20000;       // the speaker checks that the mouth is in the picture, and mutes
   LO.READ_MS = 5000;         // readers look at the four cards before the lips move: at least this, longer for long ones
   LO.READ_MAX_MS = 7000;
   LO.MOUTH_MS = 15000;       // the speaker mouths the phrase
@@ -62,7 +62,7 @@
   LO.level = function (k, no, left) { return k === 0 ? 1 : k === 1 ? (no * 2 <= no - 1 + left ? 2 : 3) : k === 2 ? 4 : 0; };
   // The name of one deal: the four commitments together. A reader's randomness names it.
   LO.dealId = function (commits) { return U.hashId.apply(null, ['lips-only deal v1'].concat(commits)); };
-  LO.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : (n <= 4 ? 2 : 1); };
+  LO.lapsFor = function (n, cfg) { return cfg && (cfg.laps === 1 || cfg.laps === 2) ? cfg.laps : 1; };      // (four people, one turn each: ten minutes)
 
   // ---------------------------------------------------------------- typed answers ----
   // Case, punctuation, a/an/the, small numbers in digits, spacing and a slip of the finger do not matter. A letter

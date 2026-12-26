@@ -46,6 +46,7 @@
     if (b.phase === 'lobby') { show('lobby'); renderLobby(); }
     else if (b.phase === 'over') { show('over'); renderOver(); }
     else { show('turn'); renderTurn(); }
+    UI.top(ph, [$('lobby'), $('turn'), $('over')]);
     bar(); strip();
     if (paintSeat) paintSeat();
     audit();
@@ -90,7 +91,7 @@
       var s = clockOn() ? Math.ceil(party.msLeft() / 1000) : 0;
       html('stripTop', '<b>' + esc(mem.top || mem.now) + '</b>' + (s > 0 && b.phase !== 'show' ? '<i aria-label="' + esc(T('party.secondsLeft', { n: s })) + '">' + s + '</i>' : ''));
     }
-    UI.strip({ who: mem.who || $('barTitle').textContent, todo: mem.todo || mem.now, choice: mem.choice || [], msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0 });
+    UI.strip({ who: mem.who || $('barTitle').textContent, todo: mem.todo || mem.now, choice: mem.choice || [], msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0, open: false });      // (the faces are here: nothing asks to leave them)
   }
   function resetStrip(who) { mem.who = who || ''; mem.todo = ''; mem.top = ''; mem.choice = null; mem.say = false; }
   function sitChoice() { return !view.seated && !view.seating ? [{ label: T('party.sit'), onTap: function () { party.sit(); } }] : null; }
@@ -128,6 +129,7 @@
     return '<span class="pips" aria-label="' + esc(T('pass.count', { n: n, of: of })) + '">' + s + '</span>';
   }
   function names(ids) { return ids.map(name).join(', '); }
+  function facesHidden() { return document.documentElement.hasAttribute('data-compact') && !UI.isStrip() && Math.min(window.innerWidth, window.innerHeight) < 500; }
   function renderTurn() {
     var t = b.turn, cur = t.cur, sp = t.speaker, mine = sp === me, who = name(sp);
     var dealt = b.players.indexOf(me) >= 0 && view.seated, late = !mine && !dealt;
@@ -143,11 +145,11 @@
       if (mine) {
         var dealOk = t.commits && readers.length && readers.every(function (id) { return t.seeds[id]; });
         stage = '<div class="title-card ready"><small>' + esc(T('ready.yours')) + '</small><ol class="steps">' +
-          '<li><span class="ico i-stage" aria-hidden="true"></span>' + esc(T('ready.stage')) + '</li>' +
-          '<li><span class="ico i-close" aria-hidden="true"></span>' + esc(T('ready.close')) + '</li>' +
+          '<li><span class="ico i-cam" aria-hidden="true"></span>' + esc(T('ready.cam')) + '</li>' +
+          '<li><span class="ico i-close" aria-hidden="true"></span>' + esc(T('ready.mouth')) + '</li>' +
           '<li><span class="ico i-mute" aria-hidden="true"></span>' + esc(T('ready.mute')) + '</li></ol>' +
           '<button class="big" id="goBtn" type="button"' + (dealOk ? '' : ' disabled') + '>' + esc(T(dealOk ? 'ready.go' : 'ready.dealing')) + '</button>' +
-          '<p class="fine">' + esc(T('ready.noStage')) + '</p><button class="link" id="passBtn" type="button">' + esc(T('ready.skip')) + '</button></div>';
+          (facesHidden() ? '<p class="fine">' + esc(T('faces.fullMine')) + '</p>' : '') + '<button class="link" id="passBtn" type="button">' + esc(T('ready.skip')) + '</button></div>';
         now = T('now.readyMine');
         mem.todo = T('strip.readyMine');
         mem.choice = (dealOk ? [{ label: T('ready.go'), onTap: function () { keeper.go(); play('tap'); } }] : []).concat([{ label: T('ready.skip'), onTap: function () { keeper.pass(); } }]);
@@ -166,7 +168,7 @@
         stage = '<div class="title-card phrase' + (phase === 'read' ? ' wait' : '') + '"><small>' + esc(T(phase === 'read' ? 'speak.get' : live ? 'speak.label' : 'speak.done')) + '</small><h2>' + esc(ph ? quote(ph.text) : '\u2026') + '</h2>' +
           '<p>' + esc(T(phase === 'read' ? (free ? 'speak.free' : 'speak.soon') : phase === 'mouth' ? 'speak.how' : phase === 'last' ? 'speak.stop' : free ? 'free.open' : 'open.wait')) + '</p></div>';
         under = '<div class="passrow">' + pips(cur.said, LO.PASSES) +
-          '<button class="ghost" id="saidBtn" type="button"' + (phase === 'mouth' && cur.said < LO.PASSES ? '' : ' disabled') + '>' + esc(T('speak.said')) + '</button>' +
+          '<button class="ghost" id="saidBtn" type="button"' + (phase === 'mouth' && cur.said < LO.PASSES ? '' : ' disabled') + '>' + esc(T('speak.said')) + (cur.said ? ' \u2713 ' + cur.said : '') + '</button>' +
           '<span class="count">' + esc(T('speak.tapped', { n: cur.picks.length, of: readers.length })) + '</span></div>';
         now = T(phase === 'read' ? 'now.getSet' : phase === 'mouth' ? 'now.mouth' : phase === 'last' ? 'now.stop' : free ? 'free.open' : 'open.wait');
         if (phase === 'mouth') once('go' + pk, function () { play('start'); });
@@ -191,7 +193,7 @@
         stage = saidCard(mine, who, cur, '');
         cards = misCards(cur, mine);
         now = mine ? T('laugh.mine') : late ? lateLine : T('laugh.other', { name: who });
-        mem.top = T(mine ? 'laugh.stripMine' : 'laugh.strip', { text: quote(LO.saidText(cur)) });
+        mem.top = T(mine ? 'laugh.stripMine' : 'laugh.strip', { text: quote(LO.saidText(cur)), name: who });
         if (mine) under = '<div class="passrow"><button class="ghost" id="skipBtn" type="button">' + esc(T('laugh.skip')) + '</button></div>';
         once('la' + pk, function () { play('reveal'); });
       }
@@ -227,6 +229,8 @@
       if (!free && (!mine || phase === 'show')) for (i = 0; i < opts.length; i++) cards += optCard(i, opts[i], cur, phase, my, mine, canPick);
     }
     if (!mem.choice) mem.choice = sitChoice();
+    // full screen on a phone covers the faces, and on its side they are tiny: say where the game is better, while there are lips to read
+    if (!mine && !late && ['ready', 'read', 'mouth', 'last'].indexOf(phase) >= 0 && facesHidden()) stage = '<p class="faces-off">' + esc(T(window.innerWidth > window.innerHeight ? 'faces.side' : 'faces.full')) + '</p>' + stage;
     html('stage', stage); html('cards', cards); html('under', under);
     $('cards').hidden = !cards; $('cards').classList.toggle('mis', free); $('cards').classList.toggle('many', free && LO.misreadings(cur).length > 4); $('cards').setAttribute('data-n', cards ? $('cards').children.length : 0);
     $('turn').setAttribute('data-phase', phase); $('turn').classList.toggle('speaker', mine);
@@ -374,7 +378,7 @@
       else if (x.id === 'nextBtn') { keeper.next(); play('tap'); }
     });
     $('typeBox').addEventListener('submit', function (e) { e.preventDefault(); sendTyped(); });
-    $('typeIn').addEventListener('input', typeBtn);
+    $('typeIn').addEventListener('input', function () { typeBtn(); if ($('typeIn').value.length >= LO.TEXT_MAX) once('full' + mem.typePk, function () { UI.toast(T('free.full')); }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') UI.closeSheet(); });
     window.addEventListener('resize', function () { if (party) render(); });
     if (window.gifos && gifos.onBack) gifos.onBack(function () { UI.closeSheet(); });

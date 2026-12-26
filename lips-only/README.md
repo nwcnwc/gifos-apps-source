@@ -26,15 +26,15 @@ test.js        node tests: the content, the points, whole games on a simulated t
 
 ## The rules
 
-- 3 to 12 players. Three or four players speak twice each, more speak once (the table can choose 1 or 2).
+- 3 to 12 players. Everybody speaks once; the table can choose twice.
 - A turn is one speaker and **four phrases**, each harder than the one before: a level 1 set, a level 2 set
   (level 3 in the second half of the game), a level 4 set, then a phrase **without cards**.
 - **Levels.** Level 1 is the warm-up: four different lengths and first lip shapes. At level 2 two of the four
   phrases have the same number of syllables and the same first lip shape, at level 3 three, at level 4 all
   four. Level 4 phrases differ in one or two words, so timing the mouth is no better than guessing. No two
   phrases of a set differ only in letters that look the same on the lips (p, b, m; f, v; t, d, n).
-- The speaker steps onto the Stage, turns the camera on with No blur, comes close, mutes, and taps **I'm
-  muted and close** (30 s, then the turn starts by itself). **Skip my turn** passes to the next player.
+- The speaker turns the camera on with No blur, checks in their own picture that mouth and chin are in it, mutes, and taps **They see
+  my mouth** (20 s, then the turn starts by itself). **Skip my turn** passes to the next player.
 - With cards: 5 to 7 s to read them (more for longer ones), 15 s of mouthing (up to three times, counted
   with **Said it**), and a 6 s last call for anyone who has not tapped. The first tap is final. After
   the last call the game waits 2 s more for taps that are still on their way: a tap made while the player's own
@@ -162,10 +162,11 @@ Some things need no change to the game at all:
   way). It then does not count, and the player is told.
 - The phrases are English only. The other four languages say so on the first screen.
 - Lip-reading needs a clear, large, well-lit face at a steady frame rate. On a small or dark picture
-  the later levels become a guess. The game asks the speaker to use the Stage and come close; it
-  cannot check either.
-- The game cannot put anyone on the Stage or mute a microphone. If the meeting has no Stage, the
-  readers look for the speaker's picture themselves.
+  the later levels become a guess. The game asks the speaker to check that mouth and chin are in their own picture; it
+  cannot see it itself.
+- On a phone the game is best in the small view under the faces, held upright. Full screen covers the faces, and on its side
+  they are small: the game says so while there are lips to read.
+- The game cannot mute a microphone. It does not ask for the Stage: on an upright phone the picture there is not larger.
 
 ## Capabilities
 

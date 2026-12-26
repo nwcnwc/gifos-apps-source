@@ -45,6 +45,8 @@ section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10
   background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(244, 234, 213, .5) 9px 19px, transparent 19px 28px) center / auto 6px no-repeat; }
 #hero { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 2px 4px; }
 #heroArt { width: 100%; max-width: 380px; height: auto; display: block; }
+.faces-off { flex: none; margin: 0 0 8px; padding: 8px 12px; text-align: center; font: 700 16px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--lip); color: var(--night); border-radius: 3px; }
+#pitch, #faces p { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 #pitch { margin: 0; text-align: center; font-size: 18px; line-height: 1.32; max-width: 30em; text-wrap: balance; }
 .lips .lip { fill: var(--lip); stroke: #8f1730; stroke-width: 1.2; }
 .lips .hole { fill: #1a0c0e; } .lips .teeth { fill: #fff7ea; } .lips .gap { stroke: #8f1730; stroke-width: 1.6; }

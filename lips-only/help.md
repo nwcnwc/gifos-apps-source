@@ -13,7 +13,7 @@ The game cannot see whether faces are clear. If they are still blurred, check th
 
 ## Who plays
 
-Everyone in the meeting who opens Lips Only sits at the table. Nobody types a name and there is no code; your name is your meeting name. It takes **3 to 12 players**. With three or four players everyone speaks twice, with more everyone speaks once (the table can change that before the start).
+Everyone in the meeting who opens Lips Only sits at the table. Nobody types a name and there is no code; your name is your meeting name. It takes **3 to 12 players**. Everyone speaks once; the table can choose twice before the start.
 
 People who arrive during a turn **watch it** and play from the **next turn**. Someone who leaves never holds the game up. **Watch instead** (on the first screen and in the menu) gives up your seat without closing the game; **Sit down again** takes one back.
 
@@ -21,10 +21,10 @@ People who arrive during a turn **watch it** and play from the **next turn**. So
 
 ## Your turn to speak
 
-1. **Step onto the Stage**, so everyone sees you large. No Stage in this meeting? The others look for your picture.
-2. **Camera on, No blur, come close**, face to the light.
+1. **Camera on, No blur**, face to the light.
+2. **Look at your own picture:** your whole mouth and your chin have to be in it. Too close is as bad as too far.
 3. **Mute your microphone.**
-4. Tap **I'm muted and close**. You are shown one phrase. Mouth it slowly and clearly, **up to three times**, in 15 seconds. Tap **Said it** after each time if you like: the others see the count.
+4. Tap **They see my mouth**. You are shown one phrase. Mouth it slowly and clearly, **up to three times**, in 15 seconds. Tap **Said it** after each time if you like: the others see the count.
 
 You speak four phrases, each harder to read than the last. After the fourth, unmute, read out what the others thought they saw, and tap the one that made you laugh most.
 
@@ -38,7 +38,7 @@ The game cannot see your camera or hear your microphone. It trusts you to be mut
 
 **Without cards** (the fourth phrase): **type what you think you saw.** Nonsense is welcome. You have 20 seconds after the lips close; words you have not sent by then go out by themselves.
 
-On a phone in a meeting the game first shows as a narrow strip under the faces. You can play all of it there: the cards, the typing, and your own turn to speak.
+On a phone in a meeting the game first shows as a narrow strip under the faces. You can play all of it there: the cards, the typing, and your own turn to speak. It is the best place for this game: full screen covers the faces.
 
 ## The reveal and the points
 
@@ -61,10 +61,4 @@ At the end: the final score, the best misreadings of the evening, and awards suc
 
 ## Fair play
 
-One player's device keeps the score. The menu says whose.
-
-- **What no player can do:** find the phrase or your answer on the table before it is opened, or open an answer as something else than what was sealed.
-- **What the other devices notice and say:** a sealed answer was exchanged, the draw or the points do not add up, or the board shows an answer, an objection or a crown of yours that you did not make. A device that slept, was reloaded or lost its connection cannot judge what it missed.
-- **What a modified scorekeeper can still do unnoticed:** choose which cards are shown, lose or delay a tap, put its own tap first, act for somebody who is away, end a phrase early, or make up the awards.
-
-**Play with people you trust: the device that keeps the score has to be believed for the rest.**
+Nobody can see your answer, or the phrase, before the cards are opened. One player's device keeps the score; the menu says whose. The other devices count along and say so if something does not add up. **Play with people you trust: the device that keeps the score has to be believed for the rest.**
