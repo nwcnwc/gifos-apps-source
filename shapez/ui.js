@@ -347,13 +347,15 @@
     $('btn-hub').addEventListener('click', function () { g.camX = 0; g.camY = 0; });
     $('btn-zoom-in').addEventListener('click', function () { g.zoom = Math.min(2.4, g.zoom * 1.2); });
     $('btn-zoom-out').addEventListener('click', function () { g.zoom = Math.max(0.28, g.zoom / 1.2); });
-    $('btn-reset').addEventListener('click', function () {
-      // the factory is the owner's saved one: a friend builds on it, only its owner clears it
-      if (root.SZNet && root.SZNet.live() && !root.SZNet.owner()) return;
-      if (!window.confirm('Clear this factory? The hub starts over.')) return;
-      if (root.SZNet && root.SZNet.live()) root.SZNet.resetWorld();
-      else g.reset();
-    });
+    $('btn-reset').addEventListener('click', startOver);
+  }
+
+  function startOver() {
+    // the factory is the owner's saved one: a friend builds on it, only its owner clears it
+    if (root.SZNet && root.SZNet.live() && !root.SZNet.owner()) return;
+    if (!window.confirm('Clear this factory? The hub starts over.')) return;
+    if (root.SZNet && root.SZNet.live()) root.SZNet.resetWorld();
+    else g.reset();
   }
 
   function init(game, opts) {
@@ -394,6 +396,7 @@
   }
 
   root.SZUI = {
+    startOver: startOver,
     init: init,
     setTool: setTool,
     paintTools: paintTools,

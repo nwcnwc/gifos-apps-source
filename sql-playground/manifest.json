@@ -3,7 +3,7 @@
   "appId": "sql-playground",
   "name": "SQL Playground",
   "shortName": "SQL",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "minBuild": 947,
   "description": "SQLite in this file. Invite shares the database.",
   "entry": "index.html",
@@ -13,6 +13,7 @@
     "wasm": true,
     "multiplayer": true
   },
+  "document": ["file"],
   "data": {
     "file": { "visibility": "read-write" },
     "prefs": { "visibility": "private" }
