@@ -39,6 +39,8 @@ const PNG = [
 const MP3 = ['drop.mp3', 'drop-perfect.mp3', 'game-over.mp3', 'rotate.mp3', 'bgm.mp3'];
 // Our own file, not upstream's: see font/make-font.py and font/OFL.txt.
 const FONT = ['tower-font.woff'];
+// The pictures with words in them are ours too: see art/letters.mjs.
+const OWN = ['main-index-start.png', 'main-index-title.png', 'main-modal-again-b.png', 'main-modal-over.png', 'score.png', 'tutorial.png'];
 
 const MIME = {
   png: 'image/png', mp3: 'audio/mpeg', woff: 'font/woff',
@@ -67,7 +69,7 @@ function dataUrlFor(abs, ext) {
 
 const assets = {};
 for (const name of PNG) {
-  const abs = join(src, 'assets', name);
+  const abs = OWN.includes(name) ? join(dir, 'art', name) : join(src, 'assets', name);
   if (!existsSync(abs)) throw new Error('missing asset ' + name);
   assets[name] = dataUrlFor(abs, 'png');
 }

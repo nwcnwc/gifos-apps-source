@@ -201,6 +201,8 @@
   }
 
   function boot() {
+    // In a meeting the owner's window is opened before it has a size. The engine keeps the size it starts with, so wait for a real one.
+    if (window.innerWidth < 120 || window.innerHeight < 120) { window.addEventListener('resize', function () { requestAnimationFrame(boot); }, { once: true }); return; }
     size();
     setImgs();
     if (typeof root.TowerGame !== 'function') {

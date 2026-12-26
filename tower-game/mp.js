@@ -29,6 +29,7 @@
   var usedSeed = null;
   var round = 1;
   var usedRound = 0;
+  var played = 0;       // the round my floors belong to; 0 before my first Start
   var lastList = [];
   var roomPeople = [];
   var roomKey = '';
@@ -114,20 +115,26 @@
     var floors = g ? (g.getVariable('SUCCESS_COUNT') || 0) : 0;
     var score = g ? (g.getVariable('GAME_SCORE') || 0) : 0;
     var failed = g ? (g.getVariable('FAILED_COUNT') || 0) : 0;
-    var playing = !!(g && g.getVariable('GAME_START_NOW'));
     return {
       id: me.id,
       seed: mySeed,
-      round: round,
+      round: played,
       floors: floors | 0,
       score: score | 0,
       failed: failed | 0,
-      over: !playing && failed >= 3
+      over: failed >= 3   // the engine calls us with the third miss before it stops playing, so that is no sign
     };
   }
 
   function racing() {
     return live(lastList).length >= 2;
+  }
+
+  // Who plays the newest round. Somebody who has not pressed Start or Replay since is not in it (yet).
+  function inRound(players) {
+    var max = 1;
+    players.forEach(function (p) { if ((p.round || 0) > max) max = p.round; });
+    return players.filter(function (p) { return (p.round || 0) === max; });
   }
 
   function publish(force) {
@@ -176,9 +183,10 @@
   function paintHud() {
     var bar = $('racebar');
     if (!bar) return;
-    var players = live(lastList);
-    if (players.length < 2) { bar.hidden = true; bar.textContent = ''; return; }
+    var all = live(lastList);
+    if (all.length < 2) { bar.hidden = true; bar.textContent = ''; return; }
     bar.hidden = false;
+    var players = inRound(all);
     players.sort(function (a, b) {
       if ((b.floors || 0) !== (a.floors || 0)) return (b.floors || 0) - (a.floors || 0);
       return (b.score || 0) - (a.score || 0);
@@ -192,6 +200,9 @@
       bits.push('<span class="' + cls + '">' + esc(label) + ' ' + (p.floors | 0) + 'f' +
         (p.over ? ' out' : '') + '</span>');
     }
+    all.forEach(function (p) {
+      if (players.indexOf(p) < 0) bits.push('<span class="who">' + esc(p.id === me.id ? 'You' : (p.name || 'Player')) + ' …</span>');
+    });
     var v = verdict(players);
     var line = bits.join(' · ');
     var meRow = players.filter(function (p) { return p.id === me.id; })[0];
@@ -207,7 +218,7 @@
     } else {
       roundOver = false;
       var others = players.filter(function (p) { return p.id !== me.id; });
-      if (meRow && meRow.over) {
+      if (meRow && meRow.over && others.length) {
         line += '<span class="note">You’re out. Waiting to see who stacks higher.</span>';
       } else if (others.length && others[0].floors > ((meRow && meRow.floors) || 0)) {
         line += '<span class="note">they are ahead</span>';
@@ -222,7 +233,7 @@
 
     var again = $('again');
     var tip = $('overTip');
-    if (meRow && meRow.over && !v) {
+    if (meRow && meRow.over && !canRetry()) {
       if (again) again.hidden = true;
       if (tip) tip.textContent = 'Waiting for the others…';
     } else if (v) {
@@ -231,6 +242,13 @@
     } else if (again) {
       again.hidden = false;
     }
+  }
+
+  // Out of hearts, I wait while somebody else is still building in the same round.
+  function canRetry() {
+    if (!snap().over || roundOver) return true;
+    var cur = inRound(live(lastList)), mine = cur.filter(function (p) { return p.id === me.id; })[0];
+    return !mine || !cur.some(function (p) { return p.id !== me.id && !p.over; });
   }
 
   function onRoom(list) {
@@ -287,6 +305,7 @@
     roundOver: function () { return roundOver; },
     onBegin: function () {
       var seed = pickSeed();
+      played = round;
       applyRng(seed);
       publish(true);
     },
@@ -297,6 +316,7 @@
         roundOver = false;
       }
       var seed = pickSeed();
+      played = round;
       applyRng(seed);
       publish(true);
     },
@@ -305,10 +325,7 @@
       paintHud();
     },
     publish: publish,
-    canRetry: function () {
-      if (!racing()) return true;
-      return roundOver || !snap().over;
-    }
+    canRetry: canRetry
   };
 
   root['__tower-game'] = {
