@@ -273,7 +273,7 @@
     }
     var jobs = [withTimeout(load(), 1500)];
     if (root.Net && Net.init) jobs.push(withTimeout(Net.init(), 2500));
-    Promise.all(jobs).then(function () {
+    Promise.all(jobs).then(function (done) {
       game = new Game();
       root.__starGame = game;
       if (root.Net) {
@@ -298,6 +298,13 @@
       }
       game.start();
       fit();
+      // reloaded in the middle of a flight: straight back into it
+      var back = done[1] && done[1].back, mine = back && back.mine;
+      if (mine && mine.playing && mine.alive && mine.fuel > 0) {
+        root.__starBack = back;
+        var b = document.getElementById('start-btn');
+        if (b) b.click();
+      }
     });
   }
 

@@ -851,7 +851,14 @@
           if (b.vx != null) me.vx = b.vx;
           if (b.vy != null) me.vy = b.vy;
         });
-        if (root.Net.owner()) {
+        // reloaded in the middle of the minute: the same sky, my points, and straight on
+        var back = netInfo && netInfo.back;
+        var on = !!(back && back.world && back.world.phase === 'run' && back.world.endsAt > now());
+        var mine = on && back.mine && back.mine.round === back.world.round ? back.mine : null;
+        if (on && root.Net.owner()) {
+          sky = back.world;
+          root.Net.adoptSky(sky);
+        } else if (root.Net.owner()) {
           if (!sky) sky = R.freshSky((Math.random() * 0xffffffff) >>> 0, now());
           sky.endsAt = 0;   // the minute waits for Play
           root.Net.adoptSky(sky);
@@ -882,6 +889,13 @@
         });
       }
 
+      if (mine) {
+        if (!sky) sky = back.world;
+        me.x = mine.x; me.y = mine.y; me.score = mine.score | 0;
+        cam.x = me.x; cam.y = me.y;
+        root.Net.setScore(me.score);
+        startPlay();
+      }
       paintHud();
       requestAnimationFrame(frame);
     }

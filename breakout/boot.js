@@ -442,6 +442,8 @@
       if (roomy) seatPaddles();
       else if (paddle2) paddle2.reset();
       syncHitTargets();
+      // the window changed its size in the middle of a game: the ball is served again by itself
+      if (this.is('game') && !(roomy && !root.Net.owner())) this.ball.reset({ launch: true });
     };
 
     soundBtn.addEventListener('click', function (ev) {

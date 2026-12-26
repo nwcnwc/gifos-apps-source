@@ -94,18 +94,39 @@
     }, function () {});
   }
 
+  // A reload in the middle of a game: my own row and the shared one still say where I was. Read before anything is written.
+  // Left longer ago than BACK_MS it was no reload.
+  var BACK_MS = 120000;
+  function lookBack() {
+    if (!me.id) return null;
+    var get = function (n, id) { return db(n).get(id).catch(function () { return null; }); };
+    return Promise.all([get('players', me.id), get('sky', 'sky')]).then(function (r) {
+      var fresh = function (x) { return x && now() - x.t < BACK_MS ? x : null; };
+      var mine = fresh(r[0]), n = 0;
+      // the host has already counted the claims up to here
+      if (mine) (mine.claims || []).concat(mine.hits || []).forEach(function (c) { if (c && c.n > n) n = c.n; });
+      if (n > seq) seq = n;
+      // what this sky has given and pushed so far is already in my row
+      if (r[1]) {
+        (r[1].awards || []).forEach(function (a) { appliedAwards['a:' + a.s + ':' + a.n] = 1; });
+        (r[1].bumps || []).forEach(function (b) { appliedBumps['b:' + b.n] = 1; });
+      }
+      return { mine: mine, world: fresh(r[1]) };
+    });
+  }
+
   function init() {
     api = root.gifos;
     if (!api || !api.db) return Promise.resolve({ owner: true, others: 0 });
     if (!PEOPLE) return Promise.resolve({ owner: true, others: 0 });
-    return readRoom().then(function () {
+    return readRoom().then(lookBack).then(function (back) {
       if (!me.id) return { owner: owner, others: 0 };
       var settled = false;
       return new Promise(function (resolve) {
         var done = function () {
           if (settled) return;
           settled = true;
-          resolve({ owner: owner, others: countOthers() });
+          resolve({ owner: owner, others: countOthers(), back: back });
         };
         setTimeout(done, 2500);
         db('players').subscribe(function (list) {
