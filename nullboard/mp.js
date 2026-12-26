@@ -1,6 +1,6 @@
 /* Optional meeting: the same board on everyone else's screen.
  * Each person writes THEIR own row. The app owner hosts the live board
- * (else lowest id). Who is here is gifos.people(). Invite is OS chrome. */
+ * (shared/leader.js). Who is here is gifos.people(). Invite is OS chrome. */
 (function (root) {
   'use strict';
 
@@ -44,22 +44,10 @@
   }
 
   function hostOf(players) {
-    if (!players.length) return null;
-    var i, a = null;
-    if (owner && me.id) {
-      for (i = 0; i < players.length; i++) if (players[i].id === me.id && players[i].board) { a = players[i]; break; }
-    }
-    if (a) return a;
-    var withBoard = players.filter(function (p) { return p && p.board; });
-    if (!withBoard.length) return null;
-    a = withBoard[0];
-    for (i = 1; i < withBoard.length; i++) {
-      if (withBoard[i].id < a.id) a = withBoard[i];
-    }
-    return a;
+    return root.GifosLeader.pick(players.filter(function (p) { return p && p.board; }), me.id, owner);
   }
 
-  // Kept for tests that still call _newest — now owner (else lowest id).
+  // Kept for tests that still call _newest — now the owner's row.
   function newest(players) { return hostOf(players); }
 
   function boardJson() {
@@ -67,7 +55,7 @@
   }
 
   function snapshot() {
-    return { id: me.id, board: boardJson() };
+    return { id: me.id, host: root.GifosLeader.mark(owner), board: boardJson() };
   }
 
   function publish() {
@@ -148,11 +136,13 @@
       var info = r[1] || {};
       var key = JSON.stringify(ppl.map(function (p) { return [p.id, p.name, p.here]; })) + (info.owner ? '|o' : '');
       roomPeople = ppl;
+      var was = roomRead ? owner : !!info.owner;
       owner = !!info.owner;
       roomRead = true;
       var mine = null, i;
       for (i = 0; i < ppl.length; i++) if (ppl[i].me) mine = ppl[i];
       if (mine) { me.id = mine.id; me.name = mine.name || 'You'; }
+      if (was !== owner && on) { lastPub = 0; publish(); }   // my row says who the owner is
       if (key !== roomKey) {
         roomKey = key;
         if (on) onList(lastList);

@@ -108,29 +108,21 @@
   function hostSeed() {
     var names = peopleNames();
     var rows = [];
-    if (me.id && names[me.id]) rows.push({ id: me.id, seed: pipeSeed });
+    if (me.id && names[me.id]) rows.push({ id: me.id, host: root.GifosLeader.mark(owner), seed: pipeSeed });
     var id;
     for (id in others) {
-      if (others[id].seed && names[id]) rows.push({ id: id, seed: others[id].seed });
+      if (others[id].seed && names[id]) rows.push({ id: id, host: others[id].host, seed: others[id].seed });
     }
-    if (!rows.length) return (pipeSeed >>> 0) || 1;
-    if (owner && me.id) {
-      for (var i = 0; i < rows.length; i++) if (rows[i].id === me.id) return rows[i].seed >>> 0;
-    }
-    rows.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
-    return (rows[0].seed >>> 0) || 1;
+    var lead = root.GifosLeader.pick(rows, me.id, owner);
+    return ((lead ? lead.seed : pipeSeed) >>> 0) || 1;
   }
 
   function pickSeed() {
     if (owner) return (pipeSeed >>> 0) || 1;
-    var id, live = null;
+    var id, up = [];
     var names = peopleNames();
-    for (id in others) {
-      if (!names[id]) continue;
-      if (others[id].alive && others[id].seed) {
-        if (!live || id < live.id) live = others[id];
-      }
-    }
+    for (id in others) if (names[id] && others[id].alive && others[id].seed) up.push(others[id]);
+    var live = root.GifosLeader.pick(up, me.id, false);
     if (live) return live.seed >>> 0;
     return hostSeed();
   }
@@ -174,6 +166,7 @@
     var dist = myDistance();
     var rec = {
       id: me.id,
+      host: root.GifosLeader.mark(owner),
       y: Math.round(y),
       alive: myAlive(),
       distance: Math.round(dist),
@@ -201,6 +194,7 @@
         distance: p.distance || 0,
         score: p.score || 0,
         seed: p.seed || 0,
+        host: p.host,
         hue: cur && cur.hue != null ? cur.hue : tintFor(p.id),
         gx: cur && cur.gx != null ? cur.gx : null,
         gy: cur && cur.gy != null ? cur.gy : null
@@ -468,6 +462,7 @@
       if (key !== roomKey) {
         roomKey = key;
         ingest(lastList);
+        if (peopleCount() > 1) publish(true);   // who comes in must know the pipes before the first start, not only once I fly
       }
     }, function () {});
   }
@@ -505,15 +500,10 @@
       (lastList || []).forEach(function (p) {
         if (!p || !p.id || !p.seed) return;
         if (!Object.prototype.hasOwnProperty.call(names, p.id)) return;
-        seeds.push({ id: p.id, seed: p.seed >>> 0 });
+        seeds.push({ id: p.id, host: p.host, seed: p.seed >>> 0 });
       });
-      if (!seeds.length) return null;
-      var i;
-      if (owner && me.id) {
-        for (i = 0; i < seeds.length; i++) if (seeds[i].id === me.id) return { seed: seeds[i].seed };
-      }
-      seeds.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
-      return { seed: seeds[0].seed };
+      var lead = root.GifosLeader.pick(seeds, me.id, owner);
+      return lead ? { seed: lead.seed } : null;
     },
     people: function () {
       return roster().map(function (r) { return r.id; });

@@ -83,6 +83,7 @@ const files = {
   'style.css': read('style.css'),
   'ls-stub.js': read('ls-stub.js'),
   'boot.js': read('boot.js'),
+  'leader.js': read('../shared/leader.js'),
   'mp.js': read('mp.js'),
   'touch.js': read('touch.js'),
   'vendor/jquery-3.6.0.min.js': read('vendor/jquery-3.6.0.min.js'),
@@ -99,7 +100,7 @@ const files = {
   files['help.md'] = helpMd;
 }
 const html = files['index.html'];
-for (const s of ['ls-stub.js', 'vendor/jquery-3.6.0.min.js', 'vendor/nullboard.js', 'mp.js', 'touch.js', 'boot.js']) {
+for (const s of ['ls-stub.js', 'vendor/jquery-3.6.0.min.js', 'vendor/nullboard.js', 'leader.js', 'mp.js', 'touch.js', 'boot.js']) {
   if (!html.includes('src="' + s + '"')) throw new Error('index.html does not load ' + s);
 }
 if (!html.includes('href="vendor/nullboard.css"') || !html.includes('href="style.css"')) {
