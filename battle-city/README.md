@@ -21,7 +21,8 @@ net.js              room seats, pose/fire, the owner's world snapshot
 sound.js            plays the inlined <audio> tags
 boot.js             input, owner/guest loop, title
 icon.mjs            yellow-tank icon + 1200×720 cover
-art/stages.py       draws and checks the stages
+art/stages.py       draws the stages; art/weigh.mjs times how long the
+                    undefended eagle stands in each, so none is hopeless
 make-sounds.py      makes vendor/sound from plain waves and noise
 build.mjs           packs site/apps/battle-city/battle-city.gif
 ```
