@@ -53,12 +53,13 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0
   ok(is({ n: 1, got: { b: 1, c: 1 }, fin: ['b', 'c'] }, { b: 2, c: 1, a: 1 }), 'only one change: found first 2, later 1');
   ok(is({}, { a: 3 }), 'nobody found anything: the Changer 3 at a table of four');
   ok(P({ got: { b: 2, c: 2, d: 2 }, fin: ['b', 'c', 'd'] }).a === undefined, 'everybody found everything: nothing for the Changer');
-  ok(P({ see: { b: 'cant', c: 'cant' } }).a === undefined && P({ see: { b: 'cant', c: 'fair' } }).a === 3, 'a majority of "Not clearly" leaves the Changer with nothing; a minority does not');
+  ok(P({ see: { b: 'cant', c: 'cant' } }).a === undefined && P({ see: { b: 'cant', c: 'fair' } }).a === 3, 'a majority of "No" leaves the Changer with nothing; a minority does not');
+  ok(is({ got: { b: 1, c: 1 }, miss: { b: 1, c: 2 }, see: { b: 'cant', c: 'cant' } }, { b: 1, c: 1 }) && is({ got: { b: 1 }, miss: { b: 1 }, see: { b: 'cant' } }, { a: 3 }), 'and then wrong taps cost nothing; otherwise they do');
   ok(P({ cnt: ['b', 'c'], see: { b: 'cant' } }).a === 2, 'half is not a majority');
   ok(is({ got: { b: 2 }, fin: ['b'], see: { c: 'cant', d: 'cant' } }, { b: 3 }), 'the finder keeps the points even when the changes are voted unseen');
   ok(Object.keys(P({ ok: false, got: { b: 2 }, fin: ['b'] })).length === 0 && Object.keys(P({ gone: 'left', got: { b: 2 }, fin: ['b'] })).length === 0, 'unopened zones or a Changer who left: nobody scores');
   ok(P({ left: true }).a === undefined, 'a Changer who left after the zones were opened gets nothing');
-  ok(SC.lapsFor({ laps: 0 }, 3) === 2 && SC.lapsFor({ laps: 0 }, 5) === 1 && SC.lapsFor({ laps: 1 }, 3) === 1 && SC.lapsFor({ laps: 2 }, 8) === 2, 'turns each: two at a small table, one at a big one, or as chosen');
+  ok(SC.lapsFor({ laps: 0 }, 3) === 2 && SC.lapsFor({ laps: 0 }, 4) === 1 && SC.lapsFor({ laps: 1 }, 3) === 1 && SC.lapsFor({ laps: 2 }, 8) === 2, 'turns each: two for three players, one for more, or as chosen');
 }
 
 // ---------------------------------------------------------------- looking beats guessing ----
@@ -204,7 +205,7 @@ const turnIs = (sim, id, no, phase) => { const b = sim.board(id); return !!(b &&
   sim.bots.see = { a: 'cant', c: 'cant', d: 'fair' };
   ok(sim.until(() => turnIs(sim, 'a', 2, 'tally')), 'turn 2 is played');
   const t2 = sim.board('a').turn;
-  ok(t2.changer === 'b' && t2.pts.d === 3 && t2.pts.b === undefined && SC.unseen(t2), 'a majority taps "Not clearly": the Changer gets nothing, the finder keeps 3', t2);
+  ok(t2.changer === 'b' && t2.pts.d === 3 && t2.pts.b === undefined && SC.unseen(t2), 'a majority taps "No": the Changer gets nothing, the finder keeps 3', t2);
   // turn 3 (c changes): everybody finds it, so the looking ends early
   sim.bots.taps = { a: RR(24000), b: RR(24000), d: RR(24000) };
   sim.bots.see = {};
@@ -227,6 +228,18 @@ const turnIs = (sim, id, no, phase) => { const b = sim.board(id); return !!(b &&
   ok(sim.until(() => all(sim, (b) => b.phase === 'look' && b.gid === 2)), 'Play again starts a new game');
   sim.until(() => sim.board('a').phase === 'away' && sim.bot('a').offers().length === 3);
   ok(sim.bot(sim.board('a').turn.changer).offers().every((x) => fin.used.indexOf(x.id) < 0), 'with ideas nobody has seen yet');
+}
+
+// ---- a Changer whose device sleeps gets the turn back when it wakes, once ----
+{
+  const sim = room(['a', 'b', 'c', 'd']); sim.step(3000); sim.p('a').send({ t: 'cfg', k: 'laps', v: 1 }); sim.p('a').send({ t: 'start' });
+  sim.until(() => sim.board('a').turn && sim.board('a').turn.no === 2 && sim.board('a').phase === 'ready', 1500);
+  const who = sim.board('a').turn.changer; sim.freeze(who);
+  const gone = sim.until(() => sim.board('a').turn && sim.board('a').turn.gone === 'left', 600);
+  sim.until(() => sim.board('a').turn && sim.board('a').turn.no === 3, 200); sim.thaw(who);
+  const seen = []; sim.until(() => { const t = sim.board('a').turn; if (t && seen[seen.length - 1] !== t.changer) seen.push(t.changer); return sim.board('a').phase === 'over'; }, 4000);
+  ok(who === 'b' && gone && seen.indexOf('b') > 0 && sim.board('a').again.b === 2, 'the Changer who was away 15 s is the Changer again later', [gone, seen, sim.board('a').again]);
+  ok(['a', 'c', 'd'].every((id) => !sim.bot(id).warn), 'and no copy raises a false alarm', ['a', 'c', 'd'].map((id) => sim.bot(id).warn));
 }
 
 // ---- late joiner, leavers, the Changer leaving, the scorekeeper leaving mid-round, down to two ----

@@ -101,12 +101,12 @@
     var t = b.turn, no = b.no | 0, old = this.deals[no], sk = v.scorekeeper, sig, before;
     if (!t) return;
     sig = JSON.stringify([t.changer, t.guessers, b.players, sorted(b.held), b.last, b.laps]);
-    if (old && old.sig === sig) { old.sk = sk; return; }
+    if (old && old.sig === sig) { old.sk = sk; if (t.gone === 'left') old.left = t.changer; return; }
     if (old && old.sk === sk) { this.object('deal'); return; }
     before = no === 1 ? { players: [], held: {}, last: null, laps: SC.lapsFor(b.cfg, t.guessers.length + 1) } : this.deals[no - 1];
     if (before && !SC.dealt(before, b)) this.object('deal');
     if (sk !== v.me && this.steady() && t.changer !== v.me && t.guessers.indexOf(v.me) < 0 && (b.players.indexOf(v.me) >= 0 || b.players.length < SC.CAP)) this.object('deal');
-    this.deals[no] = { sig: sig, sk: sk, players: b.players.slice(), held: sorted(b.held), last: b.last, laps: b.laps };
+    this.deals[no] = { no: no, left: t.gone === 'left' ? t.changer : null, sig: sig, sk: sk, players: b.players.slice(), held: sorted(b.held), last: b.last, laps: b.laps };
   };
   // The Changer's device closes the hunt with one signed message: the zones, who found which, how many wrong taps each
   // made, and who was done in which order. Whoever reads it holds the board to it, so nobody can be given a find, or be

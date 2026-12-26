@@ -1,8 +1,8 @@
 // Spot the Change rules. Pure: no page, no platform, no clock. The scorekeeper's copy runs reduce(); every
 // copy uses the same helpers to check a reveal and to add up a turn, so they all agree.
 //
-//   One player, the Changer, is studied for a few seconds. Everyone else looks away while the Changer
-//   changes two things and picks the two zones they are in. The zones are a SIMULTANEOUS-ANSWER secret
+//   One player, the Changer, is studied for a few seconds. The Changer ducks out of the picture, changes two
+//   things, comes back and picks the two zones they are in. The zones are a SIMULTANEOUS-ANSWER secret
 //   (party-kit): the Changer publishes only a salted commitment, and how many zones it covers, before anyone
 //   may tap. Taps travel boxed to the Changer, who answers each with "found" or "not there" and nothing else.
 //   When the turn ends the Changer opens the commitment and every copy checks it.
@@ -21,7 +21,7 @@
   SC.READY_MS = 5000;    // make the Changer's video large; the first turn of a game gives more time for it
   SC.READY1_MS = 9000;
   SC.LOOK_MS = 12000;    // everyone studies the Changer
-  SC.AWAY_MS = 25000;    // at most: everyone else looks away; the Changer changes two things, picks the zones, taps Done
+  SC.AWAY_MS = 25000;    // at most: the Changer, out of the picture, changes two things, comes back, picks the zones, taps Done
   SC.LAST_MS = 6000;     // once more, when the time is up and no zone was picked
   SC.SIT_MS = 3000;      // after Done: the Changer sits back
   SC.FIND_MS = 25000;    // tap the zones
@@ -105,7 +105,7 @@
   function live(t, ctx) { return t.guessers.filter(function (id) { return ctx.seated(id) && ctx.here(id); }); }
 
   SC.init = function () {
-    return { phase: 'lobby', gid: 0, cfg: { laps: 0 }, laps: 1, players: [], scores: {}, held: {}, names: {}, used: [], log: [], best: null, stats: { first: {}, fooled: {}, wild: {} }, turn: null, last: null, note: '' };
+    return { phase: 'lobby', gid: 0, cfg: { laps: 0 }, laps: 1, players: [], scores: {}, held: {}, names: {}, used: [], log: [], again: {}, best: null, stats: { first: {}, fooled: {}, wild: {} }, turn: null, last: null, note: '' };
   };
   // Who holds a secret the turn cannot end without: the Changer, until the zones have been opened.
   SC.holders = function (b) {
@@ -114,8 +114,8 @@
     if (b.phase === 'ready' || b.phase === 'look' || b.phase === 'away' || b.phase === 'find' || (b.phase === 'show' && !t.ok)) return [t.changer];
     return [];
   };
-  // How many turns as the Changer each player gets: asked for in the lobby, or twice at a small table.
-  SC.lapsFor = function (cfg, n) { return cfg.laps === 1 || cfg.laps === 2 ? cfg.laps : (n <= 4 ? 2 : 1); };
+  // How many turns as the Changer each player gets: asked for in the lobby, or twice at a table of three.
+  SC.lapsFor = function (cfg, n) { return cfg.laps === 1 || cfg.laps === 2 ? cfg.laps : (n <= 3 ? 2 : 1); };
   SC.turnsLeft = function (b, here) {
     var n = 0;
     (b.players || []).forEach(function (id) { if (!here || here.indexOf(id) >= 0) n += Math.max(0, b.laps - (b.held[id] | 0)); });
@@ -124,7 +124,7 @@
 
   function start(b, ctx) {
     var ids = hereIds(ctx).slice(0, SC.CAP);
-    b.gid = (b.gid | 0) + 1; b.players = ids; b.scores = {}; b.held = {}; b.log = []; b.best = null; b.note = ''; b.last = null;
+    b.gid = (b.gid | 0) + 1; b.players = ids; b.scores = {}; b.held = {}; b.again = {}; b.log = []; b.best = null; b.note = ''; b.last = null;
     b.stats = { first: {}, fooled: {}, wild: {} };
     b.laps = SC.lapsFor(b.cfg, ids.length);
     ids.forEach(function (id) { b.scores[id] = 0; b.held[id] = 0; });
@@ -133,7 +133,9 @@
   }
   function over(b, note) { b.phase = 'over'; b.turn = null; b.note = note || ''; delete b.clock; return b; }
   function openTurn(b, ctx) {
-    var hereNow, can, changer, t;
+    var hereNow, can, changer, t, o = b.turn;
+    // a Changer who was gone (a device that slept) gets the turn back, once in a game
+    if (o && o.gone === 'left' && !b.again[o.changer]) { b.again[o.changer] = o.no; b.held[o.changer] = Math.max(0, (b.held[o.changer] | 0) - 1); }
     // people who sat down since the last turn are dealt in now, level with whoever has changed least
     seatedIds(ctx).forEach(function (id) {
       if (b.players.indexOf(id) >= 0 || b.players.length >= SC.CAP) return;
@@ -177,17 +179,17 @@
   // The points of a turn, from what the board says about it. Every copy can run this on turn.cnt.
   //   1 for each change found, 1 back for each wrong tap (never below 0), and 1 on top for the first who found
   //   them all without a wrong tap; the Changer 1 for each player who did not find them all, and nothing when
-  //   everybody did, when a majority could not see the changes, or when the Changer has gone.
+  //   everybody did, or when the Changer has gone. When a majority says that it was not so, the Changer gets nothing
+  //   and wrong taps cost nothing.
   SC.points = function (t) {
-    var pts = {}, cnt = t.cnt || [], first = SC.first(t), missed = 0, cant = 0;
+    var pts = {}, cnt = t.cnt || [], first = SC.first(t), missed = 0, no = SC.unseen(t);
     if (t.gone || !t.ok) return pts;
     cnt.forEach(function (id) {
-      var n = (t.got[id] | 0) * SC.FOUND - (t.miss[id] | 0) * SC.WRONG + (id === first ? SC.FIRST : 0);
+      var n = (t.got[id] | 0) * SC.FOUND - (no ? 0 : (t.miss[id] | 0) * SC.WRONG) + (id === first ? SC.FIRST : 0);
       if (n > 0) pts[id] = n;
       if (!SC.foundAll(t, id)) missed += 1;
-      if (t.see[id] === 'cant') cant += 1;
     });
-    if (!t.left && missed > 0 && !(cant * 2 > cnt.length)) pts[t.changer] = missed;
+    if (!t.left && missed > 0 && !no) pts[t.changer] = missed;
     return pts;
   };
   SC.unseen = function (t) {
@@ -238,6 +240,7 @@
   SC.dealt = function (before, b) {
     var t = b.turn, held = {}, k, n = before.players.length, first = n === 0, players = first ? b.players.slice() : before.players.slice(), here, can;
     for (k in before.held) held[k] = before.held[k];
+    if (before.left && b.again && b.again[before.left] === before.no) held[before.left] = Math.max(0, (held[before.left] | 0) - 1);      // the turn given back
     if (first) players.forEach(function (id) { held[id] = 0; });
     else b.players.slice(n).forEach(function (id) { players.push(id); Party.rounds.catchUp(held, players, id); });
     if (players.length > SC.CAP || players.join() !== b.players.join() || players.some(function (id, i) { return players.indexOf(id) !== i; }) || b.laps !== before.laps) return false;
@@ -345,7 +348,7 @@
         if (b.used.length >= SC.IDEAS.length) b.used = ids.filter(function (id) { return !!SC.idea(id); });
         if (allSaid(t, ctx)) return score(b, ctx, false);
         return b;
-      case 'see':             // after the Changer showed it: "Saw it" or "Could not see that"
+      case 'see':             // after the Changer showed it: "yes, that was it" or "no"
         if (b.phase !== 'show' || !t.ok || t.guessers.indexOf(from) < 0 || (ev.v !== 'fair' && ev.v !== 'cant')) return b;
         t.see[from] = ev.v;
         if (allSaid(t, ctx)) return score(b, ctx, false);

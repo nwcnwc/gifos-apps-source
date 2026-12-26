@@ -122,13 +122,9 @@ section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8p
 @keyframes peer { 0%, 100% { transform: translateX(-34%); } 50% { transform: translateX(34%); } }
 @keyframes blink { 0%, 92%, 100% { transform: translateY(-100%); } 96% { transform: translateY(0); } }
 
-/* LOOK AWAY: tap 1 to 12 */
+/* OUT OF SIGHT: a question to keep the picture in mind */
 #dotsBox { justify-content: center; }
-#dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(100%, 360px); }
-.dot { aspect-ratio: 1; min-height: var(--tap); border-radius: 50%; border: 3px solid var(--ink); background: var(--panel2); color: var(--ink); font-weight: 900; font-size: 22px; max-height: 84px; justify-self: center; width: 100%; max-width: 84px; }
-.dot.done { background: var(--mint); color: var(--dark); border-color: var(--mint); }
-.dot.nope { animation: nope .3s; }
-@keyframes nope { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+#ask { font-size: 25px; max-width: 15em; text-wrap: balance; }
 
 /* LOOK AWAY, the Changer */
 #changeBox { overflow: auto; -webkit-overflow-scrolling: touch; align-items: stretch; gap: 6px; }
@@ -265,7 +261,7 @@ html.pk-strip-on body.sc-strip-warn .pk-strip { bottom: 17px; padding-top: 2px; 
 #stripTop.good { background: var(--mint); } #stripTop.bad { background: var(--coral); }
 .sc-strip-warn #stripPlay { bottom: 17px; padding: 2px 6px; gap: 2px; }
 .sc-strip-warn #stripTop { height: 18px; line-height: 18px; }
-.sc-strip-warn #stripZones, .sc-strip-warn #stripDots, .sc-strip-warn #stripVote { gap: 4px; }
+.sc-strip-warn #stripZones, .sc-strip-warn #stripVote { gap: 4px; }
 #stripZones { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; gap: 5px; }
 #stripZones .zone { grid-column: span 2; min-width: 0; min-height: var(--tap); border: 2px solid var(--ink); border-radius: 12px; background: var(--panel2); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 2px 6px; font-weight: 800; font-size: 14px; line-height: 1.1; }
 #stripZones .zone:nth-child(n+4) { grid-column: span 3; }
@@ -275,8 +271,7 @@ html.pk-strip-on body.sc-strip-warn .pk-strip { bottom: 17px; padding-top: 2px; 
 #stripZones .zone.it { background: var(--mint); border-color: var(--mint); color: var(--dark); }
 #stripZones .big { grid-column: span 2; min-width: 0; min-height: var(--tap); font-size: 14px; line-height: 1.05; padding: 0 6px; border-radius: 12px; box-shadow: none; }
 #stripZones:has(.big:not([hidden])) .zone { grid-column: span 2; }
-#stripDots { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-#stripDots .dot { aspect-ratio: auto; border-radius: 12px; max-width: none; max-height: none; border-width: 2px; font-size: 20px; }
+#stripAsk { flex: 1; min-height: 0; margin: 0; padding: 0 12px; display: grid; place-items: center; text-align: center; font-size: 19px; line-height: 1.2; font-weight: 800; text-wrap: balance; }
 #stripIdeas { flex: 1; min-height: 0; margin: 0; padding: 0 6px; list-style: none; display: flex; flex-direction: column; justify-content: space-evenly; font-size: 15px; line-height: 1.15; font-weight: 800; }
 #stripIdeas li::before { content: "\25C6  "; color: var(--gold); }
 #stripIdeas small { font-weight: 600; font-size: var(--small); opacity: .8; }
@@ -327,8 +322,6 @@ html.pk-strip-on body.sc-strip-warn .pk-strip { bottom: 17px; padding-top: 2px; 
   #standings li { padding: 3px 12px; }
   #tallyList { gap: 3px; }
   #tallyList li { padding: 3px 12px; }
-  .dot { max-width: 68px; max-height: 68px; font-size: 20px; }
-  #dots { width: min(100%, 310px); gap: 6px; }
 }
 /* SHOW IT in a short window: the cards carry the picture */
 @media (max-height: 690px) { .pic.shown { display: none; } }
@@ -339,10 +332,20 @@ html.pk-strip-on body.sc-strip-warn .pk-strip { bottom: 17px; padding-top: 2px; 
   #turn { flex-direction: row; gap: 10px; }
   #side { order: 1; flex: 0 0 150px; }
   #chips { grid-template-columns: 1fr; }
-  [data-phase="find"] #picBox { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; justify-items: start; align-items: start; padding: 5px 5px 0; }
-  [data-phase="find"] #pic { grid-row: 1 / span 2; }
-  [data-phase="find"] #picState { text-align: left; }
-  [data-phase="find"] #hunt { grid-template-columns: 1fr; max-height: 180px; }
+  /* the first screen: what it is on the left, what to do on the right */
+  #lobby { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto; align-content: start; gap: 6px 18px; } #lobby > * { grid-column: 2; }
+  #lobby > .hero { grid-column: 1; grid-row: 1 / 4; } #lobby > .steps { grid-column: 1; grid-row: 4 / 9; align-self: start; } .steps span { display: none; } .heroArt .tile { width: 84px; }
+  #startBtn { position: static; min-height: 46px; justify-self: center; } #seatBtn { justify-self: center; }
+  /* the five places as large buttons: the picture would push the lowest one under the edge */
+  [data-phase="find"] #picBox { justify-content: center; }
+  [data-phase="find"] #pic { width: 100% !important; height: auto !important; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  [data-phase="find"] #pic .scene, [data-phase="find"] #pic .corner { display: none; }
+  [data-phase="find"] #pic .zone { position: static; grid-column: span 2; width: auto; height: auto; min-height: 58px; flex-direction: row; border-style: solid; background: var(--panel2); font-size: 16px; }
+  [data-phase="find"] #pic .zone:nth-of-type(n+4) { grid-column: span 3; }
+  [data-phase="find"] #pic .zone span { background: none; font-size: 16px; }
+  [data-phase="find"] #hunt { max-height: 70px; }
+  #planList { flex-direction: row; } #planList li { flex: 1 1 0; } #plan { width: 100%; } #lookBox { gap: 8px; } #lookList { max-width: none; }
+  #ideas { flex-direction: row; } #ideas .idea { flex: 1 1 0; } .zoneList .zone { flex: 1 1 0; } #changeBox h3 { display: none; } #tipLine { display: none; }
   .bigEye { display: none; }
   .whats { flex-direction: row; width: 100%; }
   .whats li { flex: 1 1 0; min-width: 0; }

@@ -13,7 +13,7 @@
   var NIGHT_MS = 12 * 3600 * 1000;
   var party = null, keeper = null, view = null, b = null, me = null, ring = null, paintSeat = null;
   var saveDb = null, prefs = { id: 'prefs', muted: false }, seen = { id: 'seen', at: 0, ids: [] };
-  var mem = { screen: '', key: '', phase: '', nowText: '', sound: {}, usedN: -1, seenSent: false, said: '', saidV: '', picSig: '', dots: null, warned: '', overGid: -1, lines: {} };
+  var mem = { screen: '', key: '', phase: '', nowText: '', sound: {}, usedN: -1, seenSent: false, said: '', saidV: '', picSig: '', warned: '', overGid: -1, lines: {} };
 
   function name(id) {
     if (!id) return T('party.someone');
@@ -54,7 +54,9 @@
   // The part of the picture a zone is about, for the cards that say what was changed.
   var CROP = { hair: '78 12 92 74', face: '88 38 72 58', top: '72 90 104 84', hands: '66 126 128 74', shot: '2 60 106 140' };
   function crop(k) { return personSvg().replace('0 0 200 200', CROP[k]); }
-  function whatText(w) { var x = SC.idea(w); return x ? x.t : T('what.own'); }
+  function whatText(w) { var x = SC.idea(w); return x ? x.t : ''; }
+  // The place, and the idea when it was one of the game's
+  function whatHead(k, w) { var x = whatText(w), z = T('zone.' + k); return x ? '<small>' + esc(z) + '</small> <b>' + esc(x) + '</b>' : '<b>' + esc(z) + '</b>'; }
   // What was changed in this turn, one card for each change: where, what, who found it and who did not.
   function whatHtml(t, small) {
     var ws = SC.whats(t.zone, t.what), here = hereIds(), among = t.cnt || t.guessers.filter(function (id) { return here.indexOf(id) >= 0; });
@@ -62,7 +64,7 @@
       var f = SC.foundBy(t, i, among), say = [];
       if (f.yes.length) say.push('<span class="y">\u2713 ' + esc(T('what.found', { names: f.yes.map(name).join(', ') })) + '</span>');
       if (f.no.length) say.push('<span class="n">\u2715 ' + esc(T('what.missed', { names: f.no.map(name).join(', ') })) + '</span>');
-      return '<li>' + (small ? '' : crop(SC.zone(z).k)) + '<div><small>' + esc(zoneName(z)) + '</small> <b>' + esc(whatText(ws[i])) + '</b><p>' + say.join(' ') + '</p></div></li>';
+      return '<li>' + (small ? '' : crop(SC.zone(z).k)) + '<div>' + whatHead(SC.zone(z).k, ws[i]) + '<p>' + say.join(' ') + '</p></div></li>';
     }).join('');
   }
   // Is this the last turn? Someone who sat down since is still to come.
@@ -114,6 +116,7 @@
     view = party.view(); b = view.board; me = view.me;
     if (keeper) keeper.step();
     syncSeen();
+    UI.top(!b || b.phase === 'lobby' || b.phase === 'over' ? 'x' + (b ? b.phase + b.gid : '') : b.phase + b.turn.key, [$('lobby'), $('changeBox'), $('tallyBox'), $('overScroll'), $('reveal')]);
     if (!b || b.phase === 'lobby') { show('lobby'); renderLobby(); }
     else if (b.phase === 'over') { show('over'); renderOver(); }
     else { show('turn'); renderTurn(); }
@@ -133,7 +136,7 @@
   }
   function clockOn() { return !!(b && b.turn && (b.phase === 'ready' || b.phase === 'look' || b.phase === 'away' || b.phase === 'find' || b.phase === 'show')); }
   // A phone in a meeting shows the game as a low strip under the videos, or full screen over them. Everyone needs the
-  // videos in this game, so a whole turn is played in the strip: the eyes-down numbers, the Changer's ideas and zones,
+  // videos in this game, so a whole turn is played in the strip: the questions, the Changer's ideas and zones,
   // the hunt, and the vote (the kit's two buttons). Full screen is for the table before a game and the score after it.
   function phoneFull() { return document.documentElement.hasAttribute('data-compact') && !UI.isStrip() && window.innerWidth < 600; }
   function strip() {
@@ -143,18 +146,19 @@
     $('stripPlay').hidden = !(ideas || pick || dots || find || open);
     $('stripShow').hidden = !open;
     if (open) stripShow(tn, ph, dealt);
-    $('stripIdeas').hidden = !ideas; $('stripDots').hidden = !dots; $('stripZones').hidden = !(pick || find); $('stripDone').hidden = !pick;
+    $('stripIdeas').hidden = !ideas; $('stripAsk').hidden = !dots;
+    if (dots) setText($('stripAsk'), askNow(tn)); $('stripZones').hidden = !(pick || find); $('stripDone').hidden = !pick;
     document.body.classList.toggle('sc-strip-look', !!tn);
     if (!$('stripPlay').hidden) {
-      setText($('stripTop').firstChild, ideas ? T('look.plan') : ph === 'tally' && !tn.gone && view.seated && b.scores[me] != null ? T('tally.you', { n: (tn.pts || {})[me] | 0, s: b.scores[me] | 0 }) : mem.nowText);
+      setText($('stripTop').firstChild, ideas ? T('look.plan') : ph === 'tally' && !tn.gone && view.seated && b.scores[me] != null ? T('tally.you', { n: (tn.pts || {})[me] | 0, s: b.scores[me] | 0 }) : dots ? T(tn.set ? 'away.soon' : 'strip.out', { name: name(tn.changer) }) : (find && mem.stripNow) || mem.nowText);
       setText($('stripTop').lastChild, ph === 'tally' ? '' : String(Math.ceil(party.msLeft() / 1000)));
       $('stripTop').className = $('now').className;
     }
     var t = b && b.turn, who = $('barTitle').textContent + ($('barSub').textContent ? ' \u00b7 ' + $('barSub').textContent : '');
     var todo = mem.nowText;
-    if (t && b.phase === 'ready' && dealt) todo += ' ' + T('look.faces');
+    if (t && t.no === 1 && b.phase === 'ready' && dealt) todo += ' ' + T('look.faces');
     if (ph === 'over') { who = winners(SC.standing(b)); todo = SC.standing(b).map(function (r) { return r.rank + '. ' + name(r.id) + ' ' + r.pts; }).join(' \u00b7 '); }
-    UI.strip({ who: who, todo: todo, msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0 });
+    UI.strip({ who: who, todo: todo, msLeft: clockOn() ? party.msLeft() : 0, msTotal: clockOn() ? view.clockMs : 0, open: false });
   }
   // SHOW IT and POINTS in the small view: what was changed, who found it, and beside it the vote or the points.
   function stripShow(t, ph, dealt) {
@@ -205,7 +209,7 @@
   function renderTurn() {
     var t = b.turn, ch = t.changer, mine = ch === me, dealt = t.guessers.indexOf(me) >= 0 && view.seated, ph = b.phase;
     var here = hereIds(), left = SC.turnsLeft(b, here), nm = name(ch);
-    if (t.key !== mem.key) { mem.key = t.key; mem.said = ''; mem.dots = null; mem.picSig = ''; mem.lines = {}; }
+    if (t.key !== mem.key) { mem.key = t.key; mem.said = ''; mem.picSig = ''; mem.lines = {}; }
     if (mem.phase !== t.key + ph) {
       mem.phase = t.key + ph;
       if (ph === 'ready') play(mine ? 'start' : 'pop');
@@ -228,18 +232,18 @@
     $('picBox').hidden = !(ph === 'find' || ph === 'show');
     $('tallyBox').hidden = ph !== 'tally';
     if (!(ph === 'look' || ph === 'ready') || !mine) { setHtml($('planList'), ''); setHtml($('stripIdeas'), ''); } else setHtml($('stripIdeas'), keeper.offers().map(ideaLine).join(''));
-    if (!(ph === 'away' && mine)) { setHtml($('ideas'), ''); }      // the ideas are for the Changer's eyes, and only while they are needed
+    if (!(ph === 'away' && mine)) { setHtml($('ideas'), ''); }      // the ideas are for the Changer alone, and only while they are needed
 
     if (ph === 'ready' || ph === 'look') {
-      setText($('lookHint'), mine ? T('look.stage') : phoneFull() ? T('look.phone') : ph === 'ready' ? T('look.pin') : T('look.list'));
+      setText($('lookHint'), mine ? T('look.sit') : phoneFull() ? T('look.phone') : ph === 'ready' ? T('look.pin') : T('look.list'));
       $('lookList').hidden = mine || ph !== 'look';
       $('plan').hidden = !mine;
       if (mine) setHtml($('planList'), keeper.offers().map(ideaLine).join(''));
-      setText($('lookBlur'), mine ? T('look.blur') : T('look.faces'));
+      setText($('lookBlur'), mine ? T('look.blur') : t.no === 1 || late ? T('look.faces') : '');
       setNow((mine ? T(ph === 'ready' ? 'ready.you' : 'look.you') : T(ph === 'ready' ? 'ready.them' : 'look.them', { name: nm })) + tail, mine ? 'mine' : '');
     } else if (ph === 'away') {
       if (mine) { renderChange(t); setNow(t.set ? T('away.sit') : t.last && !keeper.picked().length ? T('away.last') : T('away.you'), t.last && !keeper.picked().length ? 'bad' : 'mine'); }
-      else { renderDots(t); setNow((t.set ? T('away.soon') : T('away.now')) + tail, t.set ? 'good' : ''); }
+      else { setText($('ask'), askNow(t)); setNow((t.set ? T('away.soon', { name: nm }) : T('away.now', { name: nm })) + tail, t.set ? 'good' : ''); }
     } else if (ph === 'find' || ph === 'show') {
       renderPic(t, mine, dealt, nm, tail);
     } else renderTally(t, nm);
@@ -260,7 +264,7 @@
     fitPic();
   }
   function ideaLine(x) { return '<li><span>' + esc(x.t) + '</span> <small>' + esc(zoneName(x.zone)) + '</small></li>'; }
-  // The Changer, while everyone looks away: three ideas, five zones, Done.
+  // The Changer, out of the picture: three ideas, five zones, Done.
   function renderChange(t) {
     var offers = keeper.offers(), picked = keeper.picked(), can = keeper.canChoose(), n = picked.length;
     setHtml($('ideas'), offers.map(function (x) {
@@ -272,7 +276,7 @@
       el.className = 'zone z-' + SC.zone(z).k + (on ? ' it' : ''); el.setAttribute('aria-pressed', on ? 'true' : 'false'); el.setAttribute('aria-label', zoneName(z)); el.disabled = !can;
       el.querySelector('em').textContent = on ? '\u2713' : '';
       // the small view has no list of ideas: the picked place says which idea it stands for
-      if (el.parentNode.id === 'stripZones') setText(el.querySelector('span'), on ? whatText(keeper.what(z)) : zoneName(z));
+      if (el.parentNode.id === 'stripZones') setText(el.querySelector('span'), (on && whatText(keeper.what(z))) || zoneName(z));
     });
     mem.picSig = '';
     setText($('pickState'), n === 0 ? T('away.tapZone') : (n < SC.CHANGES ? T('away.setOne', { zone: zoneNames(picked) }) : '\u2713 ' + T('away.set', { zone: zoneNames(picked) })));
@@ -285,36 +289,10 @@
     if (!keeper.choose(zone, { idea: ideaId })) return;
     play('tap'); render();
   }
-  // In the small view a place with an idea on offer goes: that idea, an idea of their own, not picked.
-  function onStripPick(zone) {
-    var offer = keeper.offers().filter(function (x) { return x.zone === zone; })[0], now = keeper.what(zone);
-    onPick(zone, !offer ? undefined : now === null ? offer.id : now === offer.id ? '' : undefined);
-  }
   function onDone() { if (keeper.finish()) { play('close'); render(); } }
-  // Everyone else, eyes down: tap 1 to 12 in order. Nothing is sent; it only keeps eyes off the video.
-  function newDots(t) {
-    var cells = [], i, j, x;
-    for (i = 0; i < 12; i++) cells.push(i);
-    for (i = 11; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = cells[i]; cells[i] = cells[j]; cells[j] = x; }
-    mem.dots = { key: t.key, cells: cells, next: 1, rounds: mem.dots && mem.dots.key === t.key ? mem.dots.rounds : 0, sig: '' };
-  }
-  function renderDots(t) {
-    if (!mem.dots || mem.dots.key !== t.key) newDots(t);
-    var d = mem.dots, sig = d.cells.join(',') + '|' + d.next, html = '', i, n;
-    if (d.sig !== sig) {
-      d.sig = sig;
-      for (i = 0; i < 12; i++) { n = d.cells[i] + 1; html += '<button type="button" class="dot' + (n < d.next ? ' done' : '') + '" data-n="' + n + '"' + (n < d.next ? ' disabled' : '') + '>' + (n < d.next ? '\u2713' : n) + '</button>'; }
-      $('dots').innerHTML = html; $('stripDots').innerHTML = html;
-    }
-    setText($('dotsCount'), d.rounds ? T('away.rounds', { n: d.rounds }) : T('away.why'));
-  }
-  function onDot(el) {
-    var d = mem.dots, n = +el.getAttribute('data-n'); if (!d) return;
-    if (n !== d.next) { el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); play('bad'); return; }
-    d.next += 1; play('tap');
-    if (d.next > 12) { d.rounds += 1; play('good'); newDots(b.turn); }
-    render();
-  }
+  // Everyone else, while the Changer is out of the picture: a question about what they just saw, a new one every 4 s.
+  var ASKS = 8;
+  function askNow(t) { return T('ask.' + (1 + (t.no * 3 + Math.floor(Math.max(0, SC.AWAY_MS - party.msLeft()) / 4000)) % ASKS)); }
   // FIND IT and SHOW IT share the picture.
   function renderPic(t, mine, dealt, nm, tail) {
     var ph = b.phase, why = ph === 'find' && !mine ? keeper.cannotTap() : '', misses = mine ? [] : keeper.misses(), wait = mine ? null : keeper.waiting();
@@ -334,7 +312,7 @@
       });
       $('pic').className = 'pic' + (ph === 'show' ? ' shown' : '') + (mine ? ' mine' : '') + (got || why === 'out' ? ' got' : '') + (why === 'locked' ? ' locked' : '');
     }
-    var state = '', now = '', cls = '', hunt = T('find.now', { n: t.n });
+    var strip1 = '', state = '', now = '', cls = '', hunt = T('find.now', { n: t.n, name: nm });
     if (ph === 'find') {
       if (mine) { state = own.length ? T('find.yours', { zone: zoneNames(own) }) : ''; now = T('find.you'); cls = 'mine'; }
       else if (why === 'watch') { state = ''; now = T('find.watch', { name: nm }) + tail; }
@@ -346,6 +324,7 @@
       else {
         if (hits.length) once('hit' + t.key + hits.length, function () { play('good'); });
         now = (hits.length ? T('find.more') : hunt) + ' ' + T('find.left', { n: left });
+        strip1 = T('find.left', { n: left }) + ' ' + (hits.length ? T('find.more') : hunt);      // one short line: the taps come first
         state = misses.length ? T('find.again') : phoneFull() ? T('find.phone') : T('find.sure');
       }
     } else {
@@ -353,7 +332,7 @@
       if (!t.ok) { state = T('show.wait'); now = mine ? T('show.you') : T('show.them', { name: nm }) + tail; }
       else {
         if (mine) { now = T('show.you'); cls = 'mine'; }
-        else if (dealt && !voted) now = T('show.ask', { name: nm, n: t.n });
+        else if (dealt && !voted) { now = T('show.ask', { name: nm, n: t.n }); state = T('show.no', { name: nm }); }
         else now = T('show.them', { name: nm }) + tail;
       }
       $('seeBtns').hidden = !(t.ok && dealt && !mine && !voted);
@@ -370,7 +349,7 @@
       return '<li><b>' + esc(name(id)) + '</b><span class="tapdots" aria-hidden="true">' + dots + '</span><span>' + esc(SC.foundAll(t, id) ? T('hunt.all') : n ? T('hunt.looking') : T('hunt.out')) + '</span></li>';
     }).join(''));
     setText($('picState'), state); $('picState').className = 'hint ' + cls;
-    setNow(now, cls);
+    mem.stripNow = strip1; setNow(now, cls);
   }
   function say(v) {
     var t = b && b.turn; if (!t || b.phase !== 'show' || !t.ok || mem.said === t.key) return;
@@ -418,7 +397,7 @@
     var best = (b.best && b.best.list) || [];
     $('best').hidden = !best.length;
     setHtml($('best'), best.length ? '<h3>' + esc(T('over.hidden')) + '</h3><ul class="whats">' + best.map(function (x) {
-      return '<li>' + crop(x.k) + '<div><small>' + esc(T('zone.' + x.k)) + '</small> <b>' + esc(whatText(x.w)) + '</b><p>' + esc(T('over.hidden.note', { name: name(x.c), m: x.m, of: x.of })) + '</p></div></li>';
+      return '<li>' + crop(x.k) + '<div>' + whatHead(x.k, x.w) + '<p>' + esc(T('over.hidden.note', { name: name(x.c), m: x.m, of: x.of })) + '</p></div></li>';
     }).join('') + '</ul>' : '');
     setHtml($('standings'), rank.map(function (r) {
       return '<li class="' + (r.id === me ? 'me' : '') + '"><i>' + r.rank + '</i><b>' + esc(name(r.id)) + '</b><strong>' + esc(T('pts', { n: r.pts })) + '</strong></li>';
@@ -479,9 +458,8 @@
     $('pic').addEventListener('click', function (e) { var t = e.target.closest('.zone'); if (t && !t.disabled) onZone(t.getAttribute('data-zone')); });
     $('stripZones').addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t || t.disabled) return;
-      if (t.id === 'stripDone') onDone(); else if (b && b.phase === 'away') onStripPick(t.getAttribute('data-zone')); else onZone(t.getAttribute('data-zone'));
+      if (t.id === 'stripDone') onDone(); else if (b && b.phase === 'away') onPick(t.getAttribute('data-zone')); else onZone(t.getAttribute('data-zone'));
     });
-    ['dots', 'stripDots'].forEach(function (id) { $(id).addEventListener('click', function (e) { var t = e.target.closest('.dot'); if (t && !t.disabled) onDot(t); }); });
     $('stripVote').addEventListener('click', function (e) { var t = e.target.closest('button'); if (t && !t.disabled) say(t.getAttribute('data-v')); });
     $('fairBtn').onclick = function () { say('fair'); };
     $('cantBtn').onclick = function () { say('cant'); };

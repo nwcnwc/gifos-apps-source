@@ -1,8 +1,8 @@
 # Spot the Change
 
-A party game for a GifOS meeting. One player, the Changer, is studied for 12 seconds. Everyone else looks
-away while the Changer changes two things on themselves, in their hands or around them. Then everyone
-taps where: hair and head, face, top, hands and arms, or something in shot.
+A party game for a GifOS meeting. One player, the Changer, is studied for 12 seconds. The Changer
+ducks out of the picture, changes two things on themselves, in their hands or right behind them, and comes back. Then
+everyone taps where: hair and head, face, top, hands and arms, or behind the head.
 
 **Faces have to be visible.** A meeting blurs videos until it has a password and everyone has the camera
 on with "No blur". The game cannot see the videos, so it says this to everyone before Start, again while
@@ -12,7 +12,7 @@ Written for GifOS meetings. The table (who plays, who keeps score, checked rows,
 [party-kit](../party-kit/README.md).
 
 ```
-index.html     the table, a turn (get ready, look, look away, find it, show it, points), the final score
+index.html     the table, a turn (get ready, look, out of sight, find it, show it, points), the final score
 style.css      a night-time viewfinder; phone-first, two columns when wide
 content.js     the five zones, 71 ideas for the Changer, five tips
 game.js        the rules. Pure: ideas, reduce(), the points of a turn, the reveal check
@@ -29,13 +29,13 @@ test.js        node tests: ideas, points, looking against guessing, whole games 
 
 | | |
 |---|---|
-| GET READY | 5 s, 9 s on the first turn. Make the Changer's video large. The Changer already reads three ideas |
+| GET READY | 5 s, 9 s on the first turn. Find the Changer's picture. The Changer comes close and already reads three ideas |
 | LOOK | 12 s. Everyone studies the Changer's video |
-| LOOK AWAY | 25 s at most. Everyone else taps 1 to 12 in order. The Changer changes two things, picks their two zones and taps Done; 3 s later the hunt opens. No zone when the time is up: 6 s more, once. One zone is allowed, and everyone is told it is one |
+| OUT OF SIGHT | 25 s at most. The Changer ducks out of the picture, changes two things, comes back, picks their two zones and taps "I'm back"; everyone else is asked what they remember. 3 s later the hunt opens. No zone when the time is up: 6 s more, once. One zone is allowed, and everyone is told it is one |
 | FIND IT | 25 s. One tap more than there are changes. A wrong tap costs a point and locks you for 5 s. Ends early when nobody has anything left to tap |
-| SHOW IT | 12 s. The zones are opened with what was changed in each (the idea the Changer tapped, or "Own idea") and who found it. The Changer shows the changes, the others tap "Yes, clearly" or "Not clearly". Ends early when everyone has answered |
-| Points | 1 for each change found, 1 back for each wrong tap (a turn is never below 0), 1 more for the first to find all without a wrong tap; the Changer 1 for each player who did not find all; the Changer gets nothing when more than half could not see it clearly, or when everybody found everything |
-| Turns | everyone is the Changer once; twice at a table of three or four; or as set before the start |
+| SHOW IT | 12 s. The zones are opened with what was changed in each (the place, and the idea when the Changer tapped one) and who found it. The Changer shows the changes, the others say whether it was really so: "Yes" or "No". Ends early when everyone has answered |
+| Points | 1 for each change found, 1 back for each wrong tap (a turn is never below 0), 1 more for the first to find all without a wrong tap; the Changer 1 for each player who did not find all; the Changer gets nothing when everybody found everything, or when more than half say "No"; then wrong taps cost nothing either |
+| Turns | everyone is the Changer once; twice at a table of three; or as set before the start |
 | Players | 3 to start, 8 at most, the rest watch |
 
 Looking has to beat guessing. `test.js` plays 100 games of 20 turns with random zones: tapping zones in a
@@ -44,7 +44,7 @@ changes 2.9.
 
 ## How a turn keeps the zones secret
 
-1. **The pick.** While everyone looks away, the Changer's device publishes only a salted commitment to
+1. **The pick.** While the Changer is out of the picture, the Changer's device publishes only a salted commitment to
    the two zones and what was changed in them (a hash of a fresh 128-bit salt and both), and how many they are. The
    pick can change until Done; each change is a new commitment with a new salt. No commitment, no looking: the turn is
    void.
@@ -106,8 +106,8 @@ Play with people you trust: the device that keeps the score has to be believed f
 
 ## What else stays possible
 
-- **Peeking.** The game cannot know where anyone looks. A player can watch the video during LOOK AWAY.
-  The eyes-down task only makes that awkward. The same goes for a second screen or a recording.
+- **Seeing it happen.** The change is hidden because the Changer ducks out of the picture. One who stays in it shows the
+  change to whoever is watching. The game cannot check that.
 - **Telling someone.** The Changer, or anyone who has found it, can say the zones out loud or send it
   another way.
 - **Guessing.** Two zones of five are right, so one blind pair of taps in ten finds both. Over a game it
@@ -116,7 +116,7 @@ Play with people you trust: the device that keeps the score has to be believed f
   there": the table is told at the reveal, but the points are not given back, also not the one a wrong tap costs. It can
   list a find for a friend, say which of two a player found, and say who was first.
 - **The change itself.** The game never sees a camera. What the cards say is what the Changer tapped, not
-  what the camera saw. A Changer can pick a zone and change nothing, or something tiny. The vote "Not clearly" is the
+  what the camera saw. A Changer can pick a zone and change nothing, or something tiny. The vote "Was it really so?" is the
   only check, and a majority can also use it unfairly against an honest Changer.
 - **Spoiling a turn.** A modified Changer can refuse to open the commitment, or say that its device restarted, also
   after others have found the changes: nobody scores that turn. The table is told that the turn was void, but not that
@@ -143,14 +143,14 @@ Play with people you trust: the device that keeps the score has to be believed f
   Sometimes one other person's meeting connection to the sharer does not recover by itself, and the game
   goes blank for that person.
 - **On a phone** the full-screen game covers the videos. A whole turn is played in the small view under
-  them: the ideas, the eyes-down numbers, the zones, the hunt and the vote. The points and the final score are shown there
-  too. Starting a game needs full screen. In the small view the video stays in sight during LOOK AWAY.
+  them: the ideas, the questions, the zones, the hunt and the vote. The points and the final score are shown there
+  too. Starting a game needs full screen.
 - **Blurred videos.** The game cannot know whether the videos are clear. One person with the camera off,
   also a late joiner, blurs everybody again.
 - **After a reload** in a real meeting it can take a minute or longer until a guest is back in the game, longer
   the longer that person had been in the meeting. The others play on meanwhile.
-- **The Stage.** The game cannot put anyone on the Stage or make a video large. It asks the Changer to
-  step onto the Stage and the others to enlarge the Changer's video themselves.
+- **Small pictures.** The game cannot make a picture large, and a meeting cuts every picture to a square. So it asks the
+  Changer to come close, and all five places are on the person or right behind the head.
 - **A restarted device** (a reload in the middle of a game) gives up its own turns as the Changer until
   the next game: the others seal nothing for its new key. It still looks and taps.
 - The ideas are in English only. The translations of the interface were not checked by native speakers.

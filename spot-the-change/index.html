@@ -24,11 +24,11 @@
     <section id="lobby" hidden>
       <div class="hero">
         <div class="heroArt" id="heroArt" aria-hidden="true"></div>
-        <p class="pitch" data-i18n="lobby.pitch">One of you changes two things while the others look away. Tap where!</p>
+        <p class="pitch" data-i18n="lobby.pitch">One of you ducks out of the picture and changes two things. Tap where!</p>
       </div>
       <ol class="steps" id="steps">
         <li><b data-i18n="look.word">LOOK</b><span data-i18n="lobby.step1">Study the Changer</span></li>
-        <li><b data-i18n="away.word">LOOK AWAY</b><span data-i18n="lobby.step2">They change two things</span></li>
+        <li><b data-i18n="away.word">OUT OF SIGHT</b><span data-i18n="lobby.step2">They duck out and change two things</span></li>
         <li><b data-i18n="find.word">FIND IT</b><span data-i18n="lobby.step3">Three taps for two changes</span></li>
       </ol>
       <!-- the game cannot see the videos, so everyone reads this before Start -->
@@ -51,15 +51,14 @@
           <div class="bigEye" aria-hidden="true"><span class="lid"></span><span class="iris"></span></div>
           <p class="hint" id="lookHint"></p>
           <ul id="lookList" hidden></ul>
-          <div id="plan" hidden><h3 data-i18n="look.plan">Pick two of these, or your own</h3><ul id="planList"></ul></div>
+          <div id="plan" hidden><h3 data-i18n="look.plan">Not yet! For later: two of these, or your own</h3><ul id="planList"></ul></div>
           <p class="hint caution" id="lookBlur"></p>
         </div>
-        <!-- LOOK AWAY, everyone but the Changer: an eyes-down task -->
+        <!-- OUT OF SIGHT, everyone but the Changer: what do you remember? -->
         <div class="box" id="dotsBox" hidden>
-          <div id="dots" role="group" data-i18n-label="away.now"></div>
-          <p class="hint" id="dotsCount"></p>
+          <p class="lead" id="ask"></p>
         </div>
-        <!-- LOOK AWAY, the Changer: three ideas and the zone -->
+        <!-- OUT OF SIGHT, the Changer: three ideas and the zone -->
         <div class="box" id="changeBox" hidden>
           <h3 data-i18n="away.ideas">Ideas</h3>
           <div id="ideas"></div>
@@ -76,8 +75,8 @@
           <ul id="hunt" hidden></ul>
           <ul class="whats" id="reveal" hidden></ul>
           <div class="btns" id="seeBtns" hidden>
-            <button class="big" id="fairBtn" type="button" data-i18n="show.fair">Yes, clearly</button>
-            <button class="ghost" id="cantBtn" type="button" data-i18n="show.cant">Not clearly</button>
+            <button class="big" id="fairBtn" type="button" data-i18n="show.fair">Yes</button>
+            <button class="ghost" id="cantBtn" type="button" data-i18n="show.cant">No</button>
           </div>
         </div>
         <!-- the points of the turn -->
@@ -114,11 +113,11 @@
   <div id="stripPlay" hidden>
     <p id="stripTop"><b></b><i></i></p>
     <ul id="stripIdeas" hidden></ul>
-    <div id="stripDots" role="group" data-i18n-label="away.now" hidden></div>
+    <p id="stripAsk" hidden></p>
     <div id="stripZones" role="group" hidden></div>
     <div id="stripShow" hidden>
       <ul id="stripWhat"></ul>
-      <div id="stripVote" hidden><button type="button" data-v="fair" data-i18n="show.fair">Yes, clearly</button><button type="button" data-v="cant" data-i18n="show.cant">Not clearly</button></div>
+      <div id="stripVote" hidden><button type="button" data-v="fair" data-i18n="show.fair">Yes</button><button type="button" data-v="cant" data-i18n="show.cant">No</button></div>
       <ol id="stripPts" hidden></ol>
     </div>
   </div>
