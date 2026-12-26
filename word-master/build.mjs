@@ -1,7 +1,7 @@
 // Pack apps/word-master/ into site/apps/word-master/word-master.gif.
 // Uses the SAME codec the GifOS desktop uses (site/js/gifos-gif.js).
 //
-// Word lists are committed under vendor/ (pinned upstream). This script
+// Word lists are committed under vendor/ (from SCOWL, see make-words.py). This script
 // turns them into a classic words.js — GifOS's runtime drops type=module,
 // so a CRA bundle cannot ride in as ESM.
 //
@@ -41,10 +41,9 @@ const gif = globalThis.GifOS.gif;
 const read = (p) => readFileSync(join(dir, p), 'utf8');
 
 function listsFromVendor() {
-  const ansSrc = read('vendor/answers.tsx');
-  const wSrc = read('vendor/words.tsx');
-  const answers = [...ansSrc.matchAll(/'([a-z]{5})'/g)].map((m) => m[1].toUpperCase());
-  const words = [...wSrc.matchAll(/^\s*([a-z]{5}):\s*true/gm)].map((m) => m[1]);
+  const lines = (p) => read(p).split('\n').filter((l) => /^[a-z]{5}$/.test(l));
+  const answers = lines('vendor/answers.txt').map((w) => w.toUpperCase());
+  const words = lines('vendor/words.txt');
   if (answers.length < 2000) throw new Error('answers list too small: ' + answers.length);
   if (words.length < 8000) throw new Error('words list too small: ' + words.length);
   const missing = answers.filter((a) => !words.includes(a.toLowerCase()));
@@ -68,6 +67,7 @@ const files = {
   'words.js': wordsJs,
   'app.js': read('app.js'),
   'COPYING-word-master.txt': read('vendor/COPYING-word-master.txt'),
+  'COPYING-word-lists.txt': read('vendor/COPYING-word-lists.txt'),
 };
 {
   const helpMd = read('help.md').trim();
