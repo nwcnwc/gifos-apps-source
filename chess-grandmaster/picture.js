@@ -1,0 +1,2 @@
+// An opening against the engine: a few moves, played by tapping the squares.
+module.exports = async (f, page, ui) => { await ui.press('Start game'); await ui.wait(1500); const tap = (n) => f.locator('#board > *').nth((8 - n[1]) * 8 + 'abcdefgh'.indexOf(n[0])).click({ timeout: 4000 }); let done = 0; for (const [a, b] of [['e2', 'e4'], ['g1', 'f3'], ['f1', 'c4'], ['e1', 'g1'], ['d2', 'd3'], ['b1', 'c3'], ['a2', 'a3'], ['h2', 'h3']]) { await tap(a); await ui.wait(250); await tap(b); await ui.wait(3200); if (++done > 6) break; } };
