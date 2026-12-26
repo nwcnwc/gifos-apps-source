@@ -1,6 +1,6 @@
 {
   "tagline": "Click the ducks. The otter laughs.",
-  "description": "Open the file, tap a duck, and the otter will tell you how you did. Close it, come back — your best run is saved.\n\nDucks fly left and right. You have three shots a wave. Miss too many and the otter laughs. Hit enough and the next round is faster. On a phone the tap is the zapper; a thumb does not have to be pixel-perfect.\n\nSend the invite and a friend sits their own pond on their device. Two zappers, two otters, one board of bests.\n\nAn unofficial remake based on DuckHunt JS by MattSurabian, MIT-licensed. The pictures and the sounds are our own. This copy adds the save and the pond.",
+  "description": "Open the file, tap a duck, and the otter will tell you how you did. Close it, come back — your best run is saved.\n\nDucks fly left and right. You have three shots a wave. Miss too many and the otter laughs. Hit enough and the next round is faster. On a phone you tap right on it; a thumb does not have to be pixel-perfect.\n\nSend the invite and a friend sits their own pond on their device. Two zappers, two otters, one board of bests.\n\nAn unofficial remake based on DuckHunt JS by MattSurabian, MIT-licensed. The pictures and the sounds are our own. This copy adds the save and the pond.",
   "author": {
     "name": "MattSurabian",
     "url": "https://github.com/MattSurabian/DuckHunt-JS"

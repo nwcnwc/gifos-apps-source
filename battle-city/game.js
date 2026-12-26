@@ -13,11 +13,26 @@
   var POWER_IDX = [3, 7, 12, 17];
   var SPAWN_P = [{ x: 4 * B, y: 12 * B }, { x: 8 * B, y: 12 * B }];
   var SPAWN_B = [{ x: 0, y: 0 }, { x: 6 * B, y: 0 }, { x: 12 * B, y: 0 }];
+  // a the light edge, b the body, c the shade
   var COL = {
-    yellow: { a: '#E7E794', b: '#E79C21', c: '#6B6B00' },
-    green: { a: '#B5F7CE', b: '#008C31', c: '#005200' },
-    silver: { a: '#FFFFFF', b: '#ADADAD', c: '#00424A' },
-    red: { a: '#FFFFFF', b: '#B53121', c: '#5A007B' }
+    yellow: { a: '#FFE08A', b: '#E8842A', c: '#8A3B12' },
+    green: { a: '#B8F5E2', b: '#1FA38A', c: '#0C4F4A' },
+    silver: { a: '#E4DAF5', b: '#8F7DB8', c: '#43356A' },
+    red: { a: '#FFFFFF', b: '#D8434E', c: '#5E1026' }
+  };
+  // Seen from above, gun up, the left half; the right half mirrors it. a b c as above, g the gun, o the glass,
+  // t and T the tracks or wheels: they change places as it drives.
+  var TANKS = {
+    // ours: a pointed nose between two long tracks
+    own: ['........', '........', '.......g', '.tt...ag', '.TT..aag', '.tt.abbg', '.TTaabbb', '.ttabbcc', '.TTabcoo', '.ttabcoo', '.TTabbcc', '.ttaabbb', '.TT.abbb', '.tt..aaa', '.TT.....', '........'],
+    // the scout: round, on four wheels
+    basic: ['........', '.......g', '.......g', '.ttt...g', '.TTT.aag', '.tttabbb', '.TT.abcc', '...abcbo', '...abcbo', '...abcbb', '.ttTabcc', '.TTTabbb', '.ttt.aaa', '.TTT....', '........', '........'],
+    // the dart: slim, swept back, two short tracks behind
+    fast: ['.......g', '.......g', '......ag', '......ab', '.....abb', '.....abc', '....aabo', '....abbo', '.tt.abcc', '.TTaabcc', '.ttaabbb', '.TTabbbb', '.ttabaab', '.TTaa..a', '.tt.....', '........'],
+    // the twin gun: broad and square
+    power: ['....g...', '....g...', '....g...', 'tt..g...', 'TTaagaaa', 'ttabgbbb', 'TTabgbcc', 'ttabbbco', 'TTabbbco', 'ttabbbcc', 'TTabbbbb', 'ttaaaaaa', 'TT.cccc.', 'tt......', '........', '........'],
+    // the fortress: eight-sided plates, a short thick gun
+    armor: ['......gg', '......gg', 'tt.aaagg', 'TTaabbgg', 'ttacabbb', 'aaccabcc', 'abccabco', 'abccaboo', 'abccaboo', 'abccabco', 'aaccabcc', 'ttacabbb', 'TTaabbbb', 'tt.aaaaa', 'TT......', '........']
   };
   // What a falling crate gives, as a white sign on a coloured crate: a heart (one more tank), arrows (a better gun), a bomb
   // (everything on the field goes up), an hourglass (they stand still), a shield, and a wall (steel around the eagle).
@@ -713,6 +728,7 @@
       if (k) { ctx.fillStyle = k; ctx.fillRect(x + c, y + r, 1, 1); }
     }
   }
+  var DART = ['   x   ', '  xxx  ', '  xxx  ', ' xx xx ', ' xxxxx ', 'xx   xx'];   // one still to come
   function drawTank(ctx, tank, time) {
     if (!tank.alive || !tank.visible) return;
     var col = tank.color;
@@ -726,17 +742,18 @@
     var rot = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 }[tank.direction] || 0;
     ctx.rotate(rot);
     ctx.translate(-8, -8);
-    var sh = tank.moving ? ((time / 80 | 0) % 2) : 0;
-    ctx.fillStyle = sch.a; ctx.fillRect(1, 4 + sh, 3, 11);
-    ctx.fillStyle = sch.b; ctx.fillRect(2, 4 + sh, 1, 11);
-    ctx.fillStyle = sch.c; ctx.fillRect(12, 4, 3, 11);
-    ctx.fillStyle = sch.b; ctx.fillRect(12, 4 + sh, 2, 11);
-    ctx.fillStyle = sch.a; ctx.fillRect(4, 5, 8, 9);
-    ctx.fillStyle = sch.b; ctx.fillRect(5, 6, 6, 7);
-    ctx.fillStyle = sch.c; ctx.fillRect(6, 7, 4, 5);
-    ctx.fillStyle = sch.a;
-    var gunH = tank.level === 'fast' || tank.level === 'power' ? 6 : 4;
-    ctx.fillRect(7, 2, tank.level === 'power' || tank.level === 'armor' ? 2 : 1, gunH);
+    var own = tank.side !== 'bot', n = LEVELS.indexOf(tank.level), rows = TANKS[own ? 'own' : tank.level] || TANKS.basic;
+    var roll = tank.moving ? ((time / 80 | 0) % 2) : 0;
+    var ink = { a: sch.a, b: sch.b, c: sch.c, g: '#F2F4F7', o: '#7FD6FF', t: roll ? '#6B727D' : '#2F343C', T: roll ? '#2F343C' : '#6B727D' };
+    for (var r = 0; r < 16; r++) for (var c = 0; c < 8; c++) {
+      var k = ink[rows[r].charAt(c)];
+      if (k) { ctx.fillStyle = k; ctx.fillRect(c, r, 1, 1); ctx.fillRect(15 - c, r, 1, 1); }
+    }
+    if (own && n > 0) {      // each star shows: a longer gun, then a second and a third beside it
+      ctx.fillStyle = ink.g; ctx.fillRect(7, 0, 2, 2);
+      if (n > 1) ctx.fillRect(5, 2, 1, 5);
+      if (n > 2) ctx.fillRect(10, 2, 1, 5);
+    }
     if (tank.helmet > 0) {
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(0, 0, 16, 16);
     }
@@ -809,8 +826,7 @@
     ctx.fillStyle = '#E8E2D0';
     for (i = 0; i < remain; i++) {
       var bx = hx + 8 * (i % 2), by = hy + 8 * ((i / 2) | 0);
-      ctx.fillRect(bx + 1, by + 1, 1, 6); ctx.fillRect(bx + 6, by + 1, 1, 6);
-      ctx.fillRect(bx + 2, by + 3, 5, 2); ctx.fillRect(bx + 3, by + 2, 3, 4);
+      drawSign(ctx, bx, by + 1, DART, { x: '#B9A8DC' });
     }
     var p1 = playerOf(g, 0) || { lives: 0 };
     var p2 = playerOf(g, 1);
@@ -827,7 +843,7 @@
   function drawTitle(ctx, g) {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 256, 240);
     drawText(ctx, 28, 36, 'EAGLE', 4, '#E79C21');
-    drawText(ctx, 44, 72, 'GUARD', 4, '#E79C21');
+    drawText(ctx, 28, 72, 'DEFENSE', 4, '#E79C21');
     var items = g.menu;
     for (var i = 0; i < items.length; i++) {
       var y = 130 + i * 18;
@@ -919,7 +935,7 @@
   root.BattleCity = {
     create: create, start: start, tick: tick, render: render,
     snapshot: snapshot, applySnap: applySnap, resume: resume, poseOf: poseOf,
-    playerOf: playerOf, parseStage: parseStage,
+    playerOf: playerOf, parseStage: parseStage, art: { own: TANKS.own, ink: COL.yellow },
     B: B, SIZE: SIZE, stages: function () { return root.BC_STAGES || []; }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

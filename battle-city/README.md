@@ -20,7 +20,7 @@ game.js             sim + draw (classic IIFE)
 net.js              room seats, pose/fire, the owner's world snapshot
 sound.js            plays the inlined <audio> tags
 boot.js             input, owner/guest loop, title
-icon.mjs            yellow-tank icon + 1200×720 cover
+icon.mjs            orange-tank icon + 1200×720 cover
 art/stages.py       draws the stages; art/weigh.mjs times how long the
                     undefended eagle stands in each, so none is hopeless
 make-sounds.py      makes vendor/sound from plain waves and noise
