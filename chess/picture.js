@@ -1,0 +1,2 @@
+// The first moves of a game against the computer.
+module.exports = async (f, page, ui) => { await ui.press('Play the computer'); await ui.wait(1500); const sq = async (s) => { await f.locator('.sq').nth((8 - +s[1]) * 8 + 'abcdefgh'.indexOf(s[0])).click(); await ui.wait(250); }; for (const m of ['e2e4', 'g1f3', 'd2d3', 'b1c3', 'a2a3']) { await sq(m.slice(0, 2)); await sq(m.slice(2)); await ui.wait(4500); } };
