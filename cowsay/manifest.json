@@ -2,7 +2,7 @@
   "gifos": "1.0",
   "appId": "cowsay",
   "name": "Cowsay",
-  "version": "1.0",
+  "version": "1.1",
   "entry": "index.html",
   "accent": [
     51,
