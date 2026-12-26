@@ -2,7 +2,7 @@
   "gifos": "1.0",
   "appId": "wolves",
   "name": "One Night Wolves",
-  "version": "1.0",
+  "version": "1.0.1",
   "entry": "index.html",
   "accent": [
     90,

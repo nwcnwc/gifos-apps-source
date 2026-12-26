@@ -2,7 +2,7 @@
   "gifos": "1.0",
   "appId": "lander",
   "name": "Rocket Lander",
-  "version": "1.0",
+  "version": "1.0.1",
   "entry": "index.html",
   "accent": [
     255,

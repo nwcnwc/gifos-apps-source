@@ -59,7 +59,7 @@
   "day.recap": "Dealt: {role}. {info}",
   "reveal.village": "🏡 The village wins!",
   "reveal.wolves": "🐺 The wolves win!",
-  "reveal.wolfList": "{n, plural, one {The wolvf was: {names}} other {The wolves were: {names}}}",
+  "reveal.wolfList": "{n, plural, one {The wolf was: {names}} other {The wolves were: {names}}}",
   "reveal.noWolves": "Nobody was a wolf — both cards slept in the center!",
   "reveal.table": "Who ended up as what",
   "reveal.votes": "{n} votes",

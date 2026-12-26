@@ -1,0 +1,2 @@
+// Second question: everybody has answered, the herd is counted.
+module.exports = { people: ['Ada', 'Ben', 'Mia', 'Tom'], play: async (s, wait) => { await s[0].press(/^Start/); for (const round of [['Pizza', 'Pizza', 'Soup', 'Pizza'], ['Yes', 'Yes', 'Yes', 'No']]) { await wait(1500); for (let i = 0; i < 4; i++) { await s[i].fill('#inp', round[i]); await s[i].press('Lock it in'); } await wait(2500); if (round[0] === 'Pizza') await s[0].press(/^Next question/); } return s[0]; } };
