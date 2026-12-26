@@ -3,7 +3,7 @@
   "appId": "hangman",
   "name": "Hangman",
   "shortName": "Hangman",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "minBuild": 5861,
   "description": "Guess letters before the gallows fills. Play alone, or the same word with a friend — race, or share the rope.",
   "entry": "index.html",
@@ -13,6 +13,7 @@
     "multiplayer": true
   },
   "data": {
+    "round": { "visibility": "private" },
     "prefs": { "visibility": "private" },
     "match": { "visibility": "read-write" },
     "players": { "visibility": "read-write" }

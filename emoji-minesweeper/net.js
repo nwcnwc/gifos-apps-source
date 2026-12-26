@@ -33,6 +33,7 @@
   var raceRec = null;
   var lastSnap = { seed: 0, opened: 0, safe: 0, moves: 0, time: 0, result: '', flagged: 0 };
   var lastPub = 0;
+  var later = 0;
   var lastRows = [];
   var onRace = null;
   var onRoster = null;
@@ -158,7 +159,10 @@
     for (id in names) n++;
     if (n < 2 && !force) return;
     var t = now();
-    if (!force && t - lastPub < PUBLISH_MS) return;
+    if (!force && t - lastPub < PUBLISH_MS) {   // two moves in quick succession: the second one goes out a little later, not never
+      if (!later) later = setTimeout(function () { later = 0; putSelf(true); }, PUBLISH_MS);
+      return;
+    }
     lastPub = t;
     db('players').put({
       id: me.id,

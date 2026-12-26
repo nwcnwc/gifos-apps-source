@@ -131,6 +131,7 @@
     G.submittedInvalid = false;
     G.exactGuesses = {};
     G.ready = false;
+    G.solvedAt = 0;
     if (!keepStats) { /* streaks live on G */ }
   }
 
@@ -436,7 +437,7 @@
     var mine = {
       id: me.id, name: me.name, guesses: G.currentRow,
       solved: G.gameState === 'won', done: G.gameState !== 'playing',
-      at: now(), round: vsRound
+      at: G.solvedAt || now(), round: vsRound
     };
     var rows = [mine].concat(others.filter(function (p) { return p.round === vsRound; }));
     var done = rows.filter(function (p) { return p.done; });
@@ -626,6 +627,8 @@
   }
 
   function publishMe() {
+    if (G.gameState === 'won' && !G.solvedAt) G.solvedAt = now();
+    keepRound();
     if (!playersDb || !me.id || me.id === 'local' || !PEOPLE) return;
     var row = {
       id: me.id,
@@ -633,6 +636,7 @@
       solved: G.gameState === 'won',
       done: G.gameState !== 'playing',
       round: vsRound,
+      solvedAt: G.solvedAt || 0,
       ready: !!G.ready
     };
     var sig = JSON.stringify(row);
@@ -657,7 +661,7 @@
         guesses: p.guesses || 0,
         solved: !!p.solved,
         done: !!p.done,
-        at: p.at || 0,
+        at: p.solvedAt || p.at || 0,
         round: p.round || 0,
         ready: !!p.ready
       });
@@ -677,7 +681,7 @@
       cellStatuses: G.cellStatuses.map(function (r) { return r.slice(); }),
       currentRow: G.currentRow, currentCol: G.currentCol,
       letterStatuses: Object.assign({}, G.letterStatuses),
-      submittedInvalid: G.submittedInvalid, exactGuesses: Object.assign({}, G.exactGuesses)
+      submittedInvalid: G.submittedInvalid, exactGuesses: Object.assign({}, G.exactGuesses), solvedAt: G.solvedAt || 0
     }; }
   function show(s) { Object.assign(G, s); }
   function backToOwn() {
@@ -689,6 +693,19 @@
     saveSoon();
   }
 
+  // My round, for my own reload: only this device can read it, so the word may go in.
+  function markOf() { return vsRound + '/' + G.answer; }
+  function keepRound() { if (own && versusOn()) window.GifosRound.keep(markOf(), Object.assign(soloNow(), { ready: G.ready })); }
+  function takeRound() {
+    var mark = markOf();
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !own || !versusOn() || markOf() !== mark || G.currentRow) return;
+      show(k); G.ready = !!k.ready;
+      publishMe();
+      render();
+    });
+  }
+
   function applyMatch(m) {
     if (!m || !m.word) return;
     var r = m.round || 1;
@@ -697,7 +714,7 @@
     if (!own) { own = soloNow(); saveSoon(); }
     vsRound = r;
     resetRound(word);
-    if (kept && kept.round === r && kept.state.answer === word) show(kept.state);
+    if (kept && kept.round === r && kept.state.answer === word) show(kept.state); else takeRound();
     kept = null;
     hideModal('end');
     publishMe();

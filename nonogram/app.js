@@ -74,7 +74,8 @@
   }
 
   function persist(force) {
-    if (skipSave || raceMode || !saveDb) return;
+    if (raceMode) { if (appliedAt) window.GifosRound.keep(appliedAt, stateNow()); return; }   // the race: for my own reload
+    if (skipSave || !saveDb) return;
     if (saveTimer) clearTimeout(saveTimer);
     var write = function () {
       saveTimer = 0;
@@ -266,6 +267,16 @@
     G.running = true;
     $('race').hidden = false;
     renderChrome();
+    takeRace();
+  }
+
+  // After a reload in the middle of a race: my board as I left it, if this is still the same race and I have not begun again.
+  function takeRace() {
+    var mark = appliedAt;
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !raceMode || appliedAt !== mark || G.hi > 0) return;
+      G.size = k.size; G.index = k.index; mountGame(k);
+    });
   }
 
   function winnerOf(list, rec) {

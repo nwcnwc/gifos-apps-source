@@ -508,6 +508,7 @@
   }
 
   function publishMe() {
+    keepRound();
     if (!PEOPLE || !playersDb || !me.id || me.id === 'local') return;
     if (peopleCount() < 2) return;
     var row = {
@@ -556,8 +557,8 @@
   // Your own word waits beside a match: saved as it was, and back on the screen when nobody is left to play against.
   // A friend who drops out for a moment finds the round as it was.
   var own = null, kept = null;
-  function soloNow() { return { answer: G.answer, guessed: G.guessed.slice(), gameState: G.gameState }; }
-  function show(s) { G.answer = s.answer; G.guessed = s.guessed.slice(); syncState(); }
+  function soloNow() { return { answer: G.answer, guessed: G.guessed.slice(), gameState: G.gameState, solvedAt: G.solvedAt }; }
+  function show(s) { G.answer = s.answer; G.guessed = s.guessed.slice(); G.solvedAt = s.solvedAt || 0; syncState(); }
   function backToOwn() {
     if (!own || versusOn()) return;
     kept = { round: vsRound, state: soloNow() };
@@ -565,6 +566,19 @@
     own = null;
     vsRound = 0;
     saveSoon();
+  }
+
+  // My round, for my own reload: only this device can read it, so the word may go in.
+  function markOf() { return vsRound + '/' + G.answer; }
+  function keepRound() { if (own && versusOn()) window.GifosRound.keep(markOf(), Object.assign(soloNow(), { ready: G.ready })); }
+  function takeRound() {
+    var mark = markOf();
+    window.GifosRound.take(mark).then(function (k) {
+      if (!k || !own || !versusOn() || markOf() !== mark || G.guessed.length) return;
+      show(k); G.ready = !!k.ready;
+      publishMe();
+      render();
+    });
   }
 
   function applyMatch(m) {
@@ -579,6 +593,7 @@
     if (!own) { own = soloNow(); saveSoon(); }
     if (!sameRound) resetRound(word);
     if (kept && kept.round === r && kept.state.answer === word) show(kept.state);
+    else if (!sameRound) takeRound();
     kept = null;
     publishMe();
   }
