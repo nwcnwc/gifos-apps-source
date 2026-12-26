@@ -7,9 +7,9 @@ This product includes software developed by Daniel Hough
 SkiFree.js is released under the MIT License. A copy of the MIT License is
 in COPYING.txt (and is packed inside the App GIF).
 
-The sprite sheets (sprite-characters.png, skifree-objects.png) were drawn by
-Wing Wang Wao of the Spriters Resource, as credited by upstream, and extended
-there. Original SkiFree is Chris Pirih, 1991.
+Upstream's sprite sheets hold the figures of the original game (SkiFree, Chris
+Pirih, 1991) and are NOT in this port. Every picture here was drawn for it:
+art/draw.mjs.
 
 This GifOS app is an UNOFFICIAL port. It is not affiliated with, endorsed by,
 or blessed by Daniel Hough, Chris Pirih, or Microsoft. The GifOS signature on
