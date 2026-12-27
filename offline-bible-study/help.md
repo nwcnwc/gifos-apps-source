@@ -40,7 +40,8 @@ set differently. Both are remembered.
   what it has for the chapter you are at — "7 passages", "112 topics",
   "nothing on this chapter" — so you can see who has something to say
   before you open it. Switch to **The whole library** to see what each
-  work holds in all. Tap **About** beside any work for a plain
+  work holds in all. At the top of it are the **Top Picks**, 50 books
+  on Christ as life, the cross, the church and the kingdom. Tap **About** beside any work for a plain
   introduction: who wrote it, when, what it is for, and how to read it.
 - **The chapter button** (top, "John 1") picks a book and chapter.
 - **‹ and ›** at the bottom turn chapters. On a keyboard, the arrow
