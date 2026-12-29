@@ -47,12 +47,13 @@
   "alarm.next": "Próxima alarma: {when}",
   "alarm.tomorrow": "mañana {time}",
   "alarm.set": "Alarma puesta: {when}",
-  "alarm.missed": "Perdida a las {when}: Reloj estaba cerrado",
+  "alarm.missed": "Perdida a las {when}",
   "alarm.note": "Las alarmas suenan mientras Reloj está abierto. Son solo tuyas.",
   "alarm.note.guest": "Las alarmas suenan mientras esta página está abierta y desaparecen al cerrarla. Son solo tuyas.",
   "snooze": "Posponer 5 min",
   "save": "Guardar",
   "cancel": "Cancelar",
   "delete": "Eliminar",
-  "refused.host": "Ahora solo lo controla el anfitrión."
+  "refused.host": "Ahora solo lo controla el anfitrión.",
+  "alarm.note.closed": "Las alarmas suenan mientras GifOS está abierto en este navegador, aunque Reloj esté cerrado. Son solo tuyas."
 }

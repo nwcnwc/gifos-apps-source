@@ -8,7 +8,7 @@
 // arrives. "at" is the owner's own time of day, and only the owner reads it back, after a reload.
 (function (root) {
   'use strict';
-  var DAY = 86400000, NEAR = 250, MAX_LEFT = 359999000;   // 99:59:59
+  var DAY = 86400000, NEAR = 120, MAX_LEFT = 359999000;   // 99:59:59
   var SILENT_AFTER = 60000;   // found over for longer than this: say so, without the noise
 
   function num(x) { x = +x; return isFinite(x) ? x : 0; }
@@ -17,6 +17,7 @@
   // A follower of one shared record. kind 'timer' counts down, 'sw' counts up. All times are this device's.
   function follower(kind) {
     var rec = null, beat = null, a = null;      // a: { rev, ms, t } = "ms" was true at t
+    var behind = [];                            // how far behind me the last beats in a row were
     var known = [];                             // the last few of those: a press that was refused, or arrives twice, goes back to its own
     function set(x) { a = x; known = known.filter(function (k) { return k.rev !== x.rev; }).slice(-5); known.push(x); }
     var start = function (r) { return kind === 'timer' ? num(r.left) : num(r.elapsed); };
@@ -30,6 +31,7 @@
         var fresh = !rec || rec.rev !== r.rev;
         rec = r;
         if (!fresh) return;
+        behind = [];
         var had = known.filter(function (k) { return k.rev === r.rev; })[0];
         if (had) { a = had; return; }
         set({ rev: r.rev, ms: start(r), t: now, sure: !r.run || !o.first || !!o.mine });
@@ -45,7 +47,12 @@
         if (again) return;
         // What was stored before I came may be old. A timer that was over then is over now; anything else waits for the next beat.
         if (o.first) { set({ rev: b.rev, ms: num(b.ms), t: now, sure: kind === 'timer' && num(b.ms) <= 0 }); return; }
-        if (!a.sure || Math.abs(at(now) - num(b.ms)) > NEAR) set({ rev: b.rev, ms: num(b.ms), t: now, sure: true });
+        // A beat is as old as the line is slow, so it can only be behind the truth. One that is further on than I am is the better
+        // one. One that is behind me was slow, unless they all are: then I am wrong (my clock was moved), and I take the best of them.
+        var on = sign * (num(b.ms) - at(now));
+        if (!a.sure || on > NEAR) { behind = []; set({ rev: b.rev, ms: num(b.ms), t: now, sure: true }); }
+        else if (on >= -NEAR) behind = [];
+        else { behind.push(on); if (behind.length >= 4) { var best = Math.max.apply(null, behind); behind = []; set({ rev: b.rev, ms: at(now) + sign * best, t: now, sure: true }); } }
       },
       ms: function (now) { return !rec || !a ? 0 : rec.run ? at(now) : a.ms; },
       sure: function () { return !rec || !rec.run || !!(a && a.sure); },

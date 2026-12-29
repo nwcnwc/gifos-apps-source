@@ -47,12 +47,13 @@
   "alarm.next": "下一个闹钟：{when}",
   "alarm.tomorrow": "明天 {time}",
   "alarm.set": "闹钟已设为 {when}",
-  "alarm.missed": "错过了 {when} 的闹钟：当时时钟已关闭",
+  "alarm.missed": "错过了 {when} 的闹钟",
   "alarm.note": "时钟打开时闹钟才会响。闹钟只属于你自己。",
   "alarm.note.guest": "此页面打开时闹钟才会响，关闭后闹钟就没有了。闹钟只属于你自己。",
   "snooze": "5 分钟后再响",
   "save": "保存",
   "cancel": "取消",
   "delete": "删除",
-  "refused.host": "现在只有主持人可以控制。"
+  "refused.host": "现在只有主持人可以控制。",
+  "alarm.note.closed": "只要此浏览器中开着 GifOS，即使时钟已关闭，闹钟也会响。闹钟只属于你自己。"
 }

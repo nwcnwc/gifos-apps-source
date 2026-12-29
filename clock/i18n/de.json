@@ -47,12 +47,13 @@
   "alarm.next": "Nächster Wecker: {when}",
   "alarm.tomorrow": "morgen {time}",
   "alarm.set": "Wecker gestellt: {when}",
-  "alarm.missed": "Verpasst um {when}: Uhr war geschlossen",
+  "alarm.missed": "Verpasst um {when}",
   "alarm.note": "Wecker klingeln, solange Uhr geöffnet ist. Sie gehören nur dir.",
   "alarm.note.guest": "Wecker klingeln, solange diese Seite geöffnet ist, und sind weg, wenn du sie schließt. Sie gehören nur dir.",
   "snooze": "5 Min. schlummern",
   "save": "Speichern",
   "cancel": "Abbrechen",
   "delete": "Löschen",
-  "refused.host": "Das steuert gerade nur der Gastgeber."
+  "refused.host": "Das steuert gerade nur der Gastgeber.",
+  "alarm.note.closed": "Wecker klingeln, solange GifOS in diesem Browser geöffnet ist, auch wenn Uhr geschlossen ist. Sie gehören nur dir."
 }

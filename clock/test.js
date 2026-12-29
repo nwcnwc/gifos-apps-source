@@ -57,6 +57,17 @@ const OFF = 540000;
   f.record({ rev: 'y', run: false, left: 50000, total: 60000 }, t + 10000, { mine: true }); f.record(r, t + 10200, {});
   check('a press the host refuses: the timer goes on as if it had never been', f.running() && f.ms(t + 20000) === 40000, f.ms(t + 20000));
 }
+// A slow line: every beat takes a different time to arrive. A late one can only make a friend's timer lag, so the best heard so far counts.
+for (const kind of ['timer', 'sw']) {
+  const o = L.follower(kind), f = L.follower(kind), t = 1e12, r = { rev: 'l', run: true, left: 120000, total: 120000, elapsed: 0, laps: [] };
+  o.record(r, t, { mine: true, owner: true }); f.record(r, t + 2900, {});
+  const off = [];
+  [2800, 1500, 90, 2900, 2500, 1900].forEach((late, i) => { const sent = t + 3000 * (i + 1), b = o.makeBeat(sent, kind, i + 1); f.beat(b, sent + late, {}); off.push(Math.round(Math.abs(f.ms(sent + late) - o.ms(sent + late)))); });
+  check(kind + ': one quick beat sets it right, and slow ones after it do not undo that', off[2] <= 150 && off[3] <= 150 && off[5] <= 150, off);
+  // This device's own clock was put 60 s forward: every beat now says it is ahead. It comes back.
+  let last; for (let i = 7; i < 13; i++) { const sent = t + 3000 * i; f.beat(o.makeBeat(sent, kind, i), sent + 60000 + 80, {}); last = Math.abs(f.ms(sent + 60080) - o.ms(sent + 80)); }
+  check(kind + ': a device whose own clock was moved comes back in step', last <= 150, last);
+}
 {
   const at = (s) => new Date(s).getTime(), show = (ms) => new Date(ms).toString().slice(0, 21);
   const next = (a, s) => show(L.nextRing(a, at(s)));

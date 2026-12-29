@@ -47,12 +47,13 @@
   "alarm.next": "Next alarm: {when}",
   "alarm.tomorrow": "tomorrow {time}",
   "alarm.set": "Alarm set for {when}",
-  "alarm.missed": "Missed at {when}: Clock was closed",
+  "alarm.missed": "Missed at {when}",
   "alarm.note": "Alarms ring while Clock is open. They are yours alone.",
   "alarm.note.guest": "Alarms ring while this page is open, and are gone when you close it. They are yours alone.",
   "snooze": "Snooze 5 min",
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
-  "refused.host": "Only the host controls this now."
+  "refused.host": "Only the host controls this now.",
+  "alarm.note.closed": "Alarms ring while GifOS is open in this browser, even when Clock is closed. They are yours alone."
 }

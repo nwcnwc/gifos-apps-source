@@ -10,7 +10,8 @@
     240
   ],
   "capabilities": {
-    "db": true
+    "db": true,
+    "alarms": true
   },
   "widgets": [
     {

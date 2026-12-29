@@ -14,7 +14,9 @@ Press Add alarm, choose the time, and choose days if it should ring again each w
 
 When it rings, press Stop, or Snooze 5 min.
 
-An alarm rings only while Clock is open, and a browser lets Clock make a sound only after you have tapped or clicked in it once. If your computer sleeps, the alarm waits until it wakes. An alarm that came while Clock was closed is marked as missed.
+Your alarms ring while GifOS is open in this browser, on the Home Screen or in another app, even when Clock itself is closed. With every GifOS page closed nothing can ring, so leave one open. On an older GifOS, or when somebody else shared Clock with you, they ring only while Clock is open; the line under your alarms says which.
+
+A browser lets a page make a sound only after you have tapped or clicked in it once. If your computer sleeps, the alarm waits until it wakes. An alarm that nothing could ring is marked as missed.
 
 ## Stopwatch
 

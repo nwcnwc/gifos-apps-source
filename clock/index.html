@@ -313,7 +313,30 @@
       c.onclick=function(){ var on=!a.on; saveAlarm(Object.assign({},a,{on:on,at:on?L.nextRing(a,now()):0,missed:0})); if(on) say(T('alarm.set',{when:whenText(L.nextRing(a,now()))})); };
       li.appendChild(o); li.appendChild(c); ul.appendChild(li);
     });
-    text($('when'),T(owner?'alarm.note':'alarm.note.guest')); drawClock();
+    text($('when'),T(sys?'alarm.note.closed':owner?'alarm.note':'alarm.note.guest')); drawClock();
+  }
+  // GifOS rings them while Clock is closed, where it can: it gets the rings of the next four weeks. Clock open: Clock rings.
+  var sys=false, handed='';
+  function handOver(){
+    if(!G.alarms||!settled) return;
+    var out=[], end=now()+28*L.DAY;
+    alarms.forEach(function(a){ if(!a.on||!a.at) return; var name=a.label||''; if(a.at>now()) out.push({id:a.id,atMs:a.at,title:name});
+      if((a.days||[]).length) for(var t=L.nextRing(a,Math.max(a.at,now()));t&&t<end;t=L.nextRing(a,t)) out.push({id:a.id,atMs:t,title:name}); });
+    out.sort(function(x,y){ return x.atMs-y.atMs; }); out=out.slice(0,200);
+    var k=JSON.stringify(out); if(k===handed) return; handed=k;
+    G.alarms.set(out).then(function(x){ sys=!!(x&&x.ok); if(tab==='A') drawAlarms(); },function(){ handed=''; });
+  }
+  // What GifOS rang while Clock was closed is not missed. One put off there is still to come.
+  var settled=false;
+  function settleRang(){
+    return (G.alarms&&G.alarms.rang?G.alarms.rang():Promise.resolve([])).catch(function(){ return []; }).then(function(l){
+      alarms.slice().forEach(function(a){
+        if(!a.on||!a.at||a.at>now()) return;
+        var mineL=(l||[]).filter(function(x){ return x.id===a.id; }), later=mineL.filter(function(x){ return x.next>now(); })[0];
+        if(later) saveAlarm(Object.assign({},a,{at:later.next})); else if(mineL.some(function(x){ return x.atMs>=a.at; })) settle(a);
+      });
+      settled=true; handOver(); draw();
+    });
   }
   var editing=null, days=[];
   function drawDays(){
@@ -344,7 +367,7 @@
   function chime(){ sound(); try{ if(ac&&ac.state==='running'){ var t=ac.currentTime+.05; note(880,t,.3); note(1175,t+.22,.3); note(1480,t+.44,.55); } }catch(e){} try{ if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([200,100,200]); }catch(e){} }
   var quietRev='', rang={}, lastChime=0;      // rang: when each thing now ringing began, so it does not ring for ever
   function ringing(){
-    var t=now(), a=alarms.filter(function(x){ return x.on&&x.at&&t>=x.at; })[0];
+    var t=now(), a=settled&&alarms.filter(function(x){ return x.on&&x.at&&t>=x.at; })[0];
     if(a&&t-a.at>10*60000&&!rang[a.id+a.at]){ settle(a,a.at); return null; }                          // Clock was closed: say it was missed
     if(a) return {key:a.id+a.at,alarm:a,text:(a.label?a.label+' · ':'')+hm(a.at),loud:true};
     if(tm.rec()&&timerState()==='over'&&quietRev!==tm.rec().rev) return {key:tm.rec().rev,text:T('over'),loud:tm.ms(t)>-L.SILENT_AFTER};
@@ -388,6 +411,7 @@
     alarmDb.subscribe(function(l){
       alarms=l||[];
       if(firstAlarms){ firstAlarms=false; alarms.forEach(function(a){ if(a.on&&a.at>now()+SNOOZE){ var n=L.nextRing(a,now()); if(n!==a.at){ a.at=n; alarmDb.put(a).catch(function(){}); } } }); }
+      if(settled) handOver(); else settleRang();
       if(tab==='A') drawAlarms(); draw();
     });
     beatDb.subscribe(function(l){ (l||[]).forEach(function(b){ if(!F[b.id]) return; F[b.id].beat(b,now(),{first:!seenBeat[b.id],owner:owner}); seenBeat[b.id]=true; }); draw(); });
@@ -400,6 +424,7 @@
     // The two records are there from the start, so whoever is invited sees the first press as a press.
     if(owner) shared.getAll().then(function(l){ var h={}; (l||[]).forEach(function(r){ h[r.id]=1; });
       if(!h.timer) shared.put({id:'timer',rev:'0',run:false,left:300000,total:300000,act:'set'}); if(!h.sw) shared.put({id:'sw',rev:'0',run:false,elapsed:0,laps:[],act:'reset'}); });
+    if(owner) beatDb.getAll().then(function(l){ ['timer','sw'].forEach(function(id){ if(!(l||[]).some(function(b){ return b.id===id; })) beatDb.put({id:id,rev:'0',ms:0,at:0,n:0}); }); });
     var i=0; setInterval(function(){ draw(); i++;
       if(i%8===0) askPeople();
       if(i%(BEAT/250)===0&&people.length>1){ beatNow('timer'); beatNow('sw'); } },250);
