@@ -242,7 +242,7 @@
 
   function who(e,r){
     var n=people.length, s='';
-    if(n>1){ s=T('who.shared',{n:n}); if(r&&r.act&&r.by&&r.act!=='set') s=(r.byId===me.id?T('did.me.'+r.act):T('did.'+r.act,{name:r.by}))+' · '+s; }
+    if(n>1){ s=T('who.shared',{n:n}); var mineNow=!!(r&&r.byId&&r.byId===me.id); if(r&&r.act&&(r.by||mineNow)&&r.act!=='set') s=(mineNow?T('did.me.'+r.act):T('did.'+r.act,{name:r.by}))+' · '+s; }
     text(e,s);
   }
   function drawTimer(){
@@ -404,7 +404,14 @@
     F[id].record(r,now(),{first:first,owner:owner});
     if(!first&&r.rev!==had) beatNow(id);
   }
-  function askPeople(){ return G.people?G.people().then(function(p){ var n=people.length; people=p||[]; if(people.length>n){ beatNow('timer'); beatNow('sw'); } if(people.length!==n) draw(); },function(){}):Promise.resolve(); }
+  // Asking who is here makes GifOS ask a person who is alone for their name, and a clock has no need of one. So the owner asks
+  // only once somebody has come: a friend's Clock says hello when it opens, and again when it has not heard the owner for a while.
+  var live=false, helloWas, heard=now();
+  function company(){ if(!live){ live=true; askPeople(); } beatNow('timer'); beatNow('sw'); }
+  function hello(){ heard=now(); shared.put({id:'hello',n:uid()}).catch(function(){}); }
+  // The owner left and this device keeps it going: from now on it is the one that says how the time stands.
+  function askOwner(){ if(live) G.info().then(function(x){ var o=x.owner!==false; if(o===owner) return; owner=o; if(o) company(); if(tab==='A') drawAlarms(); },function(){}); }
+  function askPeople(){ return live&&G.people?G.people().then(function(p){ var n=people.length; people=p||[]; me=people.filter(function(x){ return x.me; })[0]||{}; if(people.length>n){ beatNow('timer'); beatNow('sw'); } if(people.length!==n) draw(); },function(){}):Promise.resolve(); }
   function start(){
     // A clock change or a journey: "7:00" means 7:00 where the computer is now. One that is due keeps its time.
     var firstAlarms=true;
@@ -414,9 +421,11 @@
       if(settled) handOver(); else settleRang();
       if(tab==='A') drawAlarms(); draw();
     });
-    beatDb.subscribe(function(l){ (l||[]).forEach(function(b){ if(!F[b.id]) return; F[b.id].beat(b,now(),{first:!seenBeat[b.id],owner:owner}); seenBeat[b.id]=true; }); draw(); });
+    beatDb.subscribe(function(l){ heard=now(); (l||[]).forEach(function(b){ if(!F[b.id]) return; F[b.id].beat(b,now(),{first:!seenBeat[b.id],owner:owner}); seenBeat[b.id]=true; }); draw(); });
     var chosen=false;
     shared.subscribe(function(l){
+      var h=((l||[]).filter(function(r){ return r.id==='hello'; })[0]||{}).n||'';
+      if(owner&&helloWas!==undefined&&h!==helloWas) company(); helloWas=h;
       (l||[]).forEach(function(r){ if(F[r.id]) got(r.id,r); });
       if(!chosen&&!owner&&(seen.timer||seen.sw)){ chosen=true; if(tab==='C'){ if(tm.running()||total()) show('T'); else if(sw.running()||sw.ms(now())) show('S'); } }   // invited: to what is going on
       draw();
@@ -426,16 +435,17 @@
       if(!h.timer) shared.put({id:'timer',rev:'0',run:false,left:300000,total:300000,act:'set'}); if(!h.sw) shared.put({id:'sw',rev:'0',run:false,elapsed:0,laps:[],act:'reset'}); });
     if(owner) beatDb.getAll().then(function(l){ ['timer','sw'].forEach(function(id){ if(!(l||[]).some(function(b){ return b.id===id; })) beatDb.put({id:id,rev:'0',ms:0,at:0,n:0}); }); });
     var i=0; setInterval(function(){ draw(); i++;
-      if(i%8===0) askPeople();
+      if(i%8===0){ askPeople(); askOwner(); }
+      if(!owner&&(tm.running()||sw.running())&&now()-heard>3*BEAT) hello();
       if(i%(BEAT/250)===0&&people.length>1){ beatNow('timer'); beatNow('sw'); } },250);
     document.addEventListener('visibilitychange',function(){ if(!document.hidden) draw(); });
-    askPeople();
+    if(!owner){ live=true; askPeople(); hello(); }
   }
   G.i18n.load().then(function(){
     applyI18n();
-    return Promise.all([G.info(),G.me(),mine.get('view')]);
+    return Promise.all([G.info(),mine.get('view')]);   // never gifos.me(): see company()
   }).then(function(x){
-    owner=x[0].owner!==false; me=x[1]||{}; ready=true; show(x[2]&&x[2].tab||'C'); start();
+    owner=x[0].owner!==false; ready=true; show(x[1]&&x[1].tab||'C'); start();
     if(G.onLocaleChange) G.onLocaleChange(function(){ applyI18n(); lapsKey=''; $('t').dataset.k=''; if(tab==='A') drawAlarms(); draw(); });
   });
 </script>
