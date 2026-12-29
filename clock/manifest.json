@@ -2,7 +2,7 @@
   "gifos": "1.0",
   "appId": "clock",
   "name": "Clock",
-  "version": "1.0",
+  "version": "2.0",
   "entry": "index.html",
   "accent": [
     91,
@@ -10,7 +10,7 @@
     240
   ],
   "capabilities": {
-    "multiplayer": false
+    "db": true
   },
   "widgets": [
     {
@@ -25,6 +25,30 @@
       "bare": true
     }
   ],
-  "theme": "full",
-  "minBuild": 9131
+  "theme": "vars",
+  "minBuild": 9131,
+  "data": {
+    "shared": {
+      "visibility": "read-write"
+    },
+    "beat": {
+      "visibility": "read-only"
+    },
+    "alarms": {
+      "visibility": "private"
+    },
+    "mine": {
+      "visibility": "private"
+    }
+  },
+  "lead": [
+    {
+      "collection": "shared",
+      "id": "timer"
+    },
+    {
+      "collection": "shared",
+      "id": "sw"
+    }
+  ]
 }

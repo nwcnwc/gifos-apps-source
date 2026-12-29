@@ -1,6 +1,6 @@
 {
-  "tagline": "The time, the day and the date, plus a clock widget for your Home Screen.",
-  "description": "Clock shows the time, the day and the date in your language and your 12 or 24 hour style, which you set in Settings under Language and region.\n\nIt also gives the Home Screen its clock widget, with big digits in the look you chose. Open Edit widgets on the Home Screen to move it, resize it or swap it for another widget.\n\nEvery Home Screen has Clock in its Tools folder. If you removed it, install it again here.",
+  "tagline": "The time, alarms, a stopwatch, and a timer everybody can share.",
+  "description": "Clock shows the time and the date, and has your alarms, a stopwatch with laps, and a timer.\n\nPress Invite and everybody has the same timer and the same stopwatch, on every screen at once. Anybody can start it, pause it or add a minute, and it rings for all of you at the end. Whoever shares it can choose to be the only one who controls it.\n\nAlarms ring once or on the days you choose, while Clock is open. They are yours alone and are never shared.\n\nClock also gives the Home Screen its clock widget, with big digits in the look you chose. It follows your language and your 12 or 24 hour style.\n\nEvery Home Screen has Clock in its Tools folder. If you removed it, install it again here.",
   "author": {
     "name": "GifOS",
     "url": "https://gifos.app"
@@ -13,8 +13,13 @@
     "clock",
     "time",
     "date",
-    "widget",
-    "home screen"
+    "alarm",
+    "timer",
+    "countdown",
+    "stopwatch",
+    "laps",
+    "shared timer",
+    "widget"
   ],
   "license": "Proprietary",
   "homepage": "https://github.com/nwcnwc/gifos-apps-source/tree/main/clock",

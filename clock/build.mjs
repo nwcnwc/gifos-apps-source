@@ -41,7 +41,7 @@ const fail = (msg) => { throw new Error('clock/build.mjs: ' + msg); };
 // the arguments a message names: {n}, or {n, plural, ...}; a branch's own words (R {Red}) are no arguments
 const args = (s) => [...String(s).matchAll(/(?<!\w\s?)\{\s*([A-Za-z]\w*)\s*\}|\{\s*([A-Za-z]\w*)\s*,/g)].map((m) => m[1] || m[2]);
 const PLAIN = /\{\s*\w+\s*,/;   // an English message with an ICU choice: a language may need fewer of its numbers
-const FILES = ["index.html","widget/index.html","help.md"];
+const FILES = ["index.html","logic.js","widget/index.html","help.md"];
 const manifest = JSON.parse(read('manifest.json'));
 if (manifest.appId !== 'clock') fail('the appId must stay "clock": every device files this app\'s saved data under it');
 if (manifest.i18n) fail('the words travel in the GIF (i18n/<locale>.json), not in the site\'s catalogs');
