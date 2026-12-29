@@ -195,8 +195,8 @@
   // ---- what everybody shares
   function name(){ return (me.name||'').slice(0,40); }
   // One press: this device goes on at once, everybody else when the record reaches them. A refusal puts it back.
-  function press(id,rec){ rec.id=id; rec.by=name(); rec.byId=me.id||''; F[id].record(rec,now(),{mine:true}); draw();
-    return shared.put(rec).then(function(){ beatNow(id); },refused); }
+  function press(id,rec){ var old=F[id].rec(); rec.id=id; rec.by=name(); rec.byId=me.id||''; F[id].record(rec,now(),{mine:true}); draw();
+    return shared.put(rec).then(function(){ beatNow(id); },function(e){ if(old&&F[id].rec()===rec){ F[id].record(old,now(),{}); draw(); } refused(e); }); }
   function beatNow(id){ if(owner&&F[id].rec()&&F[id].running()) beatDb.put(F[id].makeBeat(now(),id,now())).catch(function(){}); }
   function timerRec(run,left,total,act){ return {rev:uid(),run:run,left:L.clampLeft(left),total:L.clampLeft(total),act:act}; }
   function total(){ var r=tm.rec(); return r?+r.total||0:0; }
